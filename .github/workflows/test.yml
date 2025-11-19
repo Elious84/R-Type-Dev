@@ -1,0 +1,32 @@
+# Automated testing workflow
+name: Test
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+jobs:
+  test:
+    name: Run tests on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # TODO: Restore cached dependencies
+      
+      # TODO: Build tests
+      
+      # TODO: Run server tests
+      
+      # TODO: Run client tests
+      
+      # TODO: Generate coverage report (Linux only)
+      
+      # TODO: Upload coverage to Codecov

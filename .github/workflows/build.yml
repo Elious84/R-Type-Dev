@@ -1,0 +1,34 @@
+# Multi-platform build workflow
+name: Build
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+jobs:
+  build:
+    name: Build on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # TODO: Cache dependencies (Conan/Vcpkg packages)
+      
+      # TODO: Install package manager (Conan or Vcpkg)
+      
+      # TODO: Install dependencies
+      
+      # TODO: Configure CMake
+      
+      # TODO: Build r-type_server
+      
+      # TODO: Build r-type_client
+      
+      # TODO: Upload build artifacts

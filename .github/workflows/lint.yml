@@ -1,0 +1,47 @@
+# Code quality checks workflow
+name: Lint
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+jobs:
+  format:
+    name: Check formatting
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # TODO: Install clang-format
+      
+      # TODO: Run clang-format check
+
+  tidy:
+    name: Static analysis
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # TODO: Install clang-tidy
+      
+      # TODO: Generate compile_commands.json
+      
+      # TODO: Run clang-tidy
+
+  commit-lint:
+    name: Check commit messages
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # TODO: Install commitlint
+      
+      # TODO: Validate commit messages

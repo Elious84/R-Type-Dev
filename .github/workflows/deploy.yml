@@ -1,0 +1,31 @@
+# Server deployment workflow
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy server
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # TODO: Download Linux server binary artifact
+      
+      # TODO: Configure SSH access
+      
+      # TODO: Stop running server
+      
+      # TODO: Backup current server binary
+      
+      # TODO: Upload new server binary
+      
+      # TODO: Start server
+      
+      # TODO: Run health check
+      
+      # TODO: Rollback if health check fails

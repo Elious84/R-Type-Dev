@@ -1,0 +1,39 @@
+# Release creation workflow
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  create-release:
+    name: Create release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # TODO: Extract version from tag
+      
+      # TODO: Generate changelog
+      
+      # TODO: Create GitHub release
+
+  build-binaries:
+    name: Build for ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # TODO: Build release binaries
+      
+      # TODO: Package binaries with README and LICENSE
+      
+      # TODO: Upload to GitHub release
