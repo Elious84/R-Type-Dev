@@ -16,14 +16,14 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          token: ${{ secrets.MIRROR_PAT }}
 
       # Push to Epitech repository using Personal Access Token
       # Requires MIRROR_PAT secret with repo scope and SSO authorization
       - name: Mirror to Epitech repository
-        env:
-          MIRROR_TOKEN: ${{ secrets.MIRROR_PAT }}
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git remote add mirror https://${MIRROR_TOKEN}@github.com/EpitechPGE3-2025/G-CPP-500-LYN-5-2-rtype-3.git
-          git push mirror --mirror
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git remote add mirror https://${{ secrets.MIRROR_PAT }}@github.com/EpitechPGE3-2025/G-CPP-500-LYN-5-2-rtype-3.git
+          git push mirror --all
+          git push mirror --tags
