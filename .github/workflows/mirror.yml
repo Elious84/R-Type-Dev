@@ -25,5 +25,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git remote add mirror https://${{ secrets.MIRROR_PAT }}@github.com/EpitechPGE3-2025/G-CPP-500-LYN-5-2-rtype-3.git
-          git push mirror --all
-          git push mirror --tags
+          git push mirror --all --force
+          git push mirror --tags --force
