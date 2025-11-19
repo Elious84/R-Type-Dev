@@ -1,3 +1,4 @@
+# Automatically mirrors repository to Epitech submission repository
 name: "Mirror"
 
 on:
@@ -7,13 +8,17 @@ on:
 jobs:
   mirror:
     runs-on: ubuntu-latest
+    # Skip if already running in the mirror repository
     if: github.repository != 'EpitechPGE3-2025/G-CPP-500-LYN-5-2-rtype-3'
     steps:
+      # Checkout with full history for complete mirror
       - name: Checkout source repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      # Push to Epitech repository using Personal Access Token
+      # Requires MIRROR_PAT secret with repo scope and SSO authorization
       - name: Mirror to Epitech repository
         run: |
           git remote add mirror https://x-access-token:${{ secrets.MIRROR_PAT }}@github.com/EpitechPGE3-2025/G-CPP-500-LYN-5-2-rtype-3.git
