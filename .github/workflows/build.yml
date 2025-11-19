@@ -19,16 +19,42 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # TODO: Cache dependencies (Conan/Vcpkg packages)
-      
-      # TODO: Install package manager (Conan or Vcpkg)
-      
-      # TODO: Install dependencies
-      
-      # TODO: Configure CMake
-      
-      # TODO: Build r-type_server
-      
-      # TODO: Build r-type_client
-      
-      # TODO: Upload build artifacts
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cache Conan packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.conan2
+          key: ${{ runner.os }}-conan-${{ hashFiles('**/conanfile.txt', '**/conanfile.py') }}
+          restore-keys: |
+            ${{ runner.os }}-conan-
+
+      - name: Install Conan
+        run: pip install conan
+
+      - name: Install dependencies
+        run: |
+          conan profile detect --force
+          conan install . --output-folder=build --build=missing
+
+      - name: Configure CMake
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release \
+                -DCMAKE_TOOLCHAIN_FILE=build/conan_toolchain.cmake
+
+      - name: Build r-type_server
+        run: cmake --build build --target r-type_server --config Release
+
+      - name: Build r-type_client
+        run: cmake --build build --target r-type_client --config Release
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: r-type-${{ matrix.os }}
+          path: |
+            build/server/r-type_server*
+            build/client/r-type_client*

@@ -2,14 +2,19 @@
 name: "Mirror"
 
 on:
-  push:
+  workflow_run:
+    workflows: ["Build", "Test", "Lint"]
+    types:
+      - completed
     branches: [main, dev]
 
 jobs:
   mirror:
     runs-on: ubuntu-latest
-    # Skip if already running in the mirror repository
-    if: github.repository != 'EpitechPGE3-2025/G-CPP-500-LYN-5-2-rtype-3'
+    # Only run if all required workflows succeeded
+    if: |
+      github.event.workflow_run.conclusion == 'success' &&
+      github.repository != 'EpitechPGE3-2025/G-CPP-500-LYN-5-2-rtype-3'
     steps:
       # Checkout with full history for complete mirror
       - name: Checkout source repository

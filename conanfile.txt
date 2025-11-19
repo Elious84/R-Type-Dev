@@ -1,0 +1,23 @@
+[requires]
+# Networking
+asio/1.30.2
+
+# Graphics (for client)
+sfml/2.6.1
+
+# Serialization
+nlohmann_json/3.11.3
+
+[generators]
+CMakeDeps
+CMakeToolchain
+
+[options]
+sfml/*:shared=False
+sfml/*:graphics=True
+sfml/*:window=True
+sfml/*:audio=True
+sfml/*:network=False
+
+[layout]
+cmake_layout
