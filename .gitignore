@@ -39,3 +39,10 @@
 
 # debug information files
 *.dwo
+
+# SSH Keys
+mirror_key
+mirror_key.pub
+*.pem
+id_rsa
+id_rsa.pub
