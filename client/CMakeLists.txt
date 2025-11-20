@@ -8,7 +8,7 @@ target_link_libraries(r-type_client PRIVATE
     glfw
     glad::glad
     glm::glm
-    Stb::Stb
+    stb::stb
     OpenAL::OpenAL
     spdlog::spdlog
     fmt::fmt
