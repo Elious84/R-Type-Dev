@@ -9,7 +9,7 @@ target_link_libraries(r-type_client PRIVATE
     glad::glad
     glm::glm
     Stb::Stb
-    msgpack-cxx
+    msgpackc-cxx
     OpenAL::OpenAL
     spdlog::spdlog
     fmt::fmt

@@ -5,7 +5,7 @@ add_executable(r-type_server
 
 target_link_libraries(r-type_server PRIVATE
     asio::asio
-    msgpack-cxx
+    msgpackc-cxx
     spdlog::spdlog
     fmt::fmt
 )
