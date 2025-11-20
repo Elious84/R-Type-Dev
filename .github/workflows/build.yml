@@ -71,6 +71,8 @@ jobs:
             libxcb-ewmh-dev \
             libxcb-res0-dev \
             libxcb-cursor-dev \
+            libxcb-util-dev \
+            libxcb-util0-dev \
             uuid-dev
 
       - name: Setup Python
