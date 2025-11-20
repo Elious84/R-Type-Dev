@@ -9,12 +9,14 @@ target_link_libraries(r-type_client PRIVATE
     glad::glad
     glm::glm
     Stb::Stb
-    msgpack-cxx::msgpack-cxx
     OpenAL::OpenAL
     spdlog::spdlog
     fmt::fmt
     imgui::imgui
 )
+
+# msgpack-cxx is header-only, just need include path from Conan
+target_include_directories(r-type_client PRIVATE ${CONAN_INCLUDE_DIRS_MSGPACK-CXX})
 
 # Platform-specific settings
 if(WIN32)

@@ -5,10 +5,12 @@ add_executable(r-type_server
 
 target_link_libraries(r-type_server PRIVATE
     asio::asio
-    msgpack-cxx::msgpack-cxx
     spdlog::spdlog
     fmt::fmt
 )
+
+# msgpack-cxx is header-only, just need include path from Conan
+target_include_directories(r-type_server PRIVATE ${CONAN_INCLUDE_DIRS_MSGPACK-CXX})
 
 # Platform-specific settings
 if(WIN32)
