@@ -96,7 +96,14 @@ jobs:
       - name: Install dependencies
         run: |
           conan profile detect --force
-          conan install . --output-folder=build --build=missing
+          conan install . --output-folder=build --build=missing -c tools.system.package_manager:mode=check
+          echo "Checking for toolchain file..."
+          ls -la build/ || true
+          if [ ! -f build/conan_toolchain.cmake ]; then
+            echo "ERROR: Toolchain file not created!"
+            exit 1
+          fi
+          echo "Toolchain file created successfully"
 
       - name: Configure CMake
         run: |
