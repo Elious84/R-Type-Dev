@@ -97,18 +97,11 @@ jobs:
         run: |
           conan profile detect --force
           conan install . --output-folder=build --build=missing -c tools.system.package_manager:mode=check
-          echo "Checking for toolchain file..."
-          ls -la build/ || true
-          if [ ! -f build/conan_toolchain.cmake ]; then
-            echo "ERROR: Toolchain file not created!"
-            exit 1
-          fi
-          echo "Toolchain file created successfully"
 
       - name: Configure CMake
         run: |
           cmake -B build -DCMAKE_BUILD_TYPE=Release \
-                -DCMAKE_TOOLCHAIN_FILE=build/conan_toolchain.cmake
+                -DCMAKE_TOOLCHAIN_FILE=build/build/Release/generators/conan_toolchain.cmake
 
       - name: Build r-type_server
         run: cmake --build build --target r-type_server --config Release
