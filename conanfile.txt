@@ -4,7 +4,6 @@ asio/1.30.2
 
 # Graphics (for client)
 glfw/3.4
-glew/2.2.0
 
 # Serialization
 nlohmann_json/3.11.3

@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Find packages
 find_package(asio REQUIRED)
 find_package(glfw3 REQUIRED)
-find_package(GLEW REQUIRED)
+find_package(OpenGL REQUIRED)
 find_package(nlohmann_json REQUIRED)
 
 # Build options

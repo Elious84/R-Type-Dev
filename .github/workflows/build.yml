@@ -25,11 +25,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             libgl1-mesa-dev \
+            libglu1-mesa-dev \
             libx11-dev \
             libxrandr-dev \
             libxcursor-dev \
             libxi-dev \
-            libxinerama-dev
+            libxinerama-dev \
+            libxxf86vm-dev
 
       - name: Setup Python
         uses: actions/setup-python@v5

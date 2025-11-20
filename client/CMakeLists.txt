@@ -10,5 +10,5 @@ target_link_libraries(r-type_client PRIVATE
     asio::asio
     nlohmann_json::nlohmann_json
     glfw
-    GLEW::GLEW
+    OpenGL::GL
 )
