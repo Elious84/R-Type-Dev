@@ -10,7 +10,7 @@
 
 int main()
 {
-    sparse_array<int> array;
+    rtype::sparse_array<int> array;
 
     return 0;
 }

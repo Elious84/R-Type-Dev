@@ -15,5 +15,8 @@
 #include <iostream>
 #include <cmath>
 #include <optional>
+#include <unordered_map>
+#include <typeindex>
+#include <any>
 
 #endif /* !EXTERNAL_HPP_ */
