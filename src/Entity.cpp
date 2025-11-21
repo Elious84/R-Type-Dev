@@ -7,8 +7,8 @@
 
 #include "Entity.hpp"
 
-rtype::Entity::Entity(size_t value):
-    _id(value)
+rtype::Entity::Entity(size_t id):
+    _id(id)
 {
 }
 
