@@ -31,7 +31,7 @@ TEST_EXEC	=	unit_tests
 all:	$(EXEC)
 
 $(EXEC):	$(MAIN_OBJ) $(OBJ)
-	$(CXX) -o $(EXEC) $(MAIN_OBJ) $(OBJ)
+	$(CXX) -o $(EXEC) $(MAIN_OBJ) $(OBJ) -lsfml-graphics -lsfml-window -lsfml-system
 
 tests_run:	$(OBJ) $(TEST_OBJ)
 	$(CXX) -o $(TEST_EXEC) $(OBJ) $(TEST_OBJ) $(CRITERION)

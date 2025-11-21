@@ -9,16 +9,20 @@
 #define ENTITY_HPP_
 #include "External.hpp"
 
-class Entity {
-    public:
-        Entity(size_t value);
-        ~Entity() = default;
+namespace rtype {
+    class Registry;
 
-        operator size_t() const;
+    class Entity {
+        friend class rtype::Registry;
 
-    protected:
-    private:
-        size_t _value;
+        public:
+            ~Entity() = default;
+            operator size_t() const;
+
+        private:
+            Entity(size_t id);
+            size_t _id;
+    };
 };
 
 #endif /* !ENTITY_HPP_ */
