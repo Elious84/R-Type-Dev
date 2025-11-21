@@ -28,8 +28,8 @@ void position_system(rtype::Registry& registry,
 }
 
 void draw_system(rtype::Registry& registry, sf::RenderWindow& window) {
-    auto& positions = registry.get_components<component::position>();
-    auto& drawables = registry.get_components<component::drawable>();
+    auto& positions = registry.getComponents<component::position>();
+    auto& drawables = registry.getComponents<component::drawable>();
 
     for (size_t i = 0; i < positions.size() && i < drawables.size(); ++i) {
         auto& pos = positions[i];
@@ -76,35 +76,35 @@ int main() {
 
     // Setup ECS
     rtype::Registry registry;
-    registry.register_component<component::position>();
-    registry.register_component<component::velocity>();
-    registry.register_component<component::drawable>();
-    registry.register_component<component::controllable>();
+    registry.registerComponent<component::position>();
+    registry.registerComponent<component::velocity>();
+    registry.registerComponent<component::drawable>();
+    registry.registerComponent<component::controllable>();
 
     // Register systems
-    registry.add_system<component::velocity, component::controllable>(control_system);
-    registry.add_system<component::position, component::velocity>(position_system);
+    registry.addSystem<component::velocity, component::controllable>(control_system);
+    registry.addSystem<component::position, component::velocity>(position_system);
 
     // Create player (controllable)
-    rtype::Entity player = registry.spawn_entity();
-    registry.add_component(player, component::position{400, 300});
-    registry.add_component(player, component::velocity{0, 0});
-    registry.add_component(player, component::drawable{{50, 50}, sf::Color::Green});
-    registry.add_component(player, component::controllable{200.0f});
+    rtype::Entity player = registry.spawnEntity();
+    registry.addComponent(player, component::position{400, 300});
+    registry.addComponent(player, component::velocity{0, 0});
+    registry.addComponent(player, component::drawable{{50, 50}, sf::Color::Green});
+    registry.addComponent(player, component::controllable{200.0f});
 
     // Create static decorations
     for (int i = 0; i < 5; ++i) {
-        rtype::Entity deco = registry.spawn_entity();
-        registry.add_component(deco, component::position{100.0f + i * 150.0f, 100.0f});
-        registry.add_component(deco, component::drawable{{30, 30}, sf::Color::Red});
+        rtype::Entity deco = registry.spawnEntity();
+        registry.addComponent(deco, component::position{100.0f + i * 150.0f, 100.0f});
+        registry.addComponent(deco, component::drawable{{30, 30}, sf::Color::Red});
     }
 
     // Create moving enemies
     for (int i = 0; i < 3; ++i) {
-        rtype::Entity enemy = registry.spawn_entity();
-        registry.add_component(enemy, component::position{200.0f, 200.0f + i * 100.0f});
-        registry.add_component(enemy, component::velocity{50.0f + i * 25.0f, 0.0f});
-        registry.add_component(enemy, component::drawable{{40, 40}, sf::Color::Yellow});
+        rtype::Entity enemy = registry.spawnEntity();
+        registry.addComponent(enemy, component::position{200.0f, 200.0f + i * 100.0f});
+        registry.addComponent(enemy, component::velocity{50.0f + i * 25.0f, 0.0f});
+        registry.addComponent(enemy, component::drawable{{40, 40}, sf::Color::Yellow});
     }
 
     // Game loop
@@ -116,7 +116,7 @@ int main() {
                 window.close();
         }
 
-        registry.run_systems();
+        registry.runSystems();
 
         // Render
         window.clear();
