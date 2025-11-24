@@ -7,12 +7,12 @@
 
 #include "Entity.hpp"
 
-rtype::Entity::Entity(size_t id):
+rtype::engine::Entity::Entity(size_t id):
     _id(id)
 {
 }
 
-rtype::Entity::operator size_t() const
+rtype::engine::Entity::operator size_t() const
 {
     return this->_id;
 }
