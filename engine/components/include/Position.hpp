@@ -11,8 +11,21 @@
 namespace rtype {
     namespace engine {
         namespace component {
+            /**
+             * @brief Position component
+             * 
+             */
             struct position {
+                /**
+                 * @brief x position
+                 * 
+                 */
                 float x;
+
+                /**
+                 * @brief y position
+                 * 
+                 */
                 float y;
             };
         }
