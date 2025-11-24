@@ -1,0 +1,61 @@
+cmake_minimum_required(VERSION 3.5)
+
+# Binary name
+project(engine)
+
+# Variables
+set(SRC_DIR src)
+set(INCLUDE_DIR include)
+
+set(COMPONENTS_DIR components)
+set(ENTITY_DIR entity)
+set(GLOBAL_DIR global)
+set(REGISTRY_DIR registry)
+set(SPARSE_ARRAY_DIR sparse_array)
+set(SYSTEMS_DIR systems)
+
+# Source files compilation
+add_executable(
+    engine
+    Main.cpp
+    ${COMPONENTS_DIR}/${SRC_DIR}/Drawable.cpp
+    ${ENTITY_DIR}/${SRC_DIR}/Entity.cpp
+    ${GLOBAL_DIR}/${SRC_DIR}/Exceptions.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/Display.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/Inputs.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/Physics.cpp
+)
+
+# Target include files (-I)
+target_include_directories(
+    engine PUBLIC
+    components/${INCLUDE_DIR}
+    entity/${INCLUDE_DIR}
+    global/${INCLUDE_DIR}
+    registry/${INCLUDE_DIR}
+    sparse_array/${INCLUDE_DIR}
+    systems/${INCLUDE_DIR}
+)
+
+# Libraries used
+target_link_libraries(
+    engine
+    sfml-graphics
+    sfml-window
+    sfml-system
+)
+
+# Compiler version
+target_compile_features(
+    engine PUBLIC
+    cxx_std_17
+)
+
+# Compiling flags
+target_compile_options(
+    engine PUBLIC
+    -Wall
+    -Wextra
+    -Werror
+    -g3
+)

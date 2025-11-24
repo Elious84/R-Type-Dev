@@ -15,5 +15,10 @@
 #include <iostream>
 #include <cmath>
 #include <optional>
+#include <unordered_map>
+#include <typeindex>
+#include <any>
+#include <bits/stdc++.h>
+#include <SFML/Graphics.hpp>
 
 #endif /* !EXTERNAL_HPP_ */
