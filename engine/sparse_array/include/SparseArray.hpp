@@ -48,14 +48,29 @@ namespace rtype {
                 using const_iterator = typename container_t::const_iterator;
 
             public:
+                /**
+                 * @brief Construct a new sparse array object
+                 *
+                 */
                 sparse_array() = default;
-
+                /**
+                 * @brief Construct a new sparse array object
+                 *
+                 * @param obj The sparse array to copy from.
+                 */
                 sparse_array(const sparse_array &obj) = default;
-
+                /**
+                 * @brief Construct a new sparse array object
+                 *
+                 * @param obj The sparse array to move from.
+                 */
                 sparse_array(sparse_array &&obj) noexcept:
                     _data(std::move(obj._data)) {
                 };
-
+                /**
+                 * @brief Destroy the sparse array object
+                 *
+                 */
                 ~sparse_array() = default;
 
                 sparse_array &operator=(const sparse_array &obj) {
@@ -63,11 +78,21 @@ namespace rtype {
                     return *this;
                 };
 
+                /**
+                * @brief Move assignment operator.
+                */
                 sparse_array &operator=(sparse_array &&obj) noexcept {
                     this->_data = std::move(obj._data);
                     return *this;
                 };
 
+                /**
+                * @brief Access element at given index.
+                *
+                * @param idx Index of the element.
+                * @return reference_type Reference to the element.
+                * @throws IndexException if idx is out of range.
+                */
                 reference_type operator[](size_t idx) {
                     if (idx >= this->_data.size()) {
                         throw IndexException("idx out of range");
@@ -75,6 +100,13 @@ namespace rtype {
                     return this->_data[idx];
                 };
 
+                /**
+                * @brief Const access to element at given index.
+                *
+                * @param idx Index of the element.
+                * @return const_reference_type Const reference to the element.
+                * @throws IndexException if idx is out of range.
+                */
                 const_reference_type operator[](size_t idx) const {
                     if (idx >= this->_data.size()) {
                         throw IndexException("idx out of range");
@@ -82,34 +114,48 @@ namespace rtype {
                     return this->_data[idx];
                 };
 
-                iterator begin() {
-                    return this->_data.begin();
-                };
+                /**
+                * @brief Returns iterator to beginning.
+                */
+                iterator begin() { return this->_data.begin(); }
 
-                const_iterator begin() const {
-                    return this->_data.begin();
-                };
+                /**
+                * @brief Returns const iterator to beginning.
+                */
+                const_iterator begin() const { return this->_data.begin(); }
 
-                const_iterator cbegin() const {
-                    return this->_data.cbegin();
-                };
+                /**
+                * @brief Returns const iterator to beginning.
+                */
+                const_iterator cbegin() const { return this->_data.cbegin(); }
 
-                iterator end() {
-                    return this->_data.end();
-                };
+                /**
+                * @brief Returns iterator to end.
+                */
+                iterator end() { return this->_data.end(); }
 
-                const_iterator end() const {
-                    return this->_data.end();
-                };
+                /**
+                * @brief Returns const iterator to end.
+                */
+                const_iterator end() const { return this->_data.end(); }
 
-                const_iterator cend() const {
-                    return this->_data.cend();
-                };
+                /**
+                * @brief Returns const iterator to end.
+                */
+                const_iterator cend() const { return this->_data.cend(); }
 
-                size_type size() const {
-                    return this->_data.size();
-                };
+                /**
+                * @brief Returns the number of elements in the array.
+                */
+                size_type size() const { return this->_data.size(); }
 
+                /**
+                * @brief Inserts a component at the given position (copy version).
+                *
+                * @param pos Position where the component is inserted.
+                * @param obj Component to insert.
+                * @return reference_type Reference to the inserted component.
+                */
                 reference_type insert_at(size_type pos, const Component &obj) {
                     if (pos >= this->_data.size()) {
                         this->_data.resize(pos + 1, std::nullopt);
@@ -119,6 +165,13 @@ namespace rtype {
                     return this->_data[pos];
                 };
 
+                /**
+                * @brief Inserts a component at the given position (move version).
+                *
+                * @param pos Position where the component is inserted.
+                * @param obj Component to insert (rvalue).
+                * @return reference_type Reference to the inserted component.
+                */
                 reference_type insert_at(size_type pos, Component &&obj) {
                     if (pos >= this->_data.size()) {
                         this->_data.resize(pos + 1, std::nullopt);
@@ -128,6 +181,12 @@ namespace rtype {
                     return this->_data[pos];
                 };
 
+                /**
+                * @brief Erases the component at the given position.
+                *
+                * @param pos Position of the component to erase.
+                * @throws IndexException if pos is out of range.
+                */
                 void erase(size_type pos) {
                     if (pos >= this->_data.size()) {
                         throw IndexException("pos out of range");
@@ -136,6 +195,13 @@ namespace rtype {
                     this->_data[pos] = std::nullopt;
                 };
 
+                /**
+                * @brief Returns the index of a given value_type reference.
+                *
+                * @param obj Reference to the element.
+                * @return size_type Index of the element.
+                * @throws ParameterException if obj is not found.
+                */
                 size_type get_index(const value_type &obj) const {
                     for (size_type i = 0; i < this->_data.size(); i++) {
                         if (std::addressof(this->_data[i]) == std::addressof(obj)) {
@@ -144,6 +210,7 @@ namespace rtype {
                     }
                     throw ParameterException("obj not found");
                 };
+
 
             private:
                 container_t _data;
