@@ -13,6 +13,29 @@
 
 namespace rtype {
     namespace engine {
+        /**
+        * @brief Sparse array container for ECS components.
+        *
+        * The `sparse_array` template class is a simple container used
+        * in an Entity-Component-System (ECS) to store components
+        * efficiently while allowing "holes" (missing components).
+        * Each element is stored as a `std::optional<Component>`, so
+        * unassigned slots are represented as `std::nullopt`.
+        *
+        * @tparam Component The type of component to store.
+        *
+        * @note Accessing an out-of-bounds index throws an `IndexException`.
+        * @note The class provides methods to insert, erase, and iterate
+        *       over components, while keeping track of their indices.
+        *
+        * Usage example:
+        * @code
+        * sparse_array<Velocity> velocities;
+        * velocities.insert_at(0, Velocity{1.0f, 0.0f});
+        * auto &v = velocities[0];
+        * velocities.erase(0);
+        * @endcode
+        */
         template <typename Component>
         class sparse_array {
             public:
