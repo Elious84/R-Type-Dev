@@ -30,6 +30,7 @@ add_executable(
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_display.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/utl_inputs.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/phx_physics.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/phx_colisions.cpp
 )
 
 # Target include files (-I)
