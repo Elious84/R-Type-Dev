@@ -9,8 +9,8 @@
 #define DISPLAY_HPP_
 
 #include "Registry.hpp"
-#include "Position.hpp"
-#include "Drawable.hpp"
+#include "phx_position.hpp"
+#include "graph_drawable.hpp"
 
 namespace rtype {
     namespace engine {

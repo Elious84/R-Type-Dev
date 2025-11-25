@@ -18,12 +18,18 @@ set(SYSTEMS_DIR systems)
 add_executable(
     engine
     Main.cpp
-    ${COMPONENTS_DIR}/${SRC_DIR}/Drawable.cpp
+
+    # Global
     ${ENTITY_DIR}/${SRC_DIR}/Entity.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/Exceptions.cpp
-    ${SYSTEMS_DIR}/${SRC_DIR}/Display.cpp
-    ${SYSTEMS_DIR}/${SRC_DIR}/Inputs.cpp
-    ${SYSTEMS_DIR}/${SRC_DIR}/Physics.cpp
+
+    # Components
+    ${COMPONENTS_DIR}/${SRC_DIR}/graph_drawable.cpp
+
+    # Systems
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_display.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/utl_inputs.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/phx_physics.cpp
 )
 
 # Target include files (-I)

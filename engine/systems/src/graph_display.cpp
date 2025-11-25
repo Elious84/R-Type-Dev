@@ -5,7 +5,7 @@
 ** Display
 */
 
-#include "Display.hpp"
+#include "graph_display.hpp"
 
 void rtype::engine::system::draw_system(rtype::engine::Registry& registry, sf::RenderWindow& window) {
     rtype::engine::sparse_array<rtype::engine::component::position> &positions = registry.getComponents<rtype::engine::component::position>();

@@ -5,7 +5,7 @@
 ** Inputs
 */
 
-#include "Inputs.hpp"
+#include "utl_inputs.hpp"
 
 void rtype::engine::system::control_system(rtype::engine::Registry&,
     rtype::engine::sparse_array<rtype::engine::component::velocity> &vels,

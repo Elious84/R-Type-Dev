@@ -2,29 +2,29 @@
 ** EPITECH PROJECT, 2025
 ** bootstrap
 ** File description:
-** Position
+** Velocity
 */
 
-#ifndef POSITION_HPP_
-#define POSITION_HPP_
+#ifndef VELOCITY_HPP_
+#define VELOCITY_HPP_
 
 namespace rtype {
     namespace engine {
         namespace component {
             /**
-             * @brief Position component
-             * 
+             * @brief Velocity component
+             *
              */
-            struct position {
+            struct velocity {
                 /**
-                 * @brief x position
-                 * 
+                 * @brief x velocity
+                 *
                  */
                 float x;
 
                 /**
-                 * @brief y position
-                 * 
+                 * @brief y velocity
+                 *
                  */
                 float y;
             };
@@ -32,4 +32,4 @@ namespace rtype {
     }
 }
 
-#endif /* !POSITION_HPP_ */
+#endif /* !VELOCITY_HPP_ */

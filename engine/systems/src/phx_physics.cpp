@@ -5,7 +5,7 @@
 ** Position
 */
 
-#include "Physics.hpp"
+#include "phx_physics.hpp"
 
 void rtype::engine::system::position_system(rtype::engine::Registry&,
     rtype::engine::sparse_array<rtype::engine::component::position> &poss,

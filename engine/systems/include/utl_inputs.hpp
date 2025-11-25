@@ -10,8 +10,8 @@
 
 #include "Entity.hpp"
 #include "Registry.hpp"
-#include "Velocity.hpp"
-#include "Controllable.hpp"
+#include "phx_velocity.hpp"
+#include "utl_controllable.hpp"
 
 namespace rtype {
     namespace engine {

@@ -7,13 +7,13 @@
 
 #include "Entity.hpp"
 #include "Registry.hpp"
-#include "Controllable.hpp"
-#include "Drawable.hpp"
-#include "Position.hpp"
-#include "Velocity.hpp"
-#include "Display.hpp"
-#include "Inputs.hpp"
-#include "Physics.hpp"
+#include "utl_controllable.hpp"
+#include "graph_drawable.hpp"
+#include "phx_position.hpp"
+#include "phx_velocity.hpp"
+#include "graph_display.hpp"
+#include "utl_inputs.hpp"
+#include "phx_physics.hpp"
 
 int main() {
     // Setup SFML

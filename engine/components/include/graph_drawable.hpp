@@ -15,18 +15,18 @@ namespace rtype {
         namespace component {
             /**
              * @brief Drawable component
-             * 
+             *
              */
             struct drawable {
                 /**
                  * @brief Rectangle to show
-                 * 
+                 *
                  */
                 sf::RectangleShape shape;
 
                 /**
                  * @brief Construct a new drawable object
-                 * 
+                 *
                  * @param size Initial dimensions of the rectangle
                  * @param color The color of the rectangle
                  */

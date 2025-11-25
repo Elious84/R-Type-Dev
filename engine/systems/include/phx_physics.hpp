@@ -10,8 +10,8 @@
 
 #include "Entity.hpp"
 #include "Registry.hpp"
-#include "Velocity.hpp"
-#include "Position.hpp"
+#include "phx_velocity.hpp"
+#include "phx_position.hpp"
 
 namespace rtype {
     namespace engine {
