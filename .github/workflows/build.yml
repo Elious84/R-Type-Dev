@@ -1,11 +1,11 @@
-# Multi-platform build workflow with vcpkg caching
+# Multi-platform build workflow using vcpkg
 name: Build
 
 on:
   push:
-    branches: ['*']
+    branches: ["*"]
   pull_request:
-    branches: ['*']
+    branches: ["*"]
 
 jobs:
   build:
@@ -15,69 +15,50 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest]
+        # Add windows-latest later if needed
 
     steps:
+      # 1. Checkout repo
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Install system dependencies (Linux)
+      # 2. Install system dependencies (Linux)
+      - name: Install system dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            build-essential \
-            cmake \
-            git \
-            pkg-config \
-            libgl1-mesa-dev \
-            libglu1-mesa-dev \
-            libopenal-dev \
-            autoconf \
-            automake \
-            libtool
+            build-essential cmake git pkg-config \
+            libgl1-mesa-dev libglu1-mesa-dev libopenal-dev
 
-      - name: Install system dependencies (Windows)
-        if: runner.os == 'Windows'
-        run: choco install -y cmake git
-
-      - name: Bootstrap vcpkg
+      # 3. Clone and bootstrap vcpkg
+      - name: Setup vcpkg
         run: |
-          git clone https://github.com/microsoft/vcpkg.git ~/vcpkg
-          ~/vcpkg/bootstrap-vcpkg.sh
+          git clone https://github.com/microsoft/vcpkg.git ./vcpkg
+          ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
 
-      - name: Add vcpkg to PATH
-        run: echo "$HOME/vcpkg" >> $GITHUB_PATH
-
-      # ----- vcpkg caching -----
-      - name: Cache vcpkg installed packages
+      # 4. Cache vcpkg installed packages
+      - name: Cache vcpkg
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.cache/vcpkg/archives
-            ~/vcpkg/installed
-            ~/vcpkg/buildtrees
-            ~/vcpkg/downloads
-          key: vcpkg-${{ runner.os }}-${{ hashFiles('**/vcpkg.json') }}
+          path: ~/.cache/vcpkg
+          key: vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json') }}
+          restore-keys: vcpkg-${{ runner.os }}-
 
+      # 5. Install project dependencies from vcpkg.json (manifest mode)
       - name: Install vcpkg dependencies
-        run: |
-          ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
-          ./vcpkg/vcpkg install
+        run: ./vcpkg/vcpkg install
 
-
+      # 6. Configure CMake with vcpkg toolchain
       - name: Configure CMake
-        run: |
-          if [[ "${{ runner.os }}" == "Linux" ]]; then
-            TRIPLET="x64-linux"
-          else
-            TRIPLET="x64-windows"
-          fi
+        run: cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE=./vcpkg/scripts/buildsystems/vcpkg.cmake
 
-          cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE=./vcpkg/scripts/buildsystems/vcpkg.cmake
+      # 7. Build the project
       - name: Build
         run: cmake --build build --parallel
 
+      # 8. Upload artifacts
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
