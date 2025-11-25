@@ -18,6 +18,7 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 
 # Find packages
+find_package(raylib REQUIRED)
 find_package(asio REQUIRED)
 find_package(glfw3 REQUIRED)
 find_package(glad REQUIRED)
