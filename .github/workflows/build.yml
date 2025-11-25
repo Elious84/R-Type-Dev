@@ -36,11 +36,6 @@ jobs:
             libx11-dev \
             libopenal-dev
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
       - name: Clone vcpkg
         run: |
           rm -rf ./vcpkg
@@ -55,9 +50,9 @@ jobs:
           restore-keys: |
             vcpkg-${{ runner.os }}-
 
-      - name: Install dependencies via classic mode
+      - name: Install dependencies (manifest mode)
         run: |
-          ./vcpkg/vcpkg install zlib fmt glm glfw3 imgui gtest spdlog stb openal-soft
+          ./vcpkg/vcpkg install
 
       - name: Configure CMake
         run: cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE=./vcpkg/scripts/buildsystems/vcpkg.cmake -DCMAKE_BUILD_TYPE=Release
@@ -72,3 +67,4 @@ jobs:
           path: |
             build/bin/r-type_server*
             build/bin/r-type_client*
+
