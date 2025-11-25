@@ -35,8 +35,11 @@ jobs:
       # 3. Clone and bootstrap vcpkg
       - name: Setup vcpkg
         run: |
-          git clone https://github.com/microsoft/vcpkg.git ./vcpkg
+          rm -rf ./vcpkg
+          git clone --depth 1 https://github.com/microsoft/vcpkg.git ./vcpkg
           ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
+          ./vcpkg/vcpkg install
+
 
       # 4. Cache vcpkg installed packages
       - name: Cache vcpkg
