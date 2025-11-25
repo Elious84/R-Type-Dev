@@ -24,7 +24,6 @@ add_executable(
 
     # Components
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_drawable.cpp
-    ${COMPONENTS_DIR}/${SRC_DIR}/Drawable.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_sprite.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_animation.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_effects.cpp
@@ -80,3 +79,11 @@ target_compile_options(
     -Werror
     -g3
 )
+
+# Tests
+option(BUILD_ENGINE_TESTS "Build engine tests" ON)
+
+if(BUILD_ENGINE_TESTS)
+    enable_testing()
+    add_subdirectory(test)
+endif()
