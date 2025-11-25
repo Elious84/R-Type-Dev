@@ -7,7 +7,7 @@ on:
     branches: ["*"]
 
 permissions:
-  contents: write  # needed for vcpkg dependency graph integration
+  contents: write
 
 jobs:
   build:
@@ -18,7 +18,6 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        # add windows-latest later
 
     steps:
       - name: Checkout code
@@ -42,14 +41,12 @@ jobs:
         with:
           python-version: '3.11'
 
-      # Clone vcpkg
       - name: Clone vcpkg
         run: |
           rm -rf ./vcpkg
           git clone https://github.com/microsoft/vcpkg.git ./vcpkg
           ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
 
-      # Cache vcpkg installed packages
       - name: Cache vcpkg
         uses: actions/cache@v4
         with:
@@ -58,22 +55,16 @@ jobs:
           restore-keys: |
             vcpkg-${{ runner.os }}-
 
-      # Install dependencies using manifest mode
-      - name: Install dependencies
-        env:
-          VCPKG_FEATURE_FLAGS: dependencygraph
+      - name: Install dependencies via classic mode
         run: |
-          ./vcpkg/vcpkg install --manifest
+          ./vcpkg/vcpkg install zlib fmt glm glfw3 imgui gtest spdlog stb openal-soft
 
-      # Configure CMake using vcpkg toolchain
       - name: Configure CMake
         run: cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE=./vcpkg/scripts/buildsystems/vcpkg.cmake -DCMAKE_BUILD_TYPE=Release
 
-      # Build project
       - name: Build
         run: cmake --build build --parallel
 
-      # Upload build artifacts
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
