@@ -1,4 +1,3 @@
-# Multi-platform build workflow using vcpkg
 name: Build
 
 on:
@@ -6,6 +5,9 @@ on:
     branches: ["*"]
   pull_request:
     branches: ["*"]
+
+permissions:
+  contents: write  # needed for vcpkg dependency graph integration
 
 jobs:
   build:
@@ -16,52 +18,62 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        # Add windows-latest later if needed
+        # add windows-latest later
 
     steps:
-      # 1. Checkout repo
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # 2. Install system dependencies (Linux)
-      - name: Install system dependencies
+      - name: Install system dependencies (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            build-essential cmake git pkg-config \
-            libgl1-mesa-dev libglu1-mesa-dev libopenal-dev
+            build-essential \
+            cmake \
+            pkg-config \
+            libgl1-mesa-dev \
+            libglu1-mesa-dev \
+            libx11-dev \
+            libopenal-dev
 
-      # 3. Clone and bootstrap vcpkg
-      - name: Setup vcpkg
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # Clone vcpkg
+      - name: Clone vcpkg
         run: |
           rm -rf ./vcpkg
-          git clone --depth 1 https://github.com/microsoft/vcpkg.git ./vcpkg
+          git clone https://github.com/microsoft/vcpkg.git ./vcpkg
           ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
-          ./vcpkg/vcpkg install
 
-
-      # 4. Cache vcpkg installed packages
+      # Cache vcpkg installed packages
       - name: Cache vcpkg
         uses: actions/cache@v4
         with:
-          path: ~/.cache/vcpkg
+          path: ./vcpkg/installed
           key: vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json') }}
-          restore-keys: vcpkg-${{ runner.os }}-
+          restore-keys: |
+            vcpkg-${{ runner.os }}-
 
-      # 5. Install project dependencies from vcpkg.json (manifest mode)
-      - name: Install vcpkg dependencies
-        run: ./vcpkg/vcpkg install
+      # Install dependencies using manifest mode
+      - name: Install dependencies
+        env:
+          VCPKG_FEATURE_FLAGS: dependencygraph
+        run: |
+          ./vcpkg/vcpkg install --manifest
 
-      # 6. Configure CMake with vcpkg toolchain
+      # Configure CMake using vcpkg toolchain
       - name: Configure CMake
-        run: cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE=./vcpkg/scripts/buildsystems/vcpkg.cmake
+        run: cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE=./vcpkg/scripts/buildsystems/vcpkg.cmake -DCMAKE_BUILD_TYPE=Release
 
-      # 7. Build the project
+      # Build project
       - name: Build
         run: cmake --build build --parallel
 
-      # 8. Upload artifacts
+      # Upload build artifacts
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
