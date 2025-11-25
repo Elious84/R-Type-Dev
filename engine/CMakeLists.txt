@@ -19,11 +19,21 @@ add_executable(
     engine
     Main.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/Drawable.cpp
+    ${COMPONENTS_DIR}/${SRC_DIR}/graph_sprite.cpp
+    ${COMPONENTS_DIR}/${SRC_DIR}/graph_animation.cpp
+    ${COMPONENTS_DIR}/${SRC_DIR}/graph_effects.cpp
+    ${COMPONENTS_DIR}/${SRC_DIR}/graph_ui.cpp
     ${ENTITY_DIR}/${SRC_DIR}/Entity.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/Exceptions.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/Display.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/Inputs.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/Physics.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_render_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_animation_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_camera_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_effects_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_particle_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_ui_sys.cpp
 )
 
 # Target include files (-I)
@@ -40,6 +50,7 @@ target_include_directories(
 # Libraries used
 target_link_libraries(
     engine
+    raylib
     sfml-graphics
     sfml-window
     sfml-system
