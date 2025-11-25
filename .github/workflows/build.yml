@@ -60,26 +60,11 @@ jobs:
             ~/vcpkg/downloads
           key: vcpkg-${{ runner.os }}-${{ hashFiles('**/vcpkg.json') }}
 
-      - name: Install dependencies with vcpkg
+      - name: Install vcpkg dependencies
         run: |
-          if [[ "${{ runner.os }}" == "Linux" ]]; then
-            TRIPLET="x64-linux"
-          else
-            TRIPLET="x64-windows"
-          fi
+          ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
+          ./vcpkg/vcpkg install
 
-          vcpkg install --triplet $TRIPLET \
-            asio \
-            glfw3 \
-            glad \
-            glm \
-            stb \
-            msgpack \
-            openal-soft \
-            spdlog \
-            fmt \
-            gtest \
-            imgui
 
       - name: Configure CMake
         run: |
@@ -89,8 +74,7 @@ jobs:
             TRIPLET="x64-windows"
           fi
 
-          cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE=$HOME/vcpkg/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=$TRIPLET
-
+          cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE=./vcpkg/scripts/buildsystems/vcpkg.cmake
       - name: Build
         run: cmake --build build --parallel
 
