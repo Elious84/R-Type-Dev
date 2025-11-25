@@ -11,8 +11,21 @@
 namespace rtype {
     namespace engine {
         namespace component {
+            /**
+             * @brief Velocity component
+             * 
+             */
             struct velocity {
+                /**
+                 * @brief x velocity
+                 * 
+                 */
                 float x;
+
+                /**
+                 * @brief y velocity
+                 * 
+                 */
                 float y;
             };
         }
