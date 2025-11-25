@@ -46,19 +46,31 @@ private:
     static constexpr float DENSITY_THRESHOLD = 0.3f;
 
 public:
+    /**
+     * @brief Default constructor - initializes with sparse storage mode
+     */
     hybrid_array() : _storage(SparseStorage{}) {}
 
-    // Check if using sparse storage
+    /**
+     * @brief Check if using sparse storage mode
+     * @return true if in sparse mode, false otherwise
+     */
     bool is_sparse() const {
         return std::holds_alternative<SparseStorage>(_storage);
     }
 
-    // Check if using packed storage
+    /**
+     * @brief Check if using packed storage mode
+     * @return true if in packed mode, false otherwise
+     */
     bool is_packed() const {
         return std::holds_alternative<PackedStorage>(_storage);
     }
 
-    // Get current density (ratio of filled slots to total capacity)
+    /**
+     * @brief Get current density (ratio of filled slots to total capacity)
+     * @return Density value between 0.0 and 1.0
+     */
     float density() const {
         return std::visit([](auto&& storage) -> float {
             using T = std::decay_t<decltype(storage)>;
@@ -75,7 +87,11 @@ public:
         }, _storage);
     }
 
-    // Element access
+    /**
+     * @brief Access element at position (non-const)
+     * @param pos Position/entity ID to access
+     * @return Reference to optional component at position
+     */
     reference_type operator[](size_type pos) {
         return std::visit([pos](auto&& storage) -> reference_type {
             using T = std::decay_t<decltype(storage)>;
@@ -101,11 +117,20 @@ public:
         }, _storage);
     }
 
+    /**
+     * @brief Access element at position (const)
+     * @param pos Position/entity ID to access
+     * @return Const reference to optional component at position
+     */
     const_reference_type operator[](size_type pos) const {
         return const_cast<hybrid_array*>(this)->operator[](pos);
     }
 
-    // Iterators (only work well in sparse mode)
+    /**
+     * @brief Get iterator to beginning (sparse mode only)
+     * @return Iterator to the first element
+     * @throws std::runtime_error if in packed mode
+     */
     iterator begin() {
         if (auto* sparse = std::get_if<SparseStorage>(&_storage)) {
             return sparse->data.begin();
@@ -113,6 +138,11 @@ public:
         throw std::runtime_error("Iterators not supported in packed mode - use get_at()");
     }
 
+    /**
+     * @brief Get iterator to end (sparse mode only)
+     * @return Iterator to one past the last element
+     * @throws std::runtime_error if in packed mode
+     */
     iterator end() {
         if (auto* sparse = std::get_if<SparseStorage>(&_storage)) {
             return sparse->data.end();
@@ -120,6 +150,11 @@ public:
         throw std::runtime_error("Iterators not supported in packed mode - use get_at()");
     }
 
+    /**
+     * @brief Get const iterator to beginning (sparse mode only)
+     * @return Const iterator to the first element
+     * @throws std::runtime_error if in packed mode
+     */
     const_iterator begin() const {
         if (auto* sparse = std::get_if<SparseStorage>(&_storage)) {
             return sparse->data.begin();
@@ -127,6 +162,11 @@ public:
         throw std::runtime_error("Iterators not supported in packed mode");
     }
 
+    /**
+     * @brief Get const iterator to end (sparse mode only)
+     * @return Const iterator to one past the last element
+     * @throws std::runtime_error if in packed mode
+     */
     const_iterator end() const {
         if (auto* sparse = std::get_if<SparseStorage>(&_storage)) {
             return sparse->data.end();
@@ -134,10 +174,22 @@ public:
         throw std::runtime_error("Iterators not supported in packed mode");
     }
 
+    /**
+     * @brief Get const iterator to beginning
+     * @return Const iterator to the first element
+     */
     const_iterator cbegin() const { return begin(); }
+
+    /**
+     * @brief Get const iterator to end
+     * @return Const iterator to one past the last element
+     */
     const_iterator cend() const { return end(); }
 
-    // Size (capacity in sparse mode, count in packed mode)
+    /**
+     * @brief Get size (capacity in sparse mode, max entity ID + 1 in packed mode)
+     * @return Size of the container
+     */
     size_type size() const {
         return std::visit([](auto&& storage) -> size_type {
             using T = std::decay_t<decltype(storage)>;
@@ -149,7 +201,10 @@ public:
         }, _storage);
     }
 
-    // Count of actual components stored
+    /**
+     * @brief Get count of actual components stored (non-null entries)
+     * @return Number of components currently stored
+     */
     size_type count() const {
         return std::visit([](auto&& storage) -> size_type {
             using T = std::decay_t<decltype(storage)>;
@@ -165,7 +220,12 @@ public:
         }, _storage);
     }
 
-    // Insert or update component at position
+    /**
+     * @brief Insert or update component at position (copy version)
+     * @param pos Position/entity ID where to insert
+     * @param component Component to insert (copied)
+     * @return Reference to the inserted/updated component
+     */
     reference_type insert_at(size_type pos, Component const& component) {
         // Check if we should convert to packed mode
         if (is_sparse()) {
@@ -203,6 +263,12 @@ public:
         }
     }
 
+    /**
+     * @brief Insert or update component at position (move version)
+     * @param pos Position/entity ID where to insert
+     * @param component Component to insert (moved)
+     * @return Reference to the inserted/updated component
+     */
     reference_type insert_at(size_type pos, Component&& component) {
         if (is_sparse()) {
             auto& sparse = std::get<SparseStorage>(_storage);
@@ -236,12 +302,22 @@ public:
         }
     }
 
+    /**
+     * @brief Construct component in-place at position
+     * @tparam Params Parameter types for component construction
+     * @param pos Position/entity ID where to emplace
+     * @param params Parameters forwarded to component constructor
+     * @return Reference to the emplaced component
+     */
     template <class... Params>
     reference_type emplace_at(size_type pos, Params&&... params) {
         return insert_at(pos, Component(std::forward<Params>(params)...));
     }
 
-    // Erase component at position
+    /**
+     * @brief Erase component at position
+     * @param pos Position/entity ID to erase
+     */
     void erase(size_type pos) {
         std::visit([pos](auto&& storage) {
             using T = std::decay_t<decltype(storage)>;
@@ -261,7 +337,11 @@ public:
         }, _storage);
     }
 
-    // Get component at position (safe access)
+    /**
+     * @brief Get component at position (safe access)
+     * @param pos Position/entity ID to access
+     * @return Optional containing the component if present, nullopt otherwise
+     */
     std::optional<Component> get_at(size_type pos) const {
         return std::visit([pos](auto&& storage) -> std::optional<Component> {
             using T = std::decay_t<decltype(storage)>;
@@ -282,7 +362,10 @@ public:
         }, _storage);
     }
 
-    // Manual conversion functions
+    /**
+     * @brief Manually convert storage to sparse mode
+     * Does nothing if already in sparse mode
+     */
     void convert_to_sparse() {
         if (is_sparse()) return;
 
@@ -301,6 +384,10 @@ public:
         _storage = std::move(sparse);
     }
 
+    /**
+     * @brief Manually convert storage to packed mode
+     * Does nothing if already in packed mode
+     */
     void convert_to_packed() {
         if (is_packed()) return;
 
@@ -317,7 +404,11 @@ public:
         _storage = std::move(packed);
     }
 
-    // Iterate over all (entity_id, component) pairs
+    /**
+     * @brief Iterate over all (entity_id, component) pairs
+     * @tparam Func Functor type taking (size_type entity_id, Component& component)
+     * @param func Callback function called for each component
+     */
     template <typename Func>
     void for_each(Func&& func) {
         std::visit([&func](auto&& storage) {
@@ -336,6 +427,11 @@ public:
         }, _storage);
     }
 
+    /**
+     * @brief Iterate over all (entity_id, component) pairs (const version)
+     * @tparam Func Functor type taking (size_type entity_id, const Component& component)
+     * @param func Callback function called for each component
+     */
     template <typename Func>
     void for_each(Func&& func) const {
         std::visit([&func](auto&& storage) {
