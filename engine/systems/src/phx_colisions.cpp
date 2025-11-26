@@ -7,6 +7,18 @@
 
 #include "../include/phx_colisions.hpp"
 
+/**
+ * @brief Determines if and from witch side the main entity (m) colides with the target entity (t).
+ *
+ * Uses AABB collision detection based on center differences and overlap
+ * on each axis. Assumes axis-aligned rectangles (no rotation).
+ *
+ * @param mPos main entity position.
+ * @param mHitbox main entity hitbox.
+ * @param mColision main entity colision component.
+ * @param tPos target entity position.
+ * @param tHitbox target entity hitbox.
+ */
 static void check_colision(COMPONENT::position &mPos,
     COMPONENT::rectangular_hitbox &mHitbox,
     COMPONENT::colision &mColision,
@@ -14,21 +26,41 @@ static void check_colision(COMPONENT::position &mPos,
     COMPONENT::rectangular_hitbox &tHitbox
 )
 {
-    (void)mHitbox;
-    (void)tHitbox;
-    // mPos.x : mPos.y -> l top corner
-    // mPos.x + mHitbox.width : mPos.y -> r top corner
-    // mPos.x : mPos.y + mHitbox.height -> l bottom corner
-    // mPos.x + mHitbox.width : mPos.y + mHitbox.height -> r bottom corner
+    // Checks colisions between main entity (m) and target entity (t)
 
-    // if (mPos.x <= tPos.x && mPos.y )
-    // (tPos.y >= mPos.y && tPos.y <= mPos.y)
-    // (tPos.x >= mPos.x && tPos.x <= mPos.x)
+    // Calculate hitbox center
+    float mCenterX = mPos.x + mHitbox.width * 0.5f;
+    float mCenterY = mPos.y + mHitbox.height * 0.5f;
+    float tCenterX = tPos.x + tHitbox.width * 0.5f;
+    float tCenterY = tPos.y + tHitbox.height * 0.5f;
 
-    if (((tPos.y >= mPos.y && tPos.y <= mPos.y) && (tPos.x >= mPos.x && tPos.x <= mPos.x)) ||
-    ((mPos.y >= tPos.y && mPos.y <= tPos.y) && (mPos.x >= tPos.x && mPos.x <= tPos.x))) {
-        std::cout << "colision" << std::endl;
-        mColision.xPlus = true;
+    // Calculate difference between centers
+    float dx = mCenterX - tCenterX;
+    float dy = mCenterY - tCenterY;
+
+    // Calcuate combined half width of m and t
+    float cHalfWidth  = (mHitbox.width + tHitbox.width) * 0.5f;
+    float cHalfHeight = (mHitbox.height + tHitbox.height) * 0.5f;
+
+    // Calcuate overlap
+    float overlapX = cHalfWidth  - std::abs(dx);
+    float overlapY = cHalfHeight - std::abs(dy);
+
+    // Return if no colision
+    if (overlapX <= 0 || overlapY <= 0)
+        return;
+
+    // Check colision side
+    if (overlapX < overlapY) {
+        if (dx > 0)
+            mColision.xMinus = true;
+        else
+            mColision.xPlus = true;
+    } else {
+        if (dy > 0)
+            mColision.yMinus = true;
+        else
+            mColision.yPlus = true;
     }
 }
 
@@ -46,19 +78,17 @@ void rtype::engine::system::colision_system(rtype::engine::Registry &,
         COMPONENT::mask &mMask = std::get<3>(tuple);
         COMPONENT::colision &mCol = std::get<4>(tuple);
 
-        // std::cout << "handling: " << mI << std::endl;
+        // std::cout << "---handling: " << mI << std::endl;
 
         for (auto &&[tI, tPos, tHitbox, tLayer] : containers::indexed_zipper(poss, hbs, layers)) {
             // Check if target layer is present in mask
-            // std::cout << tI << std::endl;
 
             if (tI != mI &&
                 std::find(mMask.layerIds.begin(), mMask.layerIds.end(), tLayer.layerId) != mMask.layerIds.end())
             {
+                // std::cout << "checking: " << tI << std::endl;
                 check_colision(mPos, mHitbox, mCol, tPos, tHitbox);
             }
         }
     }
-        //     for (auto &&[pos2, hb2, layer2] : containers::zipper(poss, hbs, layers)) {
-        // }
 }

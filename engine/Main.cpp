@@ -51,15 +51,15 @@ int main() {
     registry.addComponent(player, COMPONENT::colision{false, false, false, false});
     registry.addComponent(player, COMPONENT::rectangular_hitbox{50, 50});
     registry.addComponent(player, COMPONENT::layer{1});
-    registry.addComponent(player, COMPONENT::mask{std::list<unsigned int>(2)});
+    registry.addComponent(player, COMPONENT::mask{std::list<unsigned int>{2}});
 
     // Create static decorations
     for (int i = 0; i < 5; i++) {
         rtype::engine::Entity deco = registry.spawnEntity();
         registry.addComponent(deco, COMPONENT::position{100.0f + i * 150.0f, 100.0f});
         registry.addComponent(deco, COMPONENT::drawable{{30, 30}, sf::Color::Red});
-        registry.addComponent(player, COMPONENT::rectangular_hitbox{30, 30});
-        registry.addComponent(player, COMPONENT::layer{2});
+        registry.addComponent(deco, COMPONENT::rectangular_hitbox{30, 30});
+        registry.addComponent(deco, COMPONENT::layer{2});
     }
 
     // Create moving enemies
