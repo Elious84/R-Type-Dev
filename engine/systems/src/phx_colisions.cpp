@@ -26,8 +26,6 @@ static void check_colision(COMPONENT::position &mPos,
     COMPONENT::rectangular_hitbox &tHitbox
 )
 {
-    // Checks colisions between main entity (m) and target entity (t)
-
     // Calculate hitbox center
     float mCenterX = mPos.x + mHitbox.width * 0.5f;
     float mCenterY = mPos.y + mHitbox.height * 0.5f;
@@ -46,7 +44,7 @@ static void check_colision(COMPONENT::position &mPos,
     float overlapX = cHalfWidth  - std::abs(dx);
     float overlapY = cHalfHeight - std::abs(dy);
 
-    // Return if no colision
+    // Return if no colision detected
     if (overlapX <= 0 || overlapY <= 0)
         return;
 
@@ -78,15 +76,16 @@ void rtype::engine::system::colision_system(rtype::engine::Registry &,
         COMPONENT::mask &mMask = std::get<3>(tuple);
         COMPONENT::colision &mCol = std::get<4>(tuple);
 
-        // std::cout << "---handling: " << mI << std::endl;
+        // Reset main entity colisions
+        mCol.xMinus = false;
+        mCol.xPlus = false;
+        mCol.yMinus = false;
+        mCol.yPlus = false;
 
         for (auto &&[tI, tPos, tHitbox, tLayer] : containers::indexed_zipper(poss, hbs, layers)) {
             // Check if target layer is present in mask
-
-            if (tI != mI &&
-                std::find(mMask.layerIds.begin(), mMask.layerIds.end(), tLayer.layerId) != mMask.layerIds.end())
+            if (tI != mI && std::find(mMask.layerIds.begin(), mMask.layerIds.end(), tLayer.layerId) != mMask.layerIds.end())
             {
-                // std::cout << "checking: " << tI << std::endl;
                 check_colision(mPos, mHitbox, mCol, tPos, tHitbox);
             }
         }

@@ -36,7 +36,7 @@ int main() {
     registry.registerComponent<COMPONENT::rectangular_hitbox>();
 
     // Register systems
-    registry.addSystem<COMPONENT::velocity, COMPONENT::controllable>(SYSTEM::control_system);
+    registry.addSystem<COMPONENT::velocity, COMPONENT::controllable, COMPONENT::colision>(SYSTEM::control_system);
     registry.addSystem<COMPONENT::position, COMPONENT::velocity>(SYSTEM::position_system);
     registry.addSystem<COMPONENT::position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::colision>(SYSTEM::colision_system);
 

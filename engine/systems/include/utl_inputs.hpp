@@ -12,6 +12,10 @@
 #include "Registry.hpp"
 #include "phx_velocity.hpp"
 #include "utl_controllable.hpp"
+#include "phx_colision.hpp"
+#include "Zipper.hpp"
+
+#define COMPONENT rtype::engine::component
 
 namespace rtype {
     namespace engine {
@@ -35,10 +39,13 @@ namespace rtype {
             * @param registry Reference to the ECS registry (kept for system signature consistency).
             * @param vels Sparse array containing the velocity components of entities.
             * @param ctrls Sparse array containing controllable components defining movement speed.
+            * @param cols Sparse array containing colision components defining colisions with other entities.
             */
             void control_system(rtype::engine::Registry& registry,
-                rtype::engine::sparse_array<rtype::engine::component::velocity> &vels,
-                rtype::engine::sparse_array<rtype::engine::component::controllable> &ctrls);
+                rtype::engine::sparse_array<COMPONENT::velocity> &vels,
+                rtype::engine::sparse_array<COMPONENT::controllable> &ctrls,
+                rtype::engine::sparse_array<COMPONENT::colision> &cols
+            );
         }
     }
 }
