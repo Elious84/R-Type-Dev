@@ -69,7 +69,7 @@ void rtype::engine::system::colision_system(rtype::engine::Registry &,
     rtype::engine::sparse_array<COMPONENT::mask> &masks,
     rtype::engine::sparse_array<COMPONENT::colision> &cols)
 {
-    for (auto &&tuple : containers::indexed_zipper(poss, hbs, masks, cols)) {
+    for (auto &&tuple : rtype::IndexedZipper(poss, hbs, masks, cols)) {
         size_t &mI = std::get<0>(tuple);
         COMPONENT::position &mPos = std::get<1>(tuple);
         COMPONENT::rectangular_hitbox &mHitbox = std::get<2>(tuple);
@@ -82,7 +82,7 @@ void rtype::engine::system::colision_system(rtype::engine::Registry &,
         mCol.yMinus = false;
         mCol.yPlus = false;
 
-        for (auto &&[tI, tPos, tHitbox, tLayer] : containers::indexed_zipper(poss, hbs, layers)) {
+        for (auto &&[tI, tPos, tHitbox, tLayer] : rtype::IndexedZipper(poss, hbs, layers)) {
             // Check if target layer is present in mask
             if (tI != mI && std::find(mMask.layerIds.begin(), mMask.layerIds.end(), tLayer.layerId) != mMask.layerIds.end())
             {

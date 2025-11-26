@@ -12,7 +12,7 @@ namespace rtype {
         namespace system {
 
             void animation_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 rtype::engine::sparse_array<rtype::engine::component::animated_sprite>& animations
             ) {
                 float deltaTime = GetFrameTime();
@@ -44,7 +44,7 @@ namespace rtype {
             }
 
             void rotation_speed_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
                 rtype::engine::sparse_array<rtype::engine::component::rotation_speed>& rotationSpeeds
             ) {
@@ -68,7 +68,7 @@ namespace rtype {
             }
 
             void bobbing_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
                 rtype::engine::sparse_array<rtype::engine::component::bobbing>& bobbings
             ) {
@@ -98,7 +98,7 @@ namespace rtype {
             }
 
             void scrolling_background_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
                 rtype::engine::sparse_array<rtype::engine::component::scrolling_background>& scrollingBgs
             ) {
