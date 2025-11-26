@@ -30,9 +30,12 @@ add_executable(
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_ui.cpp
 
     # Systems
-    ${SYSTEMS_DIR}/${SRC_DIR}/graph_display.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/utl_inputs.cpp
+
+    ${SYSTEMS_DIR}/${SRC_DIR}/phx_colisions.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/phx_physics.cpp
+
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_display.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_render_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_animation_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_camera_sys.cpp

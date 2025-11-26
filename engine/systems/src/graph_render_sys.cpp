@@ -12,7 +12,7 @@ namespace rtype {
         namespace system {
 
             void sprite_render_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
                 rtype::engine::sparse_array<rtype::engine::component::sprite>& sprites
             ) {
@@ -47,7 +47,7 @@ namespace rtype {
             }
 
             void animated_sprite_render_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
                 rtype::engine::sparse_array<rtype::engine::component::animated_sprite>& animations
             ) {
@@ -93,7 +93,7 @@ namespace rtype {
             }
 
             void shape_render_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
                 rtype::engine::sparse_array<rtype::engine::component::shape_renderer>& shapes
             ) {
@@ -157,7 +157,7 @@ namespace rtype {
             }
 
             void text_render_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
                 rtype::engine::sparse_array<rtype::engine::component::text_renderer>& texts
             ) {
@@ -184,7 +184,7 @@ namespace rtype {
             }
 
             void tiled_sprite_render_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
                 rtype::engine::sparse_array<rtype::engine::component::tiled_sprite>& tiledSprites
             ) {
@@ -214,7 +214,7 @@ namespace rtype {
 
                             Rectangle source = {0, 0, tiled->tileSize.x, tiled->tileSize.y};
 
-                            DrawTexturePro(tiled->texture, source, dest, 
+                            DrawTexturePro(tiled->texture, source, dest,
                                          transform->origin, transform->rotation, tiled->tint);
                         }
                     }

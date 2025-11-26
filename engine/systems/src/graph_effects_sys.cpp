@@ -12,7 +12,7 @@ namespace rtype {
         namespace system {
 
             void flash_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 rtype::engine::sparse_array<rtype::engine::component::flash>& flashes
             ) {
                 float deltaTime = GetFrameTime();
@@ -30,7 +30,7 @@ namespace rtype {
             }
 
             void shake_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
                 rtype::engine::sparse_array<rtype::engine::component::shake>& shakes
             ) {
@@ -64,7 +64,7 @@ namespace rtype {
             }
 
             void alpha_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 rtype::engine::sparse_array<rtype::engine::component::sprite>& sprites,
                 rtype::engine::sparse_array<rtype::engine::component::alpha>& alphas
             ) {
@@ -84,7 +84,7 @@ namespace rtype {
             }
 
             void flip_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 rtype::engine::sparse_array<rtype::engine::component::sprite>& sprites,
                 rtype::engine::sparse_array<rtype::engine::component::flip>& flips
             ) {

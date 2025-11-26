@@ -18,7 +18,7 @@ namespace rtype {
  * @brief Forward declaration of zipper class
  */
 template <class... Containers>
-class zipper;
+class Zipper;
 
 /**
  * @brief Zipper iterator - iterates over multiple sparse_arrays simultaneously
@@ -56,7 +56,7 @@ public:
     /**
      * @brief Only zipper can construct this iterator
      */
-    friend class zipper<Containers...>;
+    friend class rtype::Zipper<Containers...>;
 
 private:
     /**
@@ -250,7 +250,7 @@ private:
  * @tparam Containers Variadic template of container types
  */
 template <class... Containers>
-class zipper {
+class Zipper {
 public:
     using iterator = zipper_iterator<Containers...>;
     using iterator_tuple = typename iterator::iterator_tuple;
@@ -260,7 +260,7 @@ public:
      *
      * @param cs References to containers to iterate over in parallel
      */
-    zipper(Containers&... cs)
+    Zipper(Containers&... cs)
         : _begin(std::make_tuple(cs.begin()...)),
           _end(_compute_end(cs...)),
           _size(_compute_size(cs...)) {}
@@ -319,7 +319,7 @@ private:
  * @tparam Containers Variadic template of container types to iterate over
  */
 template <class... Containers>
-class indexed_zipper_iterator {
+class IndexedZipperIterator {
     /**
      * @brief Type alias for container iterator type
      * @tparam Container The container type
@@ -343,10 +343,10 @@ public:
     using iterator_tuple = std::tuple<iterator_t<Containers>...>;
 
     /**
-     * @brief Only indexed_zipper can construct this iterator
+     * @brief Only IndexedZipper can construct this iterator
      */
     template <class...>
-    friend class indexed_zipper;
+    friend class IndexedZipper;
 
 private:
     /**
@@ -356,7 +356,7 @@ private:
      * @param end_tuple Tuple of end iterators for all containers
      * @param max Maximum size across all containers
      */
-    indexed_zipper_iterator(iterator_tuple const& it_tuple, iterator_tuple const& end_tuple, size_t max)
+    IndexedZipperIterator(iterator_tuple const& it_tuple, iterator_tuple const& end_tuple, size_t max)
         : _current(it_tuple), _end(end_tuple), _max(max), _idx(0) {
         if (!all_set(_seq)) {
             ++(*this);
@@ -371,7 +371,7 @@ private:
      * @param max Maximum size across all containers
      * @param is_end Unused parameter to distinguish this constructor
      */
-    indexed_zipper_iterator(iterator_tuple const& it_tuple, iterator_tuple const& end_tuple, size_t max, bool /*is_end*/)
+    IndexedZipperIterator(iterator_tuple const& it_tuple, iterator_tuple const& end_tuple, size_t max, bool /*is_end*/)
         : _current(it_tuple), _end(end_tuple), _max(max), _idx(max) {}
 
 public:
@@ -379,14 +379,14 @@ public:
      * @brief Copy constructor
      * @param z Iterator to copy from
      */
-    indexed_zipper_iterator(indexed_zipper_iterator const& z) = default;
+    IndexedZipperIterator(IndexedZipperIterator const& z) = default;
 
     /**
      * @brief Pre-increment operator (++it)
      *
      * @return Reference to this iterator after increment
      */
-    indexed_zipper_iterator& operator++() {
+    IndexedZipperIterator& operator++() {
         incr_all(_seq);
         return *this;
     }
@@ -396,8 +396,8 @@ public:
      *
      * @return Copy of iterator before increment
      */
-    indexed_zipper_iterator operator++(int) {
-        indexed_zipper_iterator tmp = *this;
+    IndexedZipperIterator operator++(int) {
+        IndexedZipperIterator tmp = *this;
         ++(*this);
         return tmp;
     }
@@ -427,7 +427,7 @@ public:
      * @param rhs Right-hand side iterator
      * @return true if iterators point to the same position
      */
-    friend bool operator==(indexed_zipper_iterator const& lhs, indexed_zipper_iterator const& rhs) {
+    friend bool operator==(IndexedZipperIterator const& lhs, IndexedZipperIterator const& rhs) {
         return lhs._idx == rhs._idx;
     }
 
@@ -438,7 +438,7 @@ public:
      * @param rhs Right-hand side iterator
      * @return true if iterators point to different positions
      */
-    friend bool operator!=(indexed_zipper_iterator const& lhs, indexed_zipper_iterator const& rhs) {
+    friend bool operator!=(IndexedZipperIterator const& lhs, IndexedZipperIterator const& rhs) {
         return !(lhs == rhs);
     }
 
@@ -521,7 +521,7 @@ private:
  *
  * Example usage:
  * @code
- * for (auto&& [idx, comp1, comp2] : indexed_zipper(container1, container2)) {
+ * for (auto&& [idx, comp1, comp2] : IndexedZipper(container1, container2)) {
  *     // Process entity at index idx with comp1 and comp2
  * }
  * @endcode
@@ -529,9 +529,9 @@ private:
  * @tparam Containers Variadic template of container types
  */
 template <class... Containers>
-class indexed_zipper {
+class IndexedZipper {
 public:
-    using iterator = indexed_zipper_iterator<Containers...>;
+    using iterator = IndexedZipperIterator<Containers...>;
     using iterator_tuple = typename iterator::iterator_tuple;
 
     /**
@@ -539,7 +539,7 @@ public:
      *
      * @param cs References to containers to iterate over in parallel
      */
-    indexed_zipper(Containers&... cs)
+    IndexedZipper(Containers&... cs)
         : _begin(std::make_tuple(cs.begin()...)),
           _end(_compute_end(cs...)),
           _size(_compute_size(cs...)) {}
