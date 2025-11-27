@@ -5,15 +5,14 @@ add_executable(r-type_client
 
 target_link_libraries(r-type_client PRIVATE
     asio::asio
-    raylib::raylib
-    lua::lua
-    stb::stb
+    raylib
+    ${LUA_LIBRARIES}
     spdlog::spdlog
     fmt::fmt
+    msgpack-cxx
 )
 
-# msgpack-cxx is header-only, just need include path from Conan
-target_include_directories(r-type_client PRIVATE ${CONAN_INCLUDE_DIRS_MSGPACK-CXX})
+target_include_directories(r-type_client PRIVATE ${LUA_INCLUDE_DIR} ${Stb_INCLUDE_DIR})
 
 # Platform-specific settings
 if(WIN32)

@@ -18,12 +18,13 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 
 # Find packages
-find_package(asio REQUIRED)
-find_package(raylib REQUIRED)
-find_package(lua REQUIRED)
+find_package(asio CONFIG REQUIRED)
+find_package(raylib CONFIG REQUIRED)
+find_package(Lua REQUIRED)
 find_package(Stb REQUIRED)
-find_package(spdlog REQUIRED)
-find_package(fmt REQUIRED)
+find_package(spdlog CONFIG REQUIRED)
+find_package(fmt CONFIG REQUIRED)
+find_package(msgpack-cxx CONFIG REQUIRED)
 
 # Build options
 option(BUILD_TESTING "Build tests" OFF)
