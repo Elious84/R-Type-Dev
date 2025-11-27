@@ -17,6 +17,7 @@ set(SYSTEMS_DIR systems)
 # Source files compilation
 add_executable(
     engine
+    Main.cpp
 
     # Global
     ${ENTITY_DIR}/${SRC_DIR}/Entity.cpp
@@ -44,8 +45,8 @@ add_executable(
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_ui_sys.cpp
 
     # Network Systems
-    ${SYSTEMS_DIR}/${SRC_DIR}/net_connection_management.cpp
-    ${SYSTEMS_DIR}/${SRC_DIR}/net_transport.cpp
+    # ${SYSTEMS_DIR}/${SRC_DIR}/net_connection_management.cpp
+    # ${SYSTEMS_DIR}/${SRC_DIR}/net_transport.cpp
 )
 
 # Target include files (-I)
