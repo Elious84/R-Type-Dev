@@ -27,12 +27,9 @@ case $OS in
             cmake \
             git \
             pkg-config \
+            xorg-dev \
             libgl1-mesa-dev \
             libglu1-mesa-dev \
-            libx11-dev \
-            libxcursor-dev \
-            libxinerama-dev \
-            libxrandr-dev \
             libopenal-dev
         ;;
     
