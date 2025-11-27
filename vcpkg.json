@@ -1,0 +1,30 @@
+{
+  "name": "r-type-dev",
+  "version": "1.0.0",
+  "dependencies": [
+    {
+      "name": "asio"
+    },
+    {
+      "name": "raylib"
+    },
+    {
+      "name": "lua"
+    },
+    {
+      "name": "stb"
+    },
+    {
+      "name": "msgpack"
+    },
+    {
+      "name": "spdlog"
+    },
+    {
+      "name": "fmt"
+    },
+    {
+      "name": "gtest"
+    }
+  ]
+}
