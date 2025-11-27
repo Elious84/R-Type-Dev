@@ -27,7 +27,7 @@ namespace rtype {
              * @param sprites Sparse array of sprite components
              */
             void sprite_render_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
                 rtype::engine::sparse_array<rtype::engine::component::sprite>& sprites
             );

@@ -12,7 +12,7 @@ namespace rtype {
         namespace system {
 
             void camera_follow_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
                 rtype::engine::sparse_array<rtype::engine::component::camera_target>& targets,
                 Camera2D& camera
@@ -43,7 +43,7 @@ namespace rtype {
             }
 
             void parallax_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
                 rtype::engine::sparse_array<rtype::engine::component::parallax>& parallaxes,
                 const Camera2D& camera
@@ -65,7 +65,7 @@ namespace rtype {
             }
 
             void culling_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
                 rtype::engine::sparse_array<rtype::engine::component::visible>& visibles,
                 const Camera2D& camera,

@@ -12,7 +12,7 @@ namespace rtype {
         namespace system {
 
             void particle_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
                 rtype::engine::sparse_array<rtype::engine::component::particle_emitter>& emitters
             ) {
@@ -40,7 +40,7 @@ namespace rtype {
             }
 
             void trail_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
                 rtype::engine::sparse_array<rtype::engine::component::trail_renderer>& trails
             ) {
