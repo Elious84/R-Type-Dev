@@ -5,14 +5,11 @@ add_executable(r-type_client
 
 target_link_libraries(r-type_client PRIVATE
     asio::asio
-    glfw
-    glad::glad
-    glm::glm
+    raylib::raylib
+    lua::lua
     stb::stb
-    OpenAL::OpenAL
     spdlog::spdlog
     fmt::fmt
-    imgui::imgui
 )
 
 # msgpack-cxx is header-only, just need include path from Conan

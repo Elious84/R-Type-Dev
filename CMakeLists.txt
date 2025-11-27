@@ -19,14 +19,11 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 
 # Find packages
 find_package(asio REQUIRED)
-find_package(glfw3 REQUIRED)
-find_package(glad REQUIRED)
-find_package(glm REQUIRED)
+find_package(raylib REQUIRED)
+find_package(lua REQUIRED)
 find_package(Stb REQUIRED)
-find_package(OpenAL REQUIRED)
 find_package(spdlog REQUIRED)
 find_package(fmt REQUIRED)
-find_package(imgui REQUIRED)
 
 # Build options
 option(BUILD_TESTING "Build tests" OFF)

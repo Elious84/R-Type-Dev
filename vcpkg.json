@@ -1,18 +1,14 @@
 {
   "name": "r-type-dev",
   "version": "1.0.0",
-  "builtin-baseline": "da1f056dc0775ac651bea7e3fbbf4066146a55f3",
   "dependencies": [
     { "name": "asio" },
-    { "name": "glfw3" },
-    { "name": "glad" },
-    { "name": "glm" },
+    { "name": "raylib" },
+    { "name": "lua" },
     { "name": "stb" },
     { "name": "msgpack" },
-    { "name": "openal-soft" },
     { "name": "spdlog" },
     { "name": "fmt" },
-    { "name": "gtest" },
-    { "name": "imgui" }
+    { "name": "gtest" }
   ]
 }
