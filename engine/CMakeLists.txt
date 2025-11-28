@@ -22,6 +22,7 @@ add_executable(
     # Global
     ${ENTITY_DIR}/${SRC_DIR}/Entity.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/Exceptions.cpp
+    ${GLOBAL_DIR}/${SRC_DIR}/GameEngine.cpp
 
     # Components
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_drawable.cpp
