@@ -64,7 +64,7 @@ void rtype::engine::GameEngine::spawnEntities()
     this->_registry.addComponent(player, COMPONENT::controllable{200.0f});
     this->_registry.addComponent(player, COMPONENT::colision{false, false, false, false});
     this->_registry.addComponent(player, COMPONENT::rectangular_hitbox{50, 50});
-    this->_registry.addComponent(player, COMPONENT::layer{1});
+    this->_registry.addComponent(player, COMPONENT::layer{std::list<unsigned int>{1}});
     this->_registry.addComponent(player, COMPONENT::mask{std::list<unsigned int>{2}});
 
     // Create static decorations
@@ -73,7 +73,7 @@ void rtype::engine::GameEngine::spawnEntities()
         this->_registry.addComponent(deco, COMPONENT::position{100.0f + i * 150.0f, 100.0f});
         this->_registry.addComponent(deco, COMPONENT::drawable{{30, 30}, sf::Color::Red});
         this->_registry.addComponent(deco, COMPONENT::rectangular_hitbox{30, 30});
-        this->_registry.addComponent(deco, COMPONENT::layer{2});
+        this->_registry.addComponent(deco, COMPONENT::layer{std::list<unsigned int>{2}});
     }
 
     // Create moving enemies

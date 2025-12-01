@@ -8,6 +8,8 @@
 #ifndef PHX_LAYER_HPP_
 #define PHX_LAYER_HPP_
 
+#include <list>
+
 namespace rtype {
     namespace engine {
         namespace component {
@@ -17,10 +19,10 @@ namespace rtype {
              */
             struct layer {
                 /**
-                 * @brief layer Identification number
+                 * @brief list of layer Identification numbers
                  *
                  */
-                unsigned int layerId;
+                std::list<unsigned int> layerIds;
             };
         }
     }
