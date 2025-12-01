@@ -1,11 +1,13 @@
-# Multi-platform build workflow
 name: Build
 
 on:
   push:
-    branches: [main, dev]
+    branches: ["*"]
   pull_request:
-    branches: [main, dev]
+    branches: ["*"]
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -15,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest]
 
     steps:
       - name: Checkout code
@@ -29,91 +31,40 @@ jobs:
             build-essential \
             cmake \
             pkg-config \
+            xorg-dev \
             libgl1-mesa-dev \
             libglu1-mesa-dev \
-            libx11-dev \
-            libx11-xcb-dev \
-            libfontenc-dev \
-            libice-dev \
-            libsm-dev \
-            libxau-dev \
-            libxaw7-dev \
-            libxcomposite-dev \
-            libxcursor-dev \
-            libxdamage-dev \
-            libxext-dev \
-            libxfixes-dev \
-            libxi-dev \
-            libxinerama-dev \
-            libxkbfile-dev \
-            libxmu-dev \
-            libxmuu-dev \
-            libxpm-dev \
-            libxrandr-dev \
-            libxrender-dev \
-            libxres-dev \
-            libxss-dev \
-            libxt-dev \
-            libxtst-dev \
-            libxv-dev \
-            libxxf86vm-dev \
-            libxcb-glx0-dev \
-            libxcb-render0-dev \
-            libxcb-render-util0-dev \
-            libxcb-xkb-dev \
-            libxcb-icccm4-dev \
-            libxcb-image0-dev \
-            libxcb-keysyms1-dev \
-            libxcb-randr0-dev \
-            libxcb-shape0-dev \
-            libxcb-sync-dev \
-            libxcb-xfixes0-dev \
-            libxcb-xinerama0-dev \
-            libxcb-dri3-dev \
-            libxcb-dri2-0-dev \
-            libxcb-present-dev \
-            libxcb-composite0-dev \
-            libxcb-ewmh-dev \
-            libxcb-res0-dev \
-            libxcb-cursor-dev \
-            libxcb-util-dev \
-            libxcb-util0-dev \
-            uuid-dev \
             libopenal-dev
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
+      - name: Clone vcpkg
+        run: |
+          rm -rf ./vcpkg
+          git clone https://github.com/microsoft/vcpkg.git ./vcpkg
+          ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
 
-      - name: Install Conan
-        run: pip install conan
-
-      - name: Detect Conan profile
-        run: conan profile detect --force
-
-      - name: Cache Conan packages
+      - name: Cache vcpkg
         uses: actions/cache@v4
         with:
-          path: ~/.conan2
-          key: ${{ runner.os }}-conan-${{ hashFiles('**/conanfile.txt') }}
+          path: ./vcpkg/installed
+          key: vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json') }}
           restore-keys: |
-            ${{ runner.os }}-conan-
+            vcpkg-${{ runner.os }}-
 
-      - name: Install dependencies
-        run: conan install . --output-folder=build --build=missing
-        timeout-minutes: 30
+      - name: Install dependencies (manifest mode)
+        run: |
+          ./vcpkg/vcpkg install
 
       - name: Configure CMake
-        run: cmake --preset conan-release
+        run: cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE=./vcpkg/scripts/buildsystems/vcpkg.cmake -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: cmake --build --preset conan-release --parallel
+        run: cmake --build build --parallel
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: r-type-${{ matrix.os }}
           path: |
-            build/build/Release/bin/r-type_server*
-            build/build/Release/bin/r-type_client*
+            build/bin/r-type_server*
+            build/bin/r-type_client*
+
