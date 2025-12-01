@@ -14,6 +14,24 @@ set(REGISTRY_DIR registry)
 set(SPARSE_ARRAY_DIR sparse_array)
 set(SYSTEMS_DIR systems)
 
+include(FetchContent)
+
+FetchContent_Declare(
+    nlohmann_json
+    GIT_REPOSITORY https://github.com/nlohmann/json.git
+    GIT_TAG        v3.12.0
+)
+FetchContent_MakeAvailable(nlohmann_json)
+
+FetchContent_Declare(
+    sol2
+    GIT_REPOSITORY https://github.com/ThePhD/sol2.git
+    GIT_TAG        v3.3.0
+)
+FetchContent_MakeAvailable(sol2)
+
+find_package(Lua REQUIRED)
+
 # Source files compilation
 add_executable(
     engine
@@ -23,6 +41,7 @@ add_executable(
     ${ENTITY_DIR}/${SRC_DIR}/Entity.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/Exceptions.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/GameEngine.cpp
+    ${GLOBAL_DIR}/${SRC_DIR}/ConfigLoader.cpp
 
     # Components
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_drawable.cpp
@@ -33,6 +52,7 @@ add_executable(
 
     # Systems
     ${SYSTEMS_DIR}/${SRC_DIR}/utl_inputs.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/utl_scripts_sys.cpp
 
     ${SYSTEMS_DIR}/${SRC_DIR}/phx_colisions.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/phx_physics.cpp
@@ -59,15 +79,19 @@ target_include_directories(
     registry/${INCLUDE_DIR}
     sparse_array/${INCLUDE_DIR}
     systems/${INCLUDE_DIR}
+    ${LUA_INCLUDE_DIR}
 )
 
 # Libraries used
 target_link_libraries(
     engine
+    sol2
+    nlohmann_json
     raylib
     sfml-graphics
     sfml-window
     sfml-system
+    ${LUA_LIBRARIES}
 )
 
 # Compiler version

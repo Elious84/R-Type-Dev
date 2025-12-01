@@ -54,10 +54,10 @@ namespace rtype {
 
                     if (this->_componentsArrays.find(key) == this->_componentsArrays.end()) {
                         this->_componentsArrays[key] = rtype::engine::sparse_array<Component>{};
+                        this->_eraseFunctions[key] = [](rtype::engine::Registry &reg, const rtype::engine::Entity &e) {
+                            reg.getComponents<Component>().erase(e._id);
+                        };
                     }
-                    this->_eraseFunctions[key] = [](rtype::engine::Registry &reg, const rtype::engine::Entity &e) {
-                        reg.getComponents<Component>().erase(e._id);
-                    };
                     return std::any_cast<rtype::engine::sparse_array<Component> &>(this->_componentsArrays[key]);
                 }
 

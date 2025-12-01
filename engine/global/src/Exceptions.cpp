@@ -26,3 +26,8 @@ rtype::engine::ParameterException::ParameterException(const std::string &excepti
     Exception(exception)
 {
 }
+
+rtype::engine::TypeException::TypeException(const std::string &exception) noexcept :
+    Exception(exception)
+{
+}

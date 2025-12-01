@@ -18,22 +18,49 @@
 #include "utl_inputs.hpp"
 #include "phx_physics.hpp"
 #include "phx_colisions.hpp"
+#include "ConfigLoader.hpp"
+#include "utl_scripts_sys.hpp"
 
 #define COMPONENT rtype::engine::component
 #define SYSTEM rtype::engine::system
 
 namespace rtype {
     namespace engine {
+        /**
+         * @brief Game engine object
+         * 
+         */
         class GameEngine {
             public:
+                /**
+                 * @brief Construct a new Game Engine object
+                 * 
+                 */
                 GameEngine();
-                ~GameEngine();
 
+                /**
+                 * @brief Destroy the Game Engine object
+                 * 
+                 */
+                ~GameEngine() = default;
+
+                /**
+                 * @brief Run the game engine
+                 * 
+                 */
                 void run();
 
             private:
+                /**
+                 * @brief Generates the entities and affect them their components
+                 * 
+                 */
                 void spawnEntities();
 
+                /**
+                 * @brief Registry object
+                 * 
+                 */
                 rtype::engine::Registry _registry;
         };
     }

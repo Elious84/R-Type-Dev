@@ -86,6 +86,26 @@ namespace rtype {
                  */
                 ~ParameterException() noexcept = default;
         };
+
+         /**
+         * @brief An exception object related to type exceptions
+         * 
+         */
+        class TypeException : public Exception {
+            public:
+                /**
+                 * @brief Construct a new Type Exception object
+                 * 
+                 * @param exception The description of the exception
+                 */
+                TypeException(const std::string &exception) noexcept;
+
+                /**
+                 * @brief Destroy the Type Exception object
+                 * 
+                 */
+                ~TypeException() noexcept = default;
+        };
     }
 }
 
