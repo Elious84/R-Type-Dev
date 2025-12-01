@@ -40,10 +40,7 @@ rtype::engine::system::Scripts::Scripts(Registry &registry) :
     });
 }
 
-void rtype::engine::system::Scripts::cacheAndExecuteUpdateFunctions(float delta) {
-    const rtype::engine::sparse_array<rtype::engine::component::script> &scripts =
-        this->_registry.getComponents<rtype::engine::component::script>();
-
+void rtype::engine::system::Scripts::cacheAndExecuteUpdateFunctions(rtype::engine::sparse_array<rtype::engine::component::script> &scripts, float delta) {
     for (size_t i = 0; i < scripts.size(); i++) {
         const rtype::engine::sparse_array<rtype::engine::component::script>::value_type &script = scripts[i];
 
@@ -75,9 +72,9 @@ void rtype::engine::system::Scripts::cacheAndExecuteUpdateFunctions(float delta)
     }
 }
 
-void rtype::engine::system::Scripts::scripts_system(float delta) {
+void rtype::engine::system::Scripts::scripts_system(rtype::engine::sparse_array<rtype::engine::component::script> &scripts, float delta) {
     if (!this->_cached) {
-        this->cacheAndExecuteUpdateFunctions(delta);
+        this->cacheAndExecuteUpdateFunctions(scripts, delta);
 
         // All entities with a script component have been explored,
         // we can consider we cached all the update functions.

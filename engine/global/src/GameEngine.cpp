@@ -35,12 +35,12 @@ void rtype::engine::GameEngine::run()
 
     sf::Clock clock;
 
-    // rtype::engine::system::Scripts scriptManager(this->_registry); 
-    // this->_registry.addSystem<>(
-    //     [&scriptManager, &clock](rtype::engine::Registry &) -> void {
-    //         scriptManager.scripts_system(clock.getElapsedTime().asSeconds());
-    //     }
-    // );
+    rtype::engine::system::Scripts scriptManager(this->_registry);
+    this->_registry.addSystem<COMPONENT::script>(
+        [&scriptManager, &clock](rtype::engine::Registry &, rtype::engine::sparse_array<COMPONENT::script> &scripts) -> void {
+            scriptManager.scripts_system(scripts, clock.getElapsedTime().asSeconds());
+        }
+    );
 
     // Game loop
     while (window.isOpen()) {

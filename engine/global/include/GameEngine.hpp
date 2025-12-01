@@ -66,5 +66,4 @@ namespace rtype {
     }
 }
 
-
 #endif /* !GAMEENGINE_HPP_ */
