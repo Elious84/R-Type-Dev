@@ -13,8 +13,6 @@ void rtype::engine::system::control_system(const float &deltaTime,
     rtype::engine::sparse_array<rtype::engine::component::controllable> &ctrls,
     rtype::engine::sparse_array<COMPONENT::colision> &cols)
 {
-    std::cout << "time: " << deltaTime << std::endl;
-
     for (auto &&tuple : rtype::Zipper(vels, ctrls, cols)) {
         COMPONENT::velocity &vel = std::get<0>(tuple);
         COMPONENT::controllable &ctrl = std::get<1>(tuple);
