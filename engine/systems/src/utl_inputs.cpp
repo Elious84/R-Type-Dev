@@ -1,3 +1,4 @@
+// filepath: /home/lycoris/anneeTek3/RType/R-Type-Dev/engine/systems/src/utl_inputs.cpp
 /*
 ** EPITECH PROJECT, 2025
 ** bootstrap
@@ -8,9 +9,9 @@
 #include "utl_inputs.hpp"
 
 void rtype::engine::system::control_system(rtype::engine::Registry&,
-    rtype::engine::sparse_array<rtype::engine::component::velocity> &vels,
-    rtype::engine::sparse_array<rtype::engine::component::controllable> &ctrls,
-    rtype::engine::sparse_array<COMPONENT::colision> &cols)
+    containers::hybrid_array<rtype::engine::component::velocity> &vels,
+    containers::hybrid_array<rtype::engine::component::controllable> &ctrls,
+    containers::hybrid_array<COMPONENT::colision> &cols)
 {
 
     for (auto &&tuple : rtype::Zipper(vels, ctrls, cols)) {
@@ -23,13 +24,13 @@ void rtype::engine::system::control_system(rtype::engine::Registry&,
         vel.y = 0;
 
         // Apply input
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Up) && !col.yMinus)
+        if (IsKeyDown(KEY_UP) && !col.yMinus)
             vel.y = -ctrl.speed;
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Down) && !col.yPlus)
+        if (IsKeyDown(KEY_DOWN) && !col.yPlus)
             vel.y = ctrl.speed;
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) && !col.xMinus)
+        if (IsKeyDown(KEY_LEFT) && !col.xMinus)
             vel.x = -ctrl.speed;
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right) && !col.xPlus)
+        if (IsKeyDown(KEY_RIGHT) && !col.xPlus)
             vel.x = ctrl.speed;
     }
 }

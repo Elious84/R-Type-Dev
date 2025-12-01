@@ -43,6 +43,7 @@ add_executable(
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_effects_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_particle_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_ui_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_layered_render.cpp
 
     # Network Systems
     # ${SYSTEMS_DIR}/${SRC_DIR}/net_connection_management.cpp

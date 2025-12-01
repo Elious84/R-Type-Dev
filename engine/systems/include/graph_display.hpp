@@ -16,7 +16,7 @@ namespace rtype {
     namespace engine {
         namespace system {
             /**
-            * @brief Renders all drawable entities to the given SFML window.
+            * @brief Renders all drawable entities using raylib.
             *
             * This system iterates through the registry and draws every entity
             * that has both:
@@ -24,14 +24,12 @@ namespace rtype {
             *   - a `drawable` component (sprite or renderable object).
             *
             * For each valid entity, the drawable object is positioned according
-            * to its `position` component before being drawn to the provided
-            * `sf::RenderWindow`.
+            * to its `position` component and drawn using raylib primitives.
             *
             * @param registry Reference to the ECS registry containing the entities
             *        and their components.
-            * @param window Reference to the SFML render window used for drawing.
             */
-            void draw_system(rtype::engine::Registry& registry, sf::RenderWindow& window);
+            void draw_system(rtype::engine::Registry& registry);
         }
     }
 }

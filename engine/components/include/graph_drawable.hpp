@@ -19,18 +19,26 @@ namespace rtype {
              */
             struct drawable {
                 /**
-                 * @brief Rectangle to show
+                 * @brief Rectangle dimensions
                  *
                  */
-                sf::RectangleShape shape;
+                float width;
+                float height;
+
+                /**
+                 * @brief Rectangle color
+                 *
+                 */
+                Color color;
 
                 /**
                  * @brief Construct a new drawable object
                  *
-                 * @param size Initial dimensions of the rectangle
-                 * @param color The color of the rectangle
+                 * @param w Width of the rectangle
+                 * @param h Height of the rectangle
+                 * @param col The color of the rectangle
                  */
-                drawable(sf::Vector2f size = sf::Vector2f(50.0, 50.0), sf::Color color = sf::Color::White);
+                drawable(float w = 50.0f, float h = 50.0f, Color col = GREEN);
             };
         }
     }
