@@ -62,7 +62,8 @@ static void check_colision(COMPONENT::position &mPos,
     }
 }
 
-void rtype::engine::system::colision_system(rtype::engine::Registry &,
+void rtype::engine::system::colision_system(const float &,
+    rtype::engine::Registry &,
     rtype::engine::sparse_array<COMPONENT::position> &poss,
     rtype::engine::sparse_array<COMPONENT::rectangular_hitbox> &hbs,
     rtype::engine::sparse_array<COMPONENT::layer> &layers,

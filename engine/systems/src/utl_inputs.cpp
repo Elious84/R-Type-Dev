@@ -7,11 +7,13 @@
 
 #include "utl_inputs.hpp"
 
-void rtype::engine::system::control_system(rtype::engine::Registry&,
+void rtype::engine::system::control_system(const float &deltaTime,
+    rtype::engine::Registry&,
     rtype::engine::sparse_array<rtype::engine::component::velocity> &vels,
     rtype::engine::sparse_array<rtype::engine::component::controllable> &ctrls,
     rtype::engine::sparse_array<COMPONENT::colision> &cols)
 {
+    std::cout << "time: " << deltaTime << std::endl;
 
     for (auto &&tuple : rtype::Zipper(vels, ctrls, cols)) {
         COMPONENT::velocity &vel = std::get<0>(tuple);

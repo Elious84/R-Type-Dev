@@ -27,13 +27,15 @@ namespace rtype {
             * This system assumes a fixed timestep or that the velocity already
             * represents movement per update call.
             *
+            * @param delataTime Reference to the time between two ticks
             * @param registry Reference to the ECS registry (kept to respect
             *        the system signature).
             * @param poss Sparse array containing position components to update.
             * @param vels Sparse array containing velocity components used to
             *        compute new positions.
             */
-            void position_system(rtype::engine::Registry& registry,
+            void position_system(const float &deltaTime,
+                rtype::engine::Registry& registry,
                 rtype::engine::sparse_array<rtype::engine::component::position> &poss,
                 rtype::engine::sparse_array<rtype::engine::component::velocity> &vels
             );

@@ -7,7 +7,8 @@
 
 #include "phx_physics.hpp"
 
-void rtype::engine::system::position_system(rtype::engine::Registry&,
+void rtype::engine::system::position_system(const float &,
+    rtype::engine::Registry&,
     rtype::engine::sparse_array<rtype::engine::component::position> &poss,
     rtype::engine::sparse_array<rtype::engine::component::velocity> &vels
 ) {

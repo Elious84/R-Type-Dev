@@ -41,13 +41,15 @@ namespace rtype {
              *   - Left arrow:  move left  (-x)
              *   - Right arrow: move right (+x)
              *
+             * @param delataTime Reference to the time between two ticks
              * @param registry Reference to the ECS registry (kept for system signature consistency).
              * @param vels Sparse array containing the velocity components of entities.
              * @param ctrls Sparse array containing controllable components defining movement speed.
              * @param cols Sparse array containing collision components indicating
              *             which directions or entities a given entity is colliding with.
              */
-            void control_system(rtype::engine::Registry& registry,
+            void control_system(const float &deltaTime,
+                rtype::engine::Registry& registry,
                 rtype::engine::sparse_array<COMPONENT::velocity> &vels,
                 rtype::engine::sparse_array<COMPONENT::controllable> &ctrls,
                 rtype::engine::sparse_array<COMPONENT::colision> &cols

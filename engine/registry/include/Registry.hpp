@@ -137,17 +137,17 @@ namespace rtype {
                  */
                 template <typename... Components, typename Function>
                 void addSystem(Function &&f) {
-                    this->_systems.push_back([f = std::forward<Function>(f)](rtype::engine::Registry &reg) mutable {
-                        f(reg, reg.getComponents<Components>()...);
+                    this->_systems.push_back([f = std::forward<Function>(f)](const float &deltaTime, rtype::engine::Registry &reg) mutable {
+                        f(deltaTime, reg, reg.getComponents<Components>()...);
                     });
                 }
 
                 /**
                  * @brief Executes all registered systems in order.
                  */
-                void runSystems() {
-                    for (std::function<void (rtype::engine::Registry &)> &system : this->_systems) {
-                        system(*this);
+                void runSystems(const float &deltaTime) {
+                    for (std::function<void (const float &, rtype::engine::Registry &)> &system : this->_systems) {
+                        system(deltaTime, *this);
                     }
                 }
 
@@ -208,7 +208,7 @@ namespace rtype {
                 /**
                  * @brief List of system functions executed every frame.
                  */
-                std::vector<std::function<void(Registry&)>> _systems;
+                std::vector<std::function<void(const float &, Registry&)>> _systems;
 
                 /**
                  * @brief ID counter for generating new entities.
