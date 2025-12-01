@@ -45,7 +45,7 @@ void rtype::engine::GameEngine::run()
                 window.close();
         }
 
-        this->_registry.runSystems();
+        this->_registry.runSystems(10);
 
         // Render
         window.clear();
