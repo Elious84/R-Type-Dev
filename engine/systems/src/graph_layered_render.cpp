@@ -126,7 +126,6 @@ namespace rtype {
                 layered_animated_sprite_render_system(registry);
 
                 // 4. Render trails (middle layer)
-                auto& transforms = registry.getComponents<component::transform2d>();
                 auto& trails = registry.getComponents<component::trail_renderer>();
 
                 for (auto&& trail : trails) {

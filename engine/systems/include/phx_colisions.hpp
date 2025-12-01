@@ -38,19 +38,19 @@ namespace rtype {
              * @param poss Sparse array of position components for each entity.
              * @param hbs Sparse array of rectangular hitbox components used for
              *            collision bounds.
-             * @param layers Sparse array of layer components used to organize
+             * @param layers Hybrid array of layer components used to organize
              *               entities into collision layers.
-             * @param masks Sparse array of mask components defining which layers
+             * @param masks Hybrid array of mask components defining which layers
              *              each entity can collide with.
-             * @param cols Sparse array of collision components where detected
+             * @param cols Hybrid array of collision components where detected
              *             collision results are stored.
              */
             void colision_system(rtype::engine::Registry& registry,
-                rtype::engine::sparse_array<COMPONENT::position> &poss,
-                rtype::engine::sparse_array<COMPONENT::rectangular_hitbox> &hbs,
-                rtype::engine::sparse_array<COMPONENT::layer> &layers,
-                rtype::engine::sparse_array<COMPONENT::mask> &masks,
-                rtype::engine::sparse_array<COMPONENT::colision> &cols
+                containers::hybrid_array<COMPONENT::position> &poss,
+                containers::hybrid_array<COMPONENT::rectangular_hitbox> &hbs,
+                containers::hybrid_array<COMPONENT::layer> &layers,
+                containers::hybrid_array<COMPONENT::mask> &masks,
+                containers::hybrid_array<COMPONENT::colision> &cols
             );
         }
     }

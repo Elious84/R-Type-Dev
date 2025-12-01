@@ -11,7 +11,7 @@
 #include "Registry.hpp"
 #include "net_packet.hpp"
 #include "net_connection.hpp"
-#include "net_packet_stats.hpp"
+// #include "net_packet_stats.hpp" // TODO: Create this component if needed
 #include <asio.hpp>
 #include <memory>
 

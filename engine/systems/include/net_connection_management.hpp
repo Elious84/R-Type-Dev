@@ -33,8 +33,8 @@ namespace rtype {
              */
             void connection_management_system(
                 rtype::engine::Registry& registry,
-                rtype::engine::sparse_array<rtype::engine::component::net_connection>& connections,
-                rtype::engine::sparse_array<rtype::engine::component::net_timestamp>& timestamps,
+                containers::hybrid_array<rtype::engine::component::net_connection>& connections,
+                containers::hybrid_array<rtype::engine::component::net_timestamp>& timestamps,
                 float delta_time
             );
 
@@ -50,7 +50,7 @@ namespace rtype {
              */
             void heartbeat_system(
                 rtype::engine::Registry& registry,
-                rtype::engine::sparse_array<rtype::engine::component::net_connection>& connections,
+                containers::hybrid_array<rtype::engine::component::net_connection>& connections,
                 float delta_time
             );
 
@@ -66,7 +66,7 @@ namespace rtype {
              */
             void timeout_detection_system(
                 rtype::engine::Registry& registry,
-                rtype::engine::sparse_array<rtype::engine::component::net_connection>& connections,
+                containers::hybrid_array<rtype::engine::component::net_connection>& connections,
                 float delta_time
             );
 
@@ -81,7 +81,7 @@ namespace rtype {
              */
             void connection_state_system(
                 rtype::engine::Registry& registry,
-                rtype::engine::sparse_array<rtype::engine::component::net_connection>& connections
+                containers::hybrid_array<rtype::engine::component::net_connection>& connections
             );
         }
     }
