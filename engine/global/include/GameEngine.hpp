@@ -21,11 +21,17 @@
 
 #define COMPONENT rtype::engine::component
 #define SYSTEM rtype::engine::system
+#define SYS_TYPE rtype::engine::GameEngine::systemType
 
 namespace rtype {
     namespace engine {
         class GameEngine {
             public:
+                enum systemType{
+                    SIMULATION,
+                    RENDERING
+                };
+
                 GameEngine();
                 ~GameEngine();
 
