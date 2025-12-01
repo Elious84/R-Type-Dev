@@ -45,8 +45,8 @@ add_executable(
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_ui_sys.cpp
 
     # Network Systems
-    # ${SYSTEMS_DIR}/${SRC_DIR}/net_connection_management.cpp
-    # ${SYSTEMS_DIR}/${SRC_DIR}/net_transport.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/net_connection_management.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/net_transport.cpp
 )
 
 # Target include files (-I)

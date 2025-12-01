@@ -36,10 +36,13 @@ namespace rtype {
                 sparse_array<component::net_packet_stats>& stats,
                 int socket_fd
             ) {
+                (void)registry;
+                (void)stats;
+
                 for (size_t i = 0; i < packet_queues.size(); i++) {
                     auto& queue_opt = packet_queues[i];
 
-                    if (!queue_opt || !queue_opt->has_outgoing())
+                    if (!queue_opt || queue_opt->outgoing.empty())
                         continue;
 
                     auto& queue = *queue_opt;
@@ -53,10 +56,11 @@ namespace rtype {
                     auto& conn = *connections[i];
 
                     // Process all outgoing packets
-                    while (queue.has_outgoing()) {
-                        component::packet pkt = queue.dequeue_outgoing();
+                    while (!queue.outgoing.empty()) {
+                        component::packet pkt = queue.outgoing.front();
+                        queue.outgoing.erase(queue.outgoing.begin());
 
-                        if (!pkt.is_valid())
+                        if (pkt.data.empty())
                             continue;
 
                         // Send packet via UDP
@@ -69,18 +73,13 @@ namespace rtype {
                         );
 
                         if (bytes_sent > 0) {
-                            // Update statistics
-                            if (i < stats.size() && stats[i]) {
-                                stats[i]->on_packet_sent(bytes_sent);
-                            }
-
                             #ifdef DEBUG_NETWORK
                             std::cout << "[Transport] Sent " << bytes_sent << " bytes to "
-                                      << conn.get_address() << std::endl;
+                                      << conn.ip_address << ":" << conn.port << std::endl;
                             #endif
                         } else {
                             std::cerr << "[Transport] Failed to send packet to "
-                                      << conn.get_address() << ": " << strerror(errno) << std::endl;
+                                      << conn.ip_address << ":" << conn.port << ": " << strerror(errno) << std::endl;
                         }
                     }
                 }
@@ -93,6 +92,9 @@ namespace rtype {
                 sparse_array<component::net_packet_stats>& stats,
                 int socket_fd
             ) {
+                (void)registry;
+                (void)stats;
+
                 const size_t BUFFER_SIZE = 4096;
                 uint8_t buffer[BUFFER_SIZE];
 
@@ -136,16 +138,14 @@ namespace rtype {
                     pkt.timestamp = 0; // TODO: Get actual timestamp
 
                     if (packet_queues[connection_index]) {
-                        packet_queues[connection_index]->enqueue_incoming(pkt);
-
-                        // Update statistics
-                        if (connection_index < stats.size() && stats[connection_index]) {
-                            stats[connection_index]->on_packet_received(bytes_received);
+                        // Add to incoming queue
+                        if (packet_queues[connection_index]->incoming.size() < packet_queues[connection_index]->max_queue_size) {
+                            packet_queues[connection_index]->incoming.push_back(pkt);
                         }
 
-                        // Reset connection timeout
+                        // Reset connection timeout timer
                         if (connections[connection_index]) {
-                            connections[connection_index]->reset_timeout();
+                            connections[connection_index]->timeout_timer = 0.0f;
                         }
 
                         #ifdef DEBUG_NETWORK

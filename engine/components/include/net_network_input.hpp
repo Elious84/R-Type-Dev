@@ -51,30 +51,6 @@ namespace rtype {
                 static constexpr uint8_t RIGHT = 1 << 3;
                 static constexpr uint8_t FIRE  = 1 << 4;
                 static constexpr uint8_t SPECIAL = 1 << 5;
-
-                inline bool is_up() const { return flags & UP; }
-                inline bool is_down() const { return flags & DOWN; }
-                inline bool is_left() const { return flags & LEFT; }
-                inline bool is_right() const { return flags & RIGHT; }
-                inline bool is_fire() const { return flags & FIRE; }
-                inline bool is_special() const { return flags & SPECIAL; }
-
-                inline void set_up(bool value) { value ? flags |= UP : flags &= ~UP; }
-                inline void set_down(bool value) { value ? flags |= DOWN : flags &= ~DOWN; }
-                inline void set_left(bool value) { value ? flags |= LEFT : flags &= ~LEFT; }
-                inline void set_right(bool value) { value ? flags |= RIGHT : flags &= ~RIGHT; }
-                inline void set_fire(bool value) { value ? flags |= FIRE : flags &= ~FIRE; }
-                inline void set_special(bool value) { value ? flags |= SPECIAL : flags &= ~SPECIAL; }
-
-                inline bool operator==(const input_state& other) const {
-                    return flags == other.flags
-                           && analog_x == other.analog_x
-                           && analog_y == other.analog_y;
-                }
-
-                inline bool operator!=(const input_state& other) const {
-                    return !(*this == other);
-                }
             };
 
             /**
@@ -88,7 +64,7 @@ namespace rtype {
              * net_network_input input;
              * input.sequence_number = next_seq++;
              * input.timestamp = current_time_ms();
-             * input.state.set_up(true);
+             * input.state.flags |= input_state::UP;
              * input.acknowledged = false;
              */
             struct net_network_input {
@@ -117,34 +93,6 @@ namespace rtype {
                  * Used for input history cleanup and reconciliation.
                  */
                 bool acknowledged = false;
-
-                /**
-                 * @brief Check if input is valid
-                 *
-                 * @return true if sequence_number and timestamp are non-zero
-                 * @return false otherwise
-                 */
-                inline bool is_valid() const {
-                    return sequence_number > 0 && timestamp > 0;
-                }
-
-                /**
-                 * @brief Mark as acknowledged by server
-                 */
-                inline void acknowledge() {
-                    acknowledged = true;
-                }
-
-                /**
-                 * @brief Check if newer than another input
-                 *
-                 * @param other Other input to compare
-                 * @return true if this input is newer
-                 * @return false otherwise
-                 */
-                inline bool is_newer_than(const net_network_input& other) const {
-                    return sequence_number > other.sequence_number;
-                }
             };
         }
     }

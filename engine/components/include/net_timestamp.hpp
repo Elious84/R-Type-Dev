@@ -41,47 +41,6 @@ namespace rtype {
                  * and reconciliation.
                  */
                 uint32_t tick = 0;
-
-                /**
-                 * @brief Check if timestamp is valid
-                 *
-                 * @return true if last_update is non-zero
-                 * @return false otherwise
-                 */
-                inline bool is_valid() const {
-                    return last_update > 0;
-                }
-
-                /**
-                 * @brief Update timestamp to current time
-                 *
-                 * @param current_time Current time in milliseconds
-                 */
-                inline void update(uint64_t current_time) {
-                    last_update = current_time;
-                    tick++;
-                }
-
-                /**
-                 * @brief Check if this timestamp is newer than another
-                 *
-                 * @param other The timestamp to compare against
-                 * @return true if this timestamp is newer
-                 * @return false otherwise
-                 */
-                inline bool is_newer_than(const net_timestamp& other) const {
-                    return tick > other.tick;
-                }
-
-                /**
-                 * @brief Get elapsed time since last update
-                 *
-                 * @param current_time Current time in milliseconds
-                 * @return Elapsed time in milliseconds
-                 */
-                inline uint64_t elapsed_since(uint64_t current_time) const {
-                    return current_time > last_update ? current_time - last_update : 0;
-                }
             };
         }
     }
