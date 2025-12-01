@@ -10,12 +10,12 @@
 void rtype::engine::system::control_system(rtype::engine::Registry&,
     rtype::engine::sparse_array<rtype::engine::component::velocity> &vels,
     rtype::engine::sparse_array<rtype::engine::component::controllable> &ctrls,
-    rtype::engine::sparse_array<COMPONENT::colision> &cols)
+    rtype::engine::sparse_array<COMPONENT::collision> &cols)
 {
     for (auto &&tuple : rtype::Zipper(vels, ctrls, cols)) {
         COMPONENT::velocity &vel = std::get<0>(tuple);
         COMPONENT::controllable &ctrl = std::get<1>(tuple);
-        COMPONENT::colision &col = std::get<2>(tuple);
+        COMPONENT::collision &col = std::get<2>(tuple);
 
         // Reset velocity
         vel.x = 0;

@@ -17,7 +17,7 @@
 #include "graph_display.hpp"
 #include "utl_inputs.hpp"
 #include "phx_physics.hpp"
-#include "phx_colisions.hpp"
+#include "phx_collisions.hpp"
 #include "ConfigLoader.hpp"
 #include "utl_scripts_sys.hpp"
 

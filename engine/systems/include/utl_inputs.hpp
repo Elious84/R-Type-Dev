@@ -12,7 +12,7 @@
 #include "Registry.hpp"
 #include "phx_velocity.hpp"
 #include "utl_controllable.hpp"
-#include "phx_colision.hpp"
+#include "phx_collision.hpp"
 #include "Zipper.hpp"
 
 #define COMPONENT rtype::engine::component
@@ -31,7 +31,7 @@ namespace rtype {
              *     and applies movement according to the `controllable::speed`
              *     value.
              *
-             * If the entity also has an associated `colision` component, the system
+             * If the entity also has an associated `collision` component, the system
              * may use collision state information (e.g., blocked directions) to
              * modify or restrict movement (depending on the engine's collision rules).
              *
@@ -50,7 +50,7 @@ namespace rtype {
             void control_system(rtype::engine::Registry& registry,
                 rtype::engine::sparse_array<COMPONENT::velocity> &vels,
                 rtype::engine::sparse_array<COMPONENT::controllable> &ctrls,
-                rtype::engine::sparse_array<COMPONENT::colision> &cols
+                rtype::engine::sparse_array<COMPONENT::collision> &cols
             );
         }
     }

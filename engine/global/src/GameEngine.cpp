@@ -14,16 +14,16 @@ rtype::engine::GameEngine::GameEngine()
     this->_registry.registerComponent<COMPONENT::velocity>();
     this->_registry.registerComponent<COMPONENT::drawable>();
     this->_registry.registerComponent<COMPONENT::controllable>();
-    this->_registry.registerComponent<COMPONENT::colision>();
+    this->_registry.registerComponent<COMPONENT::collision>();
     this->_registry.registerComponent<COMPONENT::layer>();
     this->_registry.registerComponent<COMPONENT::mask>();
     this->_registry.registerComponent<COMPONENT::rectangular_hitbox>();
     this->_registry.registerComponent<COMPONENT::script>();
 
     // Register systems
-    this->_registry.addSystem<COMPONENT::velocity, COMPONENT::controllable, COMPONENT::colision>(SYSTEM::control_system);
+    this->_registry.addSystem<COMPONENT::velocity, COMPONENT::controllable, COMPONENT::collision>(SYSTEM::control_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::velocity>(SYSTEM::position_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::colision>(SYSTEM::colision_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYSTEM::collision_system);
 
     this->spawnEntities();
 }

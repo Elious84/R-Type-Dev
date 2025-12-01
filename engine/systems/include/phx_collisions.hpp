@@ -13,7 +13,7 @@
 #include "phx_layer.hpp"
 #include "phx_mask.hpp"
 #include "phx_rectangular_hitbox.hpp"
-#include "phx_colision.hpp"
+#include "phx_collision.hpp"
 #include "Zipper.hpp"
 #include <algorithm>
 
@@ -29,7 +29,7 @@ namespace rtype {
              * layer, mask, and collision component. It checks for rectangular
              * axis-aligned bounding box (AABB) intersections between entities,
              * applies layer/mask filtering, and writes collision results into the
-             * corresponding `colision` components.
+             * corresponding `collision` components.
              *
              * The system does not resolve movement; it only detects collisions
              * and reports which entities have collided.
@@ -45,12 +45,12 @@ namespace rtype {
              * @param cols Sparse array of collision components where detected
              *             collision results are stored.
              */
-            void colision_system(rtype::engine::Registry& registry,
+            void collision_system(rtype::engine::Registry& registry,
                 rtype::engine::sparse_array<COMPONENT::position> &poss,
                 rtype::engine::sparse_array<COMPONENT::rectangular_hitbox> &hbs,
                 rtype::engine::sparse_array<COMPONENT::layer> &layers,
                 rtype::engine::sparse_array<COMPONENT::mask> &masks,
-                rtype::engine::sparse_array<COMPONENT::colision> &cols
+                rtype::engine::sparse_array<COMPONENT::collision> &cols
             );
         }
     }

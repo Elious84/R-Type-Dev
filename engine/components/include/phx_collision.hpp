@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2025
 ** R-Type
 ** File description:
-** phx_colision
+** phx_collision
 */
 
 #ifndef PHX_COLISION_HPP_
@@ -12,27 +12,27 @@ namespace rtype {
     namespace engine {
         namespace component {
             /**
-             * @brief Colision component
+             * @brief Collision component
              *
              */
-            struct colision {
+            struct collision {
                 /**
-                 * @brief colision on the + side of the x axis
+                 * @brief collision on the + side of the x axis
                  *
                  */
                 bool xPlus;
                 /**
-                 * @brief colision on the - side of the x axis
+                 * @brief collision on the - side of the x axis
                  *
                  */
                 bool xMinus;
                 /**
-                 * @brief colision on the + side of the y axis
+                 * @brief collision on the + side of the y axis
                  *
                  */
                 bool yPlus;
                 /**
-                 * @brief colision on the - side of the y axis
+                 * @brief collision on the - side of the y axis
                  *
                  */
                 bool yMinus;

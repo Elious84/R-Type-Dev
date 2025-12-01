@@ -16,7 +16,7 @@
 #include "graph_drawable.hpp"
 #include "utl_controllable.hpp"
 #include "utl_script.hpp"
-#include "phx_colision.hpp"
+#include "phx_collision.hpp"
 #include "phx_rectangular_hitbox.hpp"
 #include "phx_layer.hpp"
 #include "phx_mask.hpp"

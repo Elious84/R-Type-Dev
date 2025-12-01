@@ -122,7 +122,7 @@ const std::unordered_map<
     },
     // Collision component.
     {
-        "colision",
+        "collision",
         [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("xPlus") || !object.contains("xMinus") ||
                 !object.contains("yPlus") || !object.contains("yMinus")) {
@@ -135,7 +135,7 @@ const std::unordered_map<
                 bool yPlus = object["yPlus"].get<bool>();
                 bool yMinus = object["yMinus"].get<bool>();
 
-                registry.addComponent(entity, rtype::engine::component::colision{xPlus, xMinus, yPlus, yMinus});
+                registry.addComponent(entity, rtype::engine::component::collision{xPlus, xMinus, yPlus, yMinus});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for collision");

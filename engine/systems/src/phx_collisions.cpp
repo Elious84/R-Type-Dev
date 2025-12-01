@@ -2,10 +2,10 @@
 ** EPITECH PROJECT, 2025
 ** R-Type
 ** File description:
-** phx_colisions
+** phx_collisions
 */
 
-#include "../include/phx_colisions.hpp"
+#include "../include/phx_collisions.hpp"
 
 /**
  * @brief Determines if and from witch side the main entity (m) colides with the target entity (t).
@@ -15,13 +15,13 @@
  *
  * @param mPos main entity position.
  * @param mHitbox main entity hitbox.
- * @param mColision main entity colision component.
+ * @param mCollision main entity collision component.
  * @param tPos target entity position.
  * @param tHitbox target entity hitbox.
  */
-static void check_colision(COMPONENT::position &mPos,
+static void check_collision(COMPONENT::position &mPos,
     COMPONENT::rectangular_hitbox &mHitbox,
-    COMPONENT::colision &mColision,
+    COMPONENT::collision &mCollision,
     COMPONENT::position &tPos,
     COMPONENT::rectangular_hitbox &tHitbox
 )
@@ -44,39 +44,39 @@ static void check_colision(COMPONENT::position &mPos,
     float overlapX = cHalfWidth  - std::abs(dx);
     float overlapY = cHalfHeight - std::abs(dy);
 
-    // Return if no colision detected
+    // Return if no collision detected
     if (overlapX <= 0 || overlapY <= 0)
         return;
 
-    // Check colision side
+    // Check collision side
     if (overlapX < overlapY) {
         if (dx > 0)
-            mColision.xMinus = true;
+            mCollision.xMinus = true;
         else
-            mColision.xPlus = true;
+            mCollision.xPlus = true;
     } else {
         if (dy > 0)
-            mColision.yMinus = true;
+            mCollision.yMinus = true;
         else
-            mColision.yPlus = true;
+            mCollision.yPlus = true;
     }
 }
 
-void rtype::engine::system::colision_system(rtype::engine::Registry &,
+void rtype::engine::system::collision_system(rtype::engine::Registry &,
     rtype::engine::sparse_array<COMPONENT::position> &poss,
     rtype::engine::sparse_array<COMPONENT::rectangular_hitbox> &hbs,
     rtype::engine::sparse_array<COMPONENT::layer> &layers,
     rtype::engine::sparse_array<COMPONENT::mask> &masks,
-    rtype::engine::sparse_array<COMPONENT::colision> &cols)
+    rtype::engine::sparse_array<COMPONENT::collision> &cols)
 {
     for (auto &&tuple : rtype::IndexedZipper(poss, hbs, masks, cols)) {
         size_t &mI = std::get<0>(tuple);
         COMPONENT::position &mPos = std::get<1>(tuple);
         COMPONENT::rectangular_hitbox &mHitbox = std::get<2>(tuple);
         COMPONENT::mask &mMask = std::get<3>(tuple);
-        COMPONENT::colision &mCol = std::get<4>(tuple);
+        COMPONENT::collision &mCol = std::get<4>(tuple);
 
-        // Reset main entity colisions
+        // Reset main entity collisions
         mCol.xMinus = false;
         mCol.xPlus = false;
         mCol.yMinus = false;
@@ -86,7 +86,7 @@ void rtype::engine::system::colision_system(rtype::engine::Registry &,
             // Check if target layer is present in mask
             if (tI != mI && std::find(mMask.layerIds.begin(), mMask.layerIds.end(), tLayer.layerId) != mMask.layerIds.end())
             {
-                check_colision(mPos, mHitbox, mCol, tPos, tHitbox);
+                check_collision(mPos, mHitbox, mCol, tPos, tHitbox);
             }
         }
     }
