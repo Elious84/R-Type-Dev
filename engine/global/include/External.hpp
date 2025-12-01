@@ -19,6 +19,6 @@
 #include <typeindex>
 #include <any>
 #include <bits/stdc++.h>
-#include <SFML/Graphics.hpp>
+#include <raylib.h>
 
 #endif /* !EXTERNAL_HPP_ */
