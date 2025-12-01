@@ -9,7 +9,7 @@
                 "controllable": {"speed": 200.0},
                 "collision": {"xPlus": false, "xMinus": false, "yPlus": false, "yMinus": false},
                 "rectangular_hitbox": {"width": 50, "height": 50},
-                "layer": {"ids": 1},
+                "layer": {"ids": [1]},
                 "mask": {"ids": [2]}
             }
         }

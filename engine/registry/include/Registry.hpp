@@ -10,6 +10,7 @@
 
 #include "SparseArray.hpp"
 #include "Entity.hpp"
+#include <map>
 
 /**
  * @file Registry.hpp
@@ -35,7 +36,9 @@ namespace rtype {
                 /**
                  * @brief Function type used to erase a component associated with an entity.
                  */
+                using reg = rtype::engine::Registry;
                 using erase_function = std::function<void(rtype::engine::Registry &, const rtype::engine::Entity &)>;
+                using system_function = std::function<void(const float &, Registry&)>;
 
                 // ------------------ COMPONENT MANAGEMENT --------------
 
@@ -127,27 +130,37 @@ namespace rtype {
                 // ----------------- SYSTEM MANAGEMENT ------------------
 
                 /**
-                 * @brief Registers a system that will be executed each frame.
+                 * @brief Registers a system that will be executed each frame for a given system type.
                  *
-                 * A system is a function taking the registry + references to component arrays.
+                 * A system is a callable function that receives the frame's delta time, the registry, 
+                 * and references to the component arrays it operates on.
                  *
                  * @tparam Components List of component types the system operates on.
-                 * @tparam Function Callable type.
-                 * @param f The system function to register.
+                 * @tparam Function Type of the callable (lambda, function pointer, functor, etc.).
+                 * @param type An identifier specifying the category or type of system (e.g., simulation, rendering).
+                 * @param f The system function to register. Its signature should be:
+                 *          void f(float deltaTime, Registry& reg, ComponentArray<Components>&...).
+                 *
+                 * @note Multiple systems can be registered under the same type.
                  */
                 template <typename... Components, typename Function>
-                void addSystem(Function &&f) {
-                    this->_systems.push_back([f = std::forward<Function>(f)](rtype::engine::Registry &reg) mutable {
-                        f(reg, reg.getComponents<Components>()...);
+                void addSystem(const unsigned int &type, Function &&f) {
+                    this->_systems[type].push_back([f = std::forward<Function>(f)](const float &deltaTime, rtype::engine::Registry &reg) mutable {
+                        f(deltaTime, reg, reg.getComponents<Components>()...);
                     });
                 }
 
                 /**
-                 * @brief Executes all registered systems in order.
+                 * @brief Executes all registered systems of a given type in the order they were added.
+                 *
+                 * @param type The system type/category whose systems should be executed.
+                 * @param deltaTime The time elapsed since the last frame (in seconds), passed to each system.
+                 *
+                 * @note Systems registered under other types will not be executed.
                  */
-                void runSystems() {
-                    for (std::function<void (rtype::engine::Registry &)> &system : this->_systems) {
-                        system(*this);
+                void runSystems(const unsigned int &type, const float &deltaTime) {
+                    for (std::function<void (const float &, rtype::engine::Registry &)> &system : this->_systems[type]) {
+                        system(deltaTime, *this);
                     }
                 }
 
@@ -188,7 +201,7 @@ namespace rtype {
                  * @param e Entity to remove.
                  */
                 void killEntity(const rtype::engine::Entity &e) {
-                    for (std::pair<const std::type_index, rtype::engine::Registry::erase_function> &pair : this->_eraseFunctions) {
+                    for (std::pair<const std::type_index, reg::erase_function> &pair : this->_eraseFunctions) {
                         pair.second(*this, e);
                     }
                     this->_deadEntities.insert(e._id);
@@ -206,9 +219,9 @@ namespace rtype {
                 std::unordered_map<std::type_index, erase_function> _eraseFunctions;
 
                 /**
-                 * @brief List of system functions executed every frame.
+                 * @brief Map of lists of system functions stored by system type (executed every frame).
                  */
-                std::vector<std::function<void(Registry&)>> _systems;
+                std::map<unsigned int, std::vector<reg::system_function>> _systems;
 
                 /**
                  * @brief ID counter for generating new entities.

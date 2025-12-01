@@ -62,7 +62,16 @@ static void check_collision(COMPONENT::position &mPos,
     }
 }
 
-void rtype::engine::system::collision_system(rtype::engine::Registry &,
+bool layers_mask_match(COMPONENT::layer &tLayer, COMPONENT::mask &mMask)
+{
+    for (const unsigned int &tLayerId: tLayer.layerIds)
+        if (std::find(mMask.layerIds.begin(), mMask.layerIds.end(), tLayerId) != mMask.layerIds.end())
+            return true;
+    return false;
+}
+
+void rtype::engine::system::collision_system(const float &,
+    rtype::engine::Registry &,
     rtype::engine::sparse_array<COMPONENT::position> &poss,
     rtype::engine::sparse_array<COMPONENT::rectangular_hitbox> &hbs,
     rtype::engine::sparse_array<COMPONENT::layer> &layers,
@@ -84,7 +93,7 @@ void rtype::engine::system::collision_system(rtype::engine::Registry &,
 
         for (auto &&[tI, tPos, tHitbox, tLayer] : rtype::IndexedZipper(poss, hbs, layers)) {
             // Check if target layer is present in mask
-            if (tI != mI && std::find(mMask.layerIds.begin(), mMask.layerIds.end(), tLayer.layerId) != mMask.layerIds.end())
+            if (tI != mI && layers_mask_match(tLayer, mMask))
             {
                 check_collision(mPos, mHitbox, mCol, tPos, tHitbox);
             }

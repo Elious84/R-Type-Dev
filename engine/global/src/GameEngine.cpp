@@ -21,9 +21,9 @@ rtype::engine::GameEngine::GameEngine()
     this->_registry.registerComponent<COMPONENT::script>();
 
     // Register systems
-    this->_registry.addSystem<COMPONENT::velocity, COMPONENT::controllable, COMPONENT::collision>(SYSTEM::control_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::velocity>(SYSTEM::position_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYSTEM::collision_system);
+    this->_registry.addSystem<COMPONENT::velocity, COMPONENT::controllable, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
 
     this->spawnEntities();
 }
@@ -37,7 +37,8 @@ void rtype::engine::GameEngine::run()
 
     rtype::engine::system::Scripts scriptManager(this->_registry);
     this->_registry.addSystem<COMPONENT::script>(
-        [&scriptManager, &clock](rtype::engine::Registry &, const rtype::engine::sparse_array<COMPONENT::script> &scripts) -> void {
+        SYS_TYPE::SIMULATION,
+        [&scriptManager, &clock](const float &, rtype::engine::Registry &, const rtype::engine::sparse_array<COMPONENT::script> &scripts) -> void {
             scriptManager.scripts_system(scripts, clock.getElapsedTime().asSeconds());
         }
     );
@@ -51,7 +52,7 @@ void rtype::engine::GameEngine::run()
                 window.close();
         }
 
-        this->_registry.runSystems();
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, 10);
 
         // Render
         window.clear();

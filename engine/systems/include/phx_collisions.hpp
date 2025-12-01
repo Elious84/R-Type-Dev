@@ -34,6 +34,7 @@ namespace rtype {
              * The system does not resolve movement; it only detects collisions
              * and reports which entities have collided.
              *
+             * @param delataTime Reference to the time between two ticks
              * @param registry Reference to the ECS registry managing all entities.
              * @param poss Sparse array of position components for each entity.
              * @param hbs Sparse array of rectangular hitbox components used for
@@ -45,7 +46,8 @@ namespace rtype {
              * @param cols Sparse array of collision components where detected
              *             collision results are stored.
              */
-            void collision_system(rtype::engine::Registry& registry,
+            void collision_system(const float &deltaTime,
+                rtype::engine::Registry& registry,
                 rtype::engine::sparse_array<COMPONENT::position> &poss,
                 rtype::engine::sparse_array<COMPONENT::rectangular_hitbox> &hbs,
                 rtype::engine::sparse_array<COMPONENT::layer> &layers,

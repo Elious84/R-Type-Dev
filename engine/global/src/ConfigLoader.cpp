@@ -170,9 +170,13 @@ const std::unordered_map<
             }
 
             try {
-                unsigned int ids = object["ids"].get<unsigned int>();
+                std::list<unsigned int> list;
 
-                registry.addComponent(entity, rtype::engine::component::layer{ids});
+                for (nlohmann::json::const_iterator id = object["ids"].begin(); id != object["ids"].end(); id++) {
+                    list.push_back(id->get<unsigned int>());
+                }
+
+                registry.addComponent(entity, rtype::engine::component::layer{list});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for layer");

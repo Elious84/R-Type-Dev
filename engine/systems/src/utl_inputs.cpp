@@ -7,7 +7,8 @@
 
 #include "utl_inputs.hpp"
 
-void rtype::engine::system::control_system(rtype::engine::Registry&,
+void rtype::engine::system::control_system(const float &,
+    rtype::engine::Registry&,
     rtype::engine::sparse_array<rtype::engine::component::velocity> &vels,
     rtype::engine::sparse_array<rtype::engine::component::controllable> &ctrls,
     rtype::engine::sparse_array<COMPONENT::collision> &cols)
