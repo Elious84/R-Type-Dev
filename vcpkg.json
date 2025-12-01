@@ -25,6 +25,12 @@
     },
     {
       "name": "gtest"
+    },
+    {
+      "name": "nlohmann-json"
+    },
+    {
+      "name":"sol2"
     }
   ]
 }
