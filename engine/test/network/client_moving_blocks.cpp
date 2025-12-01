@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2025
 ** R-Type
 ** File description:
-** Network client with moving blocks visualization
+** Network client with moving blocks visualization (using Asio)
 */
 
 #include "Registry.hpp"
@@ -20,6 +20,7 @@
 #include <thread>
 #include <cstring>
 #include <map>
+#include <memory>
 
 using namespace rtype::engine;
 using namespace rtype::engine::component;
@@ -48,7 +49,8 @@ struct StateUpdateMessage {
 class GameClient {
 private:
     Registry registry;
-    int socket_fd;
+    asio::io_context io_context;
+    std::unique_ptr<AsioUdpSocket> socket;
     std::map<uint32_t, Entity> network_entities; // network_id -> entity
     std::chrono::steady_clock::time_point last_update;
     Entity server_connection;
@@ -58,7 +60,7 @@ private:
     const float INTERPOLATION_TIME = 0.1f; // 100ms
 
 public:
-    GameClient(const std::string& server_ip, uint16_t server_port) : socket_fd(-1) {
+    GameClient(const std::string& server_ip, uint16_t server_port) {
         // Register components
         registry.register_component<net_packet_queue>();
         registry.register_component<net_connection>();
@@ -68,10 +70,12 @@ public:
         registry.register_component<position>();
         registry.register_component<velocity>();
 
-        // Create socket
-        socket_fd = create_udp_socket(0, true); // Port 0 = any available port
-        if (socket_fd < 0) {
-            throw std::runtime_error("Failed to create client socket");
+        // Create Asio socket (port 0 = any available port)
+        try {
+            socket = std::make_unique<AsioUdpSocket>(io_context, 0);
+            std::cout << "[Client] Socket created using Asio" << std::endl;
+        } catch (const std::exception& e) {
+            throw std::runtime_error(std::string("Failed to create client socket: ") + e.what());
         }
 
         // Create server connection entity
@@ -93,8 +97,8 @@ public:
     }
 
     ~GameClient() {
-        if (socket_fd >= 0) {
-            close_udp_socket(socket_fd);
+        if (socket) {
+            socket->close();
         }
     }
 
@@ -154,7 +158,7 @@ public:
         auto& packet_queues = registry.get_components<net_packet_queue>();
         auto dummy_stats = registry.get_components<net_packet_stats>();
 
-        packet_receive_system(registry, packet_queues, connections, dummy_stats, socket_fd);
+        packet_receive_system(registry, packet_queues, connections, dummy_stats, *socket);
 
         if (!packet_queues[server_connection])
             return;
@@ -244,7 +248,7 @@ public:
         auto& packet_queues = registry.get_components<net_packet_queue>();
         auto dummy_stats = registry.get_components<net_packet_stats>();
 
-        packet_send_system(registry, packet_queues, connections, dummy_stats, socket_fd);
+        packet_send_system(registry, packet_queues, connections, dummy_stats, *socket);
     }
 
     void display_entities() {

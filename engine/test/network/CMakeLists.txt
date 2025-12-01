@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.5)
 
 set(CMAKE_CXX_STANDARD 17)
 
+# Find Asio
+find_package(asio REQUIRED)
+
 # Include directories
 include_directories(
     ${CMAKE_SOURCE_DIR}/components/include
@@ -43,6 +46,7 @@ target_link_libraries(
     gtest
     gtest_main
     pthread
+    asio::asio
 )
 
 add_test(NAME NetworkSystemsTest COMMAND test_net_systems)
@@ -55,6 +59,11 @@ add_executable(
     ${CMAKE_SOURCE_DIR}/entity/src/Entity.cpp
     ${CMAKE_SOURCE_DIR}/global/src/Exceptions.cpp
     ${CMAKE_SOURCE_DIR}/systems/src/net_transport.cpp
+)
+
+target_link_libraries(
+    server_moving_blocks
+    asio::asio
 )
 
 target_compile_options(
@@ -72,6 +81,11 @@ add_executable(
     ${CMAKE_SOURCE_DIR}/entity/src/Entity.cpp
     ${CMAKE_SOURCE_DIR}/global/src/Exceptions.cpp
     ${CMAKE_SOURCE_DIR}/systems/src/net_transport.cpp
+)
+
+target_link_libraries(
+    client_moving_blocks
+    asio::asio
 )
 
 target_compile_options(

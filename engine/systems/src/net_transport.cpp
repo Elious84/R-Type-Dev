@@ -2,31 +2,130 @@
 ** EPITECH PROJECT, 2025
 ** R-Type
 ** File description:
-** NetworkTransportSystem implementation
+** NetworkTransportSystem implementation using Asio
 */
 
 #include "net_transport.hpp"
-#include <unistd.h>
-#include <fcntl.h>
-#include <cstring>
 #include <iostream>
-#include <errno.h>
 
 namespace rtype {
     namespace engine {
         namespace system {
 
+            // ========== AsioUdpSocket Implementation ==========
+
+            AsioUdpSocket::AsioUdpSocket(asio::io_context& io_context, uint16_t port)
+                : io_context_(io_context)
+                , socket_(io_context, asio::ip::udp::endpoint(asio::ip::udp::v4(), port))
+            {
+                // Set socket to non-blocking mode
+                socket_.non_blocking(true);
+
+                if (port > 0) {
+                    std::cout << "[Transport] Asio socket bound to port " << port << std::endl;
+                }
+            }
+
+            AsioUdpSocket::~AsioUdpSocket() {
+                close();
+            }
+
+            ssize_t AsioUdpSocket::send(const uint8_t* data, size_t size, const std::string& ip_address, uint16_t port) {
+                try {
+                    asio::ip::udp::endpoint destination(
+                        asio::ip::address::from_string(ip_address),
+                        port
+                    );
+
+                    asio::error_code ec;
+                    size_t bytes_sent = socket_.send_to(
+                        asio::buffer(data, size),
+                        destination,
+                        0,
+                        ec
+                    );
+
+                    if (ec) {
+                        if (ec == asio::error::would_block) {
+                            // Non-blocking socket would block, try again later
+                            return 0;
+                        }
+                        std::cerr << "[Transport] Asio send error: " << ec.message() << std::endl;
+                        return -1;
+                    }
+
+                    return static_cast<ssize_t>(bytes_sent);
+                } catch (const std::exception& e) {
+                    std::cerr << "[Transport] Asio send exception: " << e.what() << std::endl;
+                    return -1;
+                }
+            }
+
+            ssize_t AsioUdpSocket::receive(uint8_t* buffer, size_t buffer_size, std::string& sender_ip, uint16_t& sender_port) {
+                try {
+                    asio::ip::udp::endpoint sender_endpoint;
+                    asio::error_code ec;
+
+                    size_t bytes_received = socket_.receive_from(
+                        asio::buffer(buffer, buffer_size),
+                        sender_endpoint,
+                        0,
+                        ec
+                    );
+
+                    if (ec) {
+                        if (ec == asio::error::would_block) {
+                            // No data available (non-blocking)
+                            return 0;
+                        }
+                        std::cerr << "[Transport] Asio receive error: " << ec.message() << std::endl;
+                        return -1;
+                    }
+
+                    if (bytes_received > 0) {
+                        sender_ip = sender_endpoint.address().to_string();
+                        sender_port = sender_endpoint.port();
+                    }
+
+                    return static_cast<ssize_t>(bytes_received);
+                } catch (const std::exception& e) {
+                    std::cerr << "[Transport] Asio receive exception: " << e.what() << std::endl;
+                    return -1;
+                }
+            }
+
+            bool AsioUdpSocket::is_open() const {
+                return socket_.is_open();
+            }
+
+            void AsioUdpSocket::close() {
+                if (socket_.is_open()) {
+                    asio::error_code ec;
+                    socket_.close(ec);
+                    if (ec) {
+                        std::cerr << "[Transport] Error closing socket: " << ec.message() << std::endl;
+                    } else {
+                        std::cout << "[Transport] Asio socket closed" << std::endl;
+                    }
+                }
+            }
+
+            // ========== System Functions Implementation ==========
+
             void network_transport_system(
                 Registry& registry,
                 sparse_array<component::net_packet_queue>& packet_queues,
                 sparse_array<component::net_connection>& connections,
-                sparse_array<component::net_packet_stats>& stats
+                sparse_array<component::net_packet_stats>& stats,
+                AsioUdpSocket& socket
             ) {
-                // This is a meta-system that would coordinate packet_send_system
-                // and packet_receive_system. In practice, you'd call those directly
-                // from your main loop with the appropriate socket_fd.
-
-                // This function can be used as a convenience wrapper if needed.
+                // This is a meta-system that coordinates packet_send_system
+                // and packet_receive_system. Call those directly from your main loop.
+                (void)registry;
+                (void)packet_queues;
+                (void)connections;
+                (void)stats;
+                (void)socket;
             }
 
             void packet_send_system(
@@ -34,7 +133,7 @@ namespace rtype {
                 sparse_array<component::net_packet_queue>& packet_queues,
                 sparse_array<component::net_connection>& connections,
                 sparse_array<component::net_packet_stats>& stats,
-                int socket_fd
+                AsioUdpSocket& socket
             ) {
                 (void)registry;
                 (void)stats;
@@ -63,9 +162,8 @@ namespace rtype {
                         if (pkt.data.empty())
                             continue;
 
-                        // Send packet via UDP
-                        ssize_t bytes_sent = send_udp_packet(
-                            socket_fd,
+                        // Send packet via Asio UDP
+                        ssize_t bytes_sent = socket.send(
                             pkt.data.data(),
                             pkt.data.size(),
                             conn.ip_address,
@@ -77,10 +175,11 @@ namespace rtype {
                             std::cout << "[Transport] Sent " << bytes_sent << " bytes to "
                                       << conn.ip_address << ":" << conn.port << std::endl;
                             #endif
-                        } else {
+                        } else if (bytes_sent < 0) {
                             std::cerr << "[Transport] Failed to send packet to "
-                                      << conn.ip_address << ":" << conn.port << ": " << strerror(errno) << std::endl;
+                                      << conn.ip_address << ":" << conn.port << std::endl;
                         }
+                        // bytes_sent == 0 means would_block, packet will be retried
                     }
                 }
             }
@@ -90,7 +189,7 @@ namespace rtype {
                 sparse_array<component::net_packet_queue>& packet_queues,
                 sparse_array<component::net_connection>& connections,
                 sparse_array<component::net_packet_stats>& stats,
-                int socket_fd
+                AsioUdpSocket& socket
             ) {
                 (void)registry;
                 (void)stats;
@@ -103,8 +202,7 @@ namespace rtype {
                     std::string sender_ip;
                     uint16_t sender_port;
 
-                    ssize_t bytes_received = receive_udp_packet(
-                        socket_fd,
+                    ssize_t bytes_received = socket.receive(
                         buffer,
                         BUFFER_SIZE,
                         sender_ip,
@@ -154,112 +252,6 @@ namespace rtype {
                         #endif
                     }
                 }
-            }
-
-            int create_udp_socket(uint16_t port, bool non_blocking) {
-                // Create UDP socket
-                int sockfd = socket(AF_INET, SOCK_DGRAM, 0);
-                if (sockfd < 0) {
-                    std::cerr << "[Transport] Failed to create socket: " << strerror(errno) << std::endl;
-                    return -1;
-                }
-
-                // Set non-blocking mode
-                if (non_blocking) {
-                    int flags = fcntl(sockfd, F_GETFL, 0);
-                    if (flags < 0 || fcntl(sockfd, F_SETFL, flags | O_NONBLOCK) < 0) {
-                        std::cerr << "[Transport] Failed to set non-blocking: " << strerror(errno) << std::endl;
-                        close(sockfd);
-                        return -1;
-                    }
-                }
-
-                // Bind socket if port specified
-                if (port > 0) {
-                    struct sockaddr_in addr;
-                    std::memset(&addr, 0, sizeof(addr));
-                    addr.sin_family = AF_INET;
-                    addr.sin_addr.s_addr = INADDR_ANY;
-                    addr.sin_port = htons(port);
-
-                    if (bind(sockfd, (struct sockaddr*)&addr, sizeof(addr)) < 0) {
-                        std::cerr << "[Transport] Failed to bind to port " << port
-                                  << ": " << strerror(errno) << std::endl;
-                        close(sockfd);
-                        return -1;
-                    }
-
-                    std::cout << "[Transport] Socket bound to port " << port << std::endl;
-                }
-
-                return sockfd;
-            }
-
-            void close_udp_socket(int socket_fd) {
-                if (socket_fd >= 0) {
-                    close(socket_fd);
-                    std::cout << "[Transport] Socket closed" << std::endl;
-                }
-            }
-
-            ssize_t send_udp_packet(
-                int socket_fd,
-                const uint8_t* data,
-                size_t size,
-                const std::string& ip_address,
-                uint16_t port
-            ) {
-                struct sockaddr_in dest_addr;
-                std::memset(&dest_addr, 0, sizeof(dest_addr));
-                dest_addr.sin_family = AF_INET;
-                dest_addr.sin_port = htons(port);
-
-                if (inet_pton(AF_INET, ip_address.c_str(), &dest_addr.sin_addr) <= 0) {
-                    std::cerr << "[Transport] Invalid IP address: " << ip_address << std::endl;
-                    return -1;
-                }
-
-                ssize_t bytes_sent = sendto(
-                    socket_fd,
-                    data,
-                    size,
-                    0,
-                    (struct sockaddr*)&dest_addr,
-                    sizeof(dest_addr)
-                );
-
-                return bytes_sent;
-            }
-
-            ssize_t receive_udp_packet(
-                int socket_fd,
-                uint8_t* buffer,
-                size_t buffer_size,
-                std::string& sender_ip,
-                uint16_t& sender_port
-            ) {
-                struct sockaddr_in sender_addr;
-                socklen_t addr_len = sizeof(sender_addr);
-                std::memset(&sender_addr, 0, sizeof(sender_addr));
-
-                ssize_t bytes_received = recvfrom(
-                    socket_fd,
-                    buffer,
-                    buffer_size,
-                    0,
-                    (struct sockaddr*)&sender_addr,
-                    &addr_len
-                );
-
-                if (bytes_received > 0) {
-                    // Extract sender info
-                    char ip_str[INET_ADDRSTRLEN];
-                    inet_ntop(AF_INET, &sender_addr.sin_addr, ip_str, INET_ADDRSTRLEN);
-                    sender_ip = ip_str;
-                    sender_port = ntohs(sender_addr.sin_port);
-                }
-
-                return bytes_received;
             }
 
         } // namespace system

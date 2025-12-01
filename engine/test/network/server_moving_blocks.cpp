@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2025
 ** R-Type
 ** File description:
-** Network server with moving blocks
+** Network server with moving blocks (using Asio)
 */
 
 #include "Registry.hpp"
@@ -19,6 +19,7 @@
 #include <chrono>
 #include <thread>
 #include <cstring>
+#include <memory>
 
 using namespace rtype::engine;
 using namespace rtype::engine::component;
@@ -48,7 +49,8 @@ struct StateUpdateMessage {
 class GameServer {
 private:
     Registry registry;
-    int socket_fd;
+    asio::io_context io_context;
+    std::unique_ptr<AsioUdpSocket> socket;
     uint32_t next_entity_id;
     uint32_t current_tick;
     std::chrono::steady_clock::time_point last_update;
@@ -57,7 +59,7 @@ private:
     const float TICK_DURATION = 1.0f / TICK_RATE;
 
 public:
-    GameServer(uint16_t port) : socket_fd(-1), next_entity_id(1000), current_tick(0) {
+    GameServer(uint16_t port) : next_entity_id(1000), current_tick(0) {
         // Register components
         registry.register_component<net_packet_queue>();
         registry.register_component<net_connection>();
@@ -67,19 +69,20 @@ public:
         registry.register_component<position>();
         registry.register_component<velocity>();
 
-        // Create socket
-        socket_fd = create_udp_socket(port, true);
-        if (socket_fd < 0) {
-            throw std::runtime_error("Failed to create server socket");
+        // Create Asio socket
+        try {
+            socket = std::make_unique<AsioUdpSocket>(io_context, port);
+            std::cout << "[Server] Started on port " << port << " using Asio" << std::endl;
+        } catch (const std::exception& e) {
+            throw std::runtime_error(std::string("Failed to create server socket: ") + e.what());
         }
 
-        std::cout << "[Server] Started on port " << port << std::endl;
         last_update = std::chrono::steady_clock::now();
     }
 
     ~GameServer() {
-        if (socket_fd >= 0) {
-            close_udp_socket(socket_fd);
+        if (socket) {
+            socket->close();
         }
     }
 
@@ -200,9 +203,9 @@ public:
             transform.is_dirty = false;
         }
 
-        // Send packets
+        // Send packets using Asio
         auto dummy_stats = registry.get_components<net_packet_stats>();
-        packet_send_system(registry, packet_queues, connections, dummy_stats, socket_fd);
+        packet_send_system(registry, packet_queues, connections, dummy_stats, *socket);
     }
 
     void process_incoming_packets() {
@@ -210,7 +213,7 @@ public:
         auto& packet_queues = registry.get_components<net_packet_queue>();
         auto dummy_stats = registry.get_components<net_packet_stats>();
 
-        packet_receive_system(registry, packet_queues, connections, dummy_stats, socket_fd);
+        packet_receive_system(registry, packet_queues, connections, dummy_stats, *socket);
 
         // Process received packets
         for (size_t i = 0; i < packet_queues.size(); i++) {

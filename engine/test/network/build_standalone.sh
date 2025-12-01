@@ -4,9 +4,48 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-echo "Building standalone network examples (NO DEPS)..."
+echo "Building standalone network examples with Asio..."
 
-CXXFLAGS="-std=c++17 -Wall -Wextra -g"
+# Find Asio include path
+ASIO_FLAGS=""
+
+# Try local include first
+if [ -d "$SCRIPT_DIR/include/asio" ]; then
+    echo "Using local Asio: $SCRIPT_DIR/include"
+    ASIO_FLAGS="-I$SCRIPT_DIR/include"
+# Try Conan 2
+elif [ -d "$HOME/.conan2/p" ]; then
+    ASIO_PATH=$(find "$HOME/.conan2/p" -type d -name "asio*" 2>/dev/null | head -1)
+    if [ -n "$ASIO_PATH" ]; then
+        ASIO_INCLUDE=$(find "$ASIO_PATH" -type d -path "*/include" 2>/dev/null | head -1)
+        if [ -n "$ASIO_INCLUDE" ]; then
+            echo "Using Asio from Conan 2: $ASIO_INCLUDE"
+            ASIO_FLAGS="-I$ASIO_INCLUDE"
+        fi
+    fi
+# Try Conan 1
+elif [ -d "$HOME/.conan/data/asio" ]; then
+    ASIO_PATH=$(find "$HOME/.conan/data/asio" -type d -name "include" 2>/dev/null | head -1)
+    if [ -n "$ASIO_PATH" ]; then
+        echo "Using Asio from Conan 1: $ASIO_PATH"
+        ASIO_FLAGS="-I$ASIO_PATH"
+    fi
+# Try system
+elif [ -d "/usr/include/asio" ]; then
+    echo "Using system Asio"
+    ASIO_FLAGS=""
+fi
+
+# Download if not found
+if [ -z "$ASIO_FLAGS" ] && [ ! -d "/usr/include/asio" ]; then
+    echo "⚠️  Asio not found!"
+    echo "   Installing Asio locally..."
+    chmod +x "$SCRIPT_DIR/install_asio.sh"
+    "$SCRIPT_DIR/install_asio.sh"
+    ASIO_FLAGS="-I$SCRIPT_DIR/include"
+fi
+
+CXXFLAGS="-std=c++17 -Wall -Wextra -g $ASIO_FLAGS"
 
 echo "Building standalone server..."
 g++ $CXXFLAGS \

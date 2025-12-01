@@ -3,6 +3,9 @@ cmake_minimum_required(VERSION 3.5)
 # Binary name
 project(engine)
 
+# Find packages
+find_package(asio REQUIRED)
+
 # Variables
 set(SRC_DIR src)
 set(INCLUDE_DIR include)
@@ -68,6 +71,7 @@ target_link_libraries(
     sfml-graphics
     sfml-window
     sfml-system
+    asio::asio
 )
 
 # Compiler version
