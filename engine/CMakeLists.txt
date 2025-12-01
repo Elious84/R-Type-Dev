@@ -47,6 +47,7 @@ add_executable(
     # Network Systems
     ${SYSTEMS_DIR}/${SRC_DIR}/net_connection_management.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/net_transport.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/net_serialization.cpp
 )
 
 # Target include files (-I)
