@@ -21,9 +21,9 @@ rtype::engine::GameEngine::GameEngine():
     this->_registry.registerComponent<COMPONENT::rectangular_hitbox>();
 
     // Register systems
-    this->_registry.addSystem<COMPONENT::velocity, COMPONENT::controllable, COMPONENT::colision>(SYSTEM::control_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::velocity>(SYSTEM::position_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::colision>(SYSTEM::colision_system);
+    this->_registry.addSystem<COMPONENT::velocity, COMPONENT::controllable, COMPONENT::colision>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::colision>(SYS_TYPE::SIMULATION, SYSTEM::colision_system);
     this->spawnEntities();
 }
 
@@ -45,7 +45,7 @@ void rtype::engine::GameEngine::run()
                 window.close();
         }
 
-        this->_registry.runSystems(10);
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, 10);
 
         // Render
         window.clear();
