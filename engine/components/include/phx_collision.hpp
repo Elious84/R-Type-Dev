@@ -5,8 +5,8 @@
 ** phx_collision
 */
 
-#ifndef PHX_COLISION_HPP_
-#define PHX_COLISION_HPP_
+#ifndef PHX_COLLISION_HPP_
+#define PHX_COLLISION_HPP_
 
 namespace rtype {
     namespace engine {
@@ -42,4 +42,4 @@ namespace rtype {
 }
 
 
-#endif /* !PHX_COLISION_HPP_ */
+#endif /* !PHX_COLLISION_HPP_ */
