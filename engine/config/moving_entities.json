@@ -1,7 +1,7 @@
 {
     "entities": [
         {
-            "name": "Entity1",
+            "name": "moving_entity_1",
             "components": {
                 "position": {"x": 200.0, "y": 200.0},
                 "velocity": {"x": 50.0, "y": 0.0},
@@ -9,7 +9,7 @@
             }
         },
         {
-            "name": "Entity2",
+            "name": "moving_entity_2",
             "components": {
                 "position": {"x": 200.0, "y": 300.0},
                 "velocity": {"x": 75.0, "y": 0.0},
@@ -17,7 +17,7 @@
             }
         },
         {
-            "name": "Entity3",
+            "name": "moving_entity_3",
             "components": {
                 "position": {"x": 200.0, "y": 400.0},
                 "velocity": {"x": 100.0, "y": 0.0},

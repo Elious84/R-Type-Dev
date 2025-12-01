@@ -18,6 +18,7 @@ rtype::engine::GameEngine::GameEngine()
     this->_registry.registerComponent<COMPONENT::layer>();
     this->_registry.registerComponent<COMPONENT::mask>();
     this->_registry.registerComponent<COMPONENT::rectangular_hitbox>();
+    this->_registry.registerComponent<COMPONENT::script>();
 
     // Register systems
     this->_registry.addSystem<COMPONENT::velocity, COMPONENT::controllable, COMPONENT::colision>(SYSTEM::control_system);
@@ -61,34 +62,6 @@ void rtype::engine::GameEngine::run()
 
 void rtype::engine::GameEngine::spawnEntities()
 {
-    // // Create player (controllable)
-    // rtype::engine::Entity player = this->_registry.spawnEntity();
-    // this->_registry.addComponent(player, COMPONENT::position{400, 300});
-    // this->_registry.addComponent(player, COMPONENT::velocity{0, 0});
-    // this->_registry.addComponent(player, COMPONENT::drawable{{50, 50}, sf::Color::Green});
-    // this->_registry.addComponent(player, COMPONENT::controllable{200.0f});
-    // this->_registry.addComponent(player, COMPONENT::colision{false, false, false, false});
-    // this->_registry.addComponent(player, COMPONENT::rectangular_hitbox{50, 50});
-    // this->_registry.addComponent(player, COMPONENT::layer{1});
-    // this->_registry.addComponent(player, COMPONENT::mask{std::list<unsigned int>{2}});
-
-    // // Create static decorations
-    // for (int i = 0; i < 5; i++) {
-    //     rtype::engine::Entity deco = this->_registry.spawnEntity();
-    //     this->_registry.addComponent(deco, COMPONENT::position{100.0f + i * 150.0f, 100.0f});
-    //     this->_registry.addComponent(deco, COMPONENT::drawable{{30, 30}, sf::Color::Red});
-    //     this->_registry.addComponent(deco, COMPONENT::rectangular_hitbox{30, 30});
-    //     this->_registry.addComponent(deco, COMPONENT::layer{2});
-    // }
-
-    // // Create moving enemies
-    // for (int i = 0; i < 3; i++) {
-    //     rtype::engine::Entity enemy = this->_registry.spawnEntity();
-    //     this->_registry.addComponent(enemy, COMPONENT::position{200.0f, 200.0f + i * 100.0f});
-    //     this->_registry.addComponent(enemy, COMPONENT::velocity{50.0f + i * 25.0f, 0.0f});
-    //     this->_registry.addComponent(enemy, COMPONENT::drawable{{40, 40}, sf::Color::Yellow});
-    // }
-
     // Load config files.
     rtype::engine::ConfigLoader configLoader(this->_registry);
 

@@ -23,7 +23,6 @@ const std::unordered_map<
                 float x = object["x"].get<float>();
                 float y = object["y"].get<float>();
 
-                registry.registerComponent<rtype::engine::component::position>();
                 registry.addComponent(entity, rtype::engine::component::position{x, y});
 
             } catch (const nlohmann::json::exception &) {
@@ -43,7 +42,6 @@ const std::unordered_map<
                 float x = object["x"].get<float>();
                 float y = object["y"].get<float>();
 
-                registry.registerComponent<rtype::engine::component::velocity>();
                 registry.addComponent(entity, rtype::engine::component::velocity{x, y});
 
             } catch (const nlohmann::json::exception &) {
@@ -62,7 +60,6 @@ const std::unordered_map<
             try {
                 float speed = object["speed"].get<float>();
 
-                registry.registerComponent<rtype::engine::component::controllable>();
                 registry.addComponent(entity, rtype::engine::component::controllable{speed});
 
             } catch (const nlohmann::json::exception &) {
@@ -98,7 +95,6 @@ const std::unordered_map<
                 sf::Vector2f size(w, h);
                 sf::Color color(r, g, b, a);
 
-                registry.registerComponent<rtype::engine::component::drawable>();
                 registry.addComponent(entity, rtype::engine::component::drawable(size, color));
 
             } catch (const nlohmann::json::exception &) {
@@ -117,15 +113,100 @@ const std::unordered_map<
             try {
                 std::string filePath = object["file"].get<std::string>();
 
-                registry.registerComponent<rtype::engine::component::script>();
                 registry.addComponent(entity, rtype::engine::component::script{filePath});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for script");
             }
         }
+    },
+    // Collision component.
+    {
+        "colision",
+        [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            if (!object.contains("xPlus") || !object.contains("xMinus") ||
+                !object.contains("yPlus") || !object.contains("yMinus")) {
+                throw ParameterException("the collision componant must have xPlus, xMinus, yPlus and yMinus fields");
+            }
+
+            try {
+                bool xPlus = object["xPlus"].get<bool>();
+                bool xMinus = object["xMinus"].get<bool>();
+                bool yPlus = object["yPlus"].get<bool>();
+                bool yMinus = object["yMinus"].get<bool>();
+
+                registry.addComponent(entity, rtype::engine::component::colision{xPlus, xMinus, yPlus, yMinus});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for collision");
+            }
+        }
+    },
+    // Rectangular hitbox component.
+    {
+        "rectangular_hitbox",
+        [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            if (!object.contains("height") || !object.contains("width")) {
+                throw ParameterException("the rectangular hitbox componant must have height and width fields");
+            }
+
+            try {
+                unsigned int height = object["height"].get<unsigned int>();
+                unsigned int width = object["width"].get<unsigned int>();
+
+                registry.addComponent(entity, rtype::engine::component::rectangular_hitbox{height, width});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for rectangular hitbox");
+            }
+        }
+    },
+    // Layer component.
+    {
+        "layer",
+        [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            if (!object.contains("ids")) {
+                throw ParameterException("the layer componant must have ids field");
+            }
+
+            try {
+                unsigned int ids = object["ids"].get<unsigned int>();
+
+                registry.addComponent(entity, rtype::engine::component::layer{ids});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for layer");
+            }
+        }
+    },
+    // Mask component.
+    {
+        "mask",
+        [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            if (!object.contains("ids")) {
+                throw ParameterException("the mask componant must have ids field");
+            }
+
+            if (!object["ids"].is_array()) {
+                throw TypeException("the ids field must be an array of numbers for mask");
+            }
+
+            try {
+                std::list<unsigned int> list;
+
+                for (nlohmann::json::const_iterator id = object["ids"].begin(); id != object["ids"].end(); id++) {
+                    list.push_back(id->get<unsigned int>());
+                }
+
+                registry.addComponent(entity, rtype::engine::component::mask{list});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for mask");
+            }
+        }
     }
 };
+
 
 rtype::engine::ConfigLoader::ConfigFileException::ConfigFileException(const std::string &exception) noexcept :
     Exception(exception)
@@ -167,7 +248,7 @@ void rtype::engine::ConfigLoader::loadConfig() {
                 throw ConfigFileException("an entity element must contain an object of components");
             }
 
-            for (nlohmann::json::const_iterator component = entity["components"].cbegin(); component != entity["components"].cend(); component++) {
+            for (nlohmann::json::const_iterator component = entity["components"].begin(); component != entity["components"].end(); component++) {
                 // Component not found.
                 if (this->_factory.find(component.key()) == this->_factory.end()) {
                     continue;
