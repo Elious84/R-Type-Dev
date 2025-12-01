@@ -7,7 +7,6 @@
 
 #include "graph_drawable.hpp"
 
-rtype::engine::component::drawable::drawable(sf::Vector2f size, sf::Color color) {
-    shape.setSize(size);
-    shape.setFillColor(color);
+rtype::engine::component::drawable::drawable(float w, float h, Color col)
+    : width(w), height(h), color(col) {
 }

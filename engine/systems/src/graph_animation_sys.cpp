@@ -6,6 +6,7 @@
 */
 
 #include "graph_animation_sys.hpp"
+#include "Zipper.hpp"
 
 namespace rtype {
     namespace engine {
@@ -13,30 +14,25 @@ namespace rtype {
 
             void animation_system(
                 rtype::engine::Registry&,
-                rtype::engine::sparse_array<rtype::engine::component::animated_sprite>& animations
+                containers::hybrid_array<rtype::engine::component::animated_sprite>& animations
             ) {
                 float deltaTime = GetFrameTime();
 
-                for (size_t i = 0; i < animations.size(); i++) {
-                    auto& anim_opt = animations[i];
+                for (auto&& anim : animations) {
+                    if (!anim || !anim->playing || !anim->loaded) continue;
 
-                    if (!anim_opt || !anim_opt->playing || !anim_opt->loaded) {
-                        continue;
-                    }
+                    anim->timer += deltaTime;
 
-                    auto& anim = *anim_opt;
-                    anim.timer += deltaTime;
+                    if (anim->timer >= anim->frameTime) {
+                        anim->timer = 0.0f;
+                        anim->currentFrameIndex++;
 
-                    if (anim.timer >= anim.frameTime) {
-                        anim.timer = 0.0f;
-                        anim.currentFrameIndex++;
-
-                        if (anim.currentFrameIndex >= anim.frameCount) {
-                            if (anim.loop) {
-                                anim.currentFrameIndex = 0;
+                        if (anim->currentFrameIndex >= anim->frameCount) {
+                            if (anim->loop) {
+                                anim->currentFrameIndex = 0;
                             } else {
-                                anim.currentFrameIndex = anim.frameCount - 1;
-                                anim.playing = false;
+                                anim->currentFrameIndex = anim->frameCount - 1;
+                                anim->playing = false;
                             }
                         }
                     }
@@ -45,81 +41,59 @@ namespace rtype {
 
             void rotation_speed_system(
                 rtype::engine::Registry&,
-                rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
-                rtype::engine::sparse_array<rtype::engine::component::rotation_speed>& rotationSpeeds
+                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                containers::hybrid_array<rtype::engine::component::rotation_speed>& rotationSpeeds
             ) {
                 float deltaTime = GetFrameTime();
-                size_t max_size = std::max(transforms.size(), rotationSpeeds.size());
 
-                for (size_t i = 0; i < max_size; i++) {
-                    if (i >= transforms.size() || i >= rotationSpeeds.size()) break;
-
-                    auto& transform = transforms[i];
-                    auto& rotSpeed = rotationSpeeds[i];
-
-                    if (!transform || !rotSpeed) continue;
-
-                    transform->rotation += rotSpeed->degreesPerSecond * deltaTime;
+                for (auto&& [transform, rotSpeed] : rtype::Zipper(transforms, rotationSpeeds)) {
+                    transform.rotation += rotSpeed.degreesPerSecond * deltaTime;
 
                     // Keep rotation in 0-360 range
-                    while (transform->rotation >= 360.0f) transform->rotation -= 360.0f;
-                    while (transform->rotation < 0.0f) transform->rotation += 360.0f;
+                    while (transform.rotation >= 360.0f) transform.rotation -= 360.0f;
+                    while (transform.rotation < 0.0f) transform.rotation += 360.0f;
                 }
             }
 
             void bobbing_system(
                 rtype::engine::Registry&,
-                rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
-                rtype::engine::sparse_array<rtype::engine::component::bobbing>& bobbings
+                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                containers::hybrid_array<rtype::engine::component::bobbing>& bobbings
             ) {
                 float deltaTime = GetFrameTime();
-                size_t max_size = std::max(transforms.size(), bobbings.size());
 
-                for (size_t i = 0; i < max_size; i++) {
-                    if (i >= transforms.size() || i >= bobbings.size()) break;
-
-                    auto& transform = transforms[i];
-                    auto& bobbing = bobbings[i];
-
-                    if (!transform || !bobbing) continue;
-
+                for (auto&& [transform, bobbing] : rtype::Zipper(transforms, bobbings)) {
                     // Store original position on first update
-                    if (!bobbing->initialized) {
-                        bobbing->originalPosition = transform->position;
-                        bobbing->initialized = true;
+                    if (!bobbing.initialized) {
+                        bobbing.originalPosition = transform.position;
+                        bobbing.initialized = true;
                     }
 
-                    bobbing->timer += deltaTime;
+                    bobbing.timer += deltaTime;
 
                     // Apply sine wave bobbing
-                    float offset = std::sin(bobbing->timer * bobbing->frequency * 2.0f * PI) * bobbing->amplitude;
-                    transform->position.y = bobbing->originalPosition.y + offset;
+                    float offset = std::sin(bobbing.timer * bobbing.frequency * 2.0f * PI) * bobbing.amplitude;
+                    transform.position.y = bobbing.originalPosition.y + offset;
                 }
             }
 
             void scrolling_background_system(
                 rtype::engine::Registry&,
-                rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
-                rtype::engine::sparse_array<rtype::engine::component::scrolling_background>& scrollingBgs
+                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                containers::hybrid_array<rtype::engine::component::scrolling_background>& scrollingBgs
             ) {
                 float deltaTime = GetFrameTime();
-                size_t max_size = std::max(transforms.size(), scrollingBgs.size());
 
-                for (size_t i = 0; i < max_size; i++) {
-                    if (i >= transforms.size() || i >= scrollingBgs.size()) break;
-
-                    auto& transform = transforms[i];
-                    auto& scrollBg = scrollingBgs[i];
-
-                    if (!transform || !scrollBg || !scrollBg->autoScroll) continue;
+                for (auto&& [transform, scrollBg] : rtype::Zipper(transforms, scrollingBgs)) {
+                    if (!scrollBg.autoScroll) continue;
 
                     // Update scroll offset
-                    scrollBg->currentOffset.x += scrollBg->scrollSpeed.x * deltaTime;
-                    scrollBg->currentOffset.y += scrollBg->scrollSpeed.y * deltaTime;
+                    scrollBg.currentOffset.x += scrollBg.scrollSpeed.x * deltaTime;
+                    scrollBg.currentOffset.y += scrollBg.scrollSpeed.y * deltaTime;
 
                     // Apply to transform
-                    transform->position.x += scrollBg->scrollSpeed.x * deltaTime;
-                    transform->position.y += scrollBg->scrollSpeed.y * deltaTime;
+                    transform.position.x += scrollBg.scrollSpeed.x * deltaTime;
+                    transform.position.y += scrollBg.scrollSpeed.y * deltaTime;
                 }
             }
 
