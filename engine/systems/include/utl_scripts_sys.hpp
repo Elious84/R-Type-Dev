@@ -40,7 +40,7 @@ namespace rtype::engine::system {
              * @param scripts The sparse array of scripts components
              * @param delta The elapsed time since the begining of the program in seconds
              */
-            void cacheAndExecuteUpdateFunctions(rtype::engine::sparse_array<rtype::engine::component::script> &scripts, float delta);
+            void cacheAndExecuteUpdateFunctions(const rtype::engine::sparse_array<rtype::engine::component::script> &scripts, float delta);
 
             /**
              * @brief System function handling external scripts
@@ -48,7 +48,7 @@ namespace rtype::engine::system {
              * @param scripts The sparse array of scripts components
              * @param delta The elapsed time since the begining of the program in seconds
              */
-            void scripts_system(rtype::engine::sparse_array<rtype::engine::component::script> &scripts, float delta);
+            void scripts_system(const rtype::engine::sparse_array<rtype::engine::component::script> &scripts, float delta);
 
             /**
              * @brief An exception object related to scripts exceptions

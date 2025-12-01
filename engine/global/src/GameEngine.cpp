@@ -37,7 +37,7 @@ void rtype::engine::GameEngine::run()
 
     rtype::engine::system::Scripts scriptManager(this->_registry);
     this->_registry.addSystem<COMPONENT::script>(
-        [&scriptManager, &clock](rtype::engine::Registry &, rtype::engine::sparse_array<COMPONENT::script> &scripts) -> void {
+        [&scriptManager, &clock](rtype::engine::Registry &, const rtype::engine::sparse_array<COMPONENT::script> &scripts) -> void {
             scriptManager.scripts_system(scripts, clock.getElapsedTime().asSeconds());
         }
     );

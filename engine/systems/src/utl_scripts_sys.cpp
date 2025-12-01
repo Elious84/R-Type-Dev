@@ -40,7 +40,7 @@ rtype::engine::system::Scripts::Scripts(Registry &registry) :
     });
 }
 
-void rtype::engine::system::Scripts::cacheAndExecuteUpdateFunctions(rtype::engine::sparse_array<rtype::engine::component::script> &scripts, float delta) {
+void rtype::engine::system::Scripts::cacheAndExecuteUpdateFunctions(const rtype::engine::sparse_array<rtype::engine::component::script> &scripts, float delta) {
     for (size_t i = 0; i < scripts.size(); i++) {
         const rtype::engine::sparse_array<rtype::engine::component::script>::value_type &script = scripts[i];
 
@@ -72,7 +72,7 @@ void rtype::engine::system::Scripts::cacheAndExecuteUpdateFunctions(rtype::engin
     }
 }
 
-void rtype::engine::system::Scripts::scripts_system(rtype::engine::sparse_array<rtype::engine::component::script> &scripts, float delta) {
+void rtype::engine::system::Scripts::scripts_system(const rtype::engine::sparse_array<rtype::engine::component::script> &scripts, float delta) {
     if (!this->_cached) {
         this->cacheAndExecuteUpdateFunctions(scripts, delta);
 
