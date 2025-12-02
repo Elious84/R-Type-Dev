@@ -28,6 +28,7 @@ enum class GameState {
 };
 
 GameState currentState = GameState::MAIN_MENU;
+bool shouldQuit = false;
 
 // Settings
 struct Settings {
@@ -189,7 +190,7 @@ int main() {
     quitBtn.fontSize = 24;
     quitBtn.onClick = []() {
         std::cout << "Quitting..." << std::endl;
-        CloseWindow();
+        shouldQuit = true;
     };
     registry.addComponent(quitButton, COMPONENT::ui_focus{false, 2});
 
@@ -514,7 +515,7 @@ int main() {
     std::cout << "Press F1 for help" << std::endl;
 
     // Game loop
-    while (!WindowShouldClose()) {
+    while (!WindowShouldClose() && !shouldQuit) {
         float deltaTime = GetFrameTime();
         
         // Update systems
