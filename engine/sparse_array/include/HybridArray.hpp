@@ -5,8 +5,99 @@
 #include <variant>
 #include <algorithm>
 #include <stdexcept>
+#include <memory>
 
 namespace containers {
+
+// Forward declaration
+template <typename Component>
+class hybrid_array;
+
+/**
+ * @brief Iterator wrapper that works with both sparse and packed storage modes
+ */
+template <typename Component>
+class hybrid_iterator {
+private:
+    hybrid_array<Component>* _array;
+    size_t _index;
+    size_t _max_size;
+
+public:
+    using value_type = std::optional<Component>;
+    using reference = std::optional<Component>&;
+    using pointer = std::optional<Component>*;
+    using difference_type = std::ptrdiff_t;
+    using iterator_category = std::forward_iterator_tag;
+
+    hybrid_iterator(hybrid_array<Component>* arr, size_t idx, size_t max)
+        : _array(arr), _index(idx), _max_size(max) {}
+
+    reference operator*() { return (*_array)[_index]; }
+    pointer operator->() { return &(*_array)[_index]; }
+
+    hybrid_iterator& operator++() {
+        ++_index;
+        return *this;
+    }
+
+    hybrid_iterator operator++(int) {
+        hybrid_iterator tmp = *this;
+        ++_index;
+        return tmp;
+    }
+
+    bool operator==(const hybrid_iterator& other) const {
+        return _index == other._index;
+    }
+
+    bool operator!=(const hybrid_iterator& other) const {
+        return _index != other._index;
+    }
+};
+
+/**
+ * @brief Const iterator wrapper for hybrid_array
+ */
+template <typename Component>
+class hybrid_const_iterator {
+private:
+    const hybrid_array<Component>* _array;
+    size_t _index;
+    size_t _max_size;
+
+public:
+    using value_type = std::optional<Component>;
+    using reference = const std::optional<Component>&;
+    using pointer = const std::optional<Component>*;
+    using difference_type = std::ptrdiff_t;
+    using iterator_category = std::forward_iterator_tag;
+
+    hybrid_const_iterator(const hybrid_array<Component>* arr, size_t idx, size_t max)
+        : _array(arr), _index(idx), _max_size(max) {}
+
+    reference operator*() const { return (*_array)[_index]; }
+    pointer operator->() const { return &(*_array)[_index]; }
+
+    hybrid_const_iterator& operator++() {
+        ++_index;
+        return *this;
+    }
+
+    hybrid_const_iterator operator++(int) {
+        hybrid_const_iterator tmp = *this;
+        ++_index;
+        return tmp;
+    }
+
+    bool operator==(const hybrid_const_iterator& other) const {
+        return _index == other._index;
+    }
+
+    bool operator!=(const hybrid_const_iterator& other) const {
+        return _index != other._index;
+    }
+};
 
 /**
  * @brief Hybrid storage that can use either sparse or packed representation
@@ -24,8 +115,11 @@ public:
     using const_reference_type = std::optional<Component> const&;
     using container_type = std::vector<std::optional<Component>>;
     using size_type = typename container_type::size_type;
-    using iterator = typename container_type::iterator;
-    using const_iterator = typename container_type::const_iterator;
+    using iterator = hybrid_iterator<Component>;
+    using const_iterator = hybrid_const_iterator<Component>;
+
+    friend class hybrid_iterator<Component>;
+    friend class hybrid_const_iterator<Component>;
 
 private:
     // Sparse storage: direct indexing by entity ID
@@ -93,31 +187,22 @@ public:
      * @return Reference to optional component at position
      */
     reference_type operator[](size_type pos) {
-        return std::visit([pos](auto&& storage) -> reference_type {
-            using T = std::decay_t<decltype(storage)>;
-            if constexpr (std::is_same_v<T, SparseStorage>) {
-                if (pos >= storage.data.size()) {
-                    storage.data.resize(pos + 1);
-                }
-                return storage.data[pos];
-            } else {
-                // Packed storage: need to search for entity ID
-                auto it = std::lower_bound(storage.entities.begin(),
-                                          storage.entities.end(), pos);
-                if (it != storage.entities.end() && *it == pos) {
-                    size_t idx = std::distance(storage.entities.begin(), it);
-                    static thread_local std::optional<Component> temp;
-                    temp = storage.components[idx];
-                    return temp;
-                }
-                static thread_local std::optional<Component> empty;
-                empty.reset();
-                return empty;
+        if (auto* sparse = std::get_if<SparseStorage>(&_storage)) {
+            if (pos >= sparse->data.size()) {
+                sparse->data.resize(pos + 1);
             }
-        }, _storage);
-    }
-
-    /**
+            return sparse->data[pos];
+        } else {
+            // For write access in packed mode, convert to sparse
+            // This ensures we can return a real reference
+            convert_to_sparse();
+            auto& sparse_storage = std::get<SparseStorage>(_storage);
+            if (pos >= sparse_storage.data.size()) {
+                sparse_storage.data.resize(pos + 1);
+            }
+            return sparse_storage.data[pos];
+        }
+    }    /**
      * @brief Access element at position (const)
      * @param pos Position/entity ID to access
      * @return Const reference to optional component at position
@@ -127,51 +212,35 @@ public:
     }
 
     /**
-     * @brief Get iterator to beginning (sparse mode only)
+     * @brief Get iterator to beginning
      * @return Iterator to the first element
-     * @throws std::runtime_error if in packed mode
      */
     iterator begin() {
-        if (auto* sparse = std::get_if<SparseStorage>(&_storage)) {
-            return sparse->data.begin();
-        }
-        throw std::runtime_error("Iterators not supported in packed mode - use get_at()");
+        return iterator(this, 0, size());
     }
 
     /**
-     * @brief Get iterator to end (sparse mode only)
+     * @brief Get iterator to end
      * @return Iterator to one past the last element
-     * @throws std::runtime_error if in packed mode
      */
     iterator end() {
-        if (auto* sparse = std::get_if<SparseStorage>(&_storage)) {
-            return sparse->data.end();
-        }
-        throw std::runtime_error("Iterators not supported in packed mode - use get_at()");
+        return iterator(this, size(), size());
     }
 
     /**
-     * @brief Get const iterator to beginning (sparse mode only)
+     * @brief Get const iterator to beginning
      * @return Const iterator to the first element
-     * @throws std::runtime_error if in packed mode
      */
     const_iterator begin() const {
-        if (auto* sparse = std::get_if<SparseStorage>(&_storage)) {
-            return sparse->data.begin();
-        }
-        throw std::runtime_error("Iterators not supported in packed mode");
+        return const_iterator(this, 0, size());
     }
 
     /**
-     * @brief Get const iterator to end (sparse mode only)
+     * @brief Get const iterator to end
      * @return Const iterator to one past the last element
-     * @throws std::runtime_error if in packed mode
      */
     const_iterator end() const {
-        if (auto* sparse = std::get_if<SparseStorage>(&_storage)) {
-            return sparse->data.end();
-        }
-        throw std::runtime_error("Iterators not supported in packed mode");
+        return const_iterator(this, size(), size());
     }
 
     /**
@@ -240,7 +309,7 @@ public:
                 convert_to_packed();
             }
 
-            return sparse.data[pos];
+            return (*this)[pos];
         } else {
             auto& packed = std::get<PackedStorage>(_storage);
             auto it = std::lower_bound(packed.entities.begin(),
@@ -257,9 +326,7 @@ public:
                 packed.components.insert(packed.components.begin() + idx, component);
             }
 
-            static thread_local std::optional<Component> temp;
-            temp = component;
-            return temp;
+            return (*this)[pos];
         }
     }
 
@@ -281,7 +348,7 @@ public:
                 convert_to_packed();
             }
 
-            return sparse.data[pos];
+            return (*this)[pos];
         } else {
             auto& packed = std::get<PackedStorage>(_storage);
             auto it = std::lower_bound(packed.entities.begin(),
@@ -296,9 +363,7 @@ public:
                 packed.components.insert(packed.components.begin() + idx, std::move(component));
             }
 
-            static thread_local std::optional<Component> temp;
-            temp = std::move(component);
-            return temp;
+            return (*this)[pos];
         }
     }
 

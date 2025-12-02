@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.10)
 
 # Binary name
 project(engine)
@@ -36,6 +36,7 @@ find_package(Lua REQUIRED)
 add_executable(
     engine
     Main.cpp
+    #main_particul_test.cpp
 
     # Global
     ${ENTITY_DIR}/${SRC_DIR}/Entity.cpp
@@ -44,11 +45,11 @@ add_executable(
     ${GLOBAL_DIR}/${SRC_DIR}/ConfigLoader.cpp
 
     # Components
-    ${COMPONENTS_DIR}/${SRC_DIR}/graph_drawable.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_sprite.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_animation.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_effects.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_ui.cpp
+    ${COMPONENTS_DIR}/${SRC_DIR}/ui_menu.cpp
 
     # Systems
     ${SYSTEMS_DIR}/${SRC_DIR}/utl_inputs.cpp
@@ -57,28 +58,31 @@ add_executable(
     ${SYSTEMS_DIR}/${SRC_DIR}/phx_collisions.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/phx_physics.cpp
 
-    ${SYSTEMS_DIR}/${SRC_DIR}/graph_display.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_render_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_animation_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_camera_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_effects_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_particle_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_ui_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_layered_render.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/ui_menu_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/ui_input_sys.cpp
 
-    # Network Systems
+    # Network Systems (commented out - requires ASIO library)
     # ${SYSTEMS_DIR}/${SRC_DIR}/net_connection_management.cpp
     # ${SYSTEMS_DIR}/${SRC_DIR}/net_transport.cpp
+    # ${SYSTEMS_DIR}/${SRC_DIR}/net_serialization.cpp
 )
 
 # Target include files (-I)
 target_include_directories(
     engine PUBLIC
-    components/${INCLUDE_DIR}
-    entity/${INCLUDE_DIR}
-    global/${INCLUDE_DIR}
-    registry/${INCLUDE_DIR}
-    sparse_array/${INCLUDE_DIR}
-    systems/${INCLUDE_DIR}
+    ${COMPONENTS_DIR}/${INCLUDE_DIR}
+    ${ENTITY_DIR}/${INCLUDE_DIR}
+    ${GLOBAL_DIR}/${INCLUDE_DIR}
+    ${REGISTRY_DIR}/${INCLUDE_DIR}
+    ${SPARSE_ARRAY_DIR}/${INCLUDE_DIR}
+    ${SYSTEMS_DIR}/${INCLUDE_DIR}
     ${LUA_INCLUDE_DIR}
 )
 
@@ -108,6 +112,68 @@ target_compile_options(
     -Werror
     -g3
 )
+
+# UI Test executable
+add_executable(
+    ui_test
+    main_ui_test.cpp
+
+    # Global
+    ${ENTITY_DIR}/${SRC_DIR}/Entity.cpp
+    ${GLOBAL_DIR}/${SRC_DIR}/Exceptions.cpp
+
+    # Components
+    ${COMPONENTS_DIR}/${SRC_DIR}/ui_menu.cpp
+
+    # Systems
+    ${SYSTEMS_DIR}/${SRC_DIR}/ui_menu_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/ui_input_sys.cpp
+)
+
+target_include_directories(
+    ui_test PUBLIC
+    ${COMPONENTS_DIR}/${INCLUDE_DIR}
+    ${ENTITY_DIR}/${INCLUDE_DIR}
+    ${GLOBAL_DIR}/${INCLUDE_DIR}
+    ${REGISTRY_DIR}/${INCLUDE_DIR}
+    ${SPARSE_ARRAY_DIR}/${INCLUDE_DIR}
+    ${SYSTEMS_DIR}/${INCLUDE_DIR}
+)
+
+target_link_libraries(ui_test raylib)
+target_compile_features(ui_test PUBLIC cxx_std_17)
+target_compile_options(ui_test PUBLIC -Wall -Wextra -Werror -g3)
+
+# Audio Test executable
+add_executable(
+    audio_test
+    main_audio_test.cpp
+
+    # Global
+    ${ENTITY_DIR}/${SRC_DIR}/Entity.cpp
+    ${GLOBAL_DIR}/${SRC_DIR}/Exceptions.cpp
+
+    # Components
+    ${COMPONENTS_DIR}/${SRC_DIR}/ui_menu.cpp
+
+    # Systems
+    ${SYSTEMS_DIR}/${SRC_DIR}/aud_audio_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/ui_menu_sys.cpp
+)
+
+target_include_directories(
+    audio_test PUBLIC
+    ${COMPONENTS_DIR}/${INCLUDE_DIR}
+    ${ENTITY_DIR}/${INCLUDE_DIR}
+    ${GLOBAL_DIR}/${INCLUDE_DIR}
+    ${REGISTRY_DIR}/${INCLUDE_DIR}
+    ${SPARSE_ARRAY_DIR}/${INCLUDE_DIR}
+    ${SYSTEMS_DIR}/${INCLUDE_DIR}
+)
+
+target_link_libraries(audio_test raylib)
+target_compile_features(audio_test PUBLIC cxx_std_17)
+target_compile_options(audio_test PUBLIC -Wall -Wextra -Werror -g3)
 
 # Tests
 option(BUILD_ENGINE_TESTS "Build engine tests" ON)

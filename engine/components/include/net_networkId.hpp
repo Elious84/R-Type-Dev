@@ -55,34 +55,6 @@ namespace rtype {
                  *          Client predicts movement, server validates
                  */
                 bool server_owned = true;
-
-                /**
-                 * @brief Check if this network ID is valid
-                 *
-                 * @return true if ID is valid (non-zero)
-                 * @return false if ID is invalid (zero/uninitialized)
-                 */
-                inline bool is_valid() const {
-                    return id != 0;
-                }
-
-                /**
-                 * @brief Check if this is a client-owned entity
-                 *
-                 * @return true if owned by a client
-                 * @return false if owned by server
-                 */
-                inline bool is_client_owned() const {
-                    return !server_owned;
-                }
-
-                /**
-                 * @brief Reset the network ID to invalid state
-                 */
-                inline void reset() {
-                    id = 0;
-                    server_owned = true;
-                }
             };
         }
     }
