@@ -44,7 +44,7 @@ namespace rtype {
 
             /**
              * @brief Unified render system - renders everything in correct order
-             * 
+             *
              * Renders in this order:
              * 1. Layered shapes (background)
              * 2. Layered sprites

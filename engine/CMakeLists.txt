@@ -18,6 +18,7 @@ set(SYSTEMS_DIR systems)
 add_executable(
     engine
     Main.cpp
+    #main_particul_test.cpp
 
     # Global
     ${ENTITY_DIR}/${SRC_DIR}/Entity.cpp

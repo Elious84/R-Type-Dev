@@ -48,10 +48,12 @@ int main() {
     registry.addSystem<COMPONENT::velocity, COMPONENT::controllable, COMPONENT::colision>(SYSTEM::control_system);
     registry.addSystem<COMPONENT::position, COMPONENT::velocity>(SYSTEM::position_system);
     registry.addSystem<COMPONENT::position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::colision>(SYSTEM::colision_system);
-    
+    registry.addSystem<COMPONENT::transform2d, COMPONENT::rotation_speed>(SYSTEM::rotation_speed_system);
+
+
     // Sync position to transform2d for rendering
     registry.addSystem<COMPONENT::position, COMPONENT::transform2d>(
-        [](rtype::engine::Registry&, 
+        [](rtype::engine::Registry&,
            containers::hybrid_array<COMPONENT::position>& positions,
            containers::hybrid_array<COMPONENT::transform2d>& transforms) {
             for (size_t i = 0; i < positions.size() && i < transforms.size(); i++) {
@@ -90,6 +92,7 @@ int main() {
         registry.addComponent(deco, COMPONENT::render_layer{0});
         registry.addComponent(deco, COMPONENT::visible{true});
         registry.addComponent(deco, COMPONENT::rectangular_hitbox{30, 30});
+        registry.addComponent(deco, COMPONENT::rotation_speed{90.0f});
         registry.addComponent(deco, COMPONENT::layer{2});
     }
 

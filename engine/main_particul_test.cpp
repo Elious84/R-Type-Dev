@@ -42,59 +42,65 @@ int main() {
 
     // Register only particle system (no other effects needed)
     registry.addSystem<COMPONENT::transform2d, COMPONENT::particle_emitter>(SYSTEM::particle_system);
+    registry.addSystem<COMPONENT::transform2d, COMPONENT::trail_renderer>(SYSTEM::trail_system);
+    registry.addSystem<COMPONENT::transform2d, COMPONENT::rotation_speed>(SYSTEM::rotation_speed_system);
+    registry.addSystem<COMPONENT::transform2d, COMPONENT::bobbing>(SYSTEM::bobbing_system);
+    registry.addSystem<COMPONENT::visible, COMPONENT::blink>(SYSTEM::blink_system);
+    registry.addSystem<COMPONENT::transform2d, COMPONENT::pulse>(SYSTEM::pulse_system);
+    registry.addSystem<COMPONENT::shape_renderer, COMPONENT::color_cycle>(SYSTEM::color_cycle_system);
 
     std::cout << "=== Graphics Systems Test ===" << std::endl;
     std::cout << "Testing: Layered rendering, rotation, bobbing, effects" << std::endl;
 
-    // // Layer 0: Background circle (blue)
-    // auto bg = registry.spawnEntity();
-    // registry.addComponent(bg, COMPONENT::transform2d{{400, 300}});
-    // registry.addComponent(bg, COMPONENT::shape_renderer::circle(100, BLUE));
-    // registry.addComponent(bg, COMPONENT::render_layer{0});
-    // registry.addComponent(bg, COMPONENT::visible{true});
-    // std::cout << "✓ Created background (Layer 0)" << std::endl;
+    // Layer 0: Background circle (blue)
+    auto bg = registry.spawnEntity();
+    registry.addComponent(bg, COMPONENT::transform2d{{400, 300}});
+    registry.addComponent(bg, COMPONENT::shape_renderer::circle(100, BLUE));
+    registry.addComponent(bg, COMPONENT::render_layer{0});
+    registry.addComponent(bg, COMPONENT::visible{true});
+    std::cout << "✓ Created background (Layer 0)" << std::endl;
 
-    // // Layer 1: Rotating square (green)
-    // auto rotating = registry.spawnEntity();
-    // auto& rotTransform = registry.addComponent(rotating, COMPONENT::transform2d{{300, 200}});
-    // rotTransform->origin = {30, 30}; // Rotate around center (half of 60x60)
-    // registry.addComponent(rotating, COMPONENT::shape_renderer{60, 60, GREEN});
-    // registry.addComponent(rotating, COMPONENT::render_layer{1});
-    // registry.addComponent(rotating, COMPONENT::visible{true});
-    // registry.addComponent(rotating, COMPONENT::rotation_speed{90.0f});
-    // std::cout << "✓ Created rotating square (Layer 1)" << std::endl;
+    // Layer 1: Rotating square (green)
+    auto rotating = registry.spawnEntity();
+    auto& rotTransform = registry.addComponent(rotating, COMPONENT::transform2d{{300, 200}});
+    rotTransform->origin = {30, 30}; // Rotate around center (half of 60x60)
+    registry.addComponent(rotating, COMPONENT::shape_renderer{60, 60, GREEN});
+    registry.addComponent(rotating, COMPONENT::render_layer{1});
+    registry.addComponent(rotating, COMPONENT::visible{true});
+    registry.addComponent(rotating, COMPONENT::rotation_speed{90.0f});
+    std::cout << "✓ Created rotating square (Layer 1)" << std::endl;
 
-    // // Layer 1: Bobbing circle (yellow) with trail
-    // auto bobbing = registry.spawnEntity();
-    // registry.addComponent(bobbing, COMPONENT::transform2d{{500, 200}});
-    // registry.addComponent(bobbing, COMPONENT::shape_renderer::circle(30, YELLOW));
-    // registry.addComponent(bobbing, COMPONENT::render_layer{1});
-    // registry.addComponent(bobbing, COMPONENT::visible{true});
-    // registry.addComponent(bobbing, COMPONENT::bobbing{20.0f, 2.0f});
-    // auto& trail = registry.addComponent(bobbing, COMPONENT::trail_renderer{});
-    // trail->maxPoints = 25;
-    // trail->pointLifetime = 0.8f;
-    // trail->width = 3.0f;
-    // trail->color = YELLOW;
-    // trail->minDistance = 3.0f;
-    // std::cout << "✓ Created bobbing circle with trail (Layer 1)" << std::endl;
+    // Layer 1: Bobbing circle (yellow) with trail
+    auto bobbing = registry.spawnEntity();
+    registry.addComponent(bobbing, COMPONENT::transform2d{{500, 200}});
+    registry.addComponent(bobbing, COMPONENT::shape_renderer::circle(30, YELLOW));
+    registry.addComponent(bobbing, COMPONENT::render_layer{1});
+    registry.addComponent(bobbing, COMPONENT::visible{true});
+    registry.addComponent(bobbing, COMPONENT::bobbing{20.0f, 2.0f});
+    auto& trail = registry.addComponent(bobbing, COMPONENT::trail_renderer{});
+    trail->maxPoints = 25;
+    trail->pointLifetime = 0.8f;
+    trail->width = 3.0f;
+    trail->color = YELLOW;
+    trail->minDistance = 3.0f;
+    std::cout << "✓ Created bobbing circle with trail (Layer 1)" << std::endl;
 
-    // // Layer 2: Foreground rectangle (red) - always on top
-    // auto fg = registry.spawnEntity();
-    // registry.addComponent(fg, COMPONENT::transform2d{{400, 400}});
-    // registry.addComponent(fg, COMPONENT::shape_renderer{80, 40, RED});
-    // registry.addComponent(fg, COMPONENT::render_layer{2});
-    // registry.addComponent(fg, COMPONENT::visible{true});
-    // std::cout << "✓ Created foreground rectangle (Layer 2)" << std::endl;
+    // Layer 2: Foreground rectangle (red) - always on top
+    auto fg = registry.spawnEntity();
+    registry.addComponent(fg, COMPONENT::transform2d{{400, 400}});
+    registry.addComponent(fg, COMPONENT::shape_renderer{80, 40, RED});
+    registry.addComponent(fg, COMPONENT::render_layer{2});
+    registry.addComponent(fg, COMPONENT::visible{true});
+    std::cout << "✓ Created foreground rectangle (Layer 2)" << std::endl;
 
-    // // Layer 2: Semi-transparent circle (purple) - overlapping blue circle to show transparency
-    // auto transparent = registry.spawnEntity();
-    // registry.addComponent(transparent, COMPONENT::transform2d{{400, 300}}); // Same position as blue circle
-    // auto& shape = registry.addComponent(transparent, COMPONENT::shape_renderer::circle(60, PURPLE));
-    // shape->color.a = 128; // 50% transparent
-    // registry.addComponent(transparent, COMPONENT::render_layer{2});
-    // registry.addComponent(transparent, COMPONENT::visible{true});
-    // std::cout << "✓ Created transparent circle (Layer 2) - overlapping blue" << std::endl;
+    // Layer 2: Semi-transparent circle (purple) - overlapping blue circle to show transparency
+    auto transparent = registry.spawnEntity();
+    registry.addComponent(transparent, COMPONENT::transform2d{{400, 300}}); // Same position as blue circle
+    auto& shape = registry.addComponent(transparent, COMPONENT::shape_renderer::circle(60, PURPLE));
+    shape->color.a = 128; // 50% transparent
+    registry.addComponent(transparent, COMPONENT::render_layer{2});
+    registry.addComponent(transparent, COMPONENT::visible{true});
+    std::cout << "✓ Created transparent circle (Layer 2) - overlapping blue" << std::endl;
 
     // No continuous emitters - only burst explosions on key press
 
@@ -126,8 +132,6 @@ int main() {
             peBurst->active = true;
             peBurst->burst = true;
             peBurst->oneShot = true;
-
-            std::cout << "💥 EXPLOSION at (" << mousePos.x << ", " << mousePos.y << ")!" << std::endl;
         }
 
         // Trigger ring burst with R
@@ -151,8 +155,6 @@ int main() {
             peBurst->active = true;
             peBurst->burst = true;
             peBurst->oneShot = true;
-
-            std::cout << "⚡ Energy burst at (" << mousePos.x << ", " << mousePos.y << ")!" << std::endl;
         }
 
         // Update systems
