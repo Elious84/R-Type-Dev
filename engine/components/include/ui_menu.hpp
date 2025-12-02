@@ -73,9 +73,10 @@ namespace rtype {
                 int fontSize;               ///< Font size
                 bool visible;               ///< Is label visible
 
-                ui_label(Vector2 pos = {0, 0}, std::string txt = "Label")
-                    : position(pos), text(txt), color(WHITE),
-                      fontSize(20), visible(true) {}
+                ui_label(Vector2 pos = {0, 0}, std::string txt = "Label",
+                        Color col = WHITE, int size = 20)
+                    : position(pos), text(txt), color(col),
+                      fontSize(size), visible(true) {}
             };
 
             /**

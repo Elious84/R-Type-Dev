@@ -83,8 +83,7 @@ namespace rtype {
              */
             void input_blocker_system(
                 rtype::engine::Registry& registry,
-                containers::hybrid_array<rtype::engine::component::input_context>& contexts,
-                containers::hybrid_array<rtype::engine::component::controllable>& controllables
+                containers::hybrid_array<rtype::engine::component::input_context>& contexts
             );
 
         } // namespace system

@@ -15,7 +15,7 @@ namespace rtype {
         namespace system {
 
             void ui_focus_navigation_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 containers::hybrid_array<rtype::engine::component::ui_focus>& focuses,
                 containers::hybrid_array<rtype::engine::component::ui_button>& buttons
             ) {
@@ -97,7 +97,7 @@ namespace rtype {
             }
 
             void input_context_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 containers::hybrid_array<rtype::engine::component::input_context>& contexts
             ) {
                 for (size_t i = 0; i < contexts.size(); i++) {
@@ -131,7 +131,7 @@ namespace rtype {
             }
 
             void hotkey_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 containers::hybrid_array<rtype::engine::component::hotkey>& hotkeys
             ) {
                 bool ctrlDown = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL);
@@ -159,7 +159,7 @@ namespace rtype {
             }
 
             void ui_cursor_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 containers::hybrid_array<rtype::engine::component::ui_cursor>& cursors,
                 containers::hybrid_array<rtype::engine::component::ui_button>& buttons
             ) {
@@ -218,7 +218,7 @@ namespace rtype {
             }
 
             void gamepad_ui_navigation_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry&,
                 containers::hybrid_array<rtype::engine::component::ui_navigation>& navigations,
                 containers::hybrid_array<rtype::engine::component::ui_button>& buttons
             ) {
@@ -239,7 +239,6 @@ namespace rtype {
                     bool moveDown = IsGamepadButtonPressed(gamepadId, GAMEPAD_BUTTON_LEFT_FACE_DOWN);
                     bool moveUp = IsGamepadButtonPressed(gamepadId, GAMEPAD_BUTTON_LEFT_FACE_UP);
                     bool confirm = IsGamepadButtonPressed(gamepadId, GAMEPAD_BUTTON_RIGHT_FACE_DOWN); // A button
-                    bool back = IsGamepadButtonPressed(gamepadId, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT);   // B button
 
                     if (moveDown) {
                         nav->currentFocusIndex++;
@@ -268,9 +267,8 @@ namespace rtype {
             }
 
             void input_blocker_system(
-                rtype::engine::Registry& registry,
-                containers::hybrid_array<rtype::engine::component::input_context>& contexts,
-                containers::hybrid_array<rtype::engine::component::controllable>& controllables
+                rtype::engine::Registry&,
+                containers::hybrid_array<rtype::engine::component::input_context>& contexts
             ) {
                 // Check if any context is blocking game input
                 bool blockGame = false;
@@ -281,16 +279,9 @@ namespace rtype {
                     }
                 }
 
-                // Disable controllable components when game input is blocked
-                if (blockGame) {
-                    for (size_t i = 0; i < controllables.size(); i++) {
-                        if (controllables[i]) {
-                            // Store original speed and set to 0
-                            // (In a real implementation, you'd want a separate "enabled" flag)
-                            // For now, we just prevent movement by not processing input
-                        }
-                    }
-                }
+                // In a real implementation, you would disable controllable components
+                // or set a global flag that control systems check
+                (void)blockGame; // Suppress unused warning
             }
 
         } // namespace system
