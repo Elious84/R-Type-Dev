@@ -31,11 +31,15 @@ rtype::engine::GameEngine::GameEngine()
 void rtype::engine::GameEngine::run()
 {
     sf::RenderWindow window(sf::VideoMode(800, 600), "ECS Demo");
-    window.setFramerateLimit(60);
+    sf::Event event;
+    sf::Clock clock; // REMOVE
 
-    sf::Clock clock;
+    const float FIXED_DT = 1.0f / 60.0f;
+    auto previous = std::chrono::steady_clock::now();
+    float timeAccumulator = 0.0f;
 
     rtype::engine::system::Scripts scriptManager(this->_registry);
+
     this->_registry.addSystem<COMPONENT::script>(
         SYS_TYPE::SIMULATION,
         [&scriptManager, &clock](const float &, rtype::engine::Registry &, const rtype::engine::sparse_array<COMPONENT::script> &scripts) -> void {
@@ -46,15 +50,20 @@ void rtype::engine::GameEngine::run()
     // Game loop
     while (window.isOpen()) {
         // Events
-        sf::Event event;
         while (window.pollEvent(event)) {
             if (event.type == sf::Event::Closed)
                 window.close();
         }
 
-        this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, 10);
+        auto currentTime = std::chrono::steady_clock::now();
+        float frameTime = std::chrono::duration<float>(currentTime - previous).count();
+        previous = currentTime;
+        timeAccumulator += frameTime;
 
-        // Render
+        while (timeAccumulator >= FIXED_DT) {
+            this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
+            timeAccumulator -= FIXED_DT;
+        }
         window.clear();
         SYSTEM::draw_system(this->_registry, window);
         window.display();
