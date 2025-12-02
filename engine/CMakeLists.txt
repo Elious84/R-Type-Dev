@@ -116,6 +116,37 @@ target_link_libraries(ui_test raylib)
 target_compile_features(ui_test PUBLIC cxx_std_17)
 target_compile_options(ui_test PUBLIC -Wall -Wextra -Werror -g3)
 
+# Audio Test executable
+add_executable(
+    audio_test
+    main_audio_test.cpp
+
+    # Global
+    ${ENTITY_DIR}/${SRC_DIR}/Entity.cpp
+    ${GLOBAL_DIR}/${SRC_DIR}/Exceptions.cpp
+
+    # Components
+    ${COMPONENTS_DIR}/${SRC_DIR}/ui_menu.cpp
+
+    # Systems
+    ${SYSTEMS_DIR}/${SRC_DIR}/aud_audio_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/ui_menu_sys.cpp
+)
+
+target_include_directories(
+    audio_test PUBLIC
+    ${COMPONENTS_DIR}/${INCLUDE_DIR}
+    ${ENTITY_DIR}/${INCLUDE_DIR}
+    ${GLOBAL_DIR}/${INCLUDE_DIR}
+    ${REGISTRY_DIR}/${INCLUDE_DIR}
+    ${SPARSE_ARRAY_DIR}/${INCLUDE_DIR}
+    ${SYSTEMS_DIR}/${INCLUDE_DIR}
+)
+
+target_link_libraries(audio_test raylib)
+target_compile_features(audio_test PUBLIC cxx_std_17)
+target_compile_options(audio_test PUBLIC -Wall -Wextra -Werror -g3)
+
 # Tests
 option(BUILD_ENGINE_TESTS "Build engine tests" ON)
 

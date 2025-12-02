@@ -132,6 +132,88 @@ namespace rtype {
                     : category(cat) {}
             };
 
+            /**
+             * @brief Audio Pool - manages multiple sound instances
+             * 
+             * Prevents audio clipping by limiting concurrent plays
+             * and enforcing minimum intervals between plays.
+             */
+            struct audio_pool {
+                int maxConcurrent;          ///< Max simultaneous plays
+                int currentPlaying;         ///< Current playing count
+                float minInterval;          ///< Min time between plays (seconds)
+                float lastPlayTime;         ///< Last play timestamp
+                
+                audio_pool(int max = 4, float interval = 0.05f)
+                    : maxConcurrent(max), currentPlaying(0), 
+                      minInterval(interval), lastPlayTime(0.0f) {}
+            };
+
+            /**
+             * @brief Audio Fade - smooth volume transitions
+             * 
+             * Gradually changes volume over time for smooth transitions.
+             */
+            struct audio_fade {
+                float targetVolume;         ///< Target volume (0-1)
+                float fadeSpeed;            ///< Fade rate (units per second)
+                bool active;                ///< Is fading active
+                bool stopOnComplete;        ///< Stop audio when fade completes
+                
+                audio_fade(float target = 1.0f, float speed = 1.0f)
+                    : targetVolume(target), fadeSpeed(speed), 
+                      active(false), stopOnComplete(false) {}
+            };
+
+            /**
+             * @brief Audio Priority - playback priority level
+             * 
+             * Used to determine which sounds to play when too many
+             * sounds are triggered simultaneously.
+             */
+            struct audio_priority {
+                enum class Level {
+                    LOW = 0,        ///< Background, ambient
+                    NORMAL = 1,     ///< Regular gameplay sounds
+                    HIGH = 2,       ///< Important events
+                    CRITICAL = 3    ///< Player death, boss sounds
+                };
+                Level priority;
+                
+                audio_priority(Level p = Level::NORMAL) : priority(p) {}
+            };
+
+            /**
+             * @brief Audio Variation - randomizes sound properties
+             * 
+             * Adds variety by randomizing pitch and volume within ranges.
+             */
+            struct audio_variation {
+                float pitchMin;             ///< Min pitch multiplier
+                float pitchMax;             ///< Max pitch multiplier
+                float volumeMin;            ///< Min volume multiplier
+                float volumeMax;            ///< Max volume multiplier
+                
+                audio_variation(float pMin = 0.9f, float pMax = 1.1f,
+                               float vMin = 0.9f, float vMax = 1.1f)
+                    : pitchMin(pMin), pitchMax(pMax),
+                      volumeMin(vMin), volumeMax(vMax) {}
+            };
+
+            /**
+             * @brief Audio Loop Points - custom loop regions
+             * 
+             * Allows looping specific sections of audio (e.g., intro + loop).
+             */
+            struct audio_loop_points {
+                float loopStart;            ///< Loop start time (seconds)
+                float loopEnd;              ///< Loop end time (seconds)
+                bool useLoopPoints;         ///< Enable custom loop points
+                
+                audio_loop_points(float start = 0.0f, float end = 0.0f)
+                    : loopStart(start), loopEnd(end), useLoopPoints(false) {}
+            };
+
         } // namespace component
     } // namespace engine
 } // namespace rtype

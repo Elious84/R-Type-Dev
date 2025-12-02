@@ -50,7 +50,8 @@ namespace rtype {
                     if (!source || source->isLoaded || source->soundPath.empty()) continue;
 
                     source->sound = LoadSound(source->soundPath.c_str());
-                    if (IsSoundReady(source->sound)) {
+                    // Check if sound loaded (ID > 0 for valid sounds)
+                    if (source->sound.frameCount > 0) {
                         source->isLoaded = true;
                         SetSoundVolume(source->sound, source->volume);
                         SetSoundPitch(source->sound, source->pitch);
@@ -75,7 +76,8 @@ namespace rtype {
                     if (!stream || stream->isLoaded || stream->musicPath.empty()) continue;
 
                     stream->music = LoadMusicStream(stream->musicPath.c_str());
-                    if (IsMusicReady(stream->music)) {
+                    // Check if music loaded (frameCount > 0 for valid music)
+                    if (stream->music.frameCount > 0) {
                         stream->isLoaded = true;
                         stream->music.looping = stream->loop;
                         SetMusicVolume(stream->music, stream->volume);
@@ -114,7 +116,7 @@ namespace rtype {
 
                     // Apply category volume
                     float categoryVolume = sfxVolume;
-                    if (categories[i]) {
+                    if (i < categories.size() && categories[i]) {
                         switch (categories[i]->category) {
                             case component::audio_category::Category::SFX:
                                 categoryVolume = sfxVolume;
@@ -229,7 +231,7 @@ namespace rtype {
                 for (size_t i = 0; i < emitters.size(); i++) {
                     auto& emitter = emitters[i];
                     if (!emitter || !emitter->is3D) continue;
-                    if (!sources[i] || !sources[i]->isLoaded) continue;
+                    if (i >= sources.size() || !sources[i] || !sources[i]->isLoaded) continue;
 
                     // Calculate distance
                     float dx = emitter->x - listenerX;
@@ -249,6 +251,150 @@ namespace rtype {
                     // Apply 3D volume
                     float finalVolume = sources[i]->volume * volumeMultiplier;
                     SetSoundVolume(sources[i]->sound, finalVolume);
+                }
+            }
+
+            void audio_pool_system(
+                rtype::engine::Registry&,
+                containers::hybrid_array<rtype::engine::component::audio_pool>& pools,
+                containers::hybrid_array<rtype::engine::component::audio_source>& sources
+            ) {
+                float currentTime = GetTime();
+
+                for (size_t i = 0; i < pools.size(); i++) {
+                    auto& pool = pools[i];
+                    if (!pool || i >= sources.size() || !sources[i] || !sources[i]->isLoaded) continue;
+
+                    // Update playing count
+                    if (IsSoundPlaying(sources[i]->sound)) {
+                        pool->currentPlaying = 1; // Simplified for single sound
+                    } else {
+                        pool->currentPlaying = 0;
+                    }
+
+                    // Check if we can play (respect interval and max concurrent)
+                    float timeSinceLastPlay = currentTime - pool->lastPlayTime;
+                    if (timeSinceLastPlay < pool->minInterval) {
+                        continue; // Too soon to play again
+                    }
+
+                    if (pool->currentPlaying >= pool->maxConcurrent) {
+                        continue; // Too many playing
+                    }
+
+                    // Update last play time when sound starts
+                    if (IsSoundPlaying(sources[i]->sound) && pool->lastPlayTime == 0.0f) {
+                        pool->lastPlayTime = currentTime;
+                    }
+                }
+            }
+
+            void audio_fade_system(
+                rtype::engine::Registry&,
+                containers::hybrid_array<rtype::engine::component::audio_fade>& fades,
+                containers::hybrid_array<rtype::engine::component::audio_source>& sources,
+                containers::hybrid_array<rtype::engine::component::music_stream>& music
+            ) {
+                float deltaTime = GetFrameTime();
+
+                for (size_t i = 0; i < fades.size(); i++) {
+                    auto& fade = fades[i];
+                    if (!fade || !fade->active) continue;
+
+                    // Handle audio source fade
+                    if (i < sources.size() && sources[i] && sources[i]->isLoaded) {
+                        float currentVolume = sources[i]->volume;
+                        float diff = fade->targetVolume - currentVolume;
+
+                        if (std::abs(diff) < 0.01f) {
+                            // Fade complete
+                            sources[i]->volume = fade->targetVolume;
+                            fade->active = false;
+                            
+                            if (fade->stopOnComplete) {
+                                StopSound(sources[i]->sound);
+                            }
+                        } else {
+                            // Continue fading
+                            float step = fade->fadeSpeed * deltaTime;
+                            if (diff > 0) {
+                                sources[i]->volume = std::min(currentVolume + step, fade->targetVolume);
+                            } else {
+                                sources[i]->volume = std::max(currentVolume - step, fade->targetVolume);
+                            }
+                            SetSoundVolume(sources[i]->sound, sources[i]->volume);
+                        }
+                    }
+
+                    // Handle music stream fade
+                    if (i < music.size() && music[i] && music[i]->isLoaded) {
+                        float currentVolume = music[i]->volume;
+                        float diff = fade->targetVolume - currentVolume;
+
+                        if (std::abs(diff) < 0.01f) {
+                            // Fade complete
+                            music[i]->volume = fade->targetVolume;
+                            fade->active = false;
+                            
+                            if (fade->stopOnComplete) {
+                                StopMusicStream(music[i]->music);
+                                music[i]->isPlaying = false;
+                            }
+                        } else {
+                            // Continue fading
+                            float step = fade->fadeSpeed * deltaTime;
+                            if (diff > 0) {
+                                music[i]->volume = std::min(currentVolume + step, fade->targetVolume);
+                            } else {
+                                music[i]->volume = std::max(currentVolume - step, fade->targetVolume);
+                            }
+                            SetMusicVolume(music[i]->music, music[i]->volume);
+                        }
+                    }
+                }
+            }
+
+            void audio_variation_system(
+                rtype::engine::Registry&,
+                containers::hybrid_array<rtype::engine::component::audio_variation>& variations,
+                containers::hybrid_array<rtype::engine::component::audio_source>& sources
+            ) {
+                for (size_t i = 0; i < variations.size(); i++) {
+                    auto& variation = variations[i];
+                    if (!variation || i >= sources.size() || !sources[i] || !sources[i]->isLoaded) continue;
+
+                    // Apply random pitch variation
+                    float pitchRange = variation->pitchMax - variation->pitchMin;
+                    float randomPitch = variation->pitchMin + (GetRandomValue(0, 100) / 100.0f) * pitchRange;
+                    sources[i]->pitch = randomPitch;
+                    SetSoundPitch(sources[i]->sound, randomPitch);
+
+                    // Apply random volume variation
+                    float volumeRange = variation->volumeMax - variation->volumeMin;
+                    float randomVolume = variation->volumeMin + (GetRandomValue(0, 100) / 100.0f) * volumeRange;
+                    sources[i]->volume *= randomVolume;
+                    SetSoundVolume(sources[i]->sound, sources[i]->volume);
+                }
+            }
+
+            void audio_loop_points_system(
+                rtype::engine::Registry&,
+                containers::hybrid_array<rtype::engine::component::audio_loop_points>& loopPoints,
+                containers::hybrid_array<rtype::engine::component::music_stream>& music
+            ) {
+                for (size_t i = 0; i < loopPoints.size(); i++) {
+                    auto& loop = loopPoints[i];
+                    if (!loop || !loop->useLoopPoints) continue;
+                    if (i >= music.size() || !music[i] || !music[i]->isLoaded) continue;
+
+                    // Get current playback time
+                    float timePlayed = GetMusicTimePlayed(music[i]->music);
+
+                    // Check if we've reached the loop end point
+                    if (loop->loopEnd > 0 && timePlayed >= loop->loopEnd) {
+                        // Seek back to loop start
+                        SeekMusicStream(music[i]->music, loop->loopStart);
+                    }
                 }
             }
 

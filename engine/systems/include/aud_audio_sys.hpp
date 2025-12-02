@@ -114,6 +114,51 @@ namespace rtype {
                 containers::hybrid_array<rtype::engine::component::audio_source>& sources
             );
 
+            /**
+             * @brief Audio Pool System
+             * 
+             * Manages sound pooling to prevent audio clipping.
+             */
+            void audio_pool_system(
+                rtype::engine::Registry& registry,
+                containers::hybrid_array<rtype::engine::component::audio_pool>& pools,
+                containers::hybrid_array<rtype::engine::component::audio_source>& sources
+            );
+
+            /**
+             * @brief Audio Fade System
+             * 
+             * Handles smooth volume transitions.
+             */
+            void audio_fade_system(
+                rtype::engine::Registry& registry,
+                containers::hybrid_array<rtype::engine::component::audio_fade>& fades,
+                containers::hybrid_array<rtype::engine::component::audio_source>& sources,
+                containers::hybrid_array<rtype::engine::component::music_stream>& music
+            );
+
+            /**
+             * @brief Audio Variation System
+             * 
+             * Applies random variations to sound properties.
+             */
+            void audio_variation_system(
+                rtype::engine::Registry& registry,
+                containers::hybrid_array<rtype::engine::component::audio_variation>& variations,
+                containers::hybrid_array<rtype::engine::component::audio_source>& sources
+            );
+
+            /**
+             * @brief Audio Loop Points System
+             * 
+             * Manages custom loop regions for music.
+             */
+            void audio_loop_points_system(
+                rtype::engine::Registry& registry,
+                containers::hybrid_array<rtype::engine::component::audio_loop_points>& loopPoints,
+                containers::hybrid_array<rtype::engine::component::music_stream>& music
+            );
+
         } // namespace system
     } // namespace engine
 } // namespace rtype
