@@ -80,11 +80,11 @@ const std::unordered_map<
                 float w = object["width"].get<float>();
                 float h = object["height"].get<float>();
 
-                int r = object["r"].get<unsigned char>();
-                int g = object["g"].get<unsigned char>();
-                int b = object["b"].get<unsigned char>();
+                unsigned char r = object["r"].get<unsigned char>();
+                unsigned char g = object["g"].get<unsigned char>();
+                unsigned char b = object["b"].get<unsigned char>();
 
-                int a;
+                unsigned char a;
 
                 if (object.contains("a")) {
                     a = object["a"].get<unsigned char>();
@@ -92,10 +92,9 @@ const std::unordered_map<
                     a = 255;
                 }
 
-                sf::Vector2f size(w, h);
-                sf::Color color(r, g, b, a);
+                Color color = {r, g, b, a};
 
-                registry.addComponent(entity, rtype::engine::component::drawable(size, color));
+                registry.addComponent(entity, rtype::engine::component::drawable(w, h, color));
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for drawable");

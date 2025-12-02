@@ -122,25 +122,39 @@ int main() {
     registry.registerComponent<COMPONENT::ui_slider>();
     registry.registerComponent<COMPONENT::ui_toggle>();
 
-    // Register audio systems
-    registry.addSystem<COMPONENT::audio_source>(SYSTEM::audio_source_load_system);
-    registry.addSystem<COMPONENT::music_stream>(SYSTEM::music_stream_load_system);
-    registry.addSystem<COMPONENT::audio_source, COMPONENT::audio_category, COMPONENT::audio_mixer>(
-        SYSTEM::audio_source_playback_system);
-    registry.addSystem<COMPONENT::music_stream, COMPONENT::audio_mixer>(
-        SYSTEM::music_stream_playback_system);
-    registry.addSystem<COMPONENT::audio_pool, COMPONENT::audio_source>(
-        SYSTEM::audio_pool_system);
-    registry.addSystem<COMPONENT::audio_fade, COMPONENT::audio_source, COMPONENT::music_stream>(
-        SYSTEM::audio_fade_system);
-    registry.addSystem<COMPONENT::audio_variation, COMPONENT::audio_source>(
-        SYSTEM::audio_variation_system);
-    registry.addSystem<COMPONENT::audio_loop_points, COMPONENT::music_stream>(
-        SYSTEM::audio_loop_points_system);
+    // System types
+    const unsigned int AUDIO_SYSTEM = 0;
+    const unsigned int UI_SYSTEM = 1;
 
-    // Register UI systems
-    registry.addSystem<COMPONENT::ui_button>(SYSTEM::ui_button_interaction_system);
-    registry.addSystem<COMPONENT::ui_slider>(SYSTEM::ui_slider_interaction_system);
+    // Register audio systems (wrapped to match deltaTime signature)
+    registry.addSystem<COMPONENT::audio_source>(AUDIO_SYSTEM, 
+        [](const float&, auto& reg, auto& sources) { SYSTEM::audio_source_load_system(reg, sources); });
+    registry.addSystem<COMPONENT::music_stream>(AUDIO_SYSTEM, 
+        [](const float&, auto& reg, auto& music) { SYSTEM::music_stream_load_system(reg, music); });
+    registry.addSystem<COMPONENT::audio_source, COMPONENT::audio_category, COMPONENT::audio_mixer>(
+        AUDIO_SYSTEM, [](const float&, auto& reg, auto& sources, auto& categories, auto& mixers) { 
+            SYSTEM::audio_source_playback_system(reg, sources, categories, mixers); });
+    registry.addSystem<COMPONENT::music_stream, COMPONENT::audio_mixer>(
+        AUDIO_SYSTEM, [](const float&, auto& reg, auto& music, auto& mixers) { 
+            SYSTEM::music_stream_playback_system(reg, music, mixers); });
+    registry.addSystem<COMPONENT::audio_pool, COMPONENT::audio_source>(
+        AUDIO_SYSTEM, [](const float&, auto& reg, auto& pools, auto& sources) { 
+            SYSTEM::audio_pool_system(reg, pools, sources); });
+    registry.addSystem<COMPONENT::audio_fade, COMPONENT::audio_source, COMPONENT::music_stream>(
+        AUDIO_SYSTEM, [](const float&, auto& reg, auto& fades, auto& sources, auto& music) { 
+            SYSTEM::audio_fade_system(reg, fades, sources, music); });
+    registry.addSystem<COMPONENT::audio_variation, COMPONENT::audio_source>(
+        AUDIO_SYSTEM, [](const float&, auto& reg, auto& variations, auto& sources) { 
+            SYSTEM::audio_variation_system(reg, variations, sources); });
+    registry.addSystem<COMPONENT::audio_loop_points, COMPONENT::music_stream>(
+        AUDIO_SYSTEM, [](const float&, auto& reg, auto& loops, auto& music) { 
+            SYSTEM::audio_loop_points_system(reg, loops, music); });
+
+    // Register UI systems (wrapped to match deltaTime signature)
+    registry.addSystem<COMPONENT::ui_button>(UI_SYSTEM, 
+        [](const float&, auto& reg, auto& buttons) { SYSTEM::ui_button_interaction_system(reg, buttons); });
+    registry.addSystem<COMPONENT::ui_slider>(UI_SYSTEM, 
+        [](const float&, auto& reg, auto& sliders) { SYSTEM::ui_slider_interaction_system(reg, sliders); });
 
     // Create audio mixer
     auto mixerEntity = registry.spawnEntity();
@@ -326,8 +340,11 @@ int main() {
     SetExitKey(0);
 
     while (!WindowShouldClose() && !shouldQuit) {
+        float deltaTime = GetFrameTime();
+        
         // Update systems
-        registry.runSystems();
+        registry.runSystems(AUDIO_SYSTEM, deltaTime);
+        registry.runSystems(UI_SYSTEM, deltaTime);
 
         // Handle ESC to return to main menu or quit
         if (IsKeyPressed(KEY_ESCAPE)) {

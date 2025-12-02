@@ -9,6 +9,12 @@
         "functional": "cpp",
         "tuple": "cpp",
         "type_traits": "cpp",
-        "utility": "cpp"
+        "utility": "cpp",
+        "any": "cpp",
+        "expected": "cpp",
+        "ranges": "cpp",
+        "*.inc": "cpp",
+        "cmath": "cpp",
+        "complex": "cpp"
     }
 }

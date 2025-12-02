@@ -26,9 +26,14 @@ FetchContent_MakeAvailable(nlohmann_json)
 FetchContent_Declare(
     sol2
     GIT_REPOSITORY https://github.com/ThePhD/sol2.git
-    GIT_TAG        v3.3.0
+    GIT_TAG        v3.3.1
 )
 FetchContent_MakeAvailable(sol2)
+
+# Workaround for sol2 compatibility with newer GCC
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 13)
+    target_compile_options(sol2 INTERFACE -Wno-error=template-body)
+endif()
 
 find_package(Lua REQUIRED)
 
@@ -45,6 +50,7 @@ add_executable(
     ${GLOBAL_DIR}/${SRC_DIR}/ConfigLoader.cpp
 
     # Components
+    ${COMPONENTS_DIR}/${SRC_DIR}/graph_drawable.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_sprite.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_animation.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_effects.cpp
@@ -58,6 +64,7 @@ add_executable(
     ${SYSTEMS_DIR}/${SRC_DIR}/phx_collisions.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/phx_physics.cpp
 
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_drawable_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_render_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_animation_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_camera_sys.cpp
@@ -111,6 +118,7 @@ target_compile_options(
     -Wextra
     -Werror
     -g3
+    -Wno-error=template-body
 )
 
 # UI Test executable

@@ -80,14 +80,24 @@ int main() {
     registry.registerComponent<COMPONENT::hotkey>();
     registry.registerComponent<COMPONENT::ui_cursor>();
 
-    // Register all systems
-    registry.addSystem<COMPONENT::ui_button>(SYSTEM::ui_button_interaction_system);
-    registry.addSystem<COMPONENT::ui_slider>(SYSTEM::ui_slider_interaction_system);
-    registry.addSystem<COMPONENT::ui_toggle>(SYSTEM::ui_toggle_interaction_system);
-    registry.addSystem<COMPONENT::ui_focus, COMPONENT::ui_button>(SYSTEM::ui_focus_navigation_system);
-    registry.addSystem<COMPONENT::input_context>(SYSTEM::input_context_system);
-    registry.addSystem<COMPONENT::hotkey>(SYSTEM::hotkey_system);
-    registry.addSystem<COMPONENT::ui_cursor, COMPONENT::ui_button>(SYSTEM::ui_cursor_system);
+    // System type
+    const unsigned int UI_SYSTEM = 0;
+
+    // Register all systems (wrapped to match deltaTime signature)
+    registry.addSystem<COMPONENT::ui_button>(UI_SYSTEM, 
+        [](const float&, auto& reg, auto& buttons) { SYSTEM::ui_button_interaction_system(reg, buttons); });
+    registry.addSystem<COMPONENT::ui_slider>(UI_SYSTEM, 
+        [](const float&, auto& reg, auto& sliders) { SYSTEM::ui_slider_interaction_system(reg, sliders); });
+    registry.addSystem<COMPONENT::ui_toggle>(UI_SYSTEM, 
+        [](const float&, auto& reg, auto& toggles) { SYSTEM::ui_toggle_interaction_system(reg, toggles); });
+    registry.addSystem<COMPONENT::ui_focus, COMPONENT::ui_button>(UI_SYSTEM, 
+        [](const float&, auto& reg, auto& focuses, auto& buttons) { SYSTEM::ui_focus_navigation_system(reg, focuses, buttons); });
+    registry.addSystem<COMPONENT::input_context>(UI_SYSTEM, 
+        [](const float&, auto& reg, auto& contexts) { SYSTEM::input_context_system(reg, contexts); });
+    registry.addSystem<COMPONENT::hotkey>(UI_SYSTEM, 
+        [](const float&, auto& reg, auto& hotkeys) { SYSTEM::hotkey_system(reg, hotkeys); });
+    registry.addSystem<COMPONENT::ui_cursor, COMPONENT::ui_button>(UI_SYSTEM, 
+        [](const float&, auto& reg, auto& cursors, auto& buttons) { SYSTEM::ui_cursor_system(reg, cursors, buttons); });
 
     // Create input context manager
     auto contextManager = registry.spawnEntity();
@@ -505,8 +515,10 @@ int main() {
 
     // Game loop
     while (!WindowShouldClose()) {
+        float deltaTime = GetFrameTime();
+        
         // Update systems
-        registry.runSystems();
+        registry.runSystems(UI_SYSTEM, deltaTime);
 
         // Render
         BeginDrawing();
