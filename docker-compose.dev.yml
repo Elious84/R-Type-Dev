@@ -1,0 +1,51 @@
+# Docker Compose override for development
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
+
+version: '3.8'
+
+services:
+  server:
+    build:
+      target: builder
+    volumes:
+      # Mount source code for live development
+      - .:/workspace
+      - /workspace/build
+    working_dir: /workspace
+    command: >
+      bash -c "
+        cmake -B build -S . 
+        -DCMAKE_TOOLCHAIN_FILE=/opt/vcpkg/scripts/buildsystems/vcpkg.cmake 
+        -DCMAKE_BUILD_TYPE=Debug 
+        -G Ninja &&
+        cmake --build build &&
+        ./build/bin/r-type_server
+      "
+    environment:
+      - LOG_LEVEL=debug
+    # Enable debugging
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - seccomp:unconfined
+
+  client:
+    build:
+      target: builder
+    volumes:
+      - .:/workspace
+      - /workspace/build
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+    working_dir: /workspace
+    command: >
+      bash -c "
+        cmake -B build -S . 
+        -DCMAKE_TOOLCHAIN_FILE=/opt/vcpkg/scripts/buildsystems/vcpkg.cmake 
+        -DCMAKE_BUILD_TYPE=Debug 
+        -G Ninja &&
+        cmake --build build &&
+        ./build/bin/r-type_client
+      "
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - LOG_LEVEL=debug
