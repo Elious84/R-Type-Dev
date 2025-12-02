@@ -48,9 +48,9 @@ namespace rtype {
              *             which directions or entities a given entity is colliding with.
              */
             void control_system(rtype::engine::Registry& registry,
-                rtype::engine::sparse_array<COMPONENT::velocity> &vels,
-                rtype::engine::sparse_array<COMPONENT::controllable> &ctrls,
-                rtype::engine::sparse_array<COMPONENT::colision> &cols
+                containers::hybrid_array<COMPONENT::velocity> &vels,
+                containers::hybrid_array<COMPONENT::controllable> &ctrls,
+                containers::hybrid_array<COMPONENT::colision> &cols
             );
         }
     }

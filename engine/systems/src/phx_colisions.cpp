@@ -63,11 +63,11 @@ static void check_colision(COMPONENT::position &mPos,
 }
 
 void rtype::engine::system::colision_system(rtype::engine::Registry &,
-    rtype::engine::sparse_array<COMPONENT::position> &poss,
-    rtype::engine::sparse_array<COMPONENT::rectangular_hitbox> &hbs,
-    rtype::engine::sparse_array<COMPONENT::layer> &layers,
-    rtype::engine::sparse_array<COMPONENT::mask> &masks,
-    rtype::engine::sparse_array<COMPONENT::colision> &cols)
+    containers::hybrid_array<COMPONENT::position> &poss,
+    containers::hybrid_array<COMPONENT::rectangular_hitbox> &hbs,
+    containers::hybrid_array<COMPONENT::layer> &layers,
+    containers::hybrid_array<COMPONENT::mask> &masks,
+    containers::hybrid_array<COMPONENT::colision> &cols)
 {
     for (auto &&tuple : rtype::IndexedZipper(poss, hbs, masks, cols)) {
         size_t &mI = std::get<0>(tuple);

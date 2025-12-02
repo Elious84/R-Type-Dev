@@ -6,6 +6,7 @@
 */
 
 #include "graph_camera_sys.hpp"
+#include "Zipper.hpp"
 
 namespace rtype {
     namespace engine {
@@ -13,29 +14,22 @@ namespace rtype {
 
             void camera_follow_system(
                 rtype::engine::Registry&,
-                rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
-                rtype::engine::sparse_array<rtype::engine::component::camera_target>& targets,
+                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                containers::hybrid_array<rtype::engine::component::camera_target>& targets,
                 Camera2D& camera
             ) {
-                size_t max_size = std::max(transforms.size(), targets.size());
-
-                for (size_t i = 0; i < max_size; i++) {
-                    if (i >= transforms.size() || i >= targets.size()) break;
-
-                    auto& transform = transforms[i];
-                    auto& target = targets[i];
-
-                    if (!transform || !target || !target->active) continue;
+                for (auto&& [transform, target] : rtype::Zipper(transforms, targets)) {
+                    if (!target.active) continue;
 
                     // Calculate target position with offset
                     Vector2 targetPos = {
-                        transform->position.x + target->offset.x,
-                        transform->position.y + target->offset.y
+                        transform.position.x + target.offset.x,
+                        transform.position.y + target.offset.y
                     };
 
                     // Apply smoothing (lerp)
-                    camera.target.x += (targetPos.x - camera.target.x) * target->smoothing;
-                    camera.target.y += (targetPos.y - camera.target.y) * target->smoothing;
+                    camera.target.x += (targetPos.x - camera.target.x) * target.smoothing;
+                    camera.target.y += (targetPos.y - camera.target.y) * target.smoothing;
 
                     // Only follow the first active camera target
                     break;
@@ -44,36 +38,25 @@ namespace rtype {
 
             void parallax_system(
                 rtype::engine::Registry&,
-                rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
-                rtype::engine::sparse_array<rtype::engine::component::parallax>& parallaxes,
+                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                containers::hybrid_array<rtype::engine::component::parallax>& parallaxes,
                 const Camera2D& camera
             ) {
-                size_t max_size = std::max(transforms.size(), parallaxes.size());
-
-                for (size_t i = 0; i < max_size; i++) {
-                    if (i >= transforms.size() || i >= parallaxes.size()) break;
-
-                    auto& transform = transforms[i];
-                    auto& parallax = parallaxes[i];
-
-                    if (!transform || !parallax) continue;
-
+                for (auto&& [transform, parallax] : rtype::Zipper(transforms, parallaxes)) {
                     // Apply parallax offset based on camera position
-                    transform->position.x = parallax->offset.x + (camera.target.x * parallax->scrollFactor.x);
-                    transform->position.y = parallax->offset.y + (camera.target.y * parallax->scrollFactor.y);
+                    transform.position.x = parallax.offset.x + (camera.target.x * parallax.scrollFactor.x);
+                    transform.position.y = parallax.offset.y + (camera.target.y * parallax.scrollFactor.y);
                 }
             }
 
             void culling_system(
                 rtype::engine::Registry&,
-                rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
-                rtype::engine::sparse_array<rtype::engine::component::visible>& visibles,
+                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                containers::hybrid_array<rtype::engine::component::visible>& visibles,
                 const Camera2D& camera,
                 float screenWidth,
                 float screenHeight
             ) {
-                size_t max_size = std::max(transforms.size(), visibles.size());
-
                 // Calculate camera bounds with some margin
                 float margin = 100.0f;
                 Rectangle cameraBounds = {
@@ -83,17 +66,10 @@ namespace rtype {
                     screenHeight / camera.zoom + (margin * 2.0f)
                 };
 
-                for (size_t i = 0; i < max_size; i++) {
-                    if (i >= transforms.size() || i >= visibles.size()) break;
-
-                    auto& transform = transforms[i];
-                    auto& visible = visibles[i];
-
-                    if (!transform || !visible) continue;
-
+                for (auto&& [transform, visible] : rtype::Zipper(transforms, visibles)) {
                     // Check if entity is within camera bounds
-                    bool inView = CheckCollisionPointRec(transform->position, cameraBounds);
-                    visible->isVisible = inView;
+                    bool inView = CheckCollisionPointRec(transform.position, cameraBounds);
+                    visible.isVisible = inView;
                 }
             }
 

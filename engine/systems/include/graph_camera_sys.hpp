@@ -29,8 +29,8 @@ namespace rtype {
              */
             void camera_follow_system(
                 rtype::engine::Registry& registry,
-                rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
-                rtype::engine::sparse_array<rtype::engine::component::camera_target>& targets,
+                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                containers::hybrid_array<rtype::engine::component::camera_target>& targets,
                 Camera2D& camera
             );
 
@@ -46,8 +46,8 @@ namespace rtype {
              */
             void parallax_system(
                 rtype::engine::Registry& registry,
-                rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
-                rtype::engine::sparse_array<rtype::engine::component::parallax>& parallaxes,
+                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                containers::hybrid_array<rtype::engine::component::parallax>& parallaxes,
                 const Camera2D& camera
             );
 
@@ -65,8 +65,8 @@ namespace rtype {
              */
             void culling_system(
                 rtype::engine::Registry& registry,
-                rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
-                rtype::engine::sparse_array<rtype::engine::component::visible>& visibles,
+                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                containers::hybrid_array<rtype::engine::component::visible>& visibles,
                 const Camera2D& camera,
                 float screenWidth,
                 float screenHeight

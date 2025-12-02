@@ -14,10 +14,12 @@ namespace rtype {
 
             void connection_management_system(
                 Registry& registry,
-                sparse_array<component::net_connection>& connections,
-                sparse_array<component::net_timestamp>& timestamps,
+                containers::hybrid_array<component::net_connection>& connections,
+                containers::hybrid_array<component::net_timestamp>& timestamps,
                 float delta_time
             ) {
+                (void)registry; // Unused for now
+                (void)timestamps; // Unused for now
                 for (size_t i = 0; i < connections.size(); i++) {
                     auto& conn_opt = connections[i];
 
@@ -52,9 +54,10 @@ namespace rtype {
 
             void heartbeat_system(
                 Registry& registry,
-                sparse_array<component::net_connection>& connections,
+                containers::hybrid_array<component::net_connection>& connections,
                 float delta_time
             ) {
+                (void)registry; // Unused for now
                 for (size_t i = 0; i < connections.size(); i++) {
                     auto& conn_opt = connections[i];
 
@@ -86,9 +89,10 @@ namespace rtype {
 
             void timeout_detection_system(
                 Registry& registry,
-                sparse_array<component::net_connection>& connections,
+                containers::hybrid_array<component::net_connection>& connections,
                 float delta_time
             ) {
+                (void)registry; // Unused for now
                 for (size_t i = 0; i < connections.size(); i++) {
                     auto& conn_opt = connections[i];
 
@@ -119,7 +123,7 @@ namespace rtype {
 
             void connection_state_system(
                 Registry& registry,
-                sparse_array<component::net_connection>& connections
+                containers::hybrid_array<component::net_connection>& connections
             ) {
                 std::vector<Entity> to_destroy;
 
@@ -150,14 +154,14 @@ namespace rtype {
 
                         case component::connection_state::DISCONNECTED:
                             // Mark entity for destruction
-                            to_destroy.push_back(Entity(i));
+                            to_destroy.push_back(registry.entityFromIndex(i));
                             break;
                     }
                 }
 
                 // Destroy disconnected entities
                 for (Entity entity : to_destroy) {
-                    registry.kill_entity(entity);
+                    registry.killEntity(entity);
                 }
             }
 
