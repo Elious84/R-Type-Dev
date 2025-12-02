@@ -8,6 +8,27 @@
 
 #include "utl_inputs.hpp"
 
+void rtype::engine::system::control_system_simple(rtype::engine::Registry&,
+    containers::hybrid_array<rtype::engine::component::velocity> &vels,
+    containers::hybrid_array<rtype::engine::component::controllable> &ctrls)
+{
+    for (auto &&[vel, ctrl] : rtype::Zipper(vels, ctrls)) {
+        // Reset velocity
+        vel.x = 0;
+        vel.y = 0;
+
+        // Apply input (no collision checking)
+        if (IsKeyDown(KEY_UP))
+            vel.y = -ctrl.speed;
+        if (IsKeyDown(KEY_DOWN))
+            vel.y = ctrl.speed;
+        if (IsKeyDown(KEY_LEFT))
+            vel.x = -ctrl.speed;
+        if (IsKeyDown(KEY_RIGHT))
+            vel.x = ctrl.speed;
+    }
+}
+
 void rtype::engine::system::control_system(rtype::engine::Registry&,
     containers::hybrid_array<rtype::engine::component::velocity> &vels,
     containers::hybrid_array<rtype::engine::component::controllable> &ctrls,

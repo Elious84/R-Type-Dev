@@ -29,6 +29,7 @@ add_executable(
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_animation.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_effects.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_ui.cpp
+    ${COMPONENTS_DIR}/${SRC_DIR}/ui_menu.cpp
 
     # Systems
     ${SYSTEMS_DIR}/${SRC_DIR}/utl_inputs.cpp
@@ -43,6 +44,7 @@ add_executable(
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_particle_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_ui_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_layered_render.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/ui_menu_sys.cpp
 
     # Network Systems (commented out - requires ASIO library)
     # ${SYSTEMS_DIR}/${SRC_DIR}/net_connection_management.cpp
