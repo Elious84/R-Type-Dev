@@ -14,7 +14,7 @@
 #include "graph_drawable.hpp"
 #include "phx_position.hpp"
 #include "phx_velocity.hpp"
-#include "graph_display.hpp"
+#include "graph_render_sys.hpp"
 #include "utl_inputs.hpp"
 #include "phx_physics.hpp"
 #include "phx_collisions.hpp"

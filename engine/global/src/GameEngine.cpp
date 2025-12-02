@@ -6,6 +6,7 @@
 */
 
 #include "GameEngine.hpp"
+#include <raylib.h>
 
 rtype::engine::GameEngine::GameEngine()
 {
@@ -30,35 +31,37 @@ rtype::engine::GameEngine::GameEngine()
 
 void rtype::engine::GameEngine::run()
 {
-    sf::RenderWindow window(sf::VideoMode(800, 600), "ECS Demo");
-    window.setFramerateLimit(60);
+    InitWindow(800, 600, "R-Type Engine");
+    SetTargetFPS(60);
 
-    sf::Clock clock;
+    float deltaTime = 0.0f;
+    float lastTime = 0.0f;
 
     rtype::engine::system::Scripts scriptManager(this->_registry);
     this->_registry.addSystem<COMPONENT::script>(
         SYS_TYPE::SIMULATION,
-        [&scriptManager, &clock](const float &, rtype::engine::Registry &, const rtype::engine::sparse_array<COMPONENT::script> &scripts) -> void {
-            scriptManager.scripts_system(scripts, clock.getElapsedTime().asSeconds());
+        [&scriptManager](const float &dt, rtype::engine::Registry &, containers::hybrid_array<COMPONENT::script> &scripts) -> void {
+            scriptManager.scripts_system(scripts, dt);
         }
     );
 
     // Game loop
-    while (window.isOpen()) {
-        // Events
-        sf::Event event;
-        while (window.pollEvent(event)) {
-            if (event.type == sf::Event::Closed)
-                window.close();
-        }
+    while (!WindowShouldClose()) {
+        float currentTime = GetTime();
+        deltaTime = currentTime - lastTime;
+        lastTime = currentTime;
 
-        this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, 10);
+        // Update simulation systems
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, deltaTime);
 
         // Render
-        window.clear();
-        SYSTEM::draw_system(this->_registry, window);
-        window.display();
+        BeginDrawing();
+        ClearBackground(BLACK);
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::RENDERING, deltaTime);
+        EndDrawing();
     }
+
+    CloseWindow();
 }
 
 void rtype::engine::GameEngine::spawnEntities()
