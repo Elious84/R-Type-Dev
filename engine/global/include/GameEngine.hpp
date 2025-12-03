@@ -22,6 +22,8 @@
 #include "ConfigLoader.hpp"
 #include "utl_scripts_sys.hpp"
 #include "logic_time.hpp"
+#include "net_client_component.hpp"
+#include "net_server_component.hpp"
 
 #define COMPONENT rtype::engine::component
 #define SYSTEM rtype::engine::system
@@ -44,10 +46,24 @@ namespace rtype {
                 };
 
                 /**
-                 * @brief Construct a new Game Engine object
-                 *
+                 * @brief Enumeration of types of the engine
+                 * 
                  */
-                GameEngine();
+                enum EngineType {
+                    NONE,
+                    CLIENT,
+                    SERVER
+                };
+
+                /**
+                 * @brief Construct a new Game Engine object
+                 * 
+                 * @param type Type of the engine
+                 * @param configDirPath Path of the directory containing all the config files
+                 * @param serverIP IP address of the server
+                 * @param port Port of the server
+                 */
+                GameEngine(const EngineType &type, const std::string &configDirPath, const std::string &serverIP, const unsigned short &port);
 
                 /**
                  * @brief Destroy the Game Engine object
@@ -74,7 +90,35 @@ namespace rtype {
                  */
                 rtype::engine::Registry _registry;
 
+                /**
+                 * @brief Script Manager object
+                 * 
+                 */
                 rtype::engine::system::Scripts _scriptManager;
+
+                /**
+                 * @brief Type of the engine (server, client or none)
+                 * 
+                 */
+                EngineType _type;
+
+                /**
+                 * @brief Config directory path
+                 * 
+                 */
+                std::string _configDirPath;
+
+                /**
+                 * @brief IP address of the server
+                 * 
+                 */
+                std::string _serverIP;
+
+                /**
+                 * @brief Port of the server
+                 * 
+                 */
+                unsigned short _port;
         };
     }
 }

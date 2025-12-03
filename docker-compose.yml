@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  # R-Type Server
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: server
+    image: r-type-server:latest
+    container_name: r-type-server
+    ports:
+      - "8080:8080"
+    networks:
+      - r-type-network
+    restart: unless-stopped
+    environment:
+      - LOG_LEVEL=info
+    # Uncomment to mount config files
+    # volumes:
+    #   - ./config:/app/config:ro
+
+  # R-Type Client (for testing purposes)
+  # Note: GUI applications in Docker require X11 forwarding on Linux
+  # or other display solutions
+  client:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: client
+    image: r-type-client:latest
+    container_name: r-type-client
+    depends_on:
+      - server
+    networks:
+      - r-type-network
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - SERVER_HOST=server
+      - SERVER_PORT=8080
+    # For X11 forwarding on Linux
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+    # Uncomment for host network mode (easier for local testing)
+    # network_mode: host
+
+networks:
+  r-type-network:
+    driver: bridge
