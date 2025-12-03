@@ -23,12 +23,13 @@ rtype::engine::GameEngine::GameEngine():
     this->_registry.registerComponent<COMPONENT::rectangular_hitbox>();
     this->_registry.registerComponent<COMPONENT::script>();
     this->_registry.registerComponent<COMPONENT::elapsed_time>();
+    this->_registry.registerComponent<COMPONENT::life_time>();
 
     // Register systems
     this->_registry.addSystem<COMPONENT::velocity, COMPONENT::controllable, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
-    this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time_sys);
+    this->_registry.addSystem<COMPONENT::elapsed_time, COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::time);
     this->_registry.addSystem<COMPONENT::script>(
         SYS_TYPE::SIMULATION,
         [this](const float &, rtype::engine::Registry &, const containers::hybrid_array<COMPONENT::script> &scripts) -> void {

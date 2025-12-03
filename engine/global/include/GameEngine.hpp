@@ -21,7 +21,7 @@
 #include "phx_collisions.hpp"
 #include "ConfigLoader.hpp"
 #include "utl_scripts_sys.hpp"
-#include "logic_elapsed_time_sys.hpp"
+#include "logic_time.hpp"
 
 #define COMPONENT rtype::engine::component
 #define SYSTEM rtype::engine::system

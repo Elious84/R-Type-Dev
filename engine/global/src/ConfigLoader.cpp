@@ -220,6 +220,20 @@ const std::unordered_map<
             }
         }
     },
+    {
+        "life_time",
+        [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            if (!object.contains("time")) {
+                throw ParameterException("the mask component must have time field");
+            }
+            try {
+                registry.addComponent(entity, rtype::engine::component::life_time{object["time"].get<float>()});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for life_time");
+            }
+        }
+    },
     // Transform2D component.
     {
         "transform2d",
