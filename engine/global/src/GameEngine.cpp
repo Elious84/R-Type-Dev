@@ -7,7 +7,9 @@
 
 #include "GameEngine.hpp"
 
-rtype::engine::GameEngine::GameEngine()
+rtype::engine::GameEngine::GameEngine():
+    _registry(),
+    _scriptManager(this->_registry)
 {
     // Register components
     this->_registry.registerComponent<COMPONENT::position>();
@@ -26,38 +28,34 @@ rtype::engine::GameEngine::GameEngine()
     this->_registry.addSystem<COMPONENT::position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
     this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time_sys);
+    this->_registry.addSystem<COMPONENT::script>(
+        SYS_TYPE::SIMULATION,
+        [this](const float &, rtype::engine::Registry &, const rtype::engine::sparse_array<COMPONENT::script> &scripts) -> void {
+            this->_scriptManager.scripts_system(scripts, FIXED_DT);
+        }
+    );
 
     this->spawnEntities();
 }
 
 void rtype::engine::GameEngine::run()
 {
-    sf::RenderWindow window(sf::VideoMode(800, 600), "ECS Demo");
-    sf::Event event;
-
-    auto previous = std::chrono::steady_clock::now();
+    sf::RenderWindow window(sf::VideoMode(800, 600), "ECS Demo"); // REMOVE
+    sf::Event event; // REMOVE
+    S_CLOCK2::time_point previousTime = S_CLOCK2::now();
+    S_CLOCK2::time_point currentTime;
+    float frameTime;
     float timeAccumulator = 0.0f;
 
-    rtype::engine::system::Scripts scriptManager(this->_registry);
-
-    this->_registry.addSystem<COMPONENT::script>(
-        SYS_TYPE::SIMULATION,
-        [&scriptManager](const float &, rtype::engine::Registry &, const rtype::engine::sparse_array<COMPONENT::script> &scripts) -> void {
-            scriptManager.scripts_system(scripts, FIXED_DT);
-        }
-    );
-
-    // Game loop
     while (window.isOpen()) {
-        // Events
-        while (window.pollEvent(event)) {
-            if (event.type == sf::Event::Closed)
-                window.close();
-        }
+        while (window.pollEvent(event)) { // REMOVE
+            if (event.type == sf::Event::Closed) // REMOVE
+                window.close(); // REMOVE
+        } // REMOVE
 
-        auto currentTime = std::chrono::steady_clock::now();
-        float frameTime = std::chrono::duration<float>(currentTime - previous).count();
-        previous = currentTime;
+        currentTime = S_CLOCK::now();
+        frameTime = std::chrono::duration<float>(currentTime - previousTime).count();
+        previousTime = currentTime;
         timeAccumulator += frameTime;
 
         this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
@@ -65,9 +63,9 @@ void rtype::engine::GameEngine::run()
             this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
             timeAccumulator -= FIXED_DT;
         }
-        window.clear();
+        window.clear(); // REMOVE
         SYSTEM::draw_system(this->_registry, window);
-        window.display();
+        window.display(); // REMOVE
     }
 }
 

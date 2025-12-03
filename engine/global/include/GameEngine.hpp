@@ -26,6 +26,8 @@
 #define COMPONENT rtype::engine::component
 #define SYSTEM rtype::engine::system
 #define SYS_TYPE rtype::engine::GameEngine::systemType
+#define S_CLOCK std::chrono::steady_clock
+#define S_CLOCK2 std::chrono::_V2::steady_clock
 
 namespace rtype {
     namespace engine {
@@ -71,6 +73,8 @@ namespace rtype {
                  *
                  */
                 rtype::engine::Registry _registry;
+
+                rtype::engine::system::Scripts _scriptManager;
         };
     }
 }
