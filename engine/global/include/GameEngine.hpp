@@ -39,6 +39,16 @@ namespace rtype {
                 };
 
                 /**
+                 * @brief Enumeration of types of the engine
+                 * 
+                 */
+                enum EngineType {
+                    NONE,
+                    CLIENT,
+                    SERVER
+                };
+
+                /**
                  * @brief Construct a new Game Engine object
                  * 
                  */

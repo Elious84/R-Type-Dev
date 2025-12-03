@@ -255,6 +255,7 @@ void rtype::engine::ConfigLoader::loadConfig() {
             for (nlohmann::json::const_iterator component = entity["components"].begin(); component != entity["components"].end(); component++) {
                 // Component not found.
                 if (this->_factory.find(component.key()) == this->_factory.end()) {
+                    std::cerr << component.key() << " component not found" << std::endl;
                     continue;
                 }
 
