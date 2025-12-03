@@ -32,7 +32,7 @@ FetchContent_MakeAvailable(sol2)
 
 # Workaround for sol2 compatibility with newer GCC
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 13)
-    target_compile_options(sol2 INTERFACE -Wno-error=template-body)
+    target_compile_options(sol2 INTERFACE)
 endif()
 
 find_package(Lua REQUIRED)
@@ -115,7 +115,6 @@ target_compile_options(
     -Wextra
     -Werror
     -g3
-    -Wno-error=template-body
 )
 
 # UI Test executable
