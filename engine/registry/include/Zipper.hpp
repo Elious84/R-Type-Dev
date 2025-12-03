@@ -21,10 +21,13 @@ template <class... Containers>
 class Zipper;
 
 /**
- * @brief Zipper iterator - iterates over multiple sparse_arrays simultaneously
+ * @brief Zipper iterator - iterates over multiple containers simultaneously
  *
  * This iterator only visits positions where all containers have valid values.
  * It skips positions where any container has std::nullopt.
+ *
+ * Works with sparse_array, hybrid_array, and any container whose iterators
+ * dereference to std::optional<T>&.
  *
  * @tparam Containers Variadic template of container types to iterate over
  */
@@ -70,6 +73,11 @@ private:
      */
     zipper_iterator(iterator_tuple const& it_tuple, iterator_tuple const& end_tuple, size_t max)
         : _current(it_tuple), _end(end_tuple), _max(max), _idx(0) {
+        // If already at end or no valid position, set to end immediately
+        if (any_at_end(_seq) || _max == 0) {
+            _idx = _max;
+            return;
+        }
         // Skip to first valid position where all components are present
         if (!all_set(_seq)) {
             ++(*this);
@@ -123,6 +131,10 @@ public:
      * @return Tuple of references to component values at current position
      */
     value_type operator*() {
+        // Safety check: don't dereference if at end
+        if (_idx >= _max || any_at_end(_seq)) {
+            throw std::runtime_error("Attempted to dereference end iterator");
+        }
         return to_value(_seq);
     }
 
@@ -358,6 +370,11 @@ private:
      */
     IndexedZipperIterator(iterator_tuple const& it_tuple, iterator_tuple const& end_tuple, size_t max)
         : _current(it_tuple), _end(end_tuple), _max(max), _idx(0) {
+        // If already at end or no valid position, set to end immediately
+        if (any_at_end(_seq) || _max == 0) {
+            _idx = _max;
+            return;
+        }
         if (!all_set(_seq)) {
             ++(*this);
         }

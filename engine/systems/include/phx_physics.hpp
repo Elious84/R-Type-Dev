@@ -30,14 +30,14 @@ namespace rtype {
             * @param delataTime Reference to the time between two ticks
             * @param registry Reference to the ECS registry (kept to respect
             *        the system signature).
-            * @param poss Sparse array containing position components to update.
-            * @param vels Sparse array containing velocity components used to
+            * @param poss Hybrid array containing position components to update.
+            * @param vels Hybrid array containing velocity components used to
             *        compute new positions.
             */
             void position_system(const float &deltaTime,
                 rtype::engine::Registry& registry,
-                rtype::engine::sparse_array<rtype::engine::component::position> &poss,
-                rtype::engine::sparse_array<rtype::engine::component::velocity> &vels
+                containers::hybrid_array<rtype::engine::component::position> &poss,
+                containers::hybrid_array<rtype::engine::component::velocity> &vels
             );
         }
     }

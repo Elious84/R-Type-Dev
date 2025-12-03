@@ -29,6 +29,15 @@ rtype::engine::system::Scripts::Scripts(Registry &registry) :
         return this->_registry.getComponents<rtype::engine::component::position>()[entityId].value();
     });
 
+    // Elapsed time data.
+    this->_lua.new_usertype<rtype::engine::component::elapsed_time>("ElapsedTime",
+        "now", &rtype::engine::component::elapsed_time::now
+    );
+    // Elapsed time functions.
+    this->_lua.set_function("get_elapsed_time", [&](size_t entityId) -> rtype::engine::component::elapsed_time & {
+        return this->_registry.getComponents<rtype::engine::component::elapsed_time>()[entityId].value();
+    });
+
     // Velocity user data.
     this->_lua.new_usertype<rtype::engine::component::velocity>("Velocity",
         "x", &rtype::engine::component::velocity::x,
@@ -40,12 +49,12 @@ rtype::engine::system::Scripts::Scripts(Registry &registry) :
     });
 }
 
-void rtype::engine::system::Scripts::cacheAndExecuteUpdateFunctions(const rtype::engine::sparse_array<rtype::engine::component::script> &scripts, float delta) {
+void rtype::engine::system::Scripts::cacheAndExecuteUpdateFunctions(const containers::hybrid_array<rtype::engine::component::script> &scripts, float delta) {
     for (size_t i = 0; i < scripts.size(); i++) {
-        const rtype::engine::sparse_array<rtype::engine::component::script>::value_type &script = scripts[i];
+        const std::optional<rtype::engine::component::script> &script = scripts[i];
 
         if (script.has_value()) {
-            sol::load_result scriptFile = this->_lua.load_file(std::string(SCRIPTS_DIR) + script->filePath);
+            sol::load_result scriptFile = this->_lua.load_file(std::string(SCRIPTS_DIR) + script.value().filePath);
 
             // Execute script globaly.
             scriptFile();
@@ -72,7 +81,7 @@ void rtype::engine::system::Scripts::cacheAndExecuteUpdateFunctions(const rtype:
     }
 }
 
-void rtype::engine::system::Scripts::scripts_system(const rtype::engine::sparse_array<rtype::engine::component::script> &scripts, float delta) {
+void rtype::engine::system::Scripts::scripts_system(const containers::hybrid_array<rtype::engine::component::script> &scripts, float delta) {
     if (!this->_cached) {
         this->cacheAndExecuteUpdateFunctions(scripts, delta);
 
@@ -85,7 +94,7 @@ void rtype::engine::system::Scripts::scripts_system(const rtype::engine::sparse_
     // Iterate in all cached functions.
     for (std::unordered_map<size_t, sol::protected_function>::const_reference it : this->_updateFunctionsCache) {
         // Execute cached update function.
-        sol::protected_function_result result = it.second(it.first, delta); 
+        sol::protected_function_result result = it.second(it.first, delta);
 
         if (!result.valid()) {
             sol::error err = result;

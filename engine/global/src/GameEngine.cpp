@@ -6,8 +6,11 @@
 */
 
 #include "GameEngine.hpp"
+#include <raylib.h>
 
-rtype::engine::GameEngine::GameEngine()
+rtype::engine::GameEngine::GameEngine():
+    _registry(),
+    _scriptManager(this->_registry)
 {
     // Register components
     this->_registry.registerComponent<COMPONENT::position>();
@@ -19,46 +22,54 @@ rtype::engine::GameEngine::GameEngine()
     this->_registry.registerComponent<COMPONENT::mask>();
     this->_registry.registerComponent<COMPONENT::rectangular_hitbox>();
     this->_registry.registerComponent<COMPONENT::script>();
+    this->_registry.registerComponent<COMPONENT::elapsed_time>();
+    this->_registry.registerComponent<COMPONENT::life_time>();
 
     // Register systems
     this->_registry.addSystem<COMPONENT::velocity, COMPONENT::controllable, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
+    this->_registry.addSystem<COMPONENT::elapsed_time, COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::time);
+    this->_registry.addSystem<COMPONENT::script>(
+        SYS_TYPE::SIMULATION,
+        [this](const float &, rtype::engine::Registry &, const containers::hybrid_array<COMPONENT::script> &scripts) -> void {
+            this->_scriptManager.scripts_system(scripts, FIXED_DT);
+        }
+    );
+
+    // Register rendering system
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
 
     this->spawnEntities();
 }
 
 void rtype::engine::GameEngine::run()
 {
-    sf::RenderWindow window(sf::VideoMode(800, 600), "ECS Demo");
-    window.setFramerateLimit(60);
+    S_CLOCK2::time_point previousTime = S_CLOCK2::now();
+    S_CLOCK2::time_point currentTime;
+    float frameTime;
+    float timeAccumulator = 0.0f;
 
-    sf::Clock clock;
+    InitWindow(800, 600, "R-Type Engine");
 
-    rtype::engine::system::Scripts scriptManager(this->_registry);
-    this->_registry.addSystem<COMPONENT::script>(
-        SYS_TYPE::SIMULATION,
-        [&scriptManager, &clock](const float &, rtype::engine::Registry &, const rtype::engine::sparse_array<COMPONENT::script> &scripts) -> void {
-            scriptManager.scripts_system(scripts, clock.getElapsedTime().asSeconds());
-        }
-    );
+    while (!WindowShouldClose()) {
+        currentTime = S_CLOCK::now();
+        frameTime = std::chrono::duration<float>(currentTime - previousTime).count();
+        previousTime = currentTime;
+        timeAccumulator += frameTime;
 
-    // Game loop
-    while (window.isOpen()) {
-        // Events
-        sf::Event event;
-        while (window.pollEvent(event)) {
-            if (event.type == sf::Event::Closed)
-                window.close();
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
+        while (timeAccumulator >= FIXED_DT) {
+            this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
+            timeAccumulator -= FIXED_DT;
         }
 
-        this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, 10);
-
-        // Render
-        window.clear();
-        SYSTEM::draw_system(this->_registry, window);
-        window.display();
+        BeginDrawing();
+        ClearBackground(BLACK);
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::RENDERING, FIXED_DT);
+        EndDrawing();
     }
+    CloseWindow();
 }
 
 void rtype::engine::GameEngine::spawnEntities()
@@ -66,5 +77,17 @@ void rtype::engine::GameEngine::spawnEntities()
     // Load config files.
     rtype::engine::ConfigLoader configLoader(this->_registry);
 
-    configLoader.loadConfig();
+    try {
+        configLoader.loadConfig();
+    } catch (const std::exception& e) {
+        std::cerr << "Failed to load config: " << e.what() << std::endl;
+        std::cerr << "Creating default entities instead..." << std::endl;
+
+        // Create a simple test entity if config loading fails
+        auto player = this->_registry.spawnEntity();
+        this->_registry.addComponent(player, COMPONENT::position{400.0f, 300.0f});
+        this->_registry.addComponent(player, COMPONENT::velocity{0.0f, 0.0f});
+        this->_registry.addComponent(player, COMPONENT::drawable{50.0f, 50.0f, GREEN});
+        this->_registry.addComponent(player, COMPONENT::controllable{200.0f});
+    }
 }

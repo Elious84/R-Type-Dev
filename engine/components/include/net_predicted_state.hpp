@@ -23,7 +23,7 @@ namespace rtype {
              * while waiting for server confirmation.
              *
              * @example
-             * // Client predicts player movement
+             * // Client predicts player movement (done by a system)
              * auto& predicted = registry.get_component<net_predicted_state>(player);
              * predicted.predicted_position = calculate_new_position(input);
              * predicted.prediction_tick = current_tick;
@@ -47,38 +47,6 @@ namespace rtype {
                  * if re-simulation is needed.
                  */
                 uint32_t prediction_tick = 0;
-
-                /**
-                 * @brief Check if prediction is valid
-                 *
-                 * @return true if prediction_tick is non-zero
-                 * @return false otherwise
-                 */
-                inline bool is_valid() const {
-                    return prediction_tick > 0;
-                }
-
-                /**
-                 * @brief Update predicted state
-                 *
-                 * @param pos New predicted position
-                 * @param vel New predicted velocity
-                 * @param tick Current simulation tick
-                 */
-                inline void update(const position& pos, const velocity& vel, uint32_t tick) {
-                    predicted_position = pos;
-                    predicted_velocity = vel;
-                    prediction_tick = tick;
-                }
-
-                /**
-                 * @brief Reset prediction
-                 */
-                inline void reset() {
-                    predicted_position = {0.0f, 0.0f};
-                    predicted_velocity = {0.0f, 0.0f};
-                    prediction_tick = 0;
-                }
             };
         }
     }
