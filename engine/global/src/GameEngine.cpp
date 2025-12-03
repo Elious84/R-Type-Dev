@@ -8,9 +8,13 @@
 #include "GameEngine.hpp"
 #include <raylib.h>
 
-rtype::engine::GameEngine::GameEngine():
+rtype::engine::GameEngine::GameEngine(const EngineType &type, const std::string &configDirPath, const std::string &serverIP, const unsigned short &port):
     _registry(),
-    _scriptManager(this->_registry)
+    _scriptManager(this->_registry),
+    _type(type),
+    _configDirPath(configDirPath),
+    _serverIP(serverIP),
+    _port(port)
 {
     // Register components
     this->_registry.registerComponent<COMPONENT::position>();
@@ -79,7 +83,7 @@ void rtype::engine::GameEngine::spawnEntities()
 
     try {
         configLoader.loadConfig();
-    } catch (const std::exception& e) {
+    } catch (const std::exception &e) {
         std::cerr << "Failed to load config: " << e.what() << std::endl;
         std::cerr << "Creating default entities instead..." << std::endl;
 

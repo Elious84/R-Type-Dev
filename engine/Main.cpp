@@ -136,7 +136,7 @@ int main(int ac, char **av) {
         return EXIT_FAILURE;
     }
 
-    rtype::engine::GameEngine engine;
+    rtype::engine::GameEngine engine(args->type, args->configDirPath, args->serverIP, args->port);
 
     engine.run();
     return EXIT_SUCCESS;

@@ -55,9 +55,13 @@ namespace rtype {
 
                 /**
                  * @brief Construct a new Game Engine object
-                 *
+                 * 
+                 * @param type Type of the engine
+                 * @param configDirPath Path of the directory containing all the config files
+                 * @param serverIP IP address of the server
+                 * @param port Port of the server
                  */
-                GameEngine();
+                GameEngine(const EngineType &type, const std::string &configDirPath, const std::string &serverIP, const unsigned short &port);
 
                 /**
                  * @brief Destroy the Game Engine object
@@ -84,7 +88,16 @@ namespace rtype {
                  */
                 rtype::engine::Registry _registry;
 
+                /**
+                 * @brief Script Manager object
+                 * 
+                 */
                 rtype::engine::system::Scripts _scriptManager;
+
+                EngineType _type;
+                std::string _configDirPath;
+                std::string _serverIP;
+                unsigned short _port;
         };
     }
 }
