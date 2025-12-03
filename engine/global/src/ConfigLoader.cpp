@@ -16,7 +16,7 @@ const std::unordered_map<
         "position",
         [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("x") || !object.contains("y")) {
-                throw ParameterException("the position componant must have x and y fields");
+                throw ParameterException("the position component must have x and y fields");
             }
 
             try {
@@ -35,7 +35,7 @@ const std::unordered_map<
         "velocity",
         [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("x") || !object.contains("y")) {
-                throw ParameterException("the velocity componant must have x and y fields");
+                throw ParameterException("the velocity component must have x and y fields");
             }
 
             try {
@@ -54,7 +54,7 @@ const std::unordered_map<
         "controllable",
         [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("speed")) {
-                throw ParameterException("the controllable componant must have a speed field");
+                throw ParameterException("the controllable component must have a speed field");
             }
 
             try {
@@ -73,7 +73,7 @@ const std::unordered_map<
         [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("width") || !object.contains("height") ||
                 !object.contains("r") || !object.contains("g") || !object.contains("b")) {
-                throw ParameterException("the drawable componant must have width, height, r, g, and b fields");
+                throw ParameterException("the drawable component must have width, height, r, g, and b fields");
             }
 
             try {
@@ -126,7 +126,7 @@ const std::unordered_map<
         [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("xPlus") || !object.contains("xMinus") ||
                 !object.contains("yPlus") || !object.contains("yMinus")) {
-                throw ParameterException("the collision componant must have xPlus, xMinus, yPlus and yMinus fields");
+                throw ParameterException("the collision component must have xPlus, xMinus, yPlus and yMinus fields");
             }
 
             try {
@@ -147,7 +147,7 @@ const std::unordered_map<
         "rectangular_hitbox",
         [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("height") || !object.contains("width")) {
-                throw ParameterException("the rectangular hitbox componant must have height and width fields");
+                throw ParameterException("the rectangular hitbox component must have height and width fields");
             }
 
             try {
@@ -166,7 +166,7 @@ const std::unordered_map<
         "layer",
         [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("ids")) {
-                throw ParameterException("the layer componant must have ids field");
+                throw ParameterException("the layer component must have ids field");
             }
 
             try {
@@ -188,7 +188,7 @@ const std::unordered_map<
         "mask",
         [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("ids")) {
-                throw ParameterException("the mask componant must have ids field");
+                throw ParameterException("the mask component must have ids field");
             }
 
             if (!object["ids"].is_array()) {
@@ -208,7 +208,19 @@ const std::unordered_map<
                 throw TypeException("one or many fields are not of the required type for mask");
             }
         }
-    }
+    },
+    // elapsed_time component.
+    {
+        "elapsed_time",
+        [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &) {
+            try {
+                registry.addComponent(entity, rtype::engine::component::elapsed_time{});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for elapsed_time");
+            }
+        }
+    },
 };
 
 

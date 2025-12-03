@@ -20,6 +20,7 @@
 #include "phx_rectangular_hitbox.hpp"
 #include "phx_layer.hpp"
 #include "phx_mask.hpp"
+#include "logic_elapsed_time.hpp"
 
 #define CONFIG_FILES_DIR "../config/"
 

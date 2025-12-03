@@ -57,6 +57,8 @@ add_executable(
     ${SYSTEMS_DIR}/${SRC_DIR}/phx_collisions.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/phx_physics.cpp
 
+    ${SYSTEMS_DIR}/${SRC_DIR}/logic_elapsed_time_sys.cpp
+
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_display.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_render_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_animation_sys.cpp

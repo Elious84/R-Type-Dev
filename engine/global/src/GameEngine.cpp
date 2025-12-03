@@ -19,11 +19,13 @@ rtype::engine::GameEngine::GameEngine()
     this->_registry.registerComponent<COMPONENT::mask>();
     this->_registry.registerComponent<COMPONENT::rectangular_hitbox>();
     this->_registry.registerComponent<COMPONENT::script>();
+    this->_registry.registerComponent<COMPONENT::elapsed_time>();
 
     // Register systems
     this->_registry.addSystem<COMPONENT::velocity, COMPONENT::controllable, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
+    this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time_sys);
 
     this->spawnEntities();
 }
@@ -32,9 +34,7 @@ void rtype::engine::GameEngine::run()
 {
     sf::RenderWindow window(sf::VideoMode(800, 600), "ECS Demo");
     sf::Event event;
-    sf::Clock clock; // REMOVE
 
-    const float FIXED_DT = 1.0f / 60.0f;
     auto previous = std::chrono::steady_clock::now();
     float timeAccumulator = 0.0f;
 
@@ -42,8 +42,8 @@ void rtype::engine::GameEngine::run()
 
     this->_registry.addSystem<COMPONENT::script>(
         SYS_TYPE::SIMULATION,
-        [&scriptManager, &clock](const float &, rtype::engine::Registry &, const rtype::engine::sparse_array<COMPONENT::script> &scripts) -> void {
-            scriptManager.scripts_system(scripts, clock.getElapsedTime().asSeconds());
+        [&scriptManager](const float &, rtype::engine::Registry &, const rtype::engine::sparse_array<COMPONENT::script> &scripts) -> void {
+            scriptManager.scripts_system(scripts, FIXED_DT);
         }
     );
 
@@ -60,6 +60,7 @@ void rtype::engine::GameEngine::run()
         previous = currentTime;
         timeAccumulator += frameTime;
 
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
         while (timeAccumulator >= FIXED_DT) {
             this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
             timeAccumulator -= FIXED_DT;

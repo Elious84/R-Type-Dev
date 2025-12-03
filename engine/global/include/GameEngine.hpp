@@ -8,6 +8,7 @@
 #ifndef GAMEENGINE_HPP_
 #define GAMEENGINE_HPP_
 
+#include "Config.hpp"
 #include "Entity.hpp"
 #include "Registry.hpp"
 #include "utl_controllable.hpp"
@@ -20,6 +21,7 @@
 #include "phx_collisions.hpp"
 #include "ConfigLoader.hpp"
 #include "utl_scripts_sys.hpp"
+#include "logic_elapsed_time_sys.hpp"
 
 #define COMPONENT rtype::engine::component
 #define SYSTEM rtype::engine::system
@@ -29,43 +31,44 @@ namespace rtype {
     namespace engine {
         /**
          * @brief Game engine object
-         * 
+         *
          */
         class GameEngine {
             public:
                 enum systemType{
+                    LOGIC,
                     SIMULATION,
                     RENDERING
                 };
 
                 /**
                  * @brief Construct a new Game Engine object
-                 * 
+                 *
                  */
                 GameEngine();
 
                 /**
                  * @brief Destroy the Game Engine object
-                 * 
+                 *
                  */
                 ~GameEngine() = default;
 
                 /**
                  * @brief Run the game engine
-                 * 
+                 *
                  */
                 void run();
 
             private:
                 /**
                  * @brief Generates the entities and affect them their components
-                 * 
+                 *
                  */
                 void spawnEntities();
 
                 /**
                  * @brief Registry object
-                 * 
+                 *
                  */
                 rtype::engine::Registry _registry;
         };
