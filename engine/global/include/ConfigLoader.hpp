@@ -21,6 +21,7 @@
 #include "phx_layer.hpp"
 #include "phx_mask.hpp"
 #include "logic_elapsed_time.hpp"
+#include "logic_life_time.hpp"
 #include "graph_comp.hpp"
 #include "aud_audio.hpp"
 #include "ui_menu.hpp"
