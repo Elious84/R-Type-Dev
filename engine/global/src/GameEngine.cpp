@@ -28,6 +28,8 @@ rtype::engine::GameEngine::GameEngine(const EngineType &type, const std::string 
     this->_registry.registerComponent<COMPONENT::script>();
     this->_registry.registerComponent<COMPONENT::elapsed_time>();
     this->_registry.registerComponent<COMPONENT::life_time>();
+    this->_registry.registerComponent<COMPONENT::net_client_component>();
+    this->_registry.registerComponent<COMPONENT::net_server_component>();
 
     // Register systems
     this->_registry.addSystem<COMPONENT::velocity, COMPONENT::controllable, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
@@ -43,6 +45,29 @@ rtype::engine::GameEngine::GameEngine(const EngineType &type, const std::string 
 
     // Register rendering system
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
+
+    // Initialize network components based on engine type
+    if (this->_type == EngineType::CLIENT) {
+        auto networkEntity = this->_registry.spawnEntity();
+        this->_registry.addComponent(networkEntity, COMPONENT::net_client_component{
+            this->_serverIP,
+            this->_port,
+            0,
+            false,
+            0.0f
+        });
+    } else if (this->_type == EngineType::SERVER) {
+        auto networkEntity = this->_registry.spawnEntity();
+        this->_registry.addComponent(networkEntity, COMPONENT::net_server_component{
+            this->_port,
+            false,
+            4,
+            1,
+            0,
+            {},
+            {}
+        });
+    }
 
     this->spawnEntities();
 }

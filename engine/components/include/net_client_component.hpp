@@ -20,11 +20,30 @@ namespace rtype {
              * @details Manages basic client connection information.
              */
             struct net_client_component {
-                std::string server_ip;      ///< Server IP address
-                uint16_t server_port;       ///< Server port
-                uint32_t client_id;         ///< Client ID (0 = not connected)
-                bool is_connected;          ///< Connection status
-                float ping_ms;              ///< Last ping in milliseconds
+                /**
+                 * @brief Server IP address
+                 */
+                std::string server_ip = "";
+
+                /**
+                 * @brief Server port
+                 */
+                uint16_t server_port = 0;
+
+                /**
+                 * @brief Client ID (0 = not connected)
+                 */
+                uint32_t client_id = 0;
+
+                /**
+                 * @brief Connection status
+                 */
+                bool is_connected = false;
+
+                /**
+                 * @brief Last ping in milliseconds
+                 */
+                float ping_ms = 0.0f;
             };
 
         } // namespace component

@@ -22,6 +22,8 @@
 #include "ConfigLoader.hpp"
 #include "utl_scripts_sys.hpp"
 #include "logic_time.hpp"
+#include "net_client_component.hpp"
+#include "net_server_component.hpp"
 
 #define COMPONENT rtype::engine::component
 #define SYSTEM rtype::engine::system
