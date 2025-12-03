@@ -91,6 +91,8 @@ std::optional<args_t> parse_args(int ac, char **av) {
         std::cerr << "unknown argument '" << current << "'" << std::endl;
         return std::nullopt;
     }
+
+    return args;
 }
 
 bool check_args(const args_t &args) {
@@ -117,10 +119,16 @@ bool check_args(const args_t &args) {
         default:
             return true;
     }
+
     return true;
 }
 
 int main(int ac, char **av) {
+    if (ac == 2 && std::strcmp(av[1], "-h") == 0) {
+        display_usage();
+        return EXIT_SUCCESS;
+    }
+
     std::optional<args_t> args = parse_args(ac, av);
 
     if (!args || !check_args(*args)) {
@@ -131,5 +139,5 @@ int main(int ac, char **av) {
     rtype::engine::GameEngine engine;
 
     engine.run();
-    return 0;
+    return EXIT_SUCCESS;
 }
