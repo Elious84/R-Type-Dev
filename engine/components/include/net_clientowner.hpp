@@ -77,68 +77,6 @@ namespace rtype {
                  * - false: Entity is locked (e.g., during cutscenes, death, stun)
                  */
                 bool input_enabled = true;
-
-                /**
-                 * @brief Check if this client ownership is valid
-                 *
-                 * @return true if client_id is valid (non-zero)
-                 * @return false if client_id is invalid (zero)
-                 */
-                inline bool is_valid() const {
-                    return client_id > 0;
-                }
-
-                /**
-                 * @brief Check if client can predict movement
-                 *
-                 * @return true if client has authority and input enabled
-                 * @return false otherwise
-                 */
-                inline bool can_predict() const {
-                    return has_authority && input_enabled && is_valid();
-                }
-
-                /**
-                 * @brief Check if client can send inputs
-                 *
-                 * @return true if input is enabled and client ID is valid
-                 * @return false otherwise
-                 */
-                inline bool can_send_input() const {
-                    return input_enabled && is_valid();
-                }
-
-                /**
-                 * @brief Disable input temporarily (e.g., stun, cutscene)
-                 */
-                inline void disable_input() {
-                    input_enabled = false;
-                }
-
-                /**
-                 * @brief Enable input
-                 */
-                inline void enable_input() {
-                    input_enabled = true;
-                }
-
-                /**
-                 * @brief Transfer ownership to another client
-                 *
-                 * @param new_client_id The new client ID
-                 */
-                inline void transfer_to(uint32_t new_client_id) {
-                    client_id = new_client_id;
-                }
-
-                /**
-                 * @brief Reset to invalid state
-                 */
-                inline void reset() {
-                    client_id = 0;
-                    has_authority = false;
-                    input_enabled = true;
-                }
             };
         }
     }

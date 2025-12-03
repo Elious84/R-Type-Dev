@@ -28,8 +28,8 @@ namespace rtype {
              */
             void sprite_render_system(
                 rtype::engine::Registry&,
-                rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
-                rtype::engine::sparse_array<rtype::engine::component::sprite>& sprites
+                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                containers::hybrid_array<rtype::engine::component::sprite>& sprites
             );
 
             /**
@@ -43,8 +43,8 @@ namespace rtype {
              */
             void animated_sprite_render_system(
                 rtype::engine::Registry& registry,
-                rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
-                rtype::engine::sparse_array<rtype::engine::component::animated_sprite>& animations
+                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                containers::hybrid_array<rtype::engine::component::animated_sprite>& animations
             );
 
             /**
@@ -58,8 +58,8 @@ namespace rtype {
              */
             void shape_render_system(
                 rtype::engine::Registry& registry,
-                rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
-                rtype::engine::sparse_array<rtype::engine::component::shape_renderer>& shapes
+                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                containers::hybrid_array<rtype::engine::component::shape_renderer>& shapes
             );
 
             /**
@@ -73,8 +73,8 @@ namespace rtype {
              */
             void text_render_system(
                 rtype::engine::Registry& registry,
-                rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
-                rtype::engine::sparse_array<rtype::engine::component::text_renderer>& texts
+                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                containers::hybrid_array<rtype::engine::component::text_renderer>& texts
             );
 
             /**
@@ -88,8 +88,8 @@ namespace rtype {
              */
             void tiled_sprite_render_system(
                 rtype::engine::Registry& registry,
-                rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
-                rtype::engine::sparse_array<rtype::engine::component::tiled_sprite>& tiledSprites
+                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                containers::hybrid_array<rtype::engine::component::tiled_sprite>& tiledSprites
             );
 
         } // namespace system

@@ -27,7 +27,7 @@ namespace rtype {
              */
             void flash_system(
                 rtype::engine::Registry& registry,
-                rtype::engine::sparse_array<rtype::engine::component::flash>& flashes
+                containers::hybrid_array<rtype::engine::component::flash>& flashes
             );
 
             /**
@@ -41,8 +41,8 @@ namespace rtype {
              */
             void shake_system(
                 rtype::engine::Registry& registry,
-                rtype::engine::sparse_array<rtype::engine::component::transform2d>& transforms,
-                rtype::engine::sparse_array<rtype::engine::component::shake>& shakes
+                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                containers::hybrid_array<rtype::engine::component::shake>& shakes
             );
 
             /**
@@ -56,8 +56,8 @@ namespace rtype {
              */
             void alpha_system(
                 rtype::engine::Registry& registry,
-                rtype::engine::sparse_array<rtype::engine::component::sprite>& sprites,
-                rtype::engine::sparse_array<rtype::engine::component::alpha>& alphas
+                containers::hybrid_array<rtype::engine::component::sprite>& sprites,
+                containers::hybrid_array<rtype::engine::component::alpha>& alphas
             );
 
             /**
@@ -71,8 +71,53 @@ namespace rtype {
              */
             void flip_system(
                 rtype::engine::Registry& registry,
-                rtype::engine::sparse_array<rtype::engine::component::sprite>& sprites,
-                rtype::engine::sparse_array<rtype::engine::component::flip>& flips
+                containers::hybrid_array<rtype::engine::component::sprite>& sprites,
+                containers::hybrid_array<rtype::engine::component::flip>& flips
+            );
+
+            /**
+             * @brief Updates blinking effect
+             *
+             * Toggles visibility at regular intervals.
+             *
+             * @param registry Reference to the ECS registry
+             * @param visibles Sparse array of visible components
+             * @param blinks Sparse array of blink components
+             */
+            void blink_system(
+                rtype::engine::Registry& registry,
+                containers::hybrid_array<rtype::engine::component::visible>& visibles,
+                containers::hybrid_array<rtype::engine::component::blink>& blinks
+            );
+
+            /**
+             * @brief Updates pulsing scale effect
+             *
+             * Animates scale with sine wave.
+             *
+             * @param registry Reference to the ECS registry
+             * @param transforms Sparse array of transform components
+             * @param pulses Sparse array of pulse components
+             */
+            void pulse_system(
+                rtype::engine::Registry& registry,
+                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                containers::hybrid_array<rtype::engine::component::pulse>& pulses
+            );
+
+            /**
+             * @brief Updates color cycling effect
+             *
+             * Cycles through colors for shapes.
+             *
+             * @param registry Reference to the ECS registry
+             * @param shapes Sparse array of shape renderer components
+             * @param cycles Sparse array of color cycle components
+             */
+            void color_cycle_system(
+                rtype::engine::Registry& registry,
+                containers::hybrid_array<rtype::engine::component::shape_renderer>& shapes,
+                containers::hybrid_array<rtype::engine::component::color_cycle>& cycles
             );
 
         } // namespace system

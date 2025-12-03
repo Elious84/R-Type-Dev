@@ -28,7 +28,7 @@ namespace rtype {
             */
             void elapsed_time_sys(const float &deltaTime,
                 rtype::engine::Registry& registry,
-                rtype::engine::sparse_array<rtype::engine::component::elapsed_time> &eTimes
+                containers::hybrid_array<rtype::engine::component::elapsed_time> &eTimes
             );
         }
     }

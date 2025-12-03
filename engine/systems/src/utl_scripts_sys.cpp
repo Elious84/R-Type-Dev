@@ -49,12 +49,12 @@ rtype::engine::system::Scripts::Scripts(Registry &registry) :
     });
 }
 
-void rtype::engine::system::Scripts::cacheAndExecuteUpdateFunctions(const rtype::engine::sparse_array<rtype::engine::component::script> &scripts, float delta) {
+void rtype::engine::system::Scripts::cacheAndExecuteUpdateFunctions(const containers::hybrid_array<rtype::engine::component::script> &scripts, float delta) {
     for (size_t i = 0; i < scripts.size(); i++) {
-        const rtype::engine::sparse_array<rtype::engine::component::script>::value_type &script = scripts[i];
+        const std::optional<rtype::engine::component::script> &script = scripts[i];
 
         if (script.has_value()) {
-            sol::load_result scriptFile = this->_lua.load_file(std::string(SCRIPTS_DIR) + script->filePath);
+            sol::load_result scriptFile = this->_lua.load_file(std::string(SCRIPTS_DIR) + script.value().filePath);
 
             // Execute script globaly.
             scriptFile();
@@ -81,7 +81,7 @@ void rtype::engine::system::Scripts::cacheAndExecuteUpdateFunctions(const rtype:
     }
 }
 
-void rtype::engine::system::Scripts::scripts_system(const rtype::engine::sparse_array<rtype::engine::component::script> &scripts, float delta) {
+void rtype::engine::system::Scripts::scripts_system(const containers::hybrid_array<rtype::engine::component::script> &scripts, float delta) {
     if (!this->_cached) {
         this->cacheAndExecuteUpdateFunctions(scripts, delta);
 

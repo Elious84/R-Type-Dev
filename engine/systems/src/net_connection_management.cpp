@@ -1,161 +1,170 @@
-// /*
-// ** EPITECH PROJECT, 2025
-// ** R-Type
-// ** File description:
-// ** ConnectionManagementSystem implementation
-// */
+/*
+** EPITECH PROJECT, 2025
+** R-Type
+** File description:
+** ConnectionManagementSystem implementation
+*/
 
-// #include "net_connection_management.hpp"
-// #include <iostream>
+#include "net_connection_management.hpp"
+#include <iostream>
 
-// namespace rtype {
-//     namespace engine {
-//         namespace system {
+namespace rtype {
+    namespace engine {
+        namespace system {
 
-//             void connection_management_system(
-//                 Registry& registry,
-//                 sparse_array<component::net_connection>& connections,
-//                 sparse_array<component::net_latency>& latencies,
-//                 sparse_array<component::net_timestamp>& timestamps,
-//                 float delta_time
-//             ) {
-//                 for (size_t i = 0; i < connections.size(); i++) {
-//                     auto& conn_opt = connections[i];
+            void connection_management_system(
+                Registry& registry,
+                containers::hybrid_array<component::net_connection>& connections,
+                containers::hybrid_array<component::net_timestamp>& timestamps,
+                float delta_time
+            ) {
+                (void)registry; // Unused for now
+                (void)timestamps; // Unused for now
+                for (size_t i = 0; i < connections.size(); i++) {
+                    auto& conn_opt = connections[i];
 
-//                     if (!conn_opt)
-//                         continue;
+                    if (!conn_opt)
+                        continue;
 
-//                     auto& conn = *conn_opt;
+                    auto& conn = *conn_opt;
 
-//                     // Update connection timers
-//                     conn.update(delta_time);
+                    // Update timeout timer
+                    if (conn.state == component::connection_state::CONNECTED) {
+                        conn.timeout_timer += delta_time;
 
-//                     // Check for timeout
-//                     if (conn.is_connected() && conn.has_timed_out()) {
-//                         std::cerr << "[Connection] Timeout detected for "
-//                                   << conn.get_address() << std::endl;
-//                         conn.disconnect();
-//                         continue;
-//                     }
+                        // Check for timeout
+                        if (conn.timeout_timer >= conn.timeout_threshold) {
+                            std::cerr << "[Connection] Timeout detected for "
+                                      << conn.ip_address << ":" << conn.port << std::endl;
+                            conn.state = component::connection_state::DISCONNECTED;
+                            continue;
+                        }
 
-//                     // Send heartbeat if needed
-//                     if (conn.is_connected() && conn.should_send_heartbeat()) {
-//                         // TODO: Send heartbeat packet via NetworkTransportSystem
-//                         conn.reset_heartbeat();
-//                     }
+                        // Update heartbeat timer
+                        conn.last_heartbeat += delta_time;
 
-//                     // Update timestamp if available
-//                     if (i < timestamps.size() && timestamps[i]) {
-//                         // Timestamp updated on packet receive
-//                     }
-//                 }
-//             }
+                        // Send heartbeat if needed
+                        if (conn.last_heartbeat >= conn.heartbeat_interval) {
+                            // TODO: Send heartbeat packet via NetworkTransportSystem
+                            conn.last_heartbeat = 0.0f;
+                        }
+                    }
+                }
+            }
 
-//             void heartbeat_system(
-//                 Registry& registry,
-//                 sparse_array<component::net_connection>& connections,
-//                 float delta_time
-//             ) {
-//                 for (size_t i = 0; i < connections.size(); i++) {
-//                     auto& conn_opt = connections[i];
+            void heartbeat_system(
+                Registry& registry,
+                containers::hybrid_array<component::net_connection>& connections,
+                float delta_time
+            ) {
+                (void)registry; // Unused for now
+                for (size_t i = 0; i < connections.size(); i++) {
+                    auto& conn_opt = connections[i];
 
-//                     if (!conn_opt)
-//                         continue;
+                    if (!conn_opt)
+                        continue;
 
-//                     auto& conn = *conn_opt;
+                    auto& conn = *conn_opt;
 
-//                     // Only send heartbeat for connected connections
-//                     if (!conn.is_connected())
-//                         continue;
+                    // Only send heartbeat for connected connections
+                    if (conn.state != component::connection_state::CONNECTED)
+                        continue;
 
-//                     if (conn.should_send_heartbeat()) {
-//                         // TODO: Create and send heartbeat packet
-//                         // This will be implemented when NetworkTransportSystem is ready
+                    conn.last_heartbeat += delta_time;
 
-//                         // For now, just reset the timer
-//                         conn.reset_heartbeat();
+                    if (conn.last_heartbeat >= conn.heartbeat_interval) {
+                        // TODO: Create and send heartbeat packet
+                        // This will be implemented when NetworkTransportSystem is ready
 
-//                         #ifdef DEBUG_HEARTBEAT
-//                         std::cout << "[Heartbeat] Sent to " << conn.get_address() << std::endl;
-//                         #endif
-//                     }
-//                 }
-//             }
+                        // Reset the timer
+                        conn.last_heartbeat = 0.0f;
 
-//             void timeout_detection_system(
-//                 Registry& registry,
-//                 sparse_array<component::net_connection>& connections,
-//                 float delta_time
-//             ) {
-//                 for (size_t i = 0; i < connections.size(); i++) {
-//                     auto& conn_opt = connections[i];
+                        #ifdef DEBUG_HEARTBEAT
+                        std::cout << "[Heartbeat] Sent to " << conn.ip_address
+                                  << ":" << conn.port << std::endl;
+                        #endif
+                    }
+                }
+            }
 
-//                     if (!conn_opt)
-//                         continue;
+            void timeout_detection_system(
+                Registry& registry,
+                containers::hybrid_array<component::net_connection>& connections,
+                float delta_time
+            ) {
+                (void)registry; // Unused for now
+                for (size_t i = 0; i < connections.size(); i++) {
+                    auto& conn_opt = connections[i];
 
-//                     auto& conn = *conn_opt;
+                    if (!conn_opt)
+                        continue;
 
-//                     // Only check timeout for active connections
-//                     if (!conn.is_connected() && !conn.is_connecting())
-//                         continue;
+                    auto& conn = *conn_opt;
 
-//                     if (conn.has_timed_out()) {
-//                         std::cerr << "[Timeout] Connection timed out: "
-//                                   << conn.get_address() << std::endl;
+                    // Only check timeout for active connections
+                    if (conn.state != component::connection_state::CONNECTED &&
+                        conn.state != component::connection_state::CONNECTING)
+                        continue;
 
-//                         // Disconnect the entity
-//                         conn.disconnect();
+                    conn.timeout_timer += delta_time;
 
-//                         // TODO: Notify game logic of disconnection
-//                         // Could trigger an event or callback here
-//                     }
-//                 }
-//             }
+                    if (conn.timeout_timer >= conn.timeout_threshold) {
+                        std::cerr << "[Timeout] Connection timed out: "
+                                  << conn.ip_address << ":" << conn.port << std::endl;
 
-//             void connection_state_system(
-//                 Registry& registry,
-//                 sparse_array<component::net_connection>& connections
-//             ) {
-//                 std::vector<Entity> to_destroy;
+                        // Disconnect the entity
+                        conn.state = component::connection_state::DISCONNECTED;
 
-//                 for (size_t i = 0; i < connections.size(); i++) {
-//                     auto& conn_opt = connections[i];
+                        // TODO: Notify game logic of disconnection
+                        // Could trigger an event or callback here
+                    }
+                }
+            }
 
-//                     if (!conn_opt)
-//                         continue;
+            void connection_state_system(
+                Registry& registry,
+                containers::hybrid_array<component::net_connection>& connections
+            ) {
+                std::vector<Entity> to_destroy;
 
-//                     auto& conn = *conn_opt;
+                for (size_t i = 0; i < connections.size(); i++) {
+                    auto& conn_opt = connections[i];
 
-//                     // Handle state transitions
-//                     switch (conn.state) {
-//                         case component::connection_state::CONNECTING:
-//                             // TODO: Check if connection handshake is complete
-//                             // If handshake complete: conn.set_state(connection_state::CONNECTED)
-//                             break;
+                    if (!conn_opt)
+                        continue;
 
-//                         case component::connection_state::CONNECTED:
-//                             // Connection is active, nothing to do
-//                             break;
+                    auto& conn = *conn_opt;
 
-//                         case component::connection_state::DISCONNECTING:
-//                             // TODO: Send final disconnect message
-//                             // Then transition to DISCONNECTED
-//                             conn.set_state(component::connection_state::DISCONNECTED);
-//                             break;
+                    // Handle state transitions
+                    switch (conn.state) {
+                        case component::connection_state::CONNECTING:
+                            // TODO: Check if connection handshake is complete
+                            // If handshake complete: conn.state = connection_state::CONNECTED
+                            break;
 
-//                         case component::connection_state::DISCONNECTED:
-//                             // Mark entity for destruction
-//                             to_destroy.push_back(Entity(i));
-//                             break;
-//                     }
-//                 }
+                        case component::connection_state::CONNECTED:
+                            // Connection is active, nothing to do
+                            break;
 
-//                 // Destroy disconnected entities
-//                 for (Entity entity : to_destroy) {
-//                     registry.kill_entity(entity);
-//                 }
-//             }
+                        case component::connection_state::DISCONNECTING:
+                            // TODO: Send final disconnect message
+                            // Then transition to DISCONNECTED
+                            conn.state = component::connection_state::DISCONNECTED;
+                            break;
 
-//         } // namespace system
-//     } // namespace engine
-// } // namespace rtype
+                        case component::connection_state::DISCONNECTED:
+                            // Mark entity for destruction
+                            to_destroy.push_back(registry.entityFromIndex(i));
+                            break;
+                    }
+                }
+
+                // Destroy disconnected entities
+                for (Entity entity : to_destroy) {
+                    registry.killEntity(entity);
+                }
+            }
+
+        } // namespace system
+    } // namespace engine
+} // namespace rtype

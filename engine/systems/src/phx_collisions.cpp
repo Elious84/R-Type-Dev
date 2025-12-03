@@ -72,11 +72,11 @@ bool layers_mask_match(COMPONENT::layer &tLayer, COMPONENT::mask &mMask)
 
 void rtype::engine::system::collision_system(const float &,
     rtype::engine::Registry &,
-    rtype::engine::sparse_array<COMPONENT::position> &poss,
-    rtype::engine::sparse_array<COMPONENT::rectangular_hitbox> &hbs,
-    rtype::engine::sparse_array<COMPONENT::layer> &layers,
-    rtype::engine::sparse_array<COMPONENT::mask> &masks,
-    rtype::engine::sparse_array<COMPONENT::collision> &cols)
+    containers::hybrid_array<COMPONENT::position> &poss,
+    containers::hybrid_array<COMPONENT::rectangular_hitbox> &hbs,
+    containers::hybrid_array<COMPONENT::layer> &layers,
+    containers::hybrid_array<COMPONENT::mask> &masks,
+    containers::hybrid_array<COMPONENT::collision> &cols)
 {
     for (auto &&tuple : rtype::IndexedZipper(poss, hbs, masks, cols)) {
         size_t &mI = std::get<0>(tuple);

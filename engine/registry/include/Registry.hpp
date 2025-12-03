@@ -8,8 +8,9 @@
 #ifndef REGISTRY_HPP_
 #define REGISTRY_HPP_
 
-#include "SparseArray.hpp"
+#include "HybridArray.hpp"
 #include "Entity.hpp"
+#include "Exceptions.hpp"
 #include <map>
 
 /**
@@ -26,10 +27,10 @@ namespace rtype {
          *
          * The Registry handles:
          * - Creation and destruction of entities
-         * - Storage and access of component sparse arrays
+         * - Storage and access of component hybrid arrays
          * - Registration and execution of systems
          *
-         * Each component type is stored in its own sparse array, indexed by entity ID.
+         * Each component type is stored in its own hybrid array, indexed by entity ID.
          */
         class Registry {
             public:
@@ -45,60 +46,58 @@ namespace rtype {
                 /**
                  * @brief Registers a new component type if not already registered.
                  *
-                 * Creates a new sparse array for the component type and registers
+                 * Creates a new hybrid array for the component type and registers
                  * an erase function to remove components when an entity is destroyed.
                  *
                  * @tparam Component Component type to register.
-                 * @return Reference to the created or existing sparse array.
+                 * @return Reference to the created or existing hybrid array.
                  */
                 template <class Component>
-                rtype::engine::sparse_array<Component> &registerComponent() {
+                containers::hybrid_array<Component> &registerComponent() {
                     std::type_index key(typeid(Component));
 
                     if (this->_componentsArrays.find(key) == this->_componentsArrays.end()) {
-                        this->_componentsArrays[key] = rtype::engine::sparse_array<Component>{};
+                        this->_componentsArrays[key] = containers::hybrid_array<Component>{};
                         this->_eraseFunctions[key] = [](rtype::engine::Registry &reg, const rtype::engine::Entity &e) {
                             reg.getComponents<Component>().erase(e._id);
                         };
                     }
-                    return std::any_cast<rtype::engine::sparse_array<Component> &>(this->_componentsArrays[key]);
+                    return std::any_cast<containers::hybrid_array<Component> &>(this->_componentsArrays[key]);
                 }
 
                 /**
-                 * @brief Fetches the sparse array storing a given component type.
+                 * @brief Fetches the hybrid array storing a given component type.
                  *
                  * @tparam Component Component type to fetch.
-                 * @return Reference to the sparse array containing the components.
+                 * @return Reference to the hybrid array containing the components.
                  * @throws IndexException If the component type has not been registered.
                  */
                 template <class Component>
-                rtype::engine::sparse_array<Component> &getComponents() {
+                containers::hybrid_array<Component> &getComponents() {
                     std::type_index key(typeid(Component));
 
                     if (this->_componentsArrays.find(key) != this->_componentsArrays.end()) {
-                        return std::any_cast<rtype::engine::sparse_array<Component> &>(this->_componentsArrays[key]);
-                    } else {
-                        throw rtype::engine::IndexException("invalid key");
+                        return std::any_cast<containers::hybrid_array<Component> &>(this->_componentsArrays[key]);
                     }
+                    throw rtype::engine::IndexException("invalid key");
                 }
 
                 /**
                  * @brief Const version of getComponents().
                  *
                  * @tparam Component Component type to fetch.
-                 * @return Const reference to the sparse array containing the components.
+                 * @return Const reference to the hybrid array containing the components.
                  * @throws IndexException If the component type has not been registered.
                  */
                 template <class Component>
-                const rtype::engine::sparse_array<Component> &getComponents() const {
+                const containers::hybrid_array<Component> &getComponents() const {
                     std::type_index key(typeid(Component));
 
                     auto it = this->_componentsArrays.find(key);
                     if (it != this->_componentsArrays.end()) {
-                        return std::any_cast<const rtype::engine::sparse_array<Component> &>(it->second);
-                    } else {
-                        throw rtype::engine::IndexException("invalid key");
+                        return std::any_cast<const containers::hybrid_array<Component> &>(it->second);
                     }
+                    throw rtype::engine::IndexException("invalid key");
                 }
 
                 /**
@@ -107,11 +106,11 @@ namespace rtype {
                  * @tparam Component Component type to add.
                  * @param to Entity receiving the component.
                  * @param c Component instance to insert.
-                 * @return Reference to the inserted component inside the sparse array.
+                 * @return Reference to the inserted component inside the hybrid array.
                  */
                 template <typename Component>
-                typename rtype::engine::sparse_array<Component>::reference_type addComponent(const rtype::engine::Entity &to, Component &&c) {
-                    rtype::engine::sparse_array<Component> &array = getComponents<Component>();
+                typename containers::hybrid_array<Component>::reference_type addComponent(const rtype::engine::Entity &to, Component &&c) {
+                    containers::hybrid_array<Component> &array = getComponents<Component>();
                     return array.insert_at(to._id, std::forward<Component>(c));
                 }
 
@@ -123,7 +122,7 @@ namespace rtype {
                  */
                 template <typename Component>
                 void removeComponent(const rtype::engine::Entity &from) {
-                    rtype::engine::sparse_array<Component> &array = getComponents<Component>();
+                    containers::hybrid_array<Component> &array = getComponents<Component>();
                     array.erase(from._id);
                 }
 

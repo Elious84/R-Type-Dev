@@ -2,3 +2,5 @@
 bin/
 build/
 vcpkg_installed/
+
+note/
