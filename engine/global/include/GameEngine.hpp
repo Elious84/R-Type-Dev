@@ -94,9 +94,28 @@ namespace rtype {
                  */
                 rtype::engine::system::Scripts _scriptManager;
 
+                /**
+                 * @brief Type of the engine (server, client or none)
+                 * 
+                 */
                 EngineType _type;
+
+                /**
+                 * @brief Config directory path
+                 * 
+                 */
                 std::string _configDirPath;
+
+                /**
+                 * @brief IP address of the server
+                 * 
+                 */
                 std::string _serverIP;
+
+                /**
+                 * @brief Port of the server
+                 * 
+                 */
                 unsigned short _port;
         };
     }
