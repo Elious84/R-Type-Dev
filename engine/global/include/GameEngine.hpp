@@ -8,6 +8,7 @@
 #ifndef GAMEENGINE_HPP_
 #define GAMEENGINE_HPP_
 
+#include "Config.hpp"
 #include "Entity.hpp"
 #include "Registry.hpp"
 #include "utl_controllable.hpp"
@@ -20,10 +21,13 @@
 #include "phx_collisions.hpp"
 #include "ConfigLoader.hpp"
 #include "utl_scripts_sys.hpp"
+#include "logic_elapsed_time_sys.hpp"
 
 #define COMPONENT rtype::engine::component
 #define SYSTEM rtype::engine::system
 #define SYS_TYPE rtype::engine::GameEngine::systemType
+#define S_CLOCK std::chrono::steady_clock
+#define S_CLOCK2 std::chrono::_V2::steady_clock
 
 namespace rtype {
     namespace engine {
@@ -34,6 +38,7 @@ namespace rtype {
         class GameEngine {
             public:
                 enum systemType{
+                    LOGIC,
                     SIMULATION,
                     RENDERING
                 };
@@ -68,6 +73,8 @@ namespace rtype {
                  *
                  */
                 rtype::engine::Registry _registry;
+
+                rtype::engine::system::Scripts _scriptManager;
         };
     }
 }

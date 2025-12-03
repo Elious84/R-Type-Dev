@@ -8,7 +8,9 @@
 #include "GameEngine.hpp"
 #include <raylib.h>
 
-rtype::engine::GameEngine::GameEngine()
+rtype::engine::GameEngine::GameEngine():
+    _registry(),
+    _scriptManager(this->_registry)
 {
     // Register components
     this->_registry.registerComponent<COMPONENT::position>();
@@ -20,11 +22,19 @@ rtype::engine::GameEngine::GameEngine()
     this->_registry.registerComponent<COMPONENT::mask>();
     this->_registry.registerComponent<COMPONENT::rectangular_hitbox>();
     this->_registry.registerComponent<COMPONENT::script>();
+    this->_registry.registerComponent<COMPONENT::elapsed_time>();
 
     // Register systems
     this->_registry.addSystem<COMPONENT::velocity, COMPONENT::controllable, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
+    this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time_sys);
+    this->_registry.addSystem<COMPONENT::script>(
+        SYS_TYPE::SIMULATION,
+        [this](const float &, rtype::engine::Registry &, const containers::hybrid_array<COMPONENT::script> &scripts) -> void {
+            this->_scriptManager.scripts_system(scripts, FIXED_DT);
+        }
+    );
 
     // Register rendering system
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
@@ -34,36 +44,30 @@ rtype::engine::GameEngine::GameEngine()
 
 void rtype::engine::GameEngine::run()
 {
+    S_CLOCK2::time_point previousTime = S_CLOCK2::now();
+    S_CLOCK2::time_point currentTime;
+    float frameTime;
+    float timeAccumulator = 0.0f;
+
     InitWindow(800, 600, "R-Type Engine");
-    SetTargetFPS(60);
 
-    float deltaTime = 0.0f;
-    float lastTime = 0.0f;
-
-    rtype::engine::system::Scripts scriptManager(this->_registry);
-    this->_registry.addSystem<COMPONENT::script>(
-        SYS_TYPE::SIMULATION,
-        [&scriptManager](const float &dt, rtype::engine::Registry &, containers::hybrid_array<COMPONENT::script> &scripts) -> void {
-            scriptManager.scripts_system(scripts, dt);
-        }
-    );
-
-    // Game loop
     while (!WindowShouldClose()) {
-        float currentTime = GetTime();
-        deltaTime = currentTime - lastTime;
-        lastTime = currentTime;
+        currentTime = S_CLOCK::now();
+        frameTime = std::chrono::duration<float>(currentTime - previousTime).count();
+        previousTime = currentTime;
+        timeAccumulator += frameTime;
 
-        // Update simulation systems
-        this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, deltaTime);
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
+        while (timeAccumulator >= FIXED_DT) {
+            this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
+            timeAccumulator -= FIXED_DT;
+        }
 
-        // Render
         BeginDrawing();
         ClearBackground(BLACK);
-        this->_registry.runSystems(rtype::engine::GameEngine::systemType::RENDERING, deltaTime);
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::RENDERING, FIXED_DT);
         EndDrawing();
     }
-
     CloseWindow();
 }
 
