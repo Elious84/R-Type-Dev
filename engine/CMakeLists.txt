@@ -99,9 +99,6 @@ target_link_libraries(
     sol2
     nlohmann_json
     raylib
-    sfml-graphics
-    sfml-window
-    sfml-system
     ${LUA_LIBRARIES}
 )
 

@@ -25,7 +25,7 @@ rtype::engine::GameEngine::GameEngine()
     this->_registry.addSystem<COMPONENT::velocity, COMPONENT::controllable, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
-    
+
     // Register rendering system
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
 
@@ -77,7 +77,7 @@ void rtype::engine::GameEngine::spawnEntities()
     } catch (const std::exception& e) {
         std::cerr << "Failed to load config: " << e.what() << std::endl;
         std::cerr << "Creating default entities instead..." << std::endl;
-        
+
         // Create a simple test entity if config loading fails
         auto player = this->_registry.spawnEntity();
         this->_registry.addComponent(player, COMPONENT::position{400.0f, 300.0f});
