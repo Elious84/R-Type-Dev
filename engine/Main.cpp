@@ -124,6 +124,7 @@ int main(int ac, char **av) {
     std::optional<args_t> args = parse_args(ac, av);
 
     if (!args || !check_args(*args)) {
+        display_usage();
         return EXIT_FAILURE;
     }
 
