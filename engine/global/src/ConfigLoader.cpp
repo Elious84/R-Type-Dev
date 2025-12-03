@@ -505,14 +505,14 @@ rtype::engine::ConfigLoader::ConfigLoader(Registry &registry) :
     _registry(registry) {
 }
 
-void rtype::engine::ConfigLoader::loadConfig() {
+void rtype::engine::ConfigLoader::loadConfig(const std::string &configDirPath) {
     // Check if config files directory exists.
-    if (!std::filesystem::exists(CONFIG_FILES_DIR)) {
-        throw ConfigFileException("CONFIG_FILES_DIR not found");
+    if (!std::filesystem::exists(configDirPath)) {
+        throw ConfigFileException("config directory not found");
     }
 
     // Explores every config file.
-    for (const std::filesystem::directory_entry &entry : std::filesystem::directory_iterator(CONFIG_FILES_DIR)) {
+    for (const std::filesystem::directory_entry &entry : std::filesystem::directory_iterator(configDirPath)) {
         if (entry.path().extension() != ".json") {
             continue;
         }

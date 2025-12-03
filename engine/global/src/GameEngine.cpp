@@ -82,7 +82,7 @@ void rtype::engine::GameEngine::spawnEntities()
     rtype::engine::ConfigLoader configLoader(this->_registry);
 
     try {
-        configLoader.loadConfig();
+        configLoader.loadConfig(this->_configDirPath);
     } catch (const std::exception &e) {
         std::cerr << "Failed to load config: " << e.what() << std::endl;
         std::cerr << "Creating default entities instead..." << std::endl;

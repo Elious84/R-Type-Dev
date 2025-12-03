@@ -27,8 +27,6 @@
 #include "ui_menu.hpp"
 #include "ui_input.hpp"
 
-#define CONFIG_FILES_DIR "../config/"
-
 namespace rtype {
     namespace engine {
         /**
@@ -60,7 +58,7 @@ namespace rtype {
                  * @brief Load the config files and create the entities and their components
                  *
                  */
-                void loadConfig();
+                void loadConfig(const std::string &configDirPath);
 
                 class ConfigFileException : public Exception {
                     public:

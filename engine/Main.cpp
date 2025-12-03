@@ -17,7 +17,7 @@ void display_usage() {
 }
 
 std::optional<args_t> parse_args(int ac, char **av) {
-    args_t args = {rtype::engine::GameEngine::EngineType::NONE, "", "", 0};
+    args_t args = {rtype::engine::GameEngine::EngineType::NONE, ".", "", 0};
 
     for (int i = 1; i < ac; i++) {
         std::string current = av[i];
