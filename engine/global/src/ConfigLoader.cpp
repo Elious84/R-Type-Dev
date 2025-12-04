@@ -6,6 +6,7 @@
 */
 
 #include "ConfigLoader.hpp"
+#include "logic_entity_spawner_cmp.hpp"
 
 const std::unordered_map<
     std::string,
@@ -23,7 +24,7 @@ const std::unordered_map<
                 float x = object["x"].get<float>();
                 float y = object["y"].get<float>();
 
-                registry.addComponent(entity, rtype::engine::component::position{x, y});
+                registry.addComponent(entity, COMPONENT::position{x, y});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for position");
@@ -42,7 +43,7 @@ const std::unordered_map<
                 float x = object["x"].get<float>();
                 float y = object["y"].get<float>();
 
-                registry.addComponent(entity, rtype::engine::component::velocity{x, y});
+                registry.addComponent(entity, COMPONENT::velocity{x, y});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for velocity");
@@ -60,7 +61,7 @@ const std::unordered_map<
             try {
                 float speed = object["speed"].get<float>();
 
-                registry.addComponent(entity, rtype::engine::component::controllable{speed});
+                registry.addComponent(entity, COMPONENT::controllable{speed});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for controllable");
@@ -94,7 +95,7 @@ const std::unordered_map<
 
                 Color color = {r, g, b, a};
 
-                registry.addComponent(entity, rtype::engine::component::drawable(w, h, color));
+                registry.addComponent(entity, COMPONENT::drawable(w, h, color));
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for drawable");
@@ -112,7 +113,7 @@ const std::unordered_map<
             try {
                 std::string filePath = object["file"].get<std::string>();
 
-                registry.addComponent(entity, rtype::engine::component::script{filePath});
+                registry.addComponent(entity, COMPONENT::script{filePath});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for script");
@@ -134,7 +135,7 @@ const std::unordered_map<
                 bool yPlus = object["yPlus"].get<bool>();
                 bool yMinus = object["yMinus"].get<bool>();
 
-                registry.addComponent(entity, rtype::engine::component::collision{xPlus, xMinus, yPlus, yMinus});
+                registry.addComponent(entity, COMPONENT::collision{xPlus, xMinus, yPlus, yMinus});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for collision");
@@ -153,7 +154,7 @@ const std::unordered_map<
                 unsigned int height = object["height"].get<unsigned int>();
                 unsigned int width = object["width"].get<unsigned int>();
 
-                registry.addComponent(entity, rtype::engine::component::rectangular_hitbox{height, width});
+                registry.addComponent(entity, COMPONENT::rectangular_hitbox{height, width});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for rectangular hitbox");
@@ -175,7 +176,7 @@ const std::unordered_map<
                     list.push_back(id->get<unsigned int>());
                 }
 
-                registry.addComponent(entity, rtype::engine::component::layer{list});
+                registry.addComponent(entity, COMPONENT::layer{list});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for layer");
@@ -201,25 +202,27 @@ const std::unordered_map<
                     list.push_back(id->get<unsigned int>());
                 }
 
-                registry.addComponent(entity, rtype::engine::component::mask{list});
+                registry.addComponent(entity, COMPONENT::mask{list});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for mask");
             }
         }
     },
+    // ############################# LOGIC ################################""
     // elapsed_time component.
     {
         "elapsed_time",
         [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &) {
             try {
-                registry.addComponent(entity, rtype::engine::component::elapsed_time{});
+                registry.addComponent(entity, COMPONENT::elapsed_time{});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for elapsed_time");
             }
         }
     },
+    // life_time component.
     {
         "life_time",
         [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
@@ -227,7 +230,38 @@ const std::unordered_map<
                 throw ParameterException("the mask component must have time field");
             }
             try {
-                registry.addComponent(entity, rtype::engine::component::life_time{object["time"].get<float>()});
+                registry.addComponent(entity, COMPONENT::life_time{object["time"].get<float>()});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for life_time");
+            }
+        }
+    },
+    {
+        "entity_spawner",
+        [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            if (!object.contains("amount") || !object.contains("spawnInterval") || !object.contains("entityComponents")) {
+                throw ParameterException("the entity_spawner component must have amount, spawnInterval and entityComponents fields");
+            }
+            try {
+                unsigned int amount = object["amount"].get<unsigned int>();
+                float spawnInterval = object["spawnInterval"].get<float>();
+                const nlohmann::json &components = object["entityComponents"];
+                // unsigned int amount = object["entityComponents"].get<float>();
+
+                // std::vector<std::any> components;
+
+                // Color color = {255, 255, 255, 255};
+
+                // components.push_back(COMPONENT::position{500, 500});
+                // components.push_back(COMPONENT::velocity{75, 0});
+                // components.push_back(COMPONENT::drawable{20.0, 20.0, color});
+
+                registry.addComponent(entity, COMPONENT::entity_spawner_cmp{
+                    amount,
+                    spawnInterval,
+                    components.dump()
+                });
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for life_time");
@@ -249,7 +283,7 @@ const std::unordered_map<
                     object.value("scaleY", 1.0f)
                 };
 
-                registry.addComponent(entity, rtype::engine::component::transform2d{pos, rotation, scale});
+                registry.addComponent(entity, COMPONENT::transform2d{pos, rotation, scale});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for transform2d");
@@ -270,7 +304,7 @@ const std::unordered_map<
                     static_cast<unsigned char>(object.value("a", 255))
                 };
 
-                registry.addComponent(entity, rtype::engine::component::shape_renderer{width, height, color});
+                registry.addComponent(entity, COMPONENT::shape_renderer{width, height, color});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for shape_renderer");
@@ -295,7 +329,7 @@ const std::unordered_map<
                     static_cast<unsigned char>(object.value("a", 255))
                 };
 
-                registry.addComponent(entity, rtype::engine::component::text_renderer{text, fontSize, color});
+                registry.addComponent(entity, COMPONENT::text_renderer{text, fontSize, color});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for text_renderer");
@@ -315,7 +349,7 @@ const std::unordered_map<
                 float volume = object.value("volume", 1.0f);
                 float pitch = object.value("pitch", 1.0f);
 
-                registry.addComponent(entity, rtype::engine::component::audio_source{path, volume, pitch});
+                registry.addComponent(entity, COMPONENT::audio_source{path, volume, pitch});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for audio_source");
@@ -335,7 +369,7 @@ const std::unordered_map<
                 float volume = object.value("volume", 1.0f);
                 bool loop = object.value("loop", true);
 
-                registry.addComponent(entity, rtype::engine::component::music_stream{path, volume, loop});
+                registry.addComponent(entity, COMPONENT::music_stream{path, volume, loop});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for music_stream");
@@ -353,7 +387,7 @@ const std::unordered_map<
                 float voiceVolume = object.value("voiceVolume", 1.0f);
                 float ambientVolume = object.value("ambientVolume", 0.5f);
 
-                rtype::engine::component::audio_mixer mixer;
+                COMPONENT::audio_mixer mixer;
                 mixer.masterVolume = masterVolume;
                 mixer.musicVolume = musicVolume;
                 mixer.sfxVolume = sfxVolume;
@@ -385,7 +419,7 @@ const std::unordered_map<
                 };
                 std::string text = object.value("text", "Button");
 
-                registry.addComponent(entity, rtype::engine::component::ui_button{bounds, text});
+                registry.addComponent(entity, COMPONENT::ui_button{bounds, text});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for ui_button");
@@ -414,7 +448,7 @@ const std::unordered_map<
                 };
                 int fontSize = object.value("fontSize", 20);
 
-                registry.addComponent(entity, rtype::engine::component::ui_label{pos, text, color, fontSize});
+                registry.addComponent(entity, COMPONENT::ui_label{pos, text, color, fontSize});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for ui_label");
@@ -441,7 +475,7 @@ const std::unordered_map<
                 float maxValue = object.value("max", 100.0f);
                 float currentValue = object.value("value", 50.0f);
 
-                registry.addComponent(entity, rtype::engine::component::ui_slider{bounds, minValue, maxValue, currentValue});
+                registry.addComponent(entity, COMPONENT::ui_slider{bounds, minValue, maxValue, currentValue});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for ui_slider");
@@ -471,7 +505,7 @@ const std::unordered_map<
                     static_cast<unsigned char>(object.value("bgA", 200))
                 };
 
-                registry.addComponent(entity, rtype::engine::component::ui_panel{bounds, bgColor});
+                registry.addComponent(entity, COMPONENT::ui_panel{bounds, bgColor});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for ui_panel");
@@ -486,7 +520,7 @@ const std::unordered_map<
                 bool hasFocus = object.value("hasFocus", false);
                 int tabIndex = object.value("tabIndex", 0);
 
-                registry.addComponent(entity, rtype::engine::component::ui_focus{hasFocus, tabIndex});
+                registry.addComponent(entity, COMPONENT::ui_focus{hasFocus, tabIndex});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for ui_focus");
@@ -502,7 +536,13 @@ rtype::engine::ConfigLoader::ConfigFileException::ConfigFileException(const std:
 }
 
 rtype::engine::ConfigLoader::ConfigLoader(Registry &registry) :
-    _registry(registry) {
+    _registry(registry)
+{
+}
+
+rtype::engine::ConfigLoader::ConfigLoader(const rtype::engine::ConfigLoader &v) :
+    _registry(v._registry)
+{
 }
 
 void rtype::engine::ConfigLoader::loadConfig() {
@@ -547,4 +587,24 @@ void rtype::engine::ConfigLoader::loadConfig() {
             }
         }
     }
+}
+
+void rtype::engine::ConfigLoader::loadComponentsConfig(const std::string &config, rtype::engine::Entity &entity) {
+    nlohmann::json data = nlohmann::json::parse(config);
+
+    for (nlohmann::json::const_iterator component = data.begin(); component != data.end(); component++) {
+        // Component not found.
+        if (this->_factory.find(component.key()) == this->_factory.end()) {
+            continue;
+        }
+
+        // Call the entity add function of the component
+        this->_factory.at(component.key())(this->_registry, entity, component.value());
+    }
+}
+
+rtype::engine::ConfigLoader &rtype::engine::ConfigLoader::operator=(const rtype::engine::ConfigLoader &v)
+{
+    this->_registry = v._registry;
+    return *this;
 }

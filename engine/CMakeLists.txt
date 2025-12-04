@@ -65,6 +65,7 @@ add_executable(
     ${SYSTEMS_DIR}/${SRC_DIR}/phx_physics.cpp
 
     ${SYSTEMS_DIR}/${SRC_DIR}/logic_time.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/logic_entity_spawner_sys.cpp
 
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_drawable_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_render_sys.cpp

@@ -22,6 +22,7 @@
 #include "ConfigLoader.hpp"
 #include "utl_scripts_sys.hpp"
 #include "logic_time.hpp"
+#include "logic_entity_spawner_sys.hpp"
 
 #define COMPONENT rtype::engine::component
 #define SYSTEM rtype::engine::system
