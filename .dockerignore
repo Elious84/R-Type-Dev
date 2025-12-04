@@ -1,0 +1,38 @@
+# Git
+.git
+.gitignore
+.github
+
+# Build directories
+build/
+cmake-build-*/
+out/
+bin/
+lib/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Documentation
+*.md
+docs/
+!README.md
+
+# Test files
+test.txt
+TODO.md
+
+# OS
+.DS_Store
+Thumbs.db
+
+# vcpkg (will be installed in container)
+vcpkg_installed/
+
+# Scripts (not needed in container)
+install.sh
+*.bat

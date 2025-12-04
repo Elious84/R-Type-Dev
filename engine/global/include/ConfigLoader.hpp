@@ -68,7 +68,7 @@ namespace rtype {
                  * @brief Load the config files and create the entities and their components
                  *
                  */
-                void loadConfig();
+                void loadConfig(const std::string &configDirPath);
 
                 /**
                  * @brief Create the entities and their components from config string
