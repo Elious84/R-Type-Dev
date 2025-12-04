@@ -27,6 +27,9 @@
 #include "ui_menu.hpp"
 #include "ui_input.hpp"
 
+#define CONFIG_FILES_DIR "../config/"
+#define COMPONENT rtype::engine::component
+
 namespace rtype {
     namespace engine {
         /**
@@ -49,6 +52,13 @@ namespace rtype {
                 ConfigLoader(Registry &registry);
 
                 /**
+                 * @brief Construct a new Config Loader object from passed loader
+                 *
+                 * @param registry Registry object which will register the created entities with their components
+                 */
+                ConfigLoader(const rtype::engine::ConfigLoader &v);
+
+                /**
                  * @brief Destroy the Config Loader object
                  *
                  */
@@ -59,6 +69,26 @@ namespace rtype {
                  *
                  */
                 void loadConfig(const std::string &configDirPath);
+
+                /**
+                 * @brief Create the entities and their components from config string
+                 *
+                 * @param config String containing json formated config
+                 */
+                void loadComponentsConfig(const std::string &config, rtype::engine::Entity &entity);
+
+                /**
+                 * @brief Copy-assignment operator.
+                 *
+                 * Replaces the contents of this ConfigLoader with those of another.
+                 * Performs a deep copy of all configuration data managed by the
+                 * source instance.
+                 *
+                 * @param v  The ConfigLoader instance to copy from.
+                 *
+                 * @return A reference to this ConfigLoader after assignment.
+                 */
+                rtype::engine::ConfigLoader &operator=(const rtype::engine::ConfigLoader &v);
 
                 class ConfigFileException : public Exception {
                     public:
