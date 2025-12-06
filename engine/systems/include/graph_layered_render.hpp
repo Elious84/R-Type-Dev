@@ -26,21 +26,21 @@ namespace rtype {
              *
              * @param registry Reference to the ECS registry
              */
-            void layered_sprite_render_system(rtype::engine::Registry& registry);
+            void layered_sprite_render_system(rtype::engine::Registry &registry);
 
             /**
              * @brief Renders all shapes with proper layer sorting and visibility culling
              *
              * @param registry Reference to the ECS registry
              */
-            void layered_shape_render_system(rtype::engine::Registry& registry);
+            void layered_shape_render_system(rtype::engine::Registry &registry);
 
             /**
              * @brief Renders all animated sprites with proper layer sorting
              *
              * @param registry Reference to the ECS registry
              */
-            void layered_animated_sprite_render_system(rtype::engine::Registry& registry);
+            void layered_animated_sprite_render_system(rtype::engine::Registry &registry);
 
             /**
              * @brief Unified render system - renders everything in correct order
@@ -54,7 +54,7 @@ namespace rtype {
              *
              * @param registry Reference to the ECS registry
              */
-            void render_all(rtype::engine::Registry& registry);
+            void render_all(rtype::engine::Registry &registry);
 
         } // namespace system
     } // namespace engine

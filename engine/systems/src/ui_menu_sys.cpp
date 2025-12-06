@@ -211,7 +211,7 @@ namespace rtype {
                 }
             }
 
-            void render_all_ui(rtype::engine::Registry& registry) {
+            void render_all_ui(rtype::engine::Registry &registry) {
                 // Render in order: panels -> labels -> sliders -> toggles -> buttons (on top)
                 auto& panels = registry.getComponents<rtype::engine::component::ui_panel>();
                 auto& labels = registry.getComponents<rtype::engine::component::ui_label>();

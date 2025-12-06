@@ -42,7 +42,7 @@ namespace rtype {
              * @param animations Sparse array of animated sprite components
              */
             void animated_sprite_render_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::animated_sprite>& animations
             );
@@ -57,7 +57,7 @@ namespace rtype {
              * @param shapes Sparse array of shape renderer components
              */
             void shape_render_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::shape_renderer>& shapes
             );
@@ -72,7 +72,7 @@ namespace rtype {
              * @param texts Sparse array of text renderer components
              */
             void text_render_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::text_renderer>& texts
             );
@@ -87,7 +87,7 @@ namespace rtype {
              * @param tiledSprites Sparse array of tiled sprite components
              */
             void tiled_sprite_render_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::tiled_sprite>& tiledSprites
             );

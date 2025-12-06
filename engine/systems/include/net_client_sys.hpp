@@ -28,7 +28,7 @@ namespace rtype {
              * @param server_ip Server IP address
              * @param server_port Server port
              */
-            void net_client_init(Registry& registry, const std::string& server_ip, uint16_t server_port);
+            void net_client_init(Registry &registry, const std::string& server_ip, uint16_t server_port);
 
             /**
              * @brief Update client network system
@@ -36,7 +36,7 @@ namespace rtype {
              * @param registry ECS registry
              * @param delta_time Time since last update
              */
-            void net_client_update(Registry& registry, float delta_time);
+            void net_client_update(Registry &registry, float delta_time);
 
             /**
              * @brief Send packet to server
@@ -44,14 +44,14 @@ namespace rtype {
              * @param registry ECS registry
              * @param data Packet data
              */
-            void net_client_send(Registry& registry, const std::vector<uint8_t>& data);
+            void net_client_send(Registry &registry, const std::vector<uint8_t>& data);
 
             /**
              * @brief Disconnect from server
              *
              * @param registry ECS registry
              */
-            void net_client_disconnect(Registry& registry);
+            void net_client_disconnect(Registry &registry);
 
         } // namespace system
     } // namespace engine

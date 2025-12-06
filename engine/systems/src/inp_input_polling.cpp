@@ -15,7 +15,7 @@ namespace rtype {
     namespace engine {
         namespace system {
             void input_polling_system(
-                Registry& registry,
+                Registry &registry,
                 containers::hybrid_array<engine::component::input_state>& input_states,
                 containers::hybrid_array<engine::component::input_mapping>& mappings
             ) {
@@ -120,7 +120,7 @@ namespace rtype {
             }
 
             void pointer_polling_system(
-                Registry& registry,
+                Registry &registry,
                 containers::hybrid_array<engine::component::pointer_input>& pointer_inputs
             ) {
                 for (size_t i = 0; i < pointer_inputs.size(); ++i) {

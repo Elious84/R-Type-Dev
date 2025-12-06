@@ -12,7 +12,7 @@ namespace rtype {
     namespace engine {
         namespace system {
             void input_to_movement_system(
-                Registry& registry,
+                Registry &registry,
                 containers::hybrid_array<engine::component::input_state>& input_states,
                 containers::hybrid_array<engine::component::velocity>& velocities,
                 containers::hybrid_array<engine::component::controllable>& controllables
@@ -45,7 +45,7 @@ namespace rtype {
             }
 
             void input_to_action_system(
-                Registry& registry,
+                Registry &registry,
                 containers::hybrid_array<engine::component::input_state>& input_states,
                 containers::hybrid_array<engine::component::action_state>& action_states,
                 float delta_time
@@ -117,7 +117,7 @@ namespace rtype {
             }
 
             void input_buffering_system(
-                Registry& registry,
+                Registry &registry,
                 containers::hybrid_array<engine::component::input_state>& input_states,
                 containers::hybrid_array<engine::component::input_buffer>& input_buffers,
                 float game_time

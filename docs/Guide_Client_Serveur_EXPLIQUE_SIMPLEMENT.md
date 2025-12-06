@@ -377,7 +377,7 @@ Les systèmes **lisent** et **modifient** les composants.
 
 ```cpp
 void packet_send_system(
-    Registry& registry,
+    Registry &registry,
     AsioUdpSocket& socket,
     sparse_array<net_connection>& connections,
     sparse_array<net_packet_queue>& packet_queues
@@ -400,7 +400,7 @@ void packet_send_system(
 
 ```cpp
 void packet_receive_system(
-    Registry& registry,
+    Registry &registry,
     AsioUdpSocket& socket,
     sparse_array<net_connection>& connections,
     sparse_array<net_packet_queue>& packet_queues
@@ -423,7 +423,7 @@ void packet_receive_system(
 
 ```cpp
 void heartbeat_system(
-    Registry& registry,
+    Registry &registry,
     sparse_array<net_connection>& connections,
     sparse_array<net_timestamp>& timestamps,
     float delta_time
@@ -448,7 +448,7 @@ void heartbeat_system(
 
 ```cpp
 void timeout_detection_system(
-    Registry& registry,
+    Registry &registry,
     sparse_array<net_connection>& connections,
     float delta_time
 );
@@ -470,7 +470,7 @@ void timeout_detection_system(
 
 ```cpp
 void connection_state_system(
-    Registry& registry,
+    Registry &registry,
     sparse_array<net_connection>& connections
 );
 ```

@@ -14,7 +14,7 @@ namespace rtype {
     namespace engine {
         namespace system {
 
-            void layered_shape_render_system(rtype::engine::Registry& registry) {
+            void layered_shape_render_system(rtype::engine::Registry &registry) {
                 auto& transforms = registry.getComponents<component::transform2d>();
                 auto& shapes = registry.getComponents<component::shape_renderer>();
                 auto& layers = registry.getComponents<component::render_layer>();
@@ -101,19 +101,19 @@ namespace rtype {
                 }
             }
 
-            void layered_sprite_render_system(rtype::engine::Registry& registry) {
+            void layered_sprite_render_system(rtype::engine::Registry &registry) {
                 // Note: Sprite rendering with layers requires copyable components
                 // For now, use the non-layered sprite_render_system instead
                 (void)registry;
             }
 
-            void layered_animated_sprite_render_system(rtype::engine::Registry& registry) {
+            void layered_animated_sprite_render_system(rtype::engine::Registry &registry) {
                 // Note: Animated sprite rendering with layers requires copyable components
                 // For now, use the non-layered animated_sprite_render_system instead
                 (void)registry;
             }
 
-            void render_all(rtype::engine::Registry& registry) {
+            void render_all(rtype::engine::Registry &registry) {
                 // Render in correct order for proper layering
 
                 // 1. Render layered shapes (background)

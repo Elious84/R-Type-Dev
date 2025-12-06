@@ -11,20 +11,26 @@
 #include "Config.hpp"
 #include "Entity.hpp"
 #include "Registry.hpp"
-#include "utl_controllable.hpp"
-#include "graph_drawable.hpp"
+#include "ConfigLoader.hpp"
+
 #include "sim_position.hpp"
 #include "sim_velocity.hpp"
-#include "graph_drawable_sys.hpp"
-#include "utl_inputs.hpp"
 #include "sim_physics.hpp"
 #include "sim_collisions.hpp"
-#include "ConfigLoader.hpp"
-#include "utl_scripts_sys.hpp"
+#include "sim_life.hpp"
+
 #include "logic_time.hpp"
 #include "logic_entity_spawner_sys.hpp"
+
+#include "utl_controllable.hpp"
+#include "utl_scripts_sys.hpp"
+#include "utl_inputs.hpp"
+
 #include "net_client_component.hpp"
 #include "net_server_component.hpp"
+
+#include "graph_drawable.hpp"
+#include "graph_drawable_sys.hpp"
 
 #define COMPONENT rtype::engine::component
 #define SYSTEM rtype::engine::system

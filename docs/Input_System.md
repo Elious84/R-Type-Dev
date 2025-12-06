@@ -464,7 +464,7 @@ Reads raw input from hardware and updates `input_state` components.
 
 ```cpp
 void input_polling_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<input_state>& input_states,
     hybrid_array<input_mapping>& mappings
 );
@@ -502,7 +502,7 @@ Updates `pointer_input` components from mouse/touch.
 
 ```cpp
 void pointer_polling_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<pointer_input>& pointer_inputs
 );
 ```
@@ -526,7 +526,7 @@ Converts directional input into velocity for movement.
 
 ```cpp
 void input_to_movement_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<input_state>& input_states,
     hybrid_array<velocity>& velocities,
     hybrid_array<controllable>& controllables
@@ -553,7 +553,7 @@ Maps input buttons to high-level game actions with cooldown management.
 
 ```cpp
 void input_to_action_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<input_state>& input_states,
     hybrid_array<action_state>& action_states,
     float delta_time
@@ -590,7 +590,7 @@ Buffers inputs for combo detection and input buffering.
 
 ```cpp
 void input_buffering_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<input_state>& input_states,
     hybrid_array<input_buffer>& input_buffers,
     float game_time
@@ -797,7 +797,7 @@ if (pointer.is_dragging) {
 ### Example 6: Complete Input Loop
 
 ```cpp
-void GameInputLoop(Registry& registry) {
+void GameInputLoop(Registry &registry) {
     float deltaTime = GetFrameTime();
     float gameTime = GetTime();
     

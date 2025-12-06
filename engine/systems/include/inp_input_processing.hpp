@@ -33,7 +33,7 @@ namespace rtype {
              * @param controllables Sparse array of controllable components
              */
             void input_to_movement_system(
-                Registry& registry,
+                Registry &registry,
                 containers::hybrid_array<component::input_state>& input_states,
                 containers::hybrid_array<component::velocity>& velocities,
                 containers::hybrid_array<component::controllable>& controllables
@@ -51,7 +51,7 @@ namespace rtype {
              * @param delta_time Time elapsed since last frame
              */
             void input_to_action_system(
-                Registry& registry,
+                Registry &registry,
                 containers::hybrid_array<component::input_state>& input_states,
                 containers::hybrid_array<component::action_state>& action_states,
                 float delta_time
@@ -69,7 +69,7 @@ namespace rtype {
              * @param game_time Current game time
              */
             void input_buffering_system(
-                Registry& registry,
+                Registry &registry,
                 containers::hybrid_array<component::input_state>& input_states,
                 containers::hybrid_array<component::input_buffer>& input_buffers,
                 float game_time

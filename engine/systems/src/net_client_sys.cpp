@@ -12,14 +12,14 @@ using namespace rtype::engine;
 using namespace rtype::engine::system;
 using namespace rtype::engine::component;
 
-void rtype::engine::system::net_client_init(Registry& registry, const std::string& server_ip, uint16_t server_port) {
+void rtype::engine::system::net_client_init(Registry &registry, const std::string& server_ip, uint16_t server_port) {
     // TODO: Implementation
     // 1. Create client component entity
     // 2. Initialize connection to server
     // 3. Setup network transport
 }
 
-void rtype::engine::system::net_client_update(Registry& registry, float delta_time) {
+void rtype::engine::system::net_client_update(Registry &registry, float delta_time) {
     // TODO: Implementation
     // 1. Get client component
     // 2. Process incoming packets
@@ -27,13 +27,13 @@ void rtype::engine::system::net_client_update(Registry& registry, float delta_ti
     // 4. Handle heartbeat
 }
 
-void rtype::engine::system::net_client_send(Registry& registry, const std::vector<uint8_t>& data) {
+void rtype::engine::system::net_client_send(Registry &registry, const std::vector<uint8_t>& data) {
     // TODO: Implementation
     // 1. Get client component
     // 2. Send packet via network transport
 }
 
-void rtype::engine::system::net_client_disconnect(Registry& registry) {
+void rtype::engine::system::net_client_disconnect(Registry &registry) {
     // TODO: Implementation
     // 1. Get client component
     // 2. Send disconnect packet
