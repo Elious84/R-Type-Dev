@@ -2,10 +2,10 @@
 ** EPITECH PROJECT, 2025
 ** R-Type
 ** File description:
-** phx_collisions
+** sim_collisions
 */
 
-#include "../include/phx_collisions.hpp"
+#include "../include/sim_collisions.hpp"
 
 /**
  * @brief Determines if and from witch side the main entity (m) colides with the target entity (t).

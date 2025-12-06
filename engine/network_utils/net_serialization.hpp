@@ -12,8 +12,8 @@
 #include <cstdint>
 #include <cstring>
 #include <string>
-#include "phx_position.hpp"
-#include "phx_velocity.hpp"
+#include "sim_position.hpp"
+#include "sim_velocity.hpp"
 
 namespace rtype {
     namespace engine {

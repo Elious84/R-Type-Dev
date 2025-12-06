@@ -10,7 +10,7 @@
 
 #include "Registry.hpp"
 #include "graph_drawable.hpp"
-#include "phx_position.hpp"
+#include "sim_position.hpp"
 #include <raylib.h>
 
 namespace rtype {

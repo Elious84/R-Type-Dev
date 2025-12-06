@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2025
 ** R-Type
 ** File description:
-** phx_circular_hitbox
+** sim_circular_hitbox
 */
 
 #ifndef PHX_CIRCULAR_HITBOX_HPP_

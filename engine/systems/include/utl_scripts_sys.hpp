@@ -10,8 +10,8 @@
 
 #include <sol/sol.hpp>
 #include "Registry.hpp"
-#include "phx_position.hpp"
-#include "phx_velocity.hpp"
+#include "sim_position.hpp"
+#include "sim_velocity.hpp"
 #include "utl_script.hpp"
 #include "logic_elapsed_time.hpp"
 #include "Exceptions.hpp"

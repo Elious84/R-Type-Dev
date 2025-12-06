@@ -13,7 +13,7 @@
 #include "inp_input_state.hpp"
 #include "inp_action_state.hpp"
 #include "inp_input_buffer.hpp"
-#include "phx_velocity.hpp"
+#include "sim_velocity.hpp"
 #include "utl_controllable.hpp"
 #include "Zipper.hpp"
 

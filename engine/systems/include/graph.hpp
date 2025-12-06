@@ -9,7 +9,7 @@
 #define DISPLAY_HPP_
 
 #include "Registry.hpp"
-#include "phx_position.hpp"
+#include "sim_position.hpp"
 
 // Graph components
 #include "graph_animation.hpp"

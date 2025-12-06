@@ -9,8 +9,8 @@
 #include "net_packet.hpp"
 #include "net_connection.hpp"
 #include "net_transform.hpp"
-#include "phx_position.hpp"
-#include "phx_velocity.hpp"
+#include "sim_position.hpp"
+#include "sim_velocity.hpp"
 #include <iostream>
 #include <vector>
 #include <chrono>
