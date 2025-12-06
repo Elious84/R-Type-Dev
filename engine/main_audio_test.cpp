@@ -33,7 +33,7 @@ TestSection currentSection = TestSection::MAIN_MENU;
 bool shouldQuit = false;
 
 // Helper to create a button
-rtype::engine::Entity createButton(rtype::engine::Registry& registry,
+rtype::engine::Entity createButton(rtype::engine::Registry &registry,
                                    Rectangle bounds,
                                    const std::string& text,
                                    Color normalColor,
@@ -62,7 +62,7 @@ rtype::engine::Entity createButton(rtype::engine::Registry& registry,
 }
 
 // Helper to create a label
-rtype::engine::Entity createLabel(rtype::engine::Registry& registry,
+rtype::engine::Entity createLabel(rtype::engine::Registry &registry,
                                   Vector2 position,
                                   const std::string& text,
                                   int fontSize = 20,
@@ -73,7 +73,7 @@ rtype::engine::Entity createLabel(rtype::engine::Registry& registry,
 }
 
 // Helper to show/hide UI entities
-void setUIVisible(rtype::engine::Registry& registry,
+void setUIVisible(rtype::engine::Registry &registry,
                   const std::vector<rtype::engine::Entity>& entities,
                   bool visible) {
     auto& panels = registry.getComponents<COMPONENT::ui_panel>();

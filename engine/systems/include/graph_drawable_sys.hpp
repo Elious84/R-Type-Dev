@@ -29,7 +29,7 @@ namespace rtype {
              */
             void drawable_render_system(
                 const float &deltaTime,
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::position>& positions,
                 containers::hybrid_array<rtype::engine::component::drawable>& drawables
             );

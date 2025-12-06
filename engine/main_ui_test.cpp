@@ -41,7 +41,7 @@ struct Settings {
 } settings;
 
 // Helper to show/hide page entities
-void setPageVisible(rtype::engine::Registry& registry,
+void setPageVisible(rtype::engine::Registry &registry,
                      const std::vector<rtype::engine::Entity>& entities,
                      bool visible) {
     auto& panels = registry.getComponents<COMPONENT::ui_panel>();

@@ -10,6 +10,8 @@
 
 #include <nlohmann/json.hpp>
 #include <iostream>
+#include <cstdint>
+
 #include "Registry.hpp"
 #include "sim_position.hpp"
 #include "sim_velocity.hpp"
@@ -20,6 +22,9 @@
 #include "sim_rectangular_hitbox.hpp"
 #include "sim_layer.hpp"
 #include "sim_mask.hpp"
+#include "sim_health.hpp"
+#include "sim_regen.hpp"
+#include "sim_decay.hpp"
 #include "logic_elapsed_time.hpp"
 #include "logic_life_time.hpp"
 #include "graph_comp.hpp"

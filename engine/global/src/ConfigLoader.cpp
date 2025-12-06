@@ -209,7 +209,7 @@ const std::unordered_map<
             }
         }
     },
-    // ############################# LOGIC ################################""
+    // ############################# LOGIC ################################
     // elapsed_time component.
     {
         "elapsed_time",
@@ -237,6 +237,7 @@ const std::unordered_map<
             }
         }
     },
+    // entity_spawner component.
     {
         "entity_spawner",
         [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
@@ -247,15 +248,6 @@ const std::unordered_map<
                 unsigned int amount = object["amount"].get<unsigned int>();
                 float spawnInterval = object["spawnInterval"].get<float>();
                 const nlohmann::json &components = object["entityComponents"];
-                // unsigned int amount = object["entityComponents"].get<float>();
-
-                // std::vector<std::any> components;
-
-                // Color color = {255, 255, 255, 255};
-
-                // components.push_back(COMPONENT::position{500, 500});
-                // components.push_back(COMPONENT::velocity{75, 0});
-                // components.push_back(COMPONENT::drawable{20.0, 20.0, color});
 
                 registry.addComponent(entity, COMPONENT::entity_spawner_cmp{
                     amount,
@@ -265,6 +257,56 @@ const std::unordered_map<
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for life_time");
+            }
+        }
+    },
+    // ############################# SIMULATION ################################
+    // health component.
+    {
+        "health",
+        [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            if (!object.contains("points") || !object.contains("maxPoints")) {
+                throw ParameterException("the health component must have points and maxPoints fields");
+            }
+            try {
+                uint32_t points = object["points"].get<uint32_t>();
+                uint32_t maxPoints = object["maxPoints"].get<uint32_t>();
+
+                registry.addComponent(entity, COMPONENT::health{points, maxPoints});
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for health");
+            }
+        }
+    },
+    // health component.
+    {
+        "regen",
+        [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            if (!object.contains("rate")) {
+                throw ParameterException("the regen component must have the rate field");
+            }
+            try {
+                uint32_t rate = object["rate"].get<uint32_t>();
+
+                registry.addComponent(entity, COMPONENT::regen{rate});
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for regen");
+            }
+        }
+    },
+    // decay component.
+    {
+        "decay",
+        [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            if (!object.contains("rate")) {
+                throw ParameterException("the decay component must have the rate field");
+            }
+            try {
+                uint32_t rate = object["rate"].get<uint32_t>();
+
+                registry.addComponent(entity, COMPONENT::decay{rate});
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for decay");
             }
         }
     },
@@ -558,6 +600,7 @@ void rtype::engine::ConfigLoader::loadConfig(const std::string &configDirPath) {
         }
 
         std::ifstream file(entry.path());
+        std::cout << "CONFIGLOADER: loading " << entry.path() << std::endl;
 
         if (!file.is_open()) {
             throw ConfigFileException("can't open file " + std::string(entry.path()));

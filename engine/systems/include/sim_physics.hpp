@@ -35,7 +35,7 @@ namespace rtype {
             *        compute new positions.
             */
             void position_system(const float &deltaTime,
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::position> &poss,
                 containers::hybrid_array<rtype::engine::component::velocity> &vels
             );

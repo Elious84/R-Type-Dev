@@ -24,7 +24,7 @@ namespace rtype {
              * Updates focus state and allows Enter/Space to activate focused elements.
              */
             void ui_focus_navigation_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::ui_focus>& focuses,
                 containers::hybrid_array<rtype::engine::component::ui_button>& buttons
             );
@@ -36,7 +36,7 @@ namespace rtype {
              * Automatically switches contexts when entering/exiting menus.
              */
             void input_context_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::input_context>& contexts
             );
 
@@ -47,7 +47,7 @@ namespace rtype {
              * Checks for modifier keys (Ctrl, Shift, Alt) and key combinations.
              */
             void hotkey_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::hotkey>& hotkeys
             );
 
@@ -58,7 +58,7 @@ namespace rtype {
              * Changes cursor type for buttons, text fields, etc.
              */
             void ui_cursor_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::ui_cursor>& cursors,
                 containers::hybrid_array<rtype::engine::component::ui_button>& buttons
             );
@@ -70,7 +70,7 @@ namespace rtype {
              * Maps gamepad buttons to UI actions (A = confirm, B = back, etc.)
              */
             void gamepad_ui_navigation_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::ui_navigation>& navigations,
                 containers::hybrid_array<rtype::engine::component::ui_button>& buttons
             );
@@ -82,7 +82,7 @@ namespace rtype {
              * Prevents accidental game actions while in menus.
              */
             void input_blocker_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::input_context>& contexts
             );
 

@@ -11,7 +11,7 @@ namespace rtype {
     namespace engine {
         namespace system {
             void time(const float &deltaTime,
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::elapsed_time> &eTimes,
                 containers::hybrid_array<rtype::engine::component::life_time> &lTimes
             )

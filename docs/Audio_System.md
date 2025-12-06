@@ -555,7 +555,7 @@ Unloads all audio and closes the audio device.
 
 ```cpp
 void audio_cleanup_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<audio_source>& sources,
     hybrid_array<music_stream>& music
 );
@@ -580,7 +580,7 @@ Loads sound files for audio_source components.
 
 ```cpp
 void audio_source_load_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<audio_source>& sources
 );
 ```
@@ -606,7 +606,7 @@ Loads music files for music_stream components.
 
 ```cpp
 void music_stream_load_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<music_stream>& music
 );
 ```
@@ -629,7 +629,7 @@ Plays sounds with mixer and category volume control.
 
 ```cpp
 void audio_source_playback_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<audio_source>& sources,
     hybrid_array<audio_category>& categories,
     hybrid_array<audio_mixer>& mixers
@@ -656,7 +656,7 @@ Updates music streams and manages playback.
 
 ```cpp
 void music_stream_playback_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<music_stream>& music,
     hybrid_array<audio_mixer>& mixers
 );
@@ -682,7 +682,7 @@ Applies mixer settings to all audio.
 
 ```cpp
 void audio_mixer_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<audio_mixer>& mixers,
     hybrid_array<audio_source>& sources,
     hybrid_array<music_stream>& music
@@ -703,7 +703,7 @@ Triggers audio playback based on events.
 
 ```cpp
 void audio_trigger_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<audio_trigger>& triggers,
     hybrid_array<audio_source>& sources
 );
@@ -729,7 +729,7 @@ Calculates distance-based volume attenuation.
 
 ```cpp
 void audio_3d_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<audio_emitter>& emitters,
     hybrid_array<audio_listener>& listeners,
     hybrid_array<audio_source>& sources
@@ -761,7 +761,7 @@ Manages sound pooling to prevent audio clipping.
 
 ```cpp
 void audio_pool_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<audio_pool>& pools,
     hybrid_array<audio_source>& sources
 );
@@ -785,7 +785,7 @@ Handles smooth volume transitions.
 
 ```cpp
 void audio_fade_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<audio_fade>& fades,
     hybrid_array<audio_source>& sources,
     hybrid_array<music_stream>& music
@@ -812,7 +812,7 @@ Applies random variations to sound properties.
 
 ```cpp
 void audio_variation_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<audio_variation>& variations,
     hybrid_array<audio_source>& sources
 );
@@ -835,7 +835,7 @@ Manages custom loop regions for music.
 
 ```cpp
 void audio_loop_points_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<audio_loop_points>& loopPoints,
     hybrid_array<music_stream>& music
 );
@@ -1081,7 +1081,7 @@ PlaySound(sound.sound);  // Sounds slightly different each time
 ### Example 8: Complete Audio Loop
 
 ```cpp
-void AudioGameLoop(Registry& registry) {
+void AudioGameLoop(Registry &registry) {
     // Initialize audio at startup
     audio_init_system();
     

@@ -27,7 +27,7 @@ namespace rtype {
              * @param animations Sparse array of animated sprite components
              */
             void animation_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::animated_sprite>& animations
             );
 
@@ -41,7 +41,7 @@ namespace rtype {
              * @param rotationSpeeds Sparse array of rotation speed components
              */
             void rotation_speed_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::rotation_speed>& rotationSpeeds
             );
@@ -56,7 +56,7 @@ namespace rtype {
              * @param bobbings Sparse array of bobbing components
              */
             void bobbing_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::bobbing>& bobbings
             );
@@ -71,7 +71,7 @@ namespace rtype {
              * @param scrollingBgs Sparse array of scrolling background components
              */
             void scrolling_background_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::scrolling_background>& scrollingBgs
             );

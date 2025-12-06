@@ -47,7 +47,7 @@ namespace rtype {
              *             collision results are stored.
              */
             void collision_system(const float &deltaTime,
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<COMPONENT::position> &poss,
                 containers::hybrid_array<COMPONENT::rectangular_hitbox> &hbs,
                 containers::hybrid_array<COMPONENT::layer> &layers,
