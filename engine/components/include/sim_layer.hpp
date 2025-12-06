@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2025
 ** R-Type
 ** File description:
-** phx_layer
+** sim_layer
 */
 
 #ifndef PHX_LAYER_HPP_

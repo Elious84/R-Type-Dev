@@ -2,28 +2,30 @@
 ** EPITECH PROJECT, 2025
 ** R-Type
 ** File description:
-** phx_health
+** sim_mask
 */
 
-#ifndef PHX_HEALTH_HPP_
-#define PHX_HEALTH_HPP_
+#ifndef PHX_MASK_HPP_
+#define PHX_MASK_HPP_
+
+#include <list>
 
 namespace rtype {
     namespace engine {
         namespace component {
             /**
-             * @brief health component
+             * @brief Mask component
              *
              */
-            struct health {
+            struct mask {
                 /**
-                 * @brief hp health points
+                 * @brief list of layer ids
                  *
                  */
-                long hp;
+                std::list<unsigned int> layerIds;
             };
         }
     }
 }
 
-#endif /* !PHX_HEALTH_HPP_ */
+#endif /* !PHX_MASK_HPP_ */

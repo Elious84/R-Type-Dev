@@ -13,12 +13,12 @@
 #include "Registry.hpp"
 #include "utl_controllable.hpp"
 #include "graph_drawable.hpp"
-#include "phx_position.hpp"
-#include "phx_velocity.hpp"
+#include "sim_position.hpp"
+#include "sim_velocity.hpp"
 #include "graph_drawable_sys.hpp"
 #include "utl_inputs.hpp"
-#include "phx_physics.hpp"
-#include "phx_collisions.hpp"
+#include "sim_physics.hpp"
+#include "sim_collisions.hpp"
 #include "ConfigLoader.hpp"
 #include "utl_scripts_sys.hpp"
 #include "logic_time.hpp"
@@ -48,7 +48,7 @@ namespace rtype {
 
                 /**
                  * @brief Enumeration of types of the engine
-                 * 
+                 *
                  */
                 enum EngineType {
                     NONE,
@@ -58,7 +58,7 @@ namespace rtype {
 
                 /**
                  * @brief Construct a new Game Engine object
-                 * 
+                 *
                  * @param type Type of the engine
                  * @param configDirPath Path of the directory containing all the config files
                  * @param serverIP IP address of the server
@@ -93,31 +93,31 @@ namespace rtype {
 
                 /**
                  * @brief Script Manager object
-                 * 
+                 *
                  */
                 rtype::engine::system::Scripts _scriptManager;
 
                 /**
                  * @brief Type of the engine (server, client or none)
-                 * 
+                 *
                  */
                 EngineType _type;
 
                 /**
                  * @brief Config directory path
-                 * 
+                 *
                  */
                 std::string _configDirPath;
 
                 /**
                  * @brief IP address of the server
-                 * 
+                 *
                  */
                 std::string _serverIP;
 
                 /**
                  * @brief Port of the server
-                 * 
+                 *
                  */
                 unsigned short _port;
         };

@@ -61,8 +61,8 @@ add_executable(
     ${SYSTEMS_DIR}/${SRC_DIR}/utl_inputs.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/utl_scripts_sys.cpp
 
-    ${SYSTEMS_DIR}/${SRC_DIR}/phx_collisions.cpp
-    ${SYSTEMS_DIR}/${SRC_DIR}/phx_physics.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/sim_collisions.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/sim_physics.cpp
 
     ${SYSTEMS_DIR}/${SRC_DIR}/logic_time.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/logic_entity_spawner_sys.cpp

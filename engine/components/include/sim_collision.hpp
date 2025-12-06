@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2025
 ** R-Type
 ** File description:
-** phx_collision
+** sim_collision
 */
 
 #ifndef PHX_COLLISION_HPP_

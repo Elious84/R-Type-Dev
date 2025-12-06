@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2025
 ** R-Type
 ** File description:
-** phx_rectangularHitbox
+** sim_rectangularHitbox
 */
 
 #ifndef PHX_RECTANGULARHITBOX_HPP_

@@ -10,9 +10,9 @@
 
 #include "Entity.hpp"
 #include "Registry.hpp"
-#include "phx_velocity.hpp"
+#include "sim_velocity.hpp"
 #include "utl_controllable.hpp"
-#include "phx_collision.hpp"
+#include "sim_collision.hpp"
 #include "Zipper.hpp"
 #include <raylib.h>
 

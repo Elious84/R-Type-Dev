@@ -2,18 +2,18 @@
 ** EPITECH PROJECT, 2025
 ** R-Type
 ** File description:
-** phx_colissions
+** sim_colissions
 */
 
 #ifndef PHX_COLISSIONS_HPP_
 #define PHX_COLISSIONS_HPP_
 
 #include "Registry.hpp"
-#include "phx_position.hpp"
-#include "phx_layer.hpp"
-#include "phx_mask.hpp"
-#include "phx_rectangular_hitbox.hpp"
-#include "phx_collision.hpp"
+#include "sim_position.hpp"
+#include "sim_layer.hpp"
+#include "sim_mask.hpp"
+#include "sim_rectangular_hitbox.hpp"
+#include "sim_collision.hpp"
 #include "Zipper.hpp"
 #include <algorithm>
 
