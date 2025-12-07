@@ -81,15 +81,6 @@ namespace rtype {
                 void loadConfig(const std::string &configFilePath);
 
                 /**
-                 * @brief Loads entity configuration blocks from an open file stream.
-                 *
-                 * Reads and parses entity-related configuration sections from a configuration file.
-                 *
-                 * @param file Input file stream.
-                 */
-                void loadEntitiesConfigs(std::ifstream &file);
-
-                /**
                  * @brief Loads entity configuration definitions from a file.
                  *
                  * Opens the specified JSON configuration file and extracts all entity
@@ -98,16 +89,6 @@ namespace rtype {
                  * @param configFilePath Path to the JSON file with entity configuration definitions.
                  */
                 void loadEntitiesConfig(const std::string &configFilePath);
-
-                /**
-                 * @brief Spawns a new entity using the provided JSON configuration.
-                 *
-                 * Creates an entity and assigns components based on the fields present
-                 * in the given JSON object.
-                 *
-                 * @param entityConfig JSON object describing the entity and its components.
-                 */
-                void spawnEntity(const nlohmann::json &entityConfig);
 
                 /**
                  * @brief Create the entities and their components from config string
@@ -146,6 +127,25 @@ namespace rtype {
                 };
 
             private:
+                                /**
+                 * @brief Spawns a new entity using the provided JSON configuration.
+                 *
+                 * Creates an entity and assigns components based on the fields present
+                 * in the given JSON object.
+                 *
+                 * @param entityConfig JSON object describing the entity and its components.
+                 */
+                void spawnEntity(const nlohmann::json &entityConfig);
+
+                /**
+                 * @brief Loads entity configuration blocks from an open file stream.
+                 *
+                 * Reads and parses entity-related configuration sections from a configuration file.
+                 *
+                 * @param file Input file stream.
+                 */
+                void loadEntitiesConfigs(std::ifstream &file);
+
                 /**
                  * @brief Registry object
                  *
