@@ -587,49 +587,66 @@ rtype::engine::ConfigLoader::ConfigLoader(const rtype::engine::ConfigLoader &v) 
 {
 }
 
-void rtype::engine::ConfigLoader::loadConfig(const std::string &configDirPath) {
-    // Check if config files directory exists.
-    if (!std::filesystem::exists(configDirPath)) {
-        throw ConfigFileException("config directory not found");
-    }
+void rtype::engine::ConfigLoader::loadConfig(const std::string &configFilePath)
+{
+    std::ifstream file;
 
-    // Explores every config file.
-    for (const std::filesystem::directory_entry &entry : std::filesystem::directory_iterator(configDirPath)) {
-        if (entry.path().extension() != ".json") {
+    if (!std::filesystem::exists(configFilePath)) {
+        throw ConfigFileException("config file not found");
+    }
+    file = std::ifstream(configFilePath);
+    if (!file.is_open()) {
+        throw ConfigFileException("can't open config file: " + configFilePath);
+    }
+    std::cout << "CONFIGLOADER: loading configuration file '" << configFilePath << "'" << std::endl;
+    this->loadEntitiesConfigs(file);
+}
+
+void rtype::engine::ConfigLoader::loadEntitiesConfigs(std::ifstream &file) {
+    nlohmann::json data = nlohmann::json::parse(file);
+    std::vector<std::string> paths;
+
+    if (!data.contains("entity_config")) {
+        throw ConfigFileException("config file must contain an entity_config array");
+    }
+    paths = data["entity_config"].get<std::vector<std::string>>();
+    for (const std::string &entityConfFile : paths)
+        this->loadEntitiesConfig(entityConfFile);
+}
+
+void rtype::engine::ConfigLoader::loadEntitiesConfig(const std::string &configFilePath) {
+    std::ifstream file(configFilePath);
+    nlohmann::json data;
+
+    if (!file.is_open()) {
+        throw ConfigFileException("can't open file " + configFilePath);
+    }
+    std::cout << "CONFIGLOADER: loading entities file '" << configFilePath << "'" << std::endl;
+    data = nlohmann::json::parse(file);
+    if (!data.contains("entities") || !data["entities"].is_array()) {
+        throw ConfigFileException("config file must contain an array of entities");
+    }
+    // Iterates over all entities in configuration file
+    for (const nlohmann::json &entityConfig : data["entities"]) {
+        this->spawnEntity(entityConfig);
+    }
+}
+
+void rtype::engine::ConfigLoader::spawnEntity(const nlohmann::json &entityConfig) {
+    Entity newEntity = this->_registry.spawnEntity();
+
+    if (!entityConfig.contains("components") || !entityConfig["components"].is_object()) {
+        throw ConfigFileException("an entity element must contain an object of components");
+    }
+    // Iterates over all components in entity config
+    for (nlohmann::json::const_iterator component = entityConfig["components"].begin(); component != entityConfig["components"].end(); component++) {
+        // Component not found.
+        if (this->_factory.find(component.key()) == this->_factory.end()) {
+            std::cerr << component.key() << " component not found" << std::endl;
             continue;
         }
-
-        std::ifstream file(entry.path());
-        std::cout << "CONFIGLOADER: loading " << entry.path() << std::endl;
-
-        if (!file.is_open()) {
-            throw ConfigFileException("can't open file " + std::string(entry.path()));
-        }
-
-        nlohmann::json data = nlohmann::json::parse(file);
-
-        if (!data.contains("entities") || !data["entities"].is_array()) {
-            throw ConfigFileException("config file must contain an array of entities");
-        }
-
-        for (const nlohmann::json &entity : data["entities"]) {
-            Entity newEntity = this->_registry.spawnEntity();
-
-            if (!entity.contains("components") || !entity["components"].is_object()) {
-                throw ConfigFileException("an entity element must contain an object of components");
-            }
-
-            for (nlohmann::json::const_iterator component = entity["components"].begin(); component != entity["components"].end(); component++) {
-                // Component not found.
-                if (this->_factory.find(component.key()) == this->_factory.end()) {
-                    std::cerr << component.key() << " component not found" << std::endl;
-                    continue;
-                }
-
-                // Call the entity add function of the component
-                this->_factory.at(component.key())(this->_registry, newEntity, component.value());
-            }
-        }
+        // Call the entity add function of the component
+        this->_factory.at(component.key())(this->_registry, newEntity, component.value());
     }
 }
 
@@ -641,7 +658,6 @@ void rtype::engine::ConfigLoader::loadComponentsConfig(const std::string &config
         if (this->_factory.find(component.key()) == this->_factory.end()) {
             continue;
         }
-
         // Call the entity add function of the component
         this->_factory.at(component.key())(this->_registry, entity, component.value());
     }
