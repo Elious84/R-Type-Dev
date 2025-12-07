@@ -40,7 +40,7 @@ namespace rtype {
              * @param mappings Optional sparse array of input_mapping components
              */
             void input_polling_system(
-                Registry& registry,
+                Registry &registry,
                 containers::hybrid_array<component::input_state>& input_states,
                 containers::hybrid_array<component::input_mapping>& mappings
             );
@@ -55,7 +55,7 @@ namespace rtype {
              * @param pointer_inputs Sparse array of pointer_input components
              */
             void pointer_polling_system(
-                Registry& registry,
+                Registry &registry,
                 containers::hybrid_array<component::pointer_input>& pointer_inputs
             );
         }

@@ -42,7 +42,7 @@ namespace rtype {
              * @param ctrls Sparse array containing controllable components defining movement speed.
              */
             void control_system_simple(const float &deltaTime,
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<COMPONENT::velocity> &vels,
                 containers::hybrid_array<COMPONENT::controllable> &ctrls
             );
@@ -63,7 +63,7 @@ namespace rtype {
              *             which directions or entities a given entity is colliding with.
              */
             void control_system(const float &deltaTime,
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<COMPONENT::velocity> &vels,
                 containers::hybrid_array<COMPONENT::controllable> &ctrls,
                 containers::hybrid_array<COMPONENT::collision> &cols

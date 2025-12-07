@@ -8,6 +8,8 @@
 #ifndef PHX_HEALTH_HPP_
 #define PHX_HEALTH_HPP_
 
+#include <cstdint>
+
 namespace rtype {
     namespace engine {
         namespace component {
@@ -17,10 +19,15 @@ namespace rtype {
              */
             struct health {
                 /**
-                 * @brief hp health points
+                 * @brief health points
                  *
                  */
-                long hp;
+                uint32_t points;
+                /**
+                 * @brief maximum health points
+                 *
+                 */
+                uint32_t maxPoints;
             };
         }
     }

@@ -26,7 +26,7 @@ namespace rtype {
              * @param flashes Sparse array of flash components
              */
             void flash_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::flash>& flashes
             );
 
@@ -40,7 +40,7 @@ namespace rtype {
              * @param shakes Sparse array of shake components
              */
             void shake_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::shake>& shakes
             );
@@ -55,7 +55,7 @@ namespace rtype {
              * @param alphas Sparse array of alpha components
              */
             void alpha_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::sprite>& sprites,
                 containers::hybrid_array<rtype::engine::component::alpha>& alphas
             );
@@ -70,7 +70,7 @@ namespace rtype {
              * @param flips Sparse array of flip components
              */
             void flip_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::sprite>& sprites,
                 containers::hybrid_array<rtype::engine::component::flip>& flips
             );
@@ -85,7 +85,7 @@ namespace rtype {
              * @param blinks Sparse array of blink components
              */
             void blink_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::visible>& visibles,
                 containers::hybrid_array<rtype::engine::component::blink>& blinks
             );
@@ -100,7 +100,7 @@ namespace rtype {
              * @param pulses Sparse array of pulse components
              */
             void pulse_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::pulse>& pulses
             );
@@ -115,7 +115,7 @@ namespace rtype {
              * @param cycles Sparse array of color cycle components
              */
             void color_cycle_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::shape_renderer>& shapes,
                 containers::hybrid_array<rtype::engine::component::color_cycle>& cycles
             );

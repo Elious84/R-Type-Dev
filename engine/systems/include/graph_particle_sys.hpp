@@ -27,7 +27,7 @@ namespace rtype {
              * @param emitters Sparse array of particle emitter components
              */
             void particle_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::particle_emitter>& emitters
             );
@@ -42,7 +42,7 @@ namespace rtype {
              * @param trails Sparse array of trail renderer components
              */
             void trail_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::trail_renderer>& trails
             );
@@ -57,7 +57,7 @@ namespace rtype {
              * @param emitters Sparse array of particle emitter components
              */
             void particle_render_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::particle_emitter>& emitters
             );
@@ -72,7 +72,7 @@ namespace rtype {
              * @param trails Sparse array of trail renderer components
              */
             void trail_render_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::trail_renderer>& trails
             );

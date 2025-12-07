@@ -348,7 +348,7 @@ Systems process components and handle the actual rendering or updates.
 
 ```cpp
 void sprite_render_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<transform2d>& transforms,
     hybrid_array<sprite>& sprites
 );
@@ -364,7 +364,7 @@ void sprite_render_system(
 
 ```cpp
 void animated_sprite_render_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<transform2d>& transforms,
     hybrid_array<animated_sprite>& animations
 );
@@ -380,7 +380,7 @@ void animated_sprite_render_system(
 
 ```cpp
 void shape_render_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<transform2d>& transforms,
     hybrid_array<shape_renderer>& shapes
 );
@@ -394,7 +394,7 @@ void shape_render_system(
 
 ```cpp
 void text_render_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<transform2d>& transforms,
     hybrid_array<text_renderer>& texts
 );
@@ -408,7 +408,7 @@ void text_render_system(
 
 ```cpp
 void tiled_sprite_render_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<transform2d>& transforms,
     hybrid_array<tiled_sprite>& tiledSprites
 );
@@ -426,7 +426,7 @@ void tiled_sprite_render_system(
 
 ```cpp
 void animation_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<animated_sprite>& animations
 );
 ```
@@ -447,7 +447,7 @@ void animation_system(
 
 ```cpp
 void rotation_speed_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<transform2d>& transforms,
     hybrid_array<rotation_speed>& rotationSpeeds
 );
@@ -461,7 +461,7 @@ void rotation_speed_system(
 
 ```cpp
 void bobbing_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<transform2d>& transforms,
     hybrid_array<bobbing>& bobbings
 );
@@ -475,7 +475,7 @@ void bobbing_system(
 
 ```cpp
 void scrolling_background_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<transform2d>& transforms,
     hybrid_array<scrolling_background>& scrollingBgs
 );
@@ -613,7 +613,7 @@ registry.addComponent(shapeEntity, rtype::engine::component::rotation_speed(180.
 
 ```cpp
 // In your game loop:
-void GameLoop(rtype::engine::Registry& registry) {
+void GameLoop(rtype::engine::Registry &registry) {
     
     while (!WindowShouldClose()) {
         

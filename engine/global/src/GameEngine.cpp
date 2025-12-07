@@ -31,6 +31,9 @@ rtype::engine::GameEngine::GameEngine(const EngineType &type, const std::string 
     this->_registry.registerComponent<COMPONENT::entity_spawner_cmp>();
     this->_registry.registerComponent<COMPONENT::net_client_component>();
     this->_registry.registerComponent<COMPONENT::net_server_component>();
+    this->_registry.registerComponent<COMPONENT::health>();
+    this->_registry.registerComponent<COMPONENT::regen>();
+    this->_registry.registerComponent<COMPONENT::decay>();
 
     // Register systems
     this->_registry.addSystem<COMPONENT::velocity, COMPONENT::controllable, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
@@ -38,6 +41,7 @@ rtype::engine::GameEngine::GameEngine(const EngineType &type, const std::string 
     this->_registry.addSystem<COMPONENT::position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
     this->_registry.addSystem<COMPONENT::elapsed_time, COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::time);
     this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
+    this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
     this->_registry.addSystem<COMPONENT::script>(
         SYS_TYPE::SIMULATION,
         [this](const float &, rtype::engine::Registry &, const containers::hybrid_array<COMPONENT::script> &scripts) -> void {

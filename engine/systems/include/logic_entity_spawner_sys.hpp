@@ -26,7 +26,7 @@ namespace rtype {
              * @param spawners       Sparse array of `entity_spawner_cmp` components to be updated.
             */
             void entity_spawner(const float &deltaTime,
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::entity_spawner_cmp> &spawners
             );
         }

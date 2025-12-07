@@ -804,7 +804,7 @@ PacketSerializer                         Buffer binaire
 
 ```cpp
 void connection_management_system(
-    Registry& registry,
+    Registry &registry,
     sparse_array<component::net_connection>& connections,
     sparse_array<component::net_timestamp>& timestamps,
     float delta_time

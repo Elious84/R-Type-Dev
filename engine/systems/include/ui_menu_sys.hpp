@@ -20,7 +20,7 @@ namespace rtype {
              * @brief Updates button interactions (hover, click)
              */
             void ui_button_interaction_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::ui_button>& buttons
             );
 
@@ -28,7 +28,7 @@ namespace rtype {
              * @brief Updates slider interactions (drag, value change)
              */
             void ui_slider_interaction_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::ui_slider>& sliders
             );
 
@@ -36,7 +36,7 @@ namespace rtype {
              * @brief Updates toggle interactions (click to toggle)
              */
             void ui_toggle_interaction_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::ui_toggle>& toggles
             );
 
@@ -44,7 +44,7 @@ namespace rtype {
              * @brief Renders all UI panels
              */
             void ui_panel_render_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::ui_panel>& panels
             );
 
@@ -52,7 +52,7 @@ namespace rtype {
              * @brief Renders all UI buttons
              */
             void ui_button_render_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::ui_button>& buttons
             );
 
@@ -60,7 +60,7 @@ namespace rtype {
              * @brief Renders all UI labels
              */
             void ui_label_render_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::ui_label>& labels
             );
 
@@ -68,7 +68,7 @@ namespace rtype {
              * @brief Renders all UI sliders
              */
             void ui_slider_render_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::ui_slider>& sliders
             );
 
@@ -76,20 +76,20 @@ namespace rtype {
              * @brief Renders all UI toggles
              */
             void ui_toggle_render_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::ui_toggle>& toggles
             );
 
             /**
              * @brief Unified UI render system - renders all UI elements in correct order
              */
-            void render_all_ui(rtype::engine::Registry& registry);
+            void render_all_ui(rtype::engine::Registry &registry);
 
             /**
              * @brief Menu page navigation system
              */
             void menu_page_navigation_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::menu_page>& pages
             );
 

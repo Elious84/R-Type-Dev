@@ -31,7 +31,7 @@ namespace rtype {
              * Call once at shutdown.
              */
             void audio_cleanup_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::audio_source>& sources,
                 containers::hybrid_array<rtype::engine::component::music_stream>& music
             );
@@ -42,7 +42,7 @@ namespace rtype {
              * Loads sound files for audio_source components.
              */
             void audio_source_load_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::audio_source>& sources
             );
 
@@ -52,7 +52,7 @@ namespace rtype {
              * Loads music files for music_stream components.
              */
             void music_stream_load_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::music_stream>& music
             );
 
@@ -62,7 +62,7 @@ namespace rtype {
              * Plays sounds based on audio_source components.
              */
             void audio_source_playback_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::audio_source>& sources,
                 containers::hybrid_array<rtype::engine::component::audio_category>& categories,
                 containers::hybrid_array<rtype::engine::component::audio_mixer>& mixers
@@ -74,7 +74,7 @@ namespace rtype {
              * Updates and plays music streams.
              */
             void music_stream_playback_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::music_stream>& music,
                 containers::hybrid_array<rtype::engine::component::audio_mixer>& mixers
             );
@@ -85,7 +85,7 @@ namespace rtype {
              * Applies volume settings from mixer to all audio.
              */
             void audio_mixer_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::audio_mixer>& mixers,
                 containers::hybrid_array<rtype::engine::component::audio_source>& sources,
                 containers::hybrid_array<rtype::engine::component::music_stream>& music
@@ -97,7 +97,7 @@ namespace rtype {
              * Triggers audio playback based on events.
              */
             void audio_trigger_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::audio_trigger>& triggers,
                 containers::hybrid_array<rtype::engine::component::audio_source>& sources
             );
@@ -108,7 +108,7 @@ namespace rtype {
              * Calculates volume based on distance from listener.
              */
             void audio_3d_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::audio_emitter>& emitters,
                 containers::hybrid_array<rtype::engine::component::audio_listener>& listeners,
                 containers::hybrid_array<rtype::engine::component::audio_source>& sources
@@ -120,7 +120,7 @@ namespace rtype {
              * Manages sound pooling to prevent audio clipping.
              */
             void audio_pool_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::audio_pool>& pools,
                 containers::hybrid_array<rtype::engine::component::audio_source>& sources
             );
@@ -131,7 +131,7 @@ namespace rtype {
              * Handles smooth volume transitions.
              */
             void audio_fade_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::audio_fade>& fades,
                 containers::hybrid_array<rtype::engine::component::audio_source>& sources,
                 containers::hybrid_array<rtype::engine::component::music_stream>& music
@@ -143,7 +143,7 @@ namespace rtype {
              * Applies random variations to sound properties.
              */
             void audio_variation_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::audio_variation>& variations,
                 containers::hybrid_array<rtype::engine::component::audio_source>& sources
             );
@@ -154,7 +154,7 @@ namespace rtype {
              * Manages custom loop regions for music.
              */
             void audio_loop_points_system(
-                rtype::engine::Registry& registry,
+                rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::audio_loop_points>& loopPoints,
                 containers::hybrid_array<rtype::engine::component::music_stream>& music
             );

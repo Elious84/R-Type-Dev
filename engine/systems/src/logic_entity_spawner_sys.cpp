@@ -7,14 +7,14 @@
 
 #include "logic_entity_spawner_sys.hpp"
 
-static void spawn_entity(rtype::engine::Registry& registry, const std::string &components, rtype::engine::ConfigLoader &configLoader) {
+static void spawn_entity(rtype::engine::Registry &registry, const std::string &components, rtype::engine::ConfigLoader &configLoader) {
     rtype::engine::Entity entity = registry.spawnEntity();
 
     configLoader.loadComponentsConfig(components, entity);
 }
 
 static void spawn_entities(const float &deltaTime,
-    rtype::engine::Registry& registry,
+    rtype::engine::Registry &registry,
     containers::hybrid_array<rtype::engine::component::entity_spawner_cmp> &spawners
 )
 {
@@ -31,7 +31,7 @@ static void spawn_entities(const float &deltaTime,
 }
 
 void rtype::engine::system::entity_spawner(const float &deltaTime,
-    rtype::engine::Registry& registry,
+    rtype::engine::Registry &registry,
     containers::hybrid_array<rtype::engine::component::entity_spawner_cmp> &spawners
 )
 {

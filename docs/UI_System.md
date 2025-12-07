@@ -564,7 +564,7 @@ Handles mouse hover, click detection, and button callbacks.
 
 ```cpp
 void ui_button_interaction_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<ui_button>& buttons
 );
 ```
@@ -589,7 +589,7 @@ Handles slider dragging and value updates.
 
 ```cpp
 void ui_slider_interaction_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<ui_slider>& sliders
 );
 ```
@@ -613,7 +613,7 @@ Handles toggle clicks and state changes.
 
 ```cpp
 void ui_toggle_interaction_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<ui_toggle>& toggles
 );
 ```
@@ -635,22 +635,22 @@ Individual render systems for each UI element type.
 
 ```cpp
 // Render panels (backgrounds)
-void ui_panel_render_system(Registry& registry, hybrid_array<ui_panel>& panels);
+void ui_panel_render_system(Registry &registry, hybrid_array<ui_panel>& panels);
 
 // Render buttons
-void ui_button_render_system(Registry& registry, hybrid_array<ui_button>& buttons);
+void ui_button_render_system(Registry &registry, hybrid_array<ui_button>& buttons);
 
 // Render labels (text)
-void ui_label_render_system(Registry& registry, hybrid_array<ui_label>& labels);
+void ui_label_render_system(Registry &registry, hybrid_array<ui_label>& labels);
 
 // Render sliders
-void ui_slider_render_system(Registry& registry, hybrid_array<ui_slider>& sliders);
+void ui_slider_render_system(Registry &registry, hybrid_array<ui_slider>& sliders);
 
 // Render toggles
-void ui_toggle_render_system(Registry& registry, hybrid_array<ui_toggle>& toggles);
+void ui_toggle_render_system(Registry &registry, hybrid_array<ui_toggle>& toggles);
 
 // Unified render (all UI in correct order)
-void render_all_ui(Registry& registry);
+void render_all_ui(Registry &registry);
 ```
 
 **Purpose:** Draw UI elements with proper styling and layering.
@@ -672,7 +672,7 @@ Renders health bars above entities.
 
 ```cpp
 void health_bar_render_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<transform2d>& transforms,
     hybrid_array<health_bar>& healthBars
 );
@@ -696,7 +696,7 @@ Handles keyboard/gamepad navigation through UI elements.
 
 ```cpp
 void ui_focus_navigation_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<ui_focus>& focuses,
     hybrid_array<ui_button>& buttons
 );
@@ -722,7 +722,7 @@ Manages input contexts and blocks/unblocks input systems.
 
 ```cpp
 void input_context_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<input_context>& contexts
 );
 ```
@@ -745,7 +745,7 @@ Processes global hotkeys and modifier combinations.
 
 ```cpp
 void hotkey_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<hotkey>& hotkeys
 );
 ```
@@ -768,7 +768,7 @@ Updates cursor appearance based on UI hover state.
 
 ```cpp
 void ui_cursor_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<ui_cursor>& cursors,
     hybrid_array<ui_button>& buttons
 );
@@ -792,7 +792,7 @@ Handles D-pad/analog stick navigation.
 
 ```cpp
 void gamepad_ui_navigation_system(
-    Registry& registry,
+    Registry &registry,
     hybrid_array<ui_navigation>& navigations,
     hybrid_array<ui_button>& buttons
 );
@@ -1125,7 +1125,7 @@ registry.run_system(hotkey_system);
 ### Example 7: Complete UI Loop
 
 ```cpp
-void UIGameLoop(Registry& registry) {
+void UIGameLoop(Registry &registry) {
     
     while (!WindowShouldClose()) {
         
