@@ -28,6 +28,7 @@
 #include "ui_input.hpp"
 
 #define CONFIG_FILES_DIR "../config/"
+#define CONFIG_FILE_PATH "../config/engine_conf.json"
 #define COMPONENT rtype::engine::component
 
 namespace rtype {
@@ -65,10 +66,43 @@ namespace rtype {
                 ~ConfigLoader() = default;
 
                 /**
-                 * @brief Load the config files and create the entities and their components
+                * @brief Loads a configuration file and initializes engine settings.
+                *
+                * Opens and parses the specified configuration file, then loads any
+                * global or entity-related settings defined within it.
+                *
+                * @param configFilePath Path to the configuration file to load.
+                */
+                void loadConfig(const std::string &configFilePath);
+
+                /**
+                 * @brief Loads entity configuration blocks from an open file stream.
                  *
+                 * Reads and parses entity-related configuration sections from a configuration file.
+                 *
+                 * @param file Input file stream.
                  */
-                void loadConfig(const std::string &configDirPath);
+                void loadEntitiesConfigs(std::ifstream &file);
+
+                /**
+                 * @brief Loads entity configuration definitions from a file.
+                 *
+                 * Opens the specified JSON configuration file and extracts all entity
+                 * definitions it contains, preparing them for spawning.
+                 *
+                 * @param configFilePath Path to the JSON file with entity configuration definitions.
+                 */
+                void loadEntitiesConfig(const std::string &configFilePath);
+
+                /**
+                 * @brief Spawns a new entity using the provided JSON configuration.
+                 *
+                 * Creates an entity and assigns components based on the fields present
+                 * in the given JSON object.
+                 *
+                 * @param entityConfig JSON object describing the entity and its components.
+                 */
+                void spawnEntity(const nlohmann::json &entityConfig);
 
                 /**
                  * @brief Create the entities and their components from config string
