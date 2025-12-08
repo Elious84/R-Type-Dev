@@ -25,6 +25,8 @@ rtype::engine::ConfigLoader::ConfigLoader(const rtype::engine::ConfigLoader &v) 
 void rtype::engine::ConfigLoader::loadConfig(const std::string &configFilePath)
 {
     std::ifstream file;
+    nlohmann::json data;
+    std::string dirPath = this->getDirPath(configFilePath);
 
     if (!std::filesystem::exists(configFilePath)) {
         throw ConfigFileException("config file not found");
@@ -34,19 +36,36 @@ void rtype::engine::ConfigLoader::loadConfig(const std::string &configFilePath)
         throw ConfigFileException("can't open config file: " + configFilePath);
     }
     std::cout << "CONFIGLOADER: loading configuration file '" << configFilePath << "'" << std::endl;
-    this->loadEntitiesConfigs(file);
+    data = nlohmann::json::parse(file);
+    this->loadEntitiesConfigs(data, dirPath);
 }
 
-void rtype::engine::ConfigLoader::loadEntitiesConfigs(std::ifstream &file) {
-    nlohmann::json data = nlohmann::json::parse(file);
+void rtype::engine::ConfigLoader::loadEntitiesConfigs(nlohmann::json &config, const std::string &dir) {
     std::vector<std::string> paths;
 
-    if (!data.contains("entity_config")) {
+    if (!config.contains("entity_config")) {
         throw ConfigFileException("config file must contain an entity_config array");
     }
-    paths = data["entity_config"].get<std::vector<std::string>>();
-    for (const std::string &entityConfFile : paths)
-        this->loadEntitiesConfig(entityConfFile);
+    paths = config["entity_config"].get<std::vector<std::string>>();
+    for (const std::string &entityConfFile : paths) {
+        std::cout << "filename: " << this->getFileName(entityConfFile) << std::endl;
+        if (this->getFileName(entityConfFile) == "*")
+            this->loadEntitiesConfigDir(dir + this->getDirPath(entityConfFile));
+        else
+            this->loadEntitiesConfig(dir + entityConfFile);
+    }
+}
+
+void rtype::engine::ConfigLoader::loadEntitiesConfigDir(const std::string &configDirPath)
+{
+    if (!std::filesystem::exists(configDirPath)) {
+        throw ConfigFileException("config directory not found (" + configDirPath + ")");
+    }
+    for (const auto &entry : std::filesystem::directory_iterator(configDirPath)) {
+        if (std::filesystem::is_regular_file(entry.path())) {
+            this->loadEntitiesConfig(entry.path());
+        }
+    }
 }
 
 void rtype::engine::ConfigLoader::loadEntitiesConfig(const std::string &configFilePath) {
@@ -96,6 +115,28 @@ void rtype::engine::ConfigLoader::loadComponentsConfig(const std::string &config
         // Call the entity add function of the component
         this->_factory.at(component.key())(this->_registry, entity, component.value());
     }
+}
+
+const std::string rtype::engine::ConfigLoader::getDirPath(const std::string &filePath) {
+    std::string dirPath;
+    size_t sepIndex = filePath.rfind('/');
+
+    if (sepIndex < filePath.size()) {
+        dirPath = filePath.substr(0, sepIndex + 1);
+        return dirPath;
+    }
+    return "";
+}
+
+const std::string rtype::engine::ConfigLoader::getFileName(const std::string &filePath) {
+    std::string fileName;
+    size_t sepIndex = filePath.rfind('/');
+
+    if (sepIndex < filePath.size()) {
+        fileName = filePath.substr(sepIndex + 1, filePath.size());
+        return fileName;
+    }
+    return filePath;
 }
 
 rtype::engine::ConfigLoader &rtype::engine::ConfigLoader::operator=(const rtype::engine::ConfigLoader &v)

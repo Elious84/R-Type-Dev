@@ -32,8 +32,6 @@
 #include "ui_menu.hpp"
 #include "ui_input.hpp"
 
-#define CONFIG_FILES_DIR "../config/"
-#define CONFIG_FILE_PATH "../config/engine_conf.json"
 #define COMPONENT rtype::engine::component
 
 namespace rtype {
@@ -91,6 +89,15 @@ namespace rtype {
                 void loadEntitiesConfig(const std::string &configFilePath);
 
                 /**
+                 * @brief Loads entity configuration definitions from a directory.
+                 *
+                 * Opens the specified directory and calls loadEntitiesConfig() on all files
+                 *
+                 * @param configDirPath Path to a directory containing entities configuration files.
+                 */
+                void loadEntitiesConfigDir(const std::string &configDirPath);
+
+                /**
                  * @brief Create the entities and their components from config string
                  *
                  * @param config String containing json formated config
@@ -127,7 +134,7 @@ namespace rtype {
                 };
 
             private:
-                                /**
+                /**
                  * @brief Spawns a new entity using the provided JSON configuration.
                  *
                  * Creates an entity and assigns components based on the fields present
@@ -144,7 +151,21 @@ namespace rtype {
                  *
                  * @param file Input file stream.
                  */
-                void loadEntitiesConfigs(std::ifstream &file);
+                void loadEntitiesConfigs(nlohmann::json &config, const std::string &dir);
+
+                /**
+                 * @brief Return the path of the directory containing filePath.
+                 *
+                 * @param filePath Input file path.
+                 */
+                const std::string getDirPath(const std::string &filePath);
+
+                /**
+                 * @brief Return the name of the file from its path.
+                 *
+                 * @param filePath Input file path.
+                 */
+                const std::string getFileName(const std::string &filePath);
 
                 /**
                  * @brief Registry object
