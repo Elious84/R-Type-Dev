@@ -12,7 +12,7 @@
 
 typedef struct args_s {
     rtype::engine::GameEngine::EngineType type;
-    std::string configDirPath;
+    std::string configFilePath;
     std::string serverIP;
     unsigned short port;
 } args_t;

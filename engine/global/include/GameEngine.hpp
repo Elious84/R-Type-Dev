@@ -66,11 +66,11 @@ namespace rtype {
                  * @brief Construct a new Game Engine object
                  *
                  * @param type Type of the engine
-                 * @param configDirPath Path of the directory containing all the config files
+                 * @param configFilePath Path of the directory containing all the config files
                  * @param serverIP IP address of the server
                  * @param port Port of the server
                  */
-                GameEngine(const EngineType &type, const std::string &configDirPath, const std::string &serverIP, const unsigned short &port);
+                GameEngine(const EngineType &type, const std::string &configFilePath, const std::string &serverIP, const unsigned short &port);
 
                 /**
                  * @brief Destroy the Game Engine object
@@ -113,7 +113,7 @@ namespace rtype {
                  * @brief Config directory path
                  *
                  */
-                std::string _configDirPath;
+                std::string _configFilePath;
 
                 /**
                  * @brief IP address of the server

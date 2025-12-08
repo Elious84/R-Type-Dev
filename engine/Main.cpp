@@ -9,7 +9,7 @@
 
 void display_usage() {
     std::cout << "Usage: ./engine "
-            << "-c <config_directory_path> "
+            << "-c <config_file_path> "
             << "-t <'client'|'server'> "
             << "[-h <IP_address>] "
             << "[-p <port_number>]"
@@ -25,7 +25,7 @@ std::optional<args_t> parse_args(int ac, char **av) {
         // -c flag getting.
         if (current == "-c") {
             if (i + 1 < ac) {
-                args.configDirPath = av[i + 1];
+                args.configFilePath = av[i + 1];
                 i++;
             } else {
                 std::cerr << "-c flag requires a config directory path" << std::endl;
@@ -136,7 +136,7 @@ int main(int ac, char **av) {
         return EXIT_FAILURE;
     }
 
-    rtype::engine::GameEngine engine(args->type, args->configDirPath, args->serverIP, args->port);
+    rtype::engine::GameEngine engine(args->type, args->configFilePath, args->serverIP, args->port);
 
     engine.run();
     return EXIT_SUCCESS;
