@@ -103,13 +103,19 @@ target_link_libraries(
     sol2
     nlohmann_json
     raylib
+    glfw
     ${LUA_LIBRARIES}
 )
+
+# Windows-specific libraries for raylib
+if(WIN32)
+    target_link_libraries(engine winmm)
+endif()
 
 # Compiler version
 target_compile_features(
     engine PUBLIC
-    cxx_std_17
+    cxx_std_23
 )
 
 # Compiling flags
@@ -148,7 +154,12 @@ target_include_directories(
     ${SYSTEMS_DIR}/${INCLUDE_DIR}
 )
 
-target_link_libraries(ui_test raylib)
+find_package(glfw3 CONFIG REQUIRED)
+
+target_link_libraries(ui_test raylib glfw)
+if(WIN32)
+    target_link_libraries(ui_test winmm)
+endif()
 target_compile_features(ui_test PUBLIC cxx_std_17)
 target_compile_options(ui_test PUBLIC -Wall -Wextra -Werror -g3)
 
@@ -179,7 +190,10 @@ target_include_directories(
     ${SYSTEMS_DIR}/${INCLUDE_DIR}
 )
 
-target_link_libraries(audio_test raylib)
+target_link_libraries(audio_test raylib glfw)
+if(WIN32)
+    target_link_libraries(audio_test winmm)
+endif()
 target_compile_features(audio_test PUBLIC cxx_std_17)
 target_compile_options(audio_test PUBLIC -Wall -Wextra -Werror -g3)
 

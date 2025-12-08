@@ -5,6 +5,12 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Static linking for MinGW cross-compilation
+if(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static-libgcc -static-libstdc++ -static")
+    set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -static-libgcc -static-libstdc++ -static")
+endif()
+
 # Compiler warnings
 if(MSVC)
     add_compile_options(/W4 /WX)
@@ -32,6 +38,7 @@ option(BUILD_TESTING "Build tests" OFF)
 # Add subdirectories
 add_subdirectory(server)
 add_subdirectory(client)
+add_subdirectory(engine)
 
 # Tests
 if(BUILD_TESTING)
