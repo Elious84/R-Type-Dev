@@ -48,6 +48,7 @@ add_executable(
     ${GLOBAL_DIR}/${SRC_DIR}/Exceptions.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/GameEngine.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/ConfigLoader.cpp
+    ${GLOBAL_DIR}/${SRC_DIR}/ComponentFactory.cpp
 
     # Components
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_drawable.cpp
