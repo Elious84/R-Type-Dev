@@ -1,0 +1,6 @@
+{
+    "name": "Test Game",
+    "entity_config": [
+        "entity_files/*"
+    ]
+}
