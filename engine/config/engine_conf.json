@@ -1,9 +1,9 @@
 {
     "name": "Test Game",
     "entity_config": [
-        "../config/entity_files/player.json",
-        "../config/entity_files/moving_entities.json",
-        "../config/entity_files/static_entities.json",
-        "../config/entity_files/entity_spawner.json"
+        "entity_files/player.json",
+        "entity_files/moving_entities.json",
+        "entity_files/static_entities.json",
+        "entity_files/entity_spawner.json"
     ]
 }
