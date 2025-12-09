@@ -11,9 +11,9 @@ namespace rtype::engine::network {
 
     Network::Network(boost::asio::io_context &io)
         : _io(io),
-          _socket(io, boost::asio::ip::udp::endpoint(boost::asio::ip::udp::v4(), 0))
+          socket_(io, boost::asio::ip::udp::endpoint(boost::asio::ip::udp::v4(), 0))
     {
-        _socket.non_blocking(true); // Socket non-bloquant pour pollPackets
+        socket_.non_blocking(true); // Socket non-bloquant pour pollPackets
     }
 
     void Network::send(const std::vector<uint8_t> &data,
@@ -25,7 +25,7 @@ namespace rtype::engine::network {
         };
 
         boost::system::error_code ec;
-        _socket.send_to(boost::asio::buffer(data), dest, 0, ec);
+        socket_.send_to(boost::asio::buffer(data), dest, 0, ec);
     }
 
     void Network::pollPackets()
@@ -34,9 +34,9 @@ namespace rtype::engine::network {
             boost::asio::ip::udp::endpoint sender;
             boost::system::error_code ec;
 
-            size_t size = _socket.receive_from(
+            size_t size = socket_.receive_from(
                 boost::asio::buffer(buffer_), sender,
-                boost::asio::socket_base::message_flags::message_do_not_wait,
+                0,
                 ec
             );
 
@@ -57,12 +57,16 @@ namespace rtype::engine::network {
         if (_packetQueue.empty())
             return {}; // vecteur vide = rien à lire
 
-        auto [data, ip, port] = std::move(_packetQueue.front());
+        std::vector<uint8_t> data;
+        std::string ip;
+        uint16_t port;
+
+        std::tie(data, ip, port) = std::move(_packetQueue.front());
         _packetQueue.pop();
 
         outIP = ip;
         outPort = port;
-        return std::move(data);
+        return data;
     }
 
 }
