@@ -87,6 +87,7 @@ void rtype::engine::network::Server::handleCommand(const std::vector<uint8_t> &b
             this->handlePing(clientIP, clientPort);
             break;
         default:
+            std::cerr << "Invalid command. Opcode received: " << static_cast<int>(opcode) << std::endl;
             break;
     }
 }
