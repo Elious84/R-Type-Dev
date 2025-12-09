@@ -62,6 +62,7 @@ add_executable(
     # Network
     ${NETWORK_DIR}/${SRC_DIR}/Client.cpp
     ${NETWORK_DIR}/${SRC_DIR}/Server.cpp
+    ${NETWORK_DIR}/${SRC_DIR}/Network.cpp
     ${NETWORK_DIR}/${SRC_DIR}/Serialization.cpp
 
     # Systems

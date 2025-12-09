@@ -48,7 +48,7 @@ namespace rtype::engine::network {
              * @param outPort  Sender port
              * @return std::vector<uint8_t> The received packet (empty if none)
              */
-            std::vector<uint8_t> receive(std::string &outIP, uint16_t &outPort);
+            std::vector<t uint8_t> receive(std::string &outIP, uint16_t &outPort);
 
         private:
             boost::asio::io_context &_io;
