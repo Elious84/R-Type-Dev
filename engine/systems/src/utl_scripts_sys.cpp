@@ -7,6 +7,11 @@
 
 #include "utl_scripts_sys.hpp"
 
+const std::vector<std::string> rtype::engine::system::Scripts::_functionNames = {
+    "on_update",
+    "input_manager"
+};
+
 rtype::engine::system::Scripts::ScriptException::ScriptException(const std::string &exception) noexcept :
     Exception(exception)
 {
@@ -49,57 +54,51 @@ rtype::engine::system::Scripts::Scripts(Registry &registry) :
     });
 }
 
-void rtype::engine::system::Scripts::cacheAndExecuteUpdateFunctions(const containers::hybrid_array<rtype::engine::component::script> &scripts, float delta) {
-    for (size_t i = 0; i < scripts.size(); i++) {
-        const std::optional<rtype::engine::component::script> &script = scripts[i];
+void rtype::engine::system::Scripts::cacheAndExecuteFunctions(const containers::hybrid_array<rtype::engine::component::script> &scripts, float delta)
+{
+    sol::load_result scriptFile;
+    sol::protected_function function;
 
-        if (script.has_value()) {
-            sol::load_result scriptFile = this->_lua.load_file(std::string(SCRIPTS_DIR) + script.value().filePath);
+    for (const auto &[entityI, script] : rtype::IndexedZipper(scripts)) {
+        scriptFile = this->_lua.load_file(std::string(SCRIPTS_DIR) + script.filePath);
+        scriptFile();
 
-            // Execute script globaly.
-            scriptFile();
-
-            // Get update function from the script.
-            sol::protected_function updateFunction = this->_lua[ON_UPDATE_FUNC_NAME];
-
-            if (!updateFunction.valid()) {
-                throw ScriptException("can't get update function");
-            }
-
-            // Cache update function.
-            this->_updateFunctionsCache[i] = updateFunction;
-
-            // Execute update function.
-            sol::protected_function_result result = updateFunction(i, delta);
-
-            if (!result.valid()) {
-                sol::error err = result;
-
-                throw ScriptException(err.what());
+        // Handle all functions by iterating through their names
+        for (size_t funcI = 0; funcI < this->_functionNames.size(); funcI++) {
+            function = this->_lua[this->_functionNames[funcI]];
+            if (function.valid() && function.get_type() == sol::type::function) {
+                // Cache function
+                this->_functionsCache[entityI].insert_at(funcI, function);
+                // Execute function
+                this->executeFunction(function, entityI, delta);
             }
         }
     }
 }
 
-void rtype::engine::system::Scripts::scripts_system(const containers::hybrid_array<rtype::engine::component::script> &scripts, float delta) {
-    if (!this->_cached) {
-        this->cacheAndExecuteUpdateFunctions(scripts, delta);
+void rtype::engine::system::Scripts::executeFunction(const sol::protected_function &function, const size_t entityIndex, const float delta) const
+{
+    sol::protected_function_result result = function(entityIndex, delta);
 
-        // All entities with a script component have been explored,
-        // we can consider we cached all the update functions.
+    if (!result.valid()) {
+        sol::error err = result;
+        throw ScriptException(err.what());
+    }
+}
+
+void rtype::engine::system::Scripts::scripts_system(const containers::hybrid_array<rtype::engine::component::script> &scripts, float delta)
+{
+    if (!this->_cached) {
+        // Cache and execute functions if not done
+        this->cacheAndExecuteFunctions(scripts, delta);
         this->_cached = true;
         return;
     }
-
-    // Iterate in all cached functions.
-    for (std::unordered_map<size_t, sol::protected_function>::const_reference it : this->_updateFunctionsCache) {
-        // Execute cached update function.
-        sol::protected_function_result result = it.second(it.first, delta);
-
-        if (!result.valid()) {
-            sol::error err = result;
-
-            throw ScriptException(err.what());
+    for (auto &[entityI, funcArray] : this->_functionsCache) {
+        // Execute cached functions
+        for (const std::optional<sol::protected_function> &func : funcArray) {
+            if (func != std::nullopt)
+                this->executeFunction(func.value(), entityI, delta);
         }
     }
 }
