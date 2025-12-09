@@ -63,6 +63,34 @@ namespace rtype::engine::network {
 
             void disconnect();
 
+            /**
+             * @brief Handle incoming command from server
+             *
+             * @param buffer Buffer received from server
+             */
+            void handleCommand(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Run client tick, check for received packets and handle them
+             * Call this method every tick/frame
+             */
+            void run();
+
+        private:
+            /**
+             * @brief Handle ACCEPT opcode
+             *
+             * @param buffer Buffer received
+             */
+            void handleAccept(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Handle DENY opcode
+             *
+             * @param buffer Buffer received
+             */
+            void handleDeny(const std::vector<uint8_t> &buffer);
+
         private:
             /**
              * @brief Client ID

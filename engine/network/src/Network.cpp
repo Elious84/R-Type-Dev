@@ -69,4 +69,13 @@ namespace rtype::engine::network {
         return data;
     }
 
+    void Network::bind(uint16_t port)
+    {
+        boost::asio::ip::udp::endpoint endpoint(boost::asio::ip::udp::v4(), port);
+        socket_.close();
+        socket_.open(boost::asio::ip::udp::v4());
+        socket_.bind(endpoint);
+        socket_.non_blocking(true);
+    }
+
 }

@@ -50,6 +50,13 @@ namespace rtype::engine::network {
              */
             std::vector<uint8_t> receive(std::string &outIP, uint16_t &outPort);
 
+            /**
+             * @brief Bind the socket to a specific port
+             *
+             * @param port Port to bind to
+             */
+            void bind(uint16_t port);
+
         private:
             boost::asio::io_context &_io;
             boost::asio::ip::udp::socket socket_;

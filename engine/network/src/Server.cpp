@@ -7,9 +7,10 @@
 
 #include "Server.hpp"
 
-rtype::engine::network::Server::Server(const uint16_t &port, const uint64_t &maxClients) :
+rtype::engine::network::Server::Server(const uint16_t &port, Network &network, const uint64_t &maxClients) :
     _port(port),
-    _maxClients(maxClients)
+    _maxClients(maxClients),
+    _network(network)
 {
     for (uint64_t i = maxClients; i >= 1; i--) {
         this->_freeClientsIds.push(i);
@@ -61,4 +62,40 @@ const std::stack<uint64_t> &rtype::engine::network::Server::getFreeClientsIds() 
 
 const std::vector<rtype::engine::network::client_info> &rtype::engine::network::Server::getClients() const {
     return this->_clients;
+}
+
+void rtype::engine::network::Server::handleCommand(const std::vector<uint8_t> &buffer, const std::string &clientIP, const uint16_t &clientPort) {
+    if (buffer.empty()) {
+        return;
+    }
+
+    OpCode opcode = this->_serialization.get_opcode(buffer);
+
+    switch (opcode) {
+        case OpCode::CONNECT:
+            this->handleConnect(clientIP, clientPort);
+            break;
+        case OpCode::DISCONNECT:
+            this->handleDisconnect(clientIP, clientPort);
+            break;
+        default:
+            break;
+    }
+}
+
+void rtype::engine::network::Server::run() {
+    if (!this->_isRunning) {
+        this->_network.bind(this->_port);
+        this->_isRunning = true;
+    }
+
+    this->_network.pollPackets();
+
+    std::string clientIP;
+    uint16_t clientPort;
+    std::vector<uint8_t> buffer;
+
+    while (!(buffer = this->_network.receive(clientIP, clientPort)).empty()) {
+        this->handleCommand(buffer, clientIP, clientPort);
+    }
 }

@@ -64,6 +64,8 @@ add_executable(
     ${NETWORK_DIR}/${SRC_DIR}/Server.cpp
     ${NETWORK_DIR}/${SRC_DIR}/Network.cpp
     ${NETWORK_DIR}/${SRC_DIR}/Serialization.cpp
+    ${NETWORK_DIR}/${SRC_DIR}/Handle_commands_client.cpp
+    ${NETWORK_DIR}/${SRC_DIR}/Handle_commands_server.cpp
 
     # Systems
     ${SYSTEMS_DIR}/${SRC_DIR}/utl_inputs.cpp

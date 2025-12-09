@@ -45,3 +45,34 @@ void rtype::engine::network::Client::disconnect() {
 
     this->_network.send(buffer, this->_serverIP, this->_serverPort);
 }
+
+void rtype::engine::network::Client::handleCommand(const std::vector<uint8_t> &buffer) {
+    if (buffer.empty()) {
+        return;
+    }
+
+    OpCode opcode = this->_serialization.get_opcode(buffer);
+
+    switch (opcode) {
+        case OpCode::ACCEPT:
+            this->handleAccept(buffer);
+            break;
+        case OpCode::DENY:
+            this->handleDeny(buffer);
+            break;
+        default:
+            break;
+    }
+}
+
+void rtype::engine::network::Client::run() {
+    this->_network.pollPackets();
+
+    std::string serverIP;
+    uint16_t serverPort;
+    std::vector<uint8_t> buffer;
+
+    while (!(buffer = this->_network.receive(serverIP, serverPort)).empty()) {
+        this->handleCommand(buffer);
+    }
+}

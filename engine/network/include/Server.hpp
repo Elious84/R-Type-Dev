@@ -13,6 +13,8 @@
 #include <vector>
 #include <queue>
 #include <stack>
+#include "Network.hpp"
+#include "Serialization.hpp"
 
 #define MAX_CLIENTS 4
 
@@ -38,11 +40,12 @@ namespace rtype::engine::network {
         public:
             /**
              * @brief Construct a new Server object
-             * 
+             *
              * @param port Port of the server
+             * @param network Network instance
              * @param maxClients Max number of clients acceptable (default: 4)
              */
-            Server(const uint16_t &port, const uint64_t &maxClients = MAX_CLIENTS);
+            Server(const uint16_t &port, Network &network, const uint64_t &maxClients = MAX_CLIENTS);
 
             /**
              * @brief Destroy the Server object
@@ -100,10 +103,42 @@ namespace rtype::engine::network {
 
             /**
              * @brief Get the clients list
-             * 
+             *
              * @return const std::vector<client_info>& Clients list
              */
             const std::vector<client_info> &getClients() const;
+
+            /**
+             * @brief Handle incoming command from client
+             *
+             * @param buffer Buffer received from client
+             * @param clientIP IP address of the client
+             * @param clientPort Port of the client
+             */
+            void handleCommand(const std::vector<uint8_t> &buffer, const std::string &clientIP, const uint16_t &clientPort);
+
+            /**
+             * @brief Run server tick, check for received packets and handle them
+             * Call this method every tick/frame
+             */
+            void run();
+
+        private:
+            /**
+             * @brief Handle CONNECT opcode
+             *
+             * @param clientIP IP address of the client
+             * @param clientPort Port of the client
+             */
+            void handleConnect(const std::string &clientIP, const uint16_t &clientPort);
+
+            /**
+             * @brief Handle DISCONNECT opcode
+             *
+             * @param clientIP IP address of the client
+             * @param clientPort Port of the client
+             */
+            void handleDisconnect(const std::string &clientIP, const uint16_t &clientPort);
 
         private:
             /**
@@ -132,9 +167,21 @@ namespace rtype::engine::network {
 
             /**
              * @brief Clients list
-             * 
+             *
              */
             std::vector<client_info> _clients;
+
+            /**
+             * @brief Network instance for sending/receiving data
+             *
+             */
+            Network &_network;
+
+            /**
+             * @brief Serialization instance for packet serialization
+             *
+             */
+            Serialization _serialization;
     };
 }
 
