@@ -15,13 +15,15 @@
 namespace rtype::engine::network {
     /**
      * @brief Network reasons enum
-     * 
+     *
      */
     enum Reason : uint8_t {
         UNSPECIFIED,
         FULL,
         CONNECTION_ERROR,
-        CHEATER
+        CHEATER,
+        SERVER_CLOSED,
+        INACTIVE
     };
 
     /**
@@ -33,6 +35,8 @@ namespace rtype::engine::network {
         {rtype::engine::network::Reason::FULL, "Full"},
         {rtype::engine::network::Reason::CONNECTION_ERROR, "Connection error"},
         {rtype::engine::network::Reason::CHEATER, "Cheater"},
+        {rtype::engine::network::Reason::SERVER_CLOSED, "Server closed"},
+        {rtype::engine::network::Reason::INACTIVE, "Inactive"}
     };
 }
 

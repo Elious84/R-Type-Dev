@@ -11,7 +11,7 @@
 #include "GameEngine.hpp"
 
 typedef struct args_s {
-    rtype::engine::GameEngine::EngineType type;
+    rtype::engine::GameEngine::EngineMode type;
     std::string configFilePath;
     std::string serverIP;
     unsigned short port;

@@ -6,6 +6,17 @@
 */
 
 #include "Main.hpp"
+#include <csignal>
+#include <atomic>
+
+std::atomic<bool> g_shouldStop(false);
+
+void signalHandler(int signal) {
+    if (signal == SIGINT) {
+        std::cout << "\nReceived SIGINT, shutting down gracefully..." << std::endl;
+        g_shouldStop = true;
+    }
+}
 
 void display_usage() {
     std::cout << "Usage: ./engine "
@@ -17,7 +28,7 @@ void display_usage() {
 }
 
 std::optional<args_t> parse_args(int ac, char **av) {
-    args_t args = {rtype::engine::GameEngine::EngineType::NONE, ".", "", 0};
+    args_t args = {rtype::engine::GameEngine::EngineMode::NONE, ".", "", 0};
 
     for (int i = 1; i < ac; i++) {
         std::string current = av[i];
@@ -40,11 +51,11 @@ std::optional<args_t> parse_args(int ac, char **av) {
                 std::string type = av[i + 1];
 
                 if (type == "client") {
-                    args.type = rtype::engine::GameEngine::EngineType::CLIENT;
+                    args.type = rtype::engine::GameEngine::EngineMode::CLIENT;
                 } else if (type == "server") {
-                    args.type = rtype::engine::GameEngine::EngineType::SERVER;
+                    args.type = rtype::engine::GameEngine::EngineMode::SERVER;
                 } else {
-                    args.type = rtype::engine::GameEngine::EngineType::NONE;
+                    args.type = rtype::engine::GameEngine::EngineMode::NONE;
                 }
                 i++;
             } else {
@@ -97,7 +108,7 @@ std::optional<args_t> parse_args(int ac, char **av) {
 
 bool check_args(const args_t &args) {
     switch (args.type) {
-        case rtype::engine::GameEngine::EngineType::CLIENT:
+        case rtype::engine::GameEngine::EngineMode::CLIENT:
             if (args.serverIP.empty() || !args.port) {
                 std::cerr << "a client engine must get a server IP" << std::endl;
                 return false;
@@ -109,7 +120,7 @@ bool check_args(const args_t &args) {
             }
             break;
 
-        case rtype::engine::GameEngine::EngineType::SERVER:
+        case rtype::engine::GameEngine::EngineMode::SERVER:
             if (!args.port) {
                 std::cerr << "a server engine must get a port" << std::endl;
                 return false;
@@ -135,6 +146,9 @@ int main(int ac, char **av) {
         display_usage();
         return EXIT_FAILURE;
     }
+
+    // Install signal handler for graceful shutdown
+    std::signal(SIGINT, signalHandler);
 
     rtype::engine::GameEngine engine(args->type, args->configFilePath, args->serverIP, args->port);
 

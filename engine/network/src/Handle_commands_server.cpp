@@ -41,3 +41,33 @@ void rtype::engine::network::Server::handleDisconnect(const std::string &clientI
         }
     }
 }
+
+void rtype::engine::network::Server::handleKick(const uint64_t &clientID, const Reason &reason) {
+    for (const auto &client : this->_clients) {
+        if (client.client_id == clientID) {
+            kick_packet_t kickPacket;
+            kickPacket.client_id = clientID;
+            kickPacket.reason = reason;
+            std::vector<uint8_t> buffer = this->_serialization.serialize_kick_packet(kickPacket);
+            this->_network.send(buffer, client.ip_address, client.port);
+
+            std::cout << "[SERVER] Kicked client: " << client.ip_address << ":" << client.port
+                      << " (ID: " << static_cast<int>(clientID) << ") - Reason: "
+                      << reasonsMap.at(reason) << std::endl;
+
+            this->removeClient(clientID);
+            break;
+        }
+    }
+}
+
+void rtype::engine::network::Server::handlePing(const std::string &clientIP, const uint16_t &clientPort) {
+    for (auto &client : this->_clients) {
+        if (client.ip_address == clientIP && client.port == clientPort) {
+            client.last_ping_response = std::chrono::steady_clock::now();
+            std::cout << "[SERVER] Received PING from client " << clientIP << ":" << clientPort
+                      << " (ID: " << static_cast<int>(client.client_id) << ")" << std::endl;
+            break;
+        }
+    }
+}

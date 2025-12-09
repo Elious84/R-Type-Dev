@@ -22,7 +22,7 @@ namespace rtype::engine::network {
              * @brief Construct a new Client object
              *
              */
-            Client(const std::string &serverIP, uint16_t serverPort, Network &network);
+            Client(const std::string &serverIP, uint16_t serverPort);
 
             /**
              * @brief Destroy the Client object
@@ -53,11 +53,19 @@ namespace rtype::engine::network {
 
             /**
              * @brief Get if the client is connected to the server
-             * 
+             *
              * @return true Is connected
              * @return false Is not connected
              */
             bool isConnected() const;
+
+            /**
+             * @brief Get if the client should close
+             *
+             * @return true Should close
+             * @return false Should not close
+             */
+            bool shouldClose() const;
 
             void connect();
 
@@ -91,6 +99,27 @@ namespace rtype::engine::network {
              */
             void handleDeny(const std::vector<uint8_t> &buffer);
 
+            /**
+             * @brief Handle DISCONNECT opcode
+             *
+             * @param buffer Buffer received
+             */
+            void handleDisconnect(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Handle KICK opcode
+             *
+             * @param buffer Buffer received
+             */
+            void handleKick(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Handle PING opcode
+             *
+             * @param buffer Buffer received
+             */
+            void handlePing(const std::vector<uint8_t> &buffer);
+
         private:
             /**
              * @brief Client ID
@@ -117,10 +146,22 @@ namespace rtype::engine::network {
             bool _isConnected;
 
             /**
+             * @brief Should the client close (kicked or disconnected by server)
+             *
+             */
+            bool _shouldClose;
+
+            /**
+             * @brief IO context for network operations
+             *
+             */
+            boost::asio::io_context _io_context;
+
+            /**
              * @brief Network instance for sending/receiving data
              *
              */
-            Network &_network;
+            Network _network;
 
             /**
              * @brief Serialization instance for packet serialization

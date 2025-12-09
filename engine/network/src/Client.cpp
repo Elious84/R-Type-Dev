@@ -7,12 +7,14 @@
 
 #include "Client.hpp"
 
-rtype::engine::network::Client::Client(const std::string &serverIP, uint16_t serverPort, Network &network) :
+rtype::engine::network::Client::Client(const std::string &serverIP, uint16_t serverPort) :
     _id(0),
     _serverIP(serverIP),
     _serverPort(serverPort),
     _isConnected(false),
-    _network(network)
+    _shouldClose(false),
+    _io_context(),
+    _network(_io_context)
 {
 }
 
@@ -30,6 +32,10 @@ uint16_t rtype::engine::network::Client::getServerPort() const {
 
 bool rtype::engine::network::Client::isConnected() const {
     return this->_isConnected;
+}
+
+bool rtype::engine::network::Client::shouldClose() const {
+    return this->_shouldClose;
 }
 
 void rtype::engine::network::Client::connect() {
@@ -59,6 +65,15 @@ void rtype::engine::network::Client::handleCommand(const std::vector<uint8_t> &b
             break;
         case OpCode::DENY:
             this->handleDeny(buffer);
+            break;
+        case OpCode::DISCONNECT:
+            this->handleDisconnect(buffer);
+            break;
+        case OpCode::KICK:
+            this->handleKick(buffer);
+            break;
+        case OpCode::PING:
+            this->handlePing(buffer);
             break;
         default:
             break;

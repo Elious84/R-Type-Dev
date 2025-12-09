@@ -6,11 +6,15 @@
 */
 
 #include "Server.hpp"
+#include "net_data_reasons.hpp"
+#include <iostream>
 
-rtype::engine::network::Server::Server(const uint16_t &port, Network &network, const uint64_t &maxClients) :
+rtype::engine::network::Server::Server(const uint16_t &port, const uint64_t &maxClients) :
     _port(port),
     _maxClients(maxClients),
-    _network(network)
+    _io_context(),
+    _network(_io_context),
+    _lastPingSentTime(std::chrono::steady_clock::now())
 {
     for (uint64_t i = maxClients; i >= 1; i--) {
         this->_freeClientsIds.push(i);
@@ -28,6 +32,7 @@ bool rtype::engine::network::Server::addClient(const std::string &ip, const uint
     newClient.ip_address = ip;
     newClient.port = port;
     newClient.client_id = this->_freeClientsIds.top();
+    newClient.last_ping_response = std::chrono::steady_clock::now();
     this->_freeClientsIds.pop();
     this->_clients.push_back(newClient);
     return true;
@@ -78,6 +83,9 @@ void rtype::engine::network::Server::handleCommand(const std::vector<uint8_t> &b
         case OpCode::DISCONNECT:
             this->handleDisconnect(clientIP, clientPort);
             break;
+        case OpCode::PING:
+            this->handlePing(clientIP, clientPort);
+            break;
         default:
             break;
     }
@@ -97,5 +105,42 @@ void rtype::engine::network::Server::run() {
 
     while (!(buffer = this->_network.receive(clientIP, clientPort)).empty()) {
         this->handleCommand(buffer, clientIP, clientPort);
+    }
+
+    // Send PING every 30 seconds and check for inactive clients
+    this->sendPingAndCheckInactive();
+}
+
+void rtype::engine::network::Server::broadcast(const std::vector<uint8_t> &buffer) {
+    for (const auto &client : this->_clients) {
+        this->_network.send(buffer, client.ip_address, client.port);
+    }
+}
+
+void rtype::engine::network::Server::sendPingAndCheckInactive() {
+    auto currentTime = std::chrono::steady_clock::now();
+    auto timeSinceLastPing = std::chrono::duration_cast<std::chrono::seconds>(currentTime - this->_lastPingSentTime).count();
+
+    // Send PING every SECONDE_PING seconds
+    if (timeSinceLastPing >= SECONDE_PING) {
+        std::cout << "[SERVER] Sending PING to all clients" << std::endl;
+        ping_packet_t pingPacket;
+        std::vector<uint8_t> buffer = this->_serialization.serialize_ping_packet(pingPacket);
+        this->broadcast(buffer);
+        this->_lastPingSentTime = currentTime;
+
+        // Check for inactive clients (no response for more than SECONDE_PING seconds)
+        std::vector<uint64_t> clientsToKick;
+        for (const auto &client : this->_clients) {
+            auto timeSinceLastResponse = std::chrono::duration_cast<std::chrono::seconds>(currentTime - client.last_ping_response).count();
+            if (timeSinceLastResponse > SECONDE_PING) {
+                clientsToKick.push_back(client.client_id);
+            }
+        }
+
+        // Kick inactive clients
+        for (const auto &clientID : clientsToKick) {
+            this->handleKick(clientID, rtype::engine::network::Reason::INACTIVE);
+        }
     }
 }

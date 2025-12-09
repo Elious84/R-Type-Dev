@@ -15,7 +15,7 @@ void rtype::engine::network::Client::handleAccept(const std::vector<uint8_t> &bu
     this->_id = packet.client_id;
     this->_isConnected = true;
 
-    std::cout << "Connected to server with ID: " << static_cast<int>(this->_id) << std::endl;
+    std::cout << "ACCEPT: Connected to server with ID: " << static_cast<int>(this->_id) << std::endl;
 }
 
 void rtype::engine::network::Client::handleDeny(const std::vector<uint8_t> &buffer) {
@@ -23,6 +23,36 @@ void rtype::engine::network::Client::handleDeny(const std::vector<uint8_t> &buff
 
     this->_isConnected = false;
 
-    std::cout << "Connection denied by server. Reason: "
+    std::cout << "DENY: Connection denied by server. Reason: "
               << reasonsMap.at(packet.reason) << std::endl;
+}
+
+void rtype::engine::network::Client::handleDisconnect(const std::vector<uint8_t> &buffer) {
+    (void)buffer;
+
+    this->_isConnected = false;
+    this->_shouldClose = true;
+
+    std::cout << "DISCONNECT: Disconnected from server" << std::endl;
+}
+
+void rtype::engine::network::Client::handleKick(const std::vector<uint8_t> &buffer) {
+    kick_packet_t packet = this->_serialization.deserialize_kick_buffer(buffer);
+
+    this->_isConnected = false;
+    this->_shouldClose = true;
+
+    std::cout << "KICK: Kicked from server. Reason: "
+              << reasonsMap.at(packet.reason) << std::endl;
+}
+
+void rtype::engine::network::Client::handlePing(const std::vector<uint8_t> &buffer) {
+    (void)buffer;
+
+    std::cout << "[CLIENT] Received PING from server, responding..." << std::endl;
+
+    // Respond to server with PING
+    ping_packet_t pingPacket;
+    std::vector<uint8_t> response = this->_serialization.serialize_ping_packet(pingPacket);
+    this->_network.send(response, this->_serverIP, this->_serverPort);
 }

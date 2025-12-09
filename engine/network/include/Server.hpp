@@ -13,10 +13,13 @@
 #include <vector>
 #include <queue>
 #include <stack>
+#include <chrono>
+#include <unordered_map>
 #include "Network.hpp"
 #include "Serialization.hpp"
 
 #define MAX_CLIENTS 4
+#define SECONDE_PING 20
 
 namespace rtype::engine::network {
     struct client_info {
@@ -34,6 +37,11 @@ namespace rtype::engine::network {
          * @brief Client port
          */
         uint16_t port = 0;
+
+        /**
+         * @brief Last ping response time
+         */
+        std::chrono::steady_clock::time_point last_ping_response;
     };
 
     class Server {
@@ -42,10 +50,9 @@ namespace rtype::engine::network {
              * @brief Construct a new Server object
              *
              * @param port Port of the server
-             * @param network Network instance
              * @param maxClients Max number of clients acceptable (default: 4)
              */
-            Server(const uint16_t &port, Network &network, const uint64_t &maxClients = MAX_CLIENTS);
+            Server(const uint16_t &port, const uint64_t &maxClients = MAX_CLIENTS);
 
             /**
              * @brief Destroy the Server object
@@ -123,6 +130,26 @@ namespace rtype::engine::network {
              */
             void run();
 
+            /**
+             * @brief Broadcast a packet to all connected clients
+             *
+             * @param buffer Packet to broadcast
+             */
+            void broadcast(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Handle KICK - sends a kick packet to a specific client
+             *
+             * @param clientID ID of the client to kick
+             * @param reason Reason for kicking
+             */
+            void handleKick(const uint64_t &clientID, const Reason &reason);
+
+            /**
+             * @brief Send PING to all clients and check for inactive clients
+             */
+            void sendPingAndCheckInactive();
+
         private:
             /**
              * @brief Handle CONNECT opcode
@@ -139,6 +166,14 @@ namespace rtype::engine::network {
              * @param clientPort Port of the client
              */
             void handleDisconnect(const std::string &clientIP, const uint16_t &clientPort);
+
+            /**
+             * @brief Handle PING opcode (response from client)
+             *
+             * @param clientIP IP address of the client
+             * @param clientPort Port of the client
+             */
+            void handlePing(const std::string &clientIP, const uint16_t &clientPort);
 
         private:
             /**
@@ -172,16 +207,27 @@ namespace rtype::engine::network {
             std::vector<client_info> _clients;
 
             /**
+             * @brief IO context for network operations
+             *
+             */
+            boost::asio::io_context _io_context;
+
+            /**
              * @brief Network instance for sending/receiving data
              *
              */
-            Network &_network;
+            Network _network;
 
             /**
              * @brief Serialization instance for packet serialization
              *
              */
             Serialization _serialization;
+
+            /**
+             * @brief Last time a ping was sent to all clients
+             */
+            std::chrono::steady_clock::time_point _lastPingSentTime;
     };
 }
 
