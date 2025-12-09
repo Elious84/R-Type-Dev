@@ -10,15 +10,19 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
+#include "net_data_opcodes.hpp"
+#include "Network.hpp"
+#include "Serialization.hpp"
 
 namespace rtype::engine::network {
     class Client {
         public:
             /**
              * @brief Construct a new Client object
-             * 
+             *
              */
-            Client(const std::string &serverIP, uint16_t serverPort);
+            Client(const std::string &serverIP, uint16_t serverPort, Network &network);
 
             /**
              * @brief Destroy the Client object
@@ -55,6 +59,10 @@ namespace rtype::engine::network {
              */
             bool isConnected() const;
 
+            void connect();
+
+            void disconnect();
+
         private:
             /**
              * @brief Client ID
@@ -76,9 +84,21 @@ namespace rtype::engine::network {
 
             /**
              * @brief Is client connected to the server ?
-             * 
+             *
              */
             bool _isConnected;
+
+            /**
+             * @brief Network instance for sending/receiving data
+             *
+             */
+            Network &_network;
+
+            /**
+             * @brief Serialization instance for packet serialization
+             *
+             */
+            Serialization _serialization;
     };
 }
 
