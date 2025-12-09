@@ -13,6 +13,7 @@ set(GLOBAL_DIR global)
 set(REGISTRY_DIR registry)
 set(SPARSE_ARRAY_DIR sparse_array)
 set(SYSTEMS_DIR systems)
+set(NETWORK_DIR network)
 
 include(FetchContent)
 
@@ -58,6 +59,11 @@ add_executable(
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_ui.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/ui_menu.cpp
 
+    # Network
+    ${NETWORK_DIR}/${SRC_DIR}/Client.cpp
+    ${NETWORK_DIR}/${SRC_DIR}/Server.cpp
+    ${NETWORK_DIR}/${SRC_DIR}/Serialization.cpp
+
     # Systems
     ${SYSTEMS_DIR}/${SRC_DIR}/utl_inputs.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/utl_scripts_sys.cpp
@@ -95,6 +101,7 @@ target_include_directories(
     ${REGISTRY_DIR}/${INCLUDE_DIR}
     ${SPARSE_ARRAY_DIR}/${INCLUDE_DIR}
     ${SYSTEMS_DIR}/${INCLUDE_DIR}
+    ${NETWORK_DIR}/${INCLUDE_DIR}
     ${LUA_INCLUDE_DIR}
 )
 

@@ -116,13 +116,5 @@ void rtype::engine::GameEngine::spawnEntities()
         configLoader.loadConfig(this->_configFilePath);
     } catch (const std::exception &e) {
         std::cerr << "Failed to load config: " << e.what() << std::endl;
-        std::cerr << "Creating default entities instead..." << std::endl;
-
-        // Create a simple test entity if config loading fails
-        auto player = this->_registry.spawnEntity();
-        this->_registry.addComponent(player, COMPONENT::position{400.0f, 300.0f});
-        this->_registry.addComponent(player, COMPONENT::velocity{0.0f, 0.0f});
-        this->_registry.addComponent(player, COMPONENT::drawable{50.0f, 50.0f, GREEN});
-        this->_registry.addComponent(player, COMPONENT::controllable{200.0f});
     }
 }

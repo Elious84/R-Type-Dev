@@ -115,6 +115,20 @@ namespace rtype {
                 }
 
                 /**
+                 * @brief Adds a component to a specific entity.
+                 *
+                 * @tparam Component Component type to add.
+                 * @param to ID of the entity receiving the component.
+                 * @param c Component instance to insert.
+                 * @return Reference to the inserted component inside the hybrid array.
+                 */
+                template <typename Component>
+                typename containers::hybrid_array<Component>::reference_type addComponent(const size_t &id, Component &&c) {
+                    containers::hybrid_array<Component> &array = getComponents<Component>();
+                    return array.insert_at(id, std::forward<Component>(c));
+                }
+
+                /**
                  * @brief Removes a component of a given type from an entity.
                  *
                  * @tparam Component Component type to remove.
