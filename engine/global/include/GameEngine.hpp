@@ -26,11 +26,11 @@
 #include "utl_scripts_sys.hpp"
 #include "utl_inputs.hpp"
 
-#include "net_client_component.hpp"
-#include "net_server_component.hpp"
-
 #include "graph_drawable.hpp"
 #include "graph_drawable_sys.hpp"
+
+#include "Server.hpp"
+#include "Client.hpp"
 
 #define COMPONENT rtype::engine::component
 #define SYSTEM rtype::engine::system
@@ -56,7 +56,7 @@ namespace rtype {
                  * @brief Enumeration of types of the engine
                  *
                  */
-                enum EngineType {
+                enum EngineMode {
                     NONE,
                     CLIENT,
                     SERVER
@@ -70,7 +70,7 @@ namespace rtype {
                  * @param serverIP IP address of the server
                  * @param port Port of the server
                  */
-                GameEngine(const EngineType &type, const std::string &configFilePath, const std::string &serverIP, const unsigned short &port);
+                GameEngine(const EngineMode &mode, const std::string &configFilePath, const std::string &serverIP, const unsigned short &port);
 
                 /**
                  * @brief Destroy the Game Engine object
@@ -86,10 +86,34 @@ namespace rtype {
 
             private:
                 /**
+                 * @brief Components registering
+                 * 
+                 */
+                void registerComponents();
+
+                /**
+                 * @brief Systems registering
+                 * 
+                 */
+                void registerSystems();
+
+                /**
                  * @brief Generates the entities and affect them their components
                  *
                  */
                 void spawnEntities();
+
+                /**
+                 * @brief Run server function
+                 * 
+                 */
+                void runServer();
+
+                /**
+                 * @brief Run client function
+                 * 
+                 */
+                void runWindowed();
 
                 /**
                  * @brief Registry object
@@ -107,7 +131,7 @@ namespace rtype {
                  * @brief Type of the engine (server, client or none)
                  *
                  */
-                EngineType _type;
+                EngineMode _mode;
 
                 /**
                  * @brief Config directory path
@@ -116,16 +140,16 @@ namespace rtype {
                 std::string _configFilePath;
 
                 /**
-                 * @brief IP address of the server
-                 *
+                 * @brief Server objet
+                 * 
                  */
-                std::string _serverIP;
+                rtype::engine::network::Server _server;
 
                 /**
-                 * @brief Port of the server
-                 *
+                 * @brief Client object (only used in client mode)
+                 * 
                  */
-                unsigned short _port;
+                rtype::engine::network::Client _client;
         };
     }
 }
