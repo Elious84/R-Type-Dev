@@ -53,16 +53,9 @@ const std::unordered_map<
     // Controllable component.
     {
         "controllable",
-        [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
-            if (!object.contains("speed")) {
-                throw ParameterException("the controllable component must have a speed field");
-            }
-
+        [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &) {
             try {
-                float speed = object["speed"].get<float>();
-
-                registry.addComponent(entity, COMPONENT::controllable{speed});
-
+                registry.addComponent(entity, COMPONENT::controllable{});
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for controllable");
             }

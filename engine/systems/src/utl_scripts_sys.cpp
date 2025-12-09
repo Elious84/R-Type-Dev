@@ -25,36 +25,36 @@ rtype::engine::system::Scripts::Scripts(Registry &registry) :
     this->_lua.open_libraries(sol::lib::base, sol::lib::math);
 
     // Position user data.
-    this->_lua.new_usertype<rtype::engine::component::position>("Position",
-        "x", &rtype::engine::component::position::x,
-        "y", &rtype::engine::component::position::y
+    this->_lua.new_usertype<COMPONENT::position>("Position",
+        "x", &COMPONENT::position::x,
+        "y", &COMPONENT::position::y
     );
     // Position functions.
-    this->_lua.set_function("get_position", [&](size_t entityId) -> rtype::engine::component::position & {
-        return this->_registry.getComponents<rtype::engine::component::position>()[entityId].value();
+    this->_lua.set_function("get_position", [&](size_t entityId) -> COMPONENT::position & {
+        return this->_registry.getComponents<COMPONENT::position>()[entityId].value();
     });
 
     // Elapsed time data.
-    this->_lua.new_usertype<rtype::engine::component::elapsed_time>("ElapsedTime",
-        "now", &rtype::engine::component::elapsed_time::now
+    this->_lua.new_usertype<COMPONENT::elapsed_time>("ElapsedTime",
+        "now", &COMPONENT::elapsed_time::now
     );
     // Elapsed time functions.
-    this->_lua.set_function("get_elapsed_time", [&](size_t entityId) -> rtype::engine::component::elapsed_time & {
-        return this->_registry.getComponents<rtype::engine::component::elapsed_time>()[entityId].value();
+    this->_lua.set_function("get_elapsed_time", [&](size_t entityId) -> COMPONENT::elapsed_time & {
+        return this->_registry.getComponents<COMPONENT::elapsed_time>()[entityId].value();
     });
 
     // Velocity user data.
-    this->_lua.new_usertype<rtype::engine::component::velocity>("Velocity",
-        "x", &rtype::engine::component::velocity::x,
-        "y", &rtype::engine::component::velocity::y
+    this->_lua.new_usertype<COMPONENT::velocity>("Velocity",
+        "x", &COMPONENT::velocity::x,
+        "y", &COMPONENT::velocity::y
     );
     // Velocity functions.
-    this->_lua.set_function("get_velocity", [&](size_t entityId) -> rtype::engine::component::velocity & {
-        return this->_registry.getComponents<rtype::engine::component::velocity>()[entityId].value();
+    this->_lua.set_function("get_velocity", [&](size_t entityId) -> COMPONENT::velocity & {
+        return this->_registry.getComponents<COMPONENT::velocity>()[entityId].value();
     });
 }
 
-void rtype::engine::system::Scripts::cacheAndExecuteFunctions(const containers::hybrid_array<rtype::engine::component::script> &scripts, float delta)
+void rtype::engine::system::Scripts::cacheAndExecuteFunctions(const containers::hybrid_array<COMPONENT::script> &scripts, float delta)
 {
     sol::load_result scriptFile;
     sol::protected_function function;
@@ -86,7 +86,7 @@ void rtype::engine::system::Scripts::executeFunction(const sol::protected_functi
     }
 }
 
-void rtype::engine::system::Scripts::scripts_system(const containers::hybrid_array<rtype::engine::component::script> &scripts, float delta)
+void rtype::engine::system::Scripts::scripts_system(const containers::hybrid_array<COMPONENT::script> &scripts, float delta)
 {
     if (!this->_cached) {
         // Cache and execute functions if not done

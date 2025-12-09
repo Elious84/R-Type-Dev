@@ -16,7 +16,7 @@
 #include "sim_position.hpp"
 #include "sim_velocity.hpp"
 #include "graph_drawable.hpp"
-#include "utl_controllable.hpp"
+#include "logic_controllable.hpp"
 #include "utl_script.hpp"
 #include "sim_collision.hpp"
 #include "sim_rectangular_hitbox.hpp"

@@ -19,9 +19,8 @@
 #include "SparseArray.hpp"
 
 #define SCRIPTS_DIR "../scripts/"
-#define ON_UPDATE_FUNC_NAME "on_update"
-#define INPUT_MANAGER_FUNC_NAME "input_manager"
 #define FUNC_NAME_N 2
+#define COMPONENT rtype::engine::component
 
 namespace rtype::engine::system {
     class Scripts {
@@ -45,7 +44,7 @@ namespace rtype::engine::system {
              * @param scripts The hybrid array of scripts components
              * @param delta The elapsed time since the begining of the program in seconds
              */
-            void scripts_system(const containers::hybrid_array<rtype::engine::component::script> &scripts, float delta);
+            void scripts_system(const containers::hybrid_array<COMPONENT::script> &scripts, float delta);
 
         private:
             /**
@@ -54,7 +53,7 @@ namespace rtype::engine::system {
              * @param scripts The hybrid array of scripts components
              * @param delta The elapsed time between two ticks
              */
-            void cacheAndExecuteFunctions(const containers::hybrid_array<rtype::engine::component::script> &scripts, float delta);
+            void cacheAndExecuteFunctions(const containers::hybrid_array<COMPONENT::script> &scripts, float delta);
 
             /**
              * @brief Execute function

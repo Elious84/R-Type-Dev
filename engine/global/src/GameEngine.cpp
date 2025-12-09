@@ -6,7 +6,6 @@
 */
 
 #include "GameEngine.hpp"
-#include <raylib.h>
 
 rtype::engine::GameEngine::GameEngine(const EngineType &type, const std::string &configFilePath, const std::string &serverIP, const unsigned short &port):
     _registry(),
@@ -36,7 +35,7 @@ rtype::engine::GameEngine::GameEngine(const EngineType &type, const std::string 
     this->_registry.registerComponent<COMPONENT::decay>();
 
     // Register systems
-    this->_registry.addSystem<COMPONENT::velocity, COMPONENT::controllable, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
+    this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::LOGIC, SYSTEM::control_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
     this->_registry.addSystem<COMPONENT::elapsed_time, COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::time);
@@ -123,6 +122,5 @@ void rtype::engine::GameEngine::spawnEntities()
         this->_registry.addComponent(player, COMPONENT::position{400.0f, 300.0f});
         this->_registry.addComponent(player, COMPONENT::velocity{0.0f, 0.0f});
         this->_registry.addComponent(player, COMPONENT::drawable{50.0f, 50.0f, GREEN});
-        this->_registry.addComponent(player, COMPONENT::controllable{200.0f});
     }
 }
