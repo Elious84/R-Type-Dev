@@ -101,16 +101,14 @@ namespace rtype {
                 }
             }
 
-            void layered_sprite_render_system(rtype::engine::Registry &registry) {
+            void layered_sprite_render_system(rtype::engine::Registry &) {
                 // Note: Sprite rendering with layers requires copyable components
                 // For now, use the non-layered sprite_render_system instead
-                (void)registry;
             }
 
-            void layered_animated_sprite_render_system(rtype::engine::Registry &registry) {
+            void layered_animated_sprite_render_system(rtype::engine::Registry &) {
                 // Note: Animated sprite rendering with layers requires copyable components
                 // For now, use the non-layered animated_sprite_render_system instead
-                (void)registry;
             }
 
             void render_all(rtype::engine::Registry &registry) {

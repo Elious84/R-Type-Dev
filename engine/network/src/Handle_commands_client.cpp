@@ -27,9 +27,7 @@ void rtype::engine::network::Client::handleDeny(const std::vector<uint8_t> &buff
               << reasonsMap.at(packet.reason) << std::endl;
 }
 
-void rtype::engine::network::Client::handleDisconnect(const std::vector<uint8_t> &buffer) {
-    (void)buffer;
-
+void rtype::engine::network::Client::handleDisconnect(const std::vector<uint8_t> &) {
     this->_isConnected = false;
     this->_shouldClose = true;
 
@@ -46,9 +44,7 @@ void rtype::engine::network::Client::handleKick(const std::vector<uint8_t> &buff
               << reasonsMap.at(packet.reason) << std::endl;
 }
 
-void rtype::engine::network::Client::handlePing(const std::vector<uint8_t> &buffer) {
-    (void)buffer;
-
+void rtype::engine::network::Client::handlePing(const std::vector<uint8_t> &) {
     std::cout << "[CLIENT] Received PING from server, responding..." << std::endl;
 
     // Respond to server with PING

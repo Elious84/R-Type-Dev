@@ -268,20 +268,20 @@ namespace rtype {
 
             void input_blocker_system(
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::input_context>& contexts
+                containers::hybrid_array<rtype::engine::component::input_context>&
             ) {
-                // Check if any context is blocking game input
-                bool blockGame = false;
-                for (size_t i = 0; i < contexts.size(); i++) {
-                    if (contexts[i] && contexts[i]->blockGameInput) {
-                        blockGame = true;
-                        break;
-                    }
-                }
+                // // Check if any context is blocking game input
+                // bool blockGame = false;
+                // for (size_t i = 0; i < contexts.size(); i++) {
+                //     if (contexts[i] && contexts[i]->blockGameInput) {
+                //         blockGame = true;
+                //         break;
+                //     }
+                // }
 
-                // In a real implementation, you would disable controllable components
-                // or set a global flag that control systems check
-                (void)blockGame; // Suppress unused warning
+                // // In a real implementation, you would disable controllable components
+                // // or set a global flag that control systems check
+                // (void)blockGame; // Suppress unused warning
             }
 
         } // namespace system
