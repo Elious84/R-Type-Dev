@@ -276,7 +276,7 @@ namespace rtype::engine::network {
     // Template implementation
     template <typename Component>
     void Server::initControllableEntities(rtype::engine::Registry &registry) {
-        auto &controllables = registry.getComponents<Component>();
+        containers::hybrid_array<Component> &controllables = registry.getComponents<Component>();
 
         // Clear any existing pool
         while (!this->_availableControllableEntities.empty()) {

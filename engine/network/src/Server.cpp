@@ -113,14 +113,14 @@ void rtype::engine::network::Server::run() {
 }
 
 void rtype::engine::network::Server::broadcast(const std::vector<uint8_t> &buffer) {
-    for (const auto &client : this->_clients) {
+    for (const client_info &client : this->_clients) {
         this->_network.send(buffer, client.ip_address, client.port);
     }
 }
 
 void rtype::engine::network::Server::sendPingAndCheckInactive() {
-    auto currentTime = std::chrono::steady_clock::now();
-    auto timeSinceLastPing = std::chrono::duration_cast<std::chrono::seconds>(currentTime - this->_lastPingSentTime).count();
+    std::chrono::steady_clock::time_point currentTime = std::chrono::steady_clock::now();
+    long timeSinceLastPing = std::chrono::duration_cast<std::chrono::seconds>(currentTime - this->_lastPingSentTime).count();
 
     // Send PING every SECONDE_PING seconds
     if (timeSinceLastPing >= SECONDE_PING) {
@@ -132,15 +132,15 @@ void rtype::engine::network::Server::sendPingAndCheckInactive() {
 
         // Check for inactive clients (no response for more than SECONDE_PING seconds)
         std::vector<uint64_t> clientsToKick;
-        for (const auto &client : this->_clients) {
-            auto timeSinceLastResponse = std::chrono::duration_cast<std::chrono::seconds>(currentTime - client.last_ping_response).count();
+        for (const client_info &client : this->_clients) {
+            long timeSinceLastResponse = std::chrono::duration_cast<std::chrono::seconds>(currentTime - client.last_ping_response).count();
             if (timeSinceLastResponse > SECONDE_PING) {
                 clientsToKick.push_back(client.client_id);
             }
         }
 
         // Kick inactive clients
-        for (const auto &clientID : clientsToKick) {
+        for (const uint64_t &clientID : clientsToKick) {
             this->handleKick(clientID, rtype::engine::network::Reason::INACTIVE);
         }
     }
@@ -177,7 +177,7 @@ bool rtype::engine::network::Server::assignControllableEntity(const uint64_t &cl
 
 void rtype::engine::network::Server::releaseControllableEntity(const uint64_t &clientID) {
     // Check if the client has an assigned entity
-    auto it = this->_clientToEntityMap.find(clientID);
+    std::unordered_map<uint64_t, size_t>::iterator it = this->_clientToEntityMap.find(clientID);
     if (it != this->_clientToEntityMap.end()) {
         // Release the entity back to the pool
         size_t entityId = it->second;

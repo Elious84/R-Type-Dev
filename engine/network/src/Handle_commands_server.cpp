@@ -53,7 +53,7 @@ void rtype::engine::network::Server::handleConnect(const std::string &clientIP, 
 }
 
 void rtype::engine::network::Server::handleDisconnect(const std::string &clientIP, const uint16_t &clientPort) {
-    for (const auto &client : this->_clients) {
+    for (const client_info &client : this->_clients) {
         if (client.ip_address == clientIP && client.port == clientPort) {
             std::cout << "[SERVER] Client disconnected: " << clientIP << ":" << clientPort
                       << " (ID: " << static_cast<int>(client.client_id) << ")" << std::endl;
@@ -68,7 +68,7 @@ void rtype::engine::network::Server::handleDisconnect(const std::string &clientI
 }
 
 void rtype::engine::network::Server::handleKick(const uint64_t &clientID, const Reason &reason) {
-    for (const auto &client : this->_clients) {
+    for (const client_info &client : this->_clients) {
         if (client.client_id == clientID) {
             kick_packet_t kickPacket;
             kickPacket.client_id = clientID;
@@ -90,7 +90,7 @@ void rtype::engine::network::Server::handleKick(const uint64_t &clientID, const 
 }
 
 void rtype::engine::network::Server::handlePing(const std::string &clientIP, const uint16_t &clientPort) {
-    for (auto &client : this->_clients) {
+    for (client_info &client : this->_clients) {
         if (client.ip_address == clientIP && client.port == clientPort) {
             client.last_ping_response = std::chrono::steady_clock::now();
             std::cout << "[SERVER] Received PING from client " << clientIP << ":" << clientPort
