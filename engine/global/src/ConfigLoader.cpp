@@ -48,7 +48,6 @@ void rtype::engine::ConfigLoader::loadEntitiesConfigs(nlohmann::json &config, co
     }
     paths = config["entity_config"].get<std::vector<std::string>>();
     for (const std::string &entityConfFile : paths) {
-        std::cout << "filename: " << this->getFileName(entityConfFile) << std::endl;
         if (this->getFileName(entityConfFile) == "*")
             this->loadEntitiesConfigDir(dir + this->getDirPath(entityConfFile));
         else

@@ -17,25 +17,11 @@ namespace rtype {
              */
             struct collision {
                 /**
-                 * @brief collision on the + side of the x axis
+                 * @brief to complete
                  *
                  */
-                bool xPlus;
-                /**
-                 * @brief collision on the - side of the x axis
-                 *
-                 */
-                bool xMinus;
-                /**
-                 * @brief collision on the + side of the y axis
-                 *
-                 */
-                bool yPlus;
-                /**
-                 * @brief collision on the - side of the y axis
-                 *
-                 */
-                bool yMinus;
+                float x = 0;
+                float y = 0;
             };
         }
     }

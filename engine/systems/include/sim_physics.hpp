@@ -13,6 +13,7 @@
 #include "sim_velocity.hpp"
 #include "sim_position.hpp"
 #include "sim_proposed_position.hpp"
+#include "sim_collision.hpp"
 #include "Zipper.hpp"
 
 #define COMPONENT rtype::engine::component
@@ -46,7 +47,8 @@ namespace rtype::engine::system {
     void position_system(const float &deltaTime,
         rtype::engine::Registry &registry,
         containers::hybrid_array<COMPONENT::position> &poss,
-        containers::hybrid_array<COMPONENT::proposed_position> &pPoss
+        containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
+        containers::hybrid_array<COMPONENT::collision> &cols
     );
 }
 
