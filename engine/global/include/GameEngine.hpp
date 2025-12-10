@@ -89,6 +89,21 @@ namespace rtype {
 
             private:
                 /**
+                 * @brief Start server or connect client according to the mode
+                 * 
+                 * @param mode Launch mode of the engine
+                 */
+                void setupEngine(const EngineMode &mode);
+
+                /**
+                 * @brief Determine the window name according to the mode
+                 * 
+                 * @param mode Launch mode of the engine
+                 * @return std::string Window's name
+                 */
+                std::string getWindowName(const EngineMode &mode) const;
+
+                /**
                  * @brief Components registering
                  * 
                  */

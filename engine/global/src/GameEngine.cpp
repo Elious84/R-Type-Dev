@@ -37,26 +37,46 @@ rtype::engine::GameEngine::GameEngine(const EngineMode &mode, const std::string 
 //     }
 // }
 
+void rtype::engine::GameEngine::setupEngine(const EngineMode &mode) {
+    switch (mode) {
+        case rtype::engine::GameEngine::EngineMode::SERVER:
+            std::cout << "SERVER: Starting server on port " << this->_server.getPort() << std::endl;
+            break;
+
+        case rtype::engine::GameEngine::EngineMode::CLIENT:
+            std::cout << "CLIENT: Connecting to " << this->_client.getServerIP() << ":" << this->_client.getServerPort() << std::endl;
+            this->_client.connect();
+            break;
+
+        default:
+            break;
+    }
+}
+
+std::string rtype::engine::GameEngine::getWindowName(const EngineMode &mode) const {
+    switch (mode) {
+        case rtype::engine::GameEngine::EngineMode::SERVER:
+            return "R-Type Server";
+
+        case rtype::engine::GameEngine::EngineMode::CLIENT:
+            return "R-Type Client";
+
+        default:
+            return "R-Type Engine";
+    }
+}
+
 void rtype::engine::GameEngine::run() {
     S_CLOCK2::time_point previousTime = S_CLOCK2::now();
     S_CLOCK2::time_point currentTime;
     float frameTime;
     float timeAccumulator = 0.0f;
 
-    // Set the correct window name according to the mode
-    std::string windowName = "R-Type Engine";
-
-    if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
-        windowName = "R-Type Server";
-        std::cout << "SERVER: Starting server on port " << this->_server.getPort() << std::endl;
-    } else if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) {
-        windowName = "R-Type Client";
-        std::cout << "CLIENT: Connecting to " << this->_client.getServerIP() << ":" << this->_client.getServerPort() << std::endl;
-        this->_client.connect();
-    }
+    // Print engine mode and connect client if needed.
+    this->setupEngine(this->_mode);
 
     SetTraceLogLevel(LOG_WARNING);
-    InitWindow(800, 600, windowName.c_str());
+    InitWindow(800, 600, this->getWindowName(this->_mode).c_str());
 
     while (!WindowShouldClose() && !g_shouldStop) {
         currentTime = S_CLOCK::now();
