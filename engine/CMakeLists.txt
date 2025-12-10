@@ -89,6 +89,9 @@ add_executable(
     ${SYSTEMS_DIR}/${SRC_DIR}/ui_menu_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/ui_input_sys.cpp
 
+    ${SYSTEMS_DIR}/${SRC_DIR}/net_client_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/net_server_sys.cpp
+
     # Network Systems (commented out - requires ASIO library)
     # ${SYSTEMS_DIR}/${SRC_DIR}/net_connection_management.cpp
     # ${SYSTEMS_DIR}/${SRC_DIR}/net_transport.cpp
@@ -163,6 +166,7 @@ target_include_directories(
     ${REGISTRY_DIR}/${INCLUDE_DIR}
     ${SPARSE_ARRAY_DIR}/${INCLUDE_DIR}
     ${SYSTEMS_DIR}/${INCLUDE_DIR}
+    ${NETWORK_DIR}/${INCLUDE_DIR}
 )
 
 find_package(glfw3 CONFIG REQUIRED)

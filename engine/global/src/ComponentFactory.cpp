@@ -7,6 +7,7 @@
 
 #include "ConfigLoader.hpp"
 #include "logic_entity_spawner_cmp.hpp"
+#include "net_data_inputs.hpp"
 
 const std::unordered_map<
     std::string,
@@ -61,7 +62,7 @@ const std::unordered_map<
             try {
                 float speed = object["speed"].get<float>();
 
-                registry.addComponent(entity, COMPONENT::controllable{speed});
+                registry.addComponent(entity, COMPONENT::controllable{speed, rtype::engine::network::Input::NO_INPUT});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for controllable");

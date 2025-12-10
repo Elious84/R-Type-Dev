@@ -92,3 +92,7 @@ void rtype::engine::network::Client::run() {
         this->handleCommand(buffer);
     }
 }
+
+void rtype::engine::network::Client::sendServer(const std::vector<uint8_t> &buffer) {
+    this->_network.send(buffer, this->_serverIP, this->_serverPort);
+}
