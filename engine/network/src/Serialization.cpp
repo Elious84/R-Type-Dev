@@ -39,17 +39,10 @@ const std::unordered_map<
     },
 };
 
-rtype::engine::network::Serialization::SerializationException::SerializationException(const std::string &exception) noexcept :
-    Exception(exception) {
-}
-
-rtype::engine::network::Serialization::DeserializationException::DeserializationException(const std::string &exception) noexcept :
-    Exception(exception) {
-}
-
 rtype::engine::network::OpCode rtype::engine::network::Serialization::get_opcode(const std::vector<uint8_t> &buffer) const {
     if (buffer.size() < 1) {
-        throw DeserializationException("missing opcode");
+        std::cerr << "missing opcode" << std::endl;
+        return rtype::engine::network::OpCode::INVALID;
     }
     return static_cast<rtype::engine::network::OpCode>(buffer[0]);
 }
@@ -62,11 +55,12 @@ std::vector<uint8_t> rtype::engine::network::Serialization::serialize_ping_packe
     return buffer;
 }
 
-rtype::engine::network::ping_packet_t rtype::engine::network::Serialization::deserialize_ping_buffer(const std::vector<uint8_t> &buffer) const {
+std::optional<rtype::engine::network::ping_packet_t> rtype::engine::network::Serialization::deserialize_ping_buffer(const std::vector<uint8_t> &buffer) const {
     size_t packet_size = sizeof(ping_packet_t);
 
     if (buffer.size() < packet_size) {
-        throw DeserializationException("incomplete ping packet");
+        std::cerr << "incomplete ping packet" << std::endl;
+        return std::nullopt;
     }
 
     ping_packet_t packet;
@@ -83,11 +77,12 @@ std::vector<uint8_t> rtype::engine::network::Serialization::serialize_connect_pa
     return buffer;
 }
 
-rtype::engine::network::connect_packet_t rtype::engine::network::Serialization::deserialize_connect_buffer(const std::vector<uint8_t> &buffer) const {
+std::optional<rtype::engine::network::connect_packet_t> rtype::engine::network::Serialization::deserialize_connect_buffer(const std::vector<uint8_t> &buffer) const {
     size_t packet_size = sizeof(connect_packet_t);
 
     if (buffer.size() < packet_size) {
-        throw DeserializationException("incomplete connect packet");
+        std::cerr << "incomplete connect packet" << std::endl;
+        return std::nullopt;
     }
 
     connect_packet_t packet;
@@ -104,11 +99,12 @@ std::vector<uint8_t> rtype::engine::network::Serialization::serialize_accept_pac
     return buffer;
 }
 
-rtype::engine::network::accept_packet_t rtype::engine::network::Serialization::deserialize_accept_buffer(const std::vector<uint8_t> &buffer) const {
+std::optional<rtype::engine::network::accept_packet_t> rtype::engine::network::Serialization::deserialize_accept_buffer(const std::vector<uint8_t> &buffer) const {
     size_t packet_size = sizeof(accept_packet_t);
 
     if (buffer.size() < packet_size) {
-        throw DeserializationException("incomplete accept packet");
+        std::cerr << "incomplete accept packet" << std::endl;
+        return std::nullopt;
     }
 
     accept_packet_t packet;
@@ -125,11 +121,12 @@ std::vector<uint8_t> rtype::engine::network::Serialization::serialize_deny_packe
     return buffer;
 }
 
-rtype::engine::network::deny_packet_t rtype::engine::network::Serialization::deserialize_deny_buffer(const std::vector<uint8_t> &buffer) const {
+std::optional<rtype::engine::network::deny_packet_t> rtype::engine::network::Serialization::deserialize_deny_buffer(const std::vector<uint8_t> &buffer) const {
     size_t packet_size = sizeof(deny_packet_t);
 
     if (buffer.size() < packet_size) {
-        throw DeserializationException("incomplete deny packet");
+        std::cerr << "incomplete deny packet" << std::endl;
+        return std::nullopt;
     }
 
     deny_packet_t packet;
@@ -146,11 +143,12 @@ std::vector<uint8_t> rtype::engine::network::Serialization::serialize_disconnect
     return buffer;
 }
 
-rtype::engine::network::disconnect_packet_t rtype::engine::network::Serialization::deserialize_disconnect_buffer(const std::vector<uint8_t> &buffer) const {
+std::optional<rtype::engine::network::disconnect_packet_t> rtype::engine::network::Serialization::deserialize_disconnect_buffer(const std::vector<uint8_t> &buffer) const {
     size_t packet_size = sizeof(disconnect_packet_t);
 
     if (buffer.size() < packet_size) {
-        throw DeserializationException("incomplete disconnect packet");
+        std::cerr << "incomplete disconnect packet" << std::endl;
+        return std::nullopt;
     }
 
     disconnect_packet_t packet;
@@ -167,11 +165,12 @@ std::vector<uint8_t> rtype::engine::network::Serialization::serialize_kick_packe
     return buffer;
 }
 
-rtype::engine::network::kick_packet_t rtype::engine::network::Serialization::deserialize_kick_buffer(const std::vector<uint8_t> &buffer) const {
+std::optional<rtype::engine::network::kick_packet_t> rtype::engine::network::Serialization::deserialize_kick_buffer(const std::vector<uint8_t> &buffer) const {
     size_t packet_size = sizeof(kick_packet_t);
 
     if (buffer.size() < packet_size) {
-        throw DeserializationException("incomplete kick packet");
+        std::cerr << "incomplete kick packet" << std::endl;
+        return std::nullopt;
     }
 
     kick_packet_t packet;
@@ -188,11 +187,12 @@ std::vector<uint8_t> rtype::engine::network::Serialization::serialize_join_lobby
     return buffer;
 }
 
-rtype::engine::network::join_lobby_packet_t rtype::engine::network::Serialization::deserialize_join_lobby_buffer(const std::vector<uint8_t> &buffer) const {
+std::optional<rtype::engine::network::join_lobby_packet_t> rtype::engine::network::Serialization::deserialize_join_lobby_buffer(const std::vector<uint8_t> &buffer) const {
     size_t packet_size = sizeof(join_lobby_packet_t);
 
     if (buffer.size() < packet_size) {
-        throw DeserializationException("incomplete join lobby packet");
+        std::cerr << "incomplete join lobby packet" << std::endl;
+        return std::nullopt;
     }
 
     join_lobby_packet_t packet;
@@ -209,11 +209,12 @@ std::vector<uint8_t> rtype::engine::network::Serialization::serialize_accept_lob
     return buffer;
 }
 
-rtype::engine::network::accept_lobby_packet_t rtype::engine::network::Serialization::deserialize_accept_lobby_buffer(const std::vector<uint8_t> &buffer) const {
+std::optional<rtype::engine::network::accept_lobby_packet_t> rtype::engine::network::Serialization::deserialize_accept_lobby_buffer(const std::vector<uint8_t> &buffer) const {
     size_t packet_size = sizeof(accept_lobby_packet_t);
 
     if (buffer.size() < packet_size) {
-        throw DeserializationException("incomplete accept lobby packet");
+        std::cerr << "incomplete accept lobby packet" << std::endl;
+        return std::nullopt;
     }
 
     accept_lobby_packet_t packet;
@@ -230,11 +231,12 @@ std::vector<uint8_t> rtype::engine::network::Serialization::serialize_deny_lobby
     return buffer;
 }
 
-rtype::engine::network::deny_lobby_packet_t rtype::engine::network::Serialization::deserialize_deny_lobby_buffer(const std::vector<uint8_t> &buffer) const {
+std::optional<rtype::engine::network::deny_lobby_packet_t> rtype::engine::network::Serialization::deserialize_deny_lobby_buffer(const std::vector<uint8_t> &buffer) const {
     size_t packet_size = sizeof(deny_lobby_packet_t);
 
     if (buffer.size() < packet_size) {
-        throw DeserializationException("incomplete deny lobby packet");
+        std::cerr << "incomplete deny lobby packet" << std::endl;
+        return std::nullopt;
     }
 
     deny_lobby_packet_t packet;
@@ -256,7 +258,8 @@ std::vector<uint8_t> rtype::engine::network::Serialization::serialize_lobby_stat
 
     // Check if packet.data contains the same number of elements as packet.data_size.
     if (packet.data.size() != packet.data_size) {
-        throw SerializationException("invalid number of elements in data field of lobby state packet");
+        std::cerr << "invalid number of elements in data field of lobby state packet" << std::endl;
+        return std::vector<uint8_t>();
     }
 
     // Data.
@@ -268,12 +271,13 @@ std::vector<uint8_t> rtype::engine::network::Serialization::serialize_lobby_stat
     return buffer;
 }
 
-rtype::engine::network::lobby_state_packet_t rtype::engine::network::Serialization::deserialize_lobby_state_buffer(const std::vector<uint8_t> &buffer) const {
+std::optional<rtype::engine::network::lobby_state_packet_t> rtype::engine::network::Serialization::deserialize_lobby_state_buffer(const std::vector<uint8_t> &buffer) const {
     lobby_state_packet_t packet;
 
     // Check if opcode and data size are at least present.
     if (buffer.size() < 2) {
-        throw DeserializationException("missing or incomplete header in lobby state buffer");
+        std::cerr << "missing or incomplete header in lobby state buffer" << std::endl;
+        return std::nullopt;
     }
 
     packet.opcode = buffer[0];
@@ -283,7 +287,8 @@ rtype::engine::network::lobby_state_packet_t rtype::engine::network::Serializati
     size_t expected_size = 2 /* opcode + data_size */ + packet.data_size * 2 /* client_id + is_ready */;
 
     if (buffer.size() != expected_size) {
-        throw DeserializationException("invalid number of bytes in lobby state buffer");
+        std::cerr << "invalid number of bytes in lobby state buffer" << std::endl;
+        return std::nullopt;
     }
 
     packet.data.reserve(packet.data_size);
@@ -308,11 +313,12 @@ std::vector<uint8_t> rtype::engine::network::Serialization::serialize_ready_pack
     return buffer;
 }
 
-rtype::engine::network::ready_packet_t rtype::engine::network::Serialization::deserialize_ready_buffer(const std::vector<uint8_t> &buffer) const {
+std::optional<rtype::engine::network::ready_packet_t> rtype::engine::network::Serialization::deserialize_ready_buffer(const std::vector<uint8_t> &buffer) const {
     size_t packet_size = sizeof(ready_packet_t);
 
     if (buffer.size() < packet_size) {
-        throw DeserializationException("incomplete ready packet");
+        std::cerr << "incomplete ready packet" << std::endl;
+        return std::nullopt;
     }
 
     ready_packet_t packet;
@@ -329,11 +335,12 @@ std::vector<uint8_t> rtype::engine::network::Serialization::serialize_start_game
     return buffer;
 }
 
-rtype::engine::network::start_game_packet_t rtype::engine::network::Serialization::deserialize_start_game_buffer(const std::vector<uint8_t> &buffer) const {
+std::optional<rtype::engine::network::start_game_packet_t> rtype::engine::network::Serialization::deserialize_start_game_buffer(const std::vector<uint8_t> &buffer) const {
     size_t packet_size = sizeof(start_game_packet_t);
 
     if (buffer.size() < packet_size) {
-        throw DeserializationException("incomplete start game packet");
+        std::cerr << "incomplete start game packet" << std::endl;
+        return std::nullopt;
     }
 
     start_game_packet_t packet;
@@ -350,11 +357,12 @@ std::vector<uint8_t> rtype::engine::network::Serialization::serialize_entity_cre
     return buffer;
 }
 
-rtype::engine::network::entity_create_packet_t rtype::engine::network::Serialization::deserialize_entity_create_buffer(const std::vector<uint8_t> &buffer) const {
+std::optional<rtype::engine::network::entity_create_packet_t> rtype::engine::network::Serialization::deserialize_entity_create_buffer(const std::vector<uint8_t> &buffer) const {
     size_t packet_size = sizeof(entity_create_packet_t);
 
     if (buffer.size() < packet_size) {
-        throw DeserializationException("incomplete entity create packet");
+        std::cerr << "incomplete entity create packet" << std::endl;
+        return std::nullopt;
     }
 
     entity_create_packet_t packet;
@@ -385,7 +393,8 @@ void rtype::engine::network::Serialization::deserialize_entity_update_buffer(Reg
 
     // CHeck if all the required fields are present.
     if (buffer.size() < 11 /* opcode + entity_id + component_id + data_size */) {
-        throw DeserializationException("missing required fields in entity update buffer");
+        std::cerr << "missing required fields in entity update buffer" << std::endl;
+        return;
     }
 
     // OpCode extraction.
@@ -393,7 +402,8 @@ void rtype::engine::network::Serialization::deserialize_entity_update_buffer(Reg
 
     // Check OpCode sanity.
     if (opcode != rtype::engine::network::OpCode::ENTITY_UPDATE) {
-        throw DeserializationException("invalid opcode");
+        std::cerr << "invalid opcode" << std::endl;
+        return;
     }
 
     size_t entity_id = net_buffer_read<size_t>(buffer, i);
@@ -402,12 +412,14 @@ void rtype::engine::network::Serialization::deserialize_entity_update_buffer(Reg
 
     // Check data_size sanity.
     if (data_size > buffer.size() - 11) {
-        throw DeserializationException("uncorresponding data size");
+        std::cerr << "uncorresponding data size" << std::endl;
+        return;
     }
 
     // Component not found.
     if (this->_updateFunctionsMap.find(component_id) == this->_updateFunctionsMap.end()) {
-        throw DeserializationException("unknown component");
+        std::cerr << "unknown component" << std::endl;
+        return;
     }
 
     // Call the update function of the component.
@@ -422,11 +434,12 @@ std::vector<uint8_t> rtype::engine::network::Serialization::serialize_entity_des
     return buffer;
 }
 
-rtype::engine::network::entity_destroy_packet_t rtype::engine::network::Serialization::deserialize_entity_destroy_buffer(const std::vector<uint8_t> &buffer) const {
+std::optional<rtype::engine::network::entity_destroy_packet_t> rtype::engine::network::Serialization::deserialize_entity_destroy_buffer(const std::vector<uint8_t> &buffer) const {
     size_t packet_size = sizeof(entity_destroy_packet_t);
 
     if (buffer.size() < packet_size) {
-        throw DeserializationException("incomplete entity destroy packet");
+        std::cerr << "incomplete entity destroy packet" << std::endl;
+        return std::nullopt;
     }
 
     entity_destroy_packet_t packet;
@@ -443,11 +456,12 @@ std::vector<uint8_t> rtype::engine::network::Serialization::serialize_input_pack
     return buffer;
 }
 
-rtype::engine::network::input_packet_t rtype::engine::network::Serialization::deserialize_input_buffer(const std::vector<uint8_t> &buffer) const {
+std::optional<rtype::engine::network::input_packet_t> rtype::engine::network::Serialization::deserialize_input_buffer(const std::vector<uint8_t> &buffer) const {
     size_t packet_size = sizeof(input_packet_t);
 
     if (buffer.size() < packet_size) {
-        throw DeserializationException("incomplete input packet");
+        std::cerr << "incomplete input packet" << std::endl;
+        return std::nullopt;
     }
 
     input_packet_t packet;
@@ -464,11 +478,12 @@ std::vector<uint8_t> rtype::engine::network::Serialization::serialize_death_pack
     return buffer;
 }
 
-rtype::engine::network::death_packet_t rtype::engine::network::Serialization::deserialize_death_buffer(const std::vector<uint8_t> &buffer) const {
+std::optional<rtype::engine::network::death_packet_t> rtype::engine::network::Serialization::deserialize_death_buffer(const std::vector<uint8_t> &buffer) const {
     size_t packet_size = sizeof(death_packet_t);
 
     if (buffer.size() < packet_size) {
-        throw DeserializationException("incomplete death packet");
+        std::cerr << "incomplete death packet" << std::endl;
+        return std::nullopt;
     }
 
     death_packet_t packet;
@@ -485,11 +500,12 @@ std::vector<uint8_t> rtype::engine::network::Serialization::serialize_win_packet
     return buffer;
 }
 
-rtype::engine::network::win_packet_t rtype::engine::network::Serialization::deserialize_win_buffer(const std::vector<uint8_t> &buffer) const {
+std::optional<rtype::engine::network::win_packet_t> rtype::engine::network::Serialization::deserialize_win_buffer(const std::vector<uint8_t> &buffer) const {
     size_t packet_size = sizeof(win_packet_t);
 
     if (buffer.size() < packet_size) {
-        throw DeserializationException("incomplete win packet");
+        std::cerr << "incomplete win packet" << std::endl;
+        return std::nullopt;
     }
 
     win_packet_t packet;
@@ -506,11 +522,12 @@ std::vector<uint8_t> rtype::engine::network::Serialization::serialize_lose_packe
     return buffer;
 }
 
-rtype::engine::network::lose_packet_t rtype::engine::network::Serialization::deserialize_lose_buffer(const std::vector<uint8_t> &buffer) const {
+std::optional<rtype::engine::network::lose_packet_t> rtype::engine::network::Serialization::deserialize_lose_buffer(const std::vector<uint8_t> &buffer) const {
     size_t packet_size = sizeof(lose_packet_t);
 
     if (buffer.size() < packet_size) {
-        throw DeserializationException("incomplete lose packet");
+        std::cerr << "incomplete lose packet" << std::endl;
+        return std::nullopt;
     }
 
     lose_packet_t packet;

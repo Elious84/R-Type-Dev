@@ -10,22 +10,30 @@
 #include <iostream>
 
 void rtype::engine::network::Client::handleAccept(const std::vector<uint8_t> &buffer) {
-    accept_packet_t packet = this->_serialization.deserialize_accept_buffer(buffer);
+    std::optional<accept_packet_t> packet = this->_serialization.deserialize_accept_buffer(buffer);
 
-    this->_id = packet.client_id;
+    if (!packet) {
+        return;
+    }
+
+    this->_id = packet->client_id;
     this->_isConnected = true;
 
     std::cout << "ACCEPT: Connected to server with ID: " << static_cast<int>(this->_id) << std::endl;
 }
 
 void rtype::engine::network::Client::handleDeny(const std::vector<uint8_t> &buffer) {
-    deny_packet_t packet = this->_serialization.deserialize_deny_buffer(buffer);
+    std::optional<deny_packet_t> packet = this->_serialization.deserialize_deny_buffer(buffer);
+
+    if (!packet) {
+        return;
+    }
 
     this->_isConnected = false;
     this->_shouldClose = true;
 
     std::cout << "DENY: Connection denied by server. Reason: "
-              << reasonsMap.at(packet.reason) << std::endl;
+              << reasonsMap.at(packet->reason) << std::endl;
 }
 
 void rtype::engine::network::Client::handleDisconnect(const std::vector<uint8_t> &) {
@@ -36,13 +44,17 @@ void rtype::engine::network::Client::handleDisconnect(const std::vector<uint8_t>
 }
 
 void rtype::engine::network::Client::handleKick(const std::vector<uint8_t> &buffer) {
-    kick_packet_t packet = this->_serialization.deserialize_kick_buffer(buffer);
+    std::optional<kick_packet_t> packet = this->_serialization.deserialize_kick_buffer(buffer);
+
+    if (packet) {
+        return;
+    }
 
     this->_isConnected = false;
     this->_shouldClose = true;
 
     std::cout << "KICK: Kicked from server. Reason: "
-              << reasonsMap.at(packet.reason) << std::endl;
+              << reasonsMap.at(packet->reason) << std::endl;
 }
 
 void rtype::engine::network::Client::handlePing(const std::vector<uint8_t> &) {

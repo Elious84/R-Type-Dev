@@ -16,42 +16,11 @@
 #include "Registry.hpp"
 #include "sim_position.hpp"
 #include <unordered_map>
+#include <optional>
 
 namespace rtype::engine::network {
     class Serialization {
         public:
-            class SerializationException : public Exception {
-                public:
-                    /**
-                     * @brief Construct a new Serialization Exception object
-                     *
-                     * @param exception The description of the exception
-                     */
-                    SerializationException(const std::string &exception) noexcept;
-
-                    /**
-                     * @brief Destroy the Serialization Exception object
-                     *
-                     */
-                    ~SerializationException() noexcept = default;
-            };
-
-            class DeserializationException : public Exception {
-                public:
-                    /**
-                     * @brief Construct a new Deserialization Exception object
-                     *
-                     * @param exception The description of the exception
-                     */
-                    DeserializationException(const std::string &exception) noexcept;
-
-                    /**
-                     * @brief Destroy the Deserialization Exception object
-                     *
-                     */
-                    ~DeserializationException() noexcept = default;
-            };
-
             /**
              * @brief Construct a new Serialization object
              * 
@@ -84,9 +53,9 @@ namespace rtype::engine::network {
              * @brief Deserialize ping packet
              * 
              * @param buffer Buffer
-             * @return ping_packet_t Ping packet
+             * @return std::optional<ping_packet_t> Ping packet
              */
-            ping_packet_t deserialize_ping_buffer(const std::vector<uint8_t> &buffer) const;
+            std::optional<ping_packet_t> deserialize_ping_buffer(const std::vector<uint8_t> &buffer) const;
 
             /**
              * @brief Serialize connect packet
@@ -100,9 +69,9 @@ namespace rtype::engine::network {
              * @brief Deserialize connect packet
              * 
              * @param buffer Buffer
-             * @return connect_packet_t Connect packet
+             * @return std::optional<connect_packet_t> Connect packet
              */
-            connect_packet_t deserialize_connect_buffer(const std::vector<uint8_t> &buffer) const;
+            std::optional<connect_packet_t> deserialize_connect_buffer(const std::vector<uint8_t> &buffer) const;
 
             /**
              * @brief Serialize accept packet
@@ -116,9 +85,9 @@ namespace rtype::engine::network {
              * @brief Deserialize accept packet
              * 
              * @param buffer Buffer
-             * @return accept_packet_t Accept packet
+             * @return std::optional<accept_packet_t> Accept packet
              */
-            accept_packet_t deserialize_accept_buffer(const std::vector<uint8_t> &buffer) const;
+            std::optional<accept_packet_t> deserialize_accept_buffer(const std::vector<uint8_t> &buffer) const;
 
             /**
              * @brief Serialize deny packet
@@ -132,9 +101,9 @@ namespace rtype::engine::network {
              * @brief Deserialize deny packet
              * 
              * @param buffer Buffer
-             * @return deny_packet_t Deny packet
+             * @return std::optional<deny_packet_t> Deny packet
              */
-            deny_packet_t deserialize_deny_buffer(const std::vector<uint8_t> &buffer) const;
+            std::optional<deny_packet_t> deserialize_deny_buffer(const std::vector<uint8_t> &buffer) const;
 
             /**
              * @brief Serialize disconnect packet
@@ -148,9 +117,9 @@ namespace rtype::engine::network {
              * @brief Deserialize disconnect packet
              * 
              * @param buffer Buffer
-             * @return disconnect_packet_t Disconnect packet
+             * @return std::optional<disconnect_packet_t> Disconnect packet
              */
-            disconnect_packet_t deserialize_disconnect_buffer(const std::vector<uint8_t> &buffer) const;
+            std::optional<disconnect_packet_t> deserialize_disconnect_buffer(const std::vector<uint8_t> &buffer) const;
 
             /**
              * @brief Serialize kick packet
@@ -164,9 +133,9 @@ namespace rtype::engine::network {
              * @brief Deserialize kick packet
              * 
              * @param buffer Buffer
-             * @return kick_packet_t Kick packet
+             * @return std::optional<kick_packet_t> Kick packet
              */
-            kick_packet_t deserialize_kick_buffer(const std::vector<uint8_t> &buffer) const;
+            std::optional<kick_packet_t> deserialize_kick_buffer(const std::vector<uint8_t> &buffer) const;
 
             /**
              * @brief Serialize join lobby packet
@@ -180,9 +149,9 @@ namespace rtype::engine::network {
              * @brief Deserialize join lobby packet
              * 
              * @param buffer Buffer
-             * @return join_lobby_packet_t Join lobby packet
+             * @return std::optional<join_lobby_packet_t> Join lobby packet
              */
-            join_lobby_packet_t deserialize_join_lobby_buffer(const std::vector<uint8_t> &buffer) const;
+            std::optional<join_lobby_packet_t> deserialize_join_lobby_buffer(const std::vector<uint8_t> &buffer) const;
 
             /**
              * @brief Serialize accept lobby packet
@@ -196,9 +165,9 @@ namespace rtype::engine::network {
              * @brief Deserialize accept lobby packet
              * 
              * @param buffer Buffer
-             * @return accept_lobby_packet_t Accept lobby packet
+             * @return std::optional<accept_lobby_packet_t> Accept lobby packet
              */
-            accept_lobby_packet_t deserialize_accept_lobby_buffer(const std::vector<uint8_t> &buffer) const;
+            std::optional<accept_lobby_packet_t> deserialize_accept_lobby_buffer(const std::vector<uint8_t> &buffer) const;
 
             /**
              * @brief Serialize deny lobby packet
@@ -212,9 +181,9 @@ namespace rtype::engine::network {
              * @brief Deserialize deny lobby packet
              * 
              * @param buffer Buffer
-             * @return deny_lobby_packet_t Deny lobby packet
+             * @return std::optional<deny_lobby_packet_t> Deny lobby packet
              */
-            deny_lobby_packet_t deserialize_deny_lobby_buffer(const std::vector<uint8_t> &buffer) const;
+            std::optional<deny_lobby_packet_t> deserialize_deny_lobby_buffer(const std::vector<uint8_t> &buffer) const;
 
             /**
              * @brief Lobby state packet serialization function
@@ -228,9 +197,9 @@ namespace rtype::engine::network {
              * @brief Lobby state packet deserialization function
              * 
              * @param buffer Buffer received
-             * @return lobby_state_packet_t Packet recreated
+             * @return std::optional<lobby_state_packet_t> Packet recreated
              */
-            lobby_state_packet_t deserialize_lobby_state_buffer(const std::vector<uint8_t> &buffer) const;
+            std::optional<lobby_state_packet_t> deserialize_lobby_state_buffer(const std::vector<uint8_t> &buffer) const;
 
             /**
              * @brief Serialize ready packet
@@ -244,9 +213,9 @@ namespace rtype::engine::network {
              * @brief Deserialize ready packet
              * 
              * @param buffer Buffer
-             * @return ready_packet_t Ready packet
+             * @return std::optional<ready_packet_t> Ready packet
              */
-            ready_packet_t deserialize_ready_buffer(const std::vector<uint8_t> &buffer) const;
+            std::optional<ready_packet_t> deserialize_ready_buffer(const std::vector<uint8_t> &buffer) const;
 
             /**
              * @brief Serialize start game packet
@@ -260,9 +229,9 @@ namespace rtype::engine::network {
              * @brief Deserialize start game packet
              * 
              * @param buffer Buffer
-             * @return start_game_packet_t Start game packet
+             * @return std::optional<start_game_packet_t> Start game packet
              */
-            start_game_packet_t deserialize_start_game_buffer(const std::vector<uint8_t> &buffer) const;
+            std::optional<start_game_packet_t> deserialize_start_game_buffer(const std::vector<uint8_t> &buffer) const;
 
             /**
              * @brief Serialize entity create packet
@@ -276,9 +245,9 @@ namespace rtype::engine::network {
              * @brief Deserialize entity create packet
              * 
              * @param buffer Buffer
-             * @return entity_create_packet_t Entity create packet
+             * @return std::optional<entity_create_packet_t> Entity create packet
              */
-            entity_create_packet_t deserialize_entity_create_buffer(const std::vector<uint8_t> &buffer) const;
+            std::optional<entity_create_packet_t> deserialize_entity_create_buffer(const std::vector<uint8_t> &buffer) const;
 
             /**
              * @brief Entity update serialization without using packet structure
@@ -334,9 +303,9 @@ namespace rtype::engine::network {
              * @brief Deserialize entity destroy packet
              * 
              * @param buffer Buffer
-             * @return entity_destroy_packet_t Entity destroy packet
+             * @return std::optional<entity_destroy_packet_t> Entity destroy packet
              */
-            entity_destroy_packet_t deserialize_entity_destroy_buffer(const std::vector<uint8_t> &buffer) const;
+            std::optional<entity_destroy_packet_t> deserialize_entity_destroy_buffer(const std::vector<uint8_t> &buffer) const;
 
             /**
              * @brief Serialize input packet
@@ -350,9 +319,9 @@ namespace rtype::engine::network {
              * @brief Deserialize input packet
              * 
              * @param buffer Buffer
-             * @return input_packet_t Input packet
+             * @return std::optional<input_packet_t> Input packet
              */
-            input_packet_t deserialize_input_buffer(const std::vector<uint8_t> &buffer) const;
+            std::optional<input_packet_t> deserialize_input_buffer(const std::vector<uint8_t> &buffer) const;
 
             /**
              * @brief Serialize death packet
@@ -366,9 +335,9 @@ namespace rtype::engine::network {
              * @brief Deserialize death packet
              * 
              * @param buffer Buffer
-             * @return death_packet_t Death packet
+             * @return std::optional<death_packet_t> Death packet
              */
-            death_packet_t deserialize_death_buffer(const std::vector<uint8_t> &buffer) const;
+            std::optional<death_packet_t> deserialize_death_buffer(const std::vector<uint8_t> &buffer) const;
 
             /**
              * @brief Serialize win packet
@@ -382,9 +351,9 @@ namespace rtype::engine::network {
              * @brief Deserialize win packet
              * 
              * @param buffer Buffer
-             * @return win_packet_t Win packet
+             * @return std::optional<win_packet_t> Win packet
              */
-            win_packet_t deserialize_win_buffer(const std::vector<uint8_t> &buffer) const;
+            std::optional<win_packet_t> deserialize_win_buffer(const std::vector<uint8_t> &buffer) const;
 
             /**
              * @brief Serialize lose packet
@@ -398,9 +367,9 @@ namespace rtype::engine::network {
              * @brief Deserialize lose packet
              * 
              * @param buffer Buffer
-             * @return lose_packet_t Lose packet
+             * @return std::optional<lose_packet_t> Lose packet
              */
-            lose_packet_t deserialize_lose_buffer(const std::vector<uint8_t> &buffer) const;
+            std::optional<lose_packet_t> deserialize_lose_buffer(const std::vector<uint8_t> &buffer) const;
 
             // template <typename T>
             // void net_buffer_append(std::vector<uint8_t> &buffer, const T &value) {
