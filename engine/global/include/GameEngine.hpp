@@ -33,6 +33,9 @@
 #include "Client.hpp"
 #include <atomic>
 
+#include "net_client_sys.hpp"
+#include "net_server_sys.hpp"
+
 extern std::atomic<bool> g_shouldStop;
 
 #define COMPONENT rtype::engine::component
@@ -52,7 +55,8 @@ namespace rtype {
                 enum systemType{
                     LOGIC,
                     SIMULATION,
-                    RENDERING
+                    RENDERING,
+                    NETWORK
                 };
 
                 /**

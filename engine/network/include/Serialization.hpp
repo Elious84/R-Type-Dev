@@ -53,6 +53,18 @@ namespace rtype::engine::network {
             };
 
             /**
+             * @brief Construct a new Serialization object
+             * 
+             */
+            Serialization() = default;
+
+            /**
+             * @brief Destroy the Serialization object
+             * 
+             */
+            ~Serialization() = default;
+
+            /**
              * @brief Get the opcode from a bytes buffer
              * 
              * @param buffer Bytes buffer

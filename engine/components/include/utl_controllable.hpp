@@ -8,6 +8,9 @@
 #ifndef CONTROLLABLE_HPP_
 #define CONTROLLABLE_HPP_
 
+#include <cstdint>
+#include "net_data_inputs.hpp"
+
 namespace rtype {
     namespace engine {
         namespace component {
@@ -21,6 +24,12 @@ namespace rtype {
                  *
                  */
                 float speed = 200.0;
+
+                /**
+                 * @brief Last input pressed
+                 * 
+                 */
+                rtype::engine::network::Input input = rtype::engine::network::Input::NO_INPUT;
             };
         }
     }

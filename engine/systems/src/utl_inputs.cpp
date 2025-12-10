@@ -45,13 +45,21 @@ void rtype::engine::system::control_system(const float &,
         vel.y = 0;
 
         // Apply input
-        if (IsKeyDown(KEY_UP) && !col.yMinus)
+        if (IsKeyDown(KEY_UP) && !col.yMinus) {
             vel.y = -ctrl.speed;
-        if (IsKeyDown(KEY_DOWN) && !col.yPlus)
+            ctrl.input = rtype::engine::network::Input::UP;
+        }
+        if (IsKeyDown(KEY_DOWN) && !col.yPlus) {
             vel.y = ctrl.speed;
-        if (IsKeyDown(KEY_LEFT) && !col.xMinus)
+            ctrl.input = rtype::engine::network::Input::DOWN;
+        }
+        if (IsKeyDown(KEY_LEFT) && !col.xMinus) {
             vel.x = -ctrl.speed;
-        if (IsKeyDown(KEY_RIGHT) && !col.xPlus)
+            ctrl.input = rtype::engine::network::Input::LEFT;
+        }
+        if (IsKeyDown(KEY_RIGHT) && !col.xPlus) {
             vel.x = ctrl.speed;
+            ctrl.input = rtype::engine::network::Input::RIGHT;
+        }
     }
 }

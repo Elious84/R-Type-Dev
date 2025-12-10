@@ -78,22 +78,11 @@ void rtype::engine::GameEngine::run() {
     SetTraceLogLevel(LOG_WARNING);
     InitWindow(800, 600, this->getWindowName(this->_mode).c_str());
 
-    while (!WindowShouldClose() && !g_shouldStop) {
+    while (!WindowShouldClose() && !g_shouldStop && !this->_client.shouldClose()) {
         currentTime = S_CLOCK::now();
         frameTime = std::chrono::duration<float>(currentTime - previousTime).count();
         previousTime = currentTime;
         timeAccumulator += frameTime;
-
-        // Run network operations
-        if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
-            this->_server.run();
-        } else if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) {
-            this->_client.run();
-            // Check if client should close (kicked or disconnected by server)
-            if (this->_client.shouldClose()) {
-                break;
-            }
-        }
 
         this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
 
@@ -101,6 +90,8 @@ void rtype::engine::GameEngine::run() {
             this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
             timeAccumulator -= FIXED_DT;
         }
+
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK, FIXED_DT);
 
         BeginDrawing();
         ClearBackground(BLACK);
@@ -209,6 +200,13 @@ void rtype::engine::GameEngine::registerSystems()
     // Client systems.
     if (this->_mode != rtype::engine::GameEngine::EngineMode::SERVER) {
         this->_registry.addSystem<COMPONENT::velocity, COMPONENT::controllable, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
+        // Client system.
+        this->_registry.addSystem<COMPONENT::controllable>(
+            SYS_TYPE::NETWORK,
+            [this](const float &, rtype::engine::Registry &, containers::hybrid_array<rtype::engine::component::controllable> &ctrls) {
+                rtype::engine::system::client_system(this->_client, ctrls);
+            }
+        );
     }
 
     // Server systems.
@@ -219,10 +217,18 @@ void rtype::engine::GameEngine::registerSystems()
         this->_registry.addSystem<COMPONENT::elapsed_time, COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::time);
         this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
         this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
+        // Scripts system.
         this->_registry.addSystem<COMPONENT::script>(
             SYS_TYPE::SIMULATION,
             [this](const float &, rtype::engine::Registry &, const containers::hybrid_array<COMPONENT::script> &scripts) -> void {
                 this->_scriptManager.scripts_system(scripts, FIXED_DT);
+            }
+        );
+        // Server system.
+        this->_registry.addSystem<>(
+            SYS_TYPE::NETWORK,
+            [this](const float &, rtype::engine::Registry &) {
+                rtype::engine::system::server_system(this->_server);
             }
         );
     }
@@ -232,6 +238,12 @@ void rtype::engine::GameEngine::spawnEntities()
 {
     // A client must not load the game. It must receive the entities from the server.
     if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) {
+        // Manually add an entity to test client input sending:
+        // Entity e = this->_registry.spawnEntity();
+        // this->_registry.addComponent(e, COMPONENT::controllable{100.0, rtype::engine::network::Input::NO_INPUT});
+        // this->_registry.addComponent(e, COMPONENT::position{100.0, 100.0});
+        // this->_registry.addComponent(e, COMPONENT::velocity{0.0, 0.0});
+        // this->_registry.addComponent(e, COMPONENT::collision{false, false, false, false});
         return;
     }
 

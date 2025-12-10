@@ -84,6 +84,13 @@ namespace rtype::engine::network {
              */
             void run();
 
+            /**
+             * @brief Send a buffer to the server
+             * 
+             * @param buffer Buffer
+             */
+            void sendServer(const std::vector<uint8_t> &buffer);
+
         private:
             /**
              * @brief Handle ACCEPT opcode

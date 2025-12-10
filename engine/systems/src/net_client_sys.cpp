@@ -6,36 +6,29 @@
 */
 
 #include "net_client_sys.hpp"
-#include "net_client_component.hpp"
 
-using namespace rtype::engine;
-using namespace rtype::engine::system;
-using namespace rtype::engine::component;
+void rtype::engine::system::client_system(rtype::engine::network::Client &client,
+    containers::hybrid_array<rtype::engine::component::controllable> &ctrls
+) {
+    client.run();
 
-void rtype::engine::system::net_client_init(Registry &registry, const std::string& server_ip, uint16_t server_port) {
-    // TODO: Implementation
-    // 1. Create client component entity
-    // 2. Initialize connection to server
-    // 3. Setup network transport
-}
+    if (client.shouldClose()) {
+        return;
+    }
 
-void rtype::engine::system::net_client_update(Registry &registry, float delta_time) {
-    // TODO: Implementation
-    // 1. Get client component
-    // 2. Process incoming packets
-    // 3. Update connection state
-    // 4. Handle heartbeat
-}
+    rtype::engine::network::Serialization ser;
 
-void rtype::engine::system::net_client_send(Registry &registry, const std::vector<uint8_t>& data) {
-    // TODO: Implementation
-    // 1. Get client component
-    // 2. Send packet via network transport
-}
+    for (auto &&tuple : rtype::Zipper(ctrls)) {
+        rtype::engine::component::controllable &ctrl = std::get<0>(tuple);
 
-void rtype::engine::system::net_client_disconnect(Registry &registry) {
-    // TODO: Implementation
-    // 1. Get client component
-    // 2. Send disconnect packet
-    // 3. Cleanup connection
+        if (ctrl.input == rtype::engine::network::Input::NO_INPUT) {
+            continue;
+        }
+
+        rtype::engine::network::input_packet_t packet;
+
+        packet.input = ctrl.input;
+        client.sendServer(ser.serialize_input_packet(packet));
+        ctrl.input = rtype::engine::network::Input::NO_INPUT;
+    }
 }

@@ -15,6 +15,7 @@
 #include "sim_collision.hpp"
 #include "Zipper.hpp"
 #include <raylib.h>
+#include "net_data_inputs.hpp"
 
 #define COMPONENT rtype::engine::component
 
