@@ -1,53 +1,65 @@
 @echo off
 REM Docker build script for R-Type project
-REM Works on Windows
+REM Builds executables for Linux and Windows
 
 echo === R-Type Docker Build Script ===
 echo.
 
 set BUILD_TARGET=%1
-set BUILD_TYPE=%2
+set PLATFORM=%2
+set BUILD_TYPE=%3
 
 if "%BUILD_TARGET%"=="" set BUILD_TARGET=all
+if "%PLATFORM%"=="" set PLATFORM=linux
 if "%BUILD_TYPE%"=="" set BUILD_TYPE=Release
 
+REM Create output directory
+if not exist "build\docker-output" mkdir build\docker-output
+if not exist "build\docker-output\%PLATFORM%" mkdir build\docker-output\%PLATFORM%
+
+REM Determine the target stage based on platform
+set BINARIES_TARGET=binaries-linux
+if "%PLATFORM%"=="windows" set BINARIES_TARGET=binaries-windows
+
 if "%BUILD_TARGET%"=="server" (
-    echo Building server only...
-    docker build --target server -t r-type-server:latest .
+    echo Building server for %PLATFORM%...
+    docker build -f build-scripts/Dockerfile --target %BINARIES_TARGET% --build-arg BUILD_TYPE=%BUILD_TYPE% --output build/docker-output/%PLATFORM% .
     goto :end
 )
 
 if "%BUILD_TARGET%"=="client" (
-    echo Building client only...
-    docker build --target client -t r-type-client:latest .
+    echo Building client for %PLATFORM%...
+    docker build -f build-scripts/Dockerfile --target %BINARIES_TARGET% --build-arg BUILD_TYPE=%BUILD_TYPE% --output build/docker-output/%PLATFORM% .
+    goto :end
+)
+
+if "%BUILD_TARGET%"=="engine" (
+    echo Building engine for %PLATFORM%...
+    docker build -f build-scripts/Dockerfile --target %BINARIES_TARGET% --build-arg BUILD_TYPE=%BUILD_TYPE% --output build/docker-output/%PLATFORM% .
     goto :end
 )
 
 if "%BUILD_TARGET%"=="all" (
-    echo Building both server and client...
-    docker build --target server -t r-type-server:latest .
-    docker build --target client -t r-type-client:latest .
+    echo Building all targets for %PLATFORM%...
+    docker build -f build-scripts/Dockerfile --target %BINARIES_TARGET% --build-arg BUILD_TYPE=%BUILD_TYPE% --output build/docker-output/%PLATFORM% .
     goto :end
 )
 
-echo Usage: %0 [server^|client^|all] [Debug^|Release]
+echo Usage: %0 [server^|client^|engine^|all] [linux^|windows] [Debug^|Release]
 echo.
 echo Examples:
-echo   %0              # Build everything (Release)
-echo   %0 server       # Build server only
-echo   %0 client       # Build client only
-echo   %0 all Debug    # Build everything in Debug mode
+echo   %0                    # Build everything for Linux (Release)
+echo   %0 server linux       # Build server for Linux
+echo   %0 all linux          # Build all for Linux
+echo   %0 all linux Debug    # Build all for Linux in Debug mode
 exit /b 1
 
 :end
 echo.
 echo === Build Complete! ===
 echo.
-echo To run the containers:
-echo   docker-compose up          # Start all services
-echo   docker-compose up server   # Start server only
+echo Executables are in: build\docker-output\%PLATFORM%\bin\
 echo.
-echo To run manually:
-echo   docker run -p 8080:8080 r-type-server:latest
-echo   docker run r-type-client:latest
+echo Available binaries:
+dir /b build\docker-output\%PLATFORM%\bin 2>nul
 echo.

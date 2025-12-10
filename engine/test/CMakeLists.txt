@@ -33,15 +33,25 @@ target_include_directories(test_graphics_components PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../systems/include
 )
 
+find_package(glfw3 CONFIG REQUIRED)
+
 target_link_libraries(test_graphics_components
     GTest::gtest
     GTest::gtest_main
     raylib
+    glfw
 )
+
+if(WIN32)
+    target_link_libraries(test_graphics_components winmm)
+endif()
 
 target_compile_features(test_graphics_components PRIVATE cxx_std_20)
 
-gtest_discover_tests(test_graphics_components)
+# Only discover tests if not cross-compiling
+if(NOT CMAKE_CROSSCOMPILING)
+    gtest_discover_tests(test_graphics_components)
+endif()
 
 # System tests
 # add_executable(test_graphics_systems

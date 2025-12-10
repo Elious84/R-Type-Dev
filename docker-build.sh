@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Docker build script for R-Type project
-# Works on Linux and macOS
+# Builds executables for Linux and Windows
 
 set -e
 
@@ -10,33 +10,33 @@ echo ""
 
 # Parse arguments
 BUILD_TARGET="${1:-all}"
-BUILD_TYPE="${2:-Release}"
+PLATFORM="${2:-linux}"
+BUILD_TYPE="${3:-Release}"
+
+# Create output directory
+mkdir -p "build/docker-output/${PLATFORM}"
+
+# Determine the target stage based on platform
+BINARIES_TARGET="binaries-linux"
+if [ "$PLATFORM" = "windows" ]; then
+    BINARIES_TARGET="binaries-windows"
+fi
 
 case $BUILD_TARGET in
-    server)
-        echo "Building server only..."
-        docker build --target server -t r-type-server:latest .
-        ;;
-    
-    client)
-        echo "Building client only..."
-        docker build --target client -t r-type-client:latest .
-        ;;
-    
-    all)
-        echo "Building both server and client..."
-        docker build --target server -t r-type-server:latest .
-        docker build --target client -t r-type-client:latest .
+    server|client|engine|all)
+        echo "Building ${BUILD_TARGET} for ${PLATFORM}..."
+        docker build -f build-scripts/Dockerfile --target "${BINARIES_TARGET}" --output "build/docker-output/${PLATFORM}" \
+            --build-arg BUILD_TYPE="${BUILD_TYPE}" .
         ;;
     
     *)
-        echo "Usage: $0 [server|client|all] [Debug|Release]"
+        echo "Usage: $0 [server|client|engine|all] [linux|windows] [Debug|Release]"
         echo ""
         echo "Examples:"
-        echo "  $0              # Build everything (Release)"
-        echo "  $0 server       # Build server only"
-        echo "  $0 client       # Build client only"
-        echo "  $0 all Debug    # Build everything in Debug mode"
+        echo "  $0                    # Build everything for Linux (Release)"
+        echo "  $0 server linux       # Build server for Linux"
+        echo "  $0 all linux          # Build all for Linux"
+        echo "  $0 all linux Debug    # Build all for Linux in Debug mode"
         exit 1
         ;;
 esac
@@ -44,11 +44,8 @@ esac
 echo ""
 echo "=== Build Complete! ==="
 echo ""
-echo "To run the containers:"
-echo "  docker-compose up          # Start all services"
-echo "  docker-compose up server   # Start server only"
+echo "Executables are in: build/docker-output/${PLATFORM}/bin/"
 echo ""
-echo "To run manually:"
-echo "  docker run -p 8080:8080 r-type-server:latest"
-echo "  docker run r-type-client:latest"
+echo "Available binaries:"
+ls -1 "build/docker-output/${PLATFORM}/bin/" 2>/dev/null || echo "  (none found)"
 echo ""
