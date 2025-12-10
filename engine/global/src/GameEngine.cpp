@@ -41,10 +41,13 @@ rtype::engine::GameEngine::GameEngine(const EngineType &type, const std::string 
     this->_registry.addSystem<COMPONENT::elapsed_time, COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::time);
     this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
     this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
-    this->_registry.addSystem<COMPONENT::script>(
+    this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
         SYS_TYPE::SIMULATION,
-        [this](const float &, rtype::engine::Registry &, const containers::hybrid_array<COMPONENT::script> &scripts) -> void {
-            this->_scriptManager.scripts_system(scripts, FIXED_DT);
+        [this](const float &, rtype::engine::Registry &,
+            const containers::hybrid_array<COMPONENT::script> &scripts,
+            containers::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void
+        {
+            this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
         }
     );
 

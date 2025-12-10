@@ -14,7 +14,7 @@ void rtype::engine::system::control_system(const float &,
 {
     int key = GetKeyPressed();
 
-    if (key < 0)
+    if (key <= 0)
         return;
     for (auto &&[ctrl] : Zipper(ctrls)) {
         ctrl.inputs.push(key);
