@@ -114,6 +114,13 @@ void SYS::Scripts::exeInputFunction(sol::protected_function &function, container
 
     std::queue<uint8_t> &inputQueue = ctrl.value().inputs;
 
+    if (inputQueue.empty()) {
+        result = function(0, entityI, delta);
+        if (!result.valid()) {
+            sol::error err = result;
+            throw ScriptException(err.what());
+        }
+    }
     while (!inputQueue.empty()) {
         result = function(inputQueue.front(), entityI, delta);
         inputQueue.pop();

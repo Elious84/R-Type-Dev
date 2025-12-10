@@ -33,6 +33,7 @@ rtype::engine::GameEngine::GameEngine(const EngineType &type, const std::string 
     this->_registry.registerComponent<COMPONENT::health>();
     this->_registry.registerComponent<COMPONENT::regen>();
     this->_registry.registerComponent<COMPONENT::decay>();
+    // this->_registry.registerComponent<COMPONENT::proposed_position>();
 
     // Register systems
     this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::LOGIC, SYSTEM::control_system);

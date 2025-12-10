@@ -12,11 +12,11 @@ void rtype::engine::system::control_system(const float &,
     containers::hybrid_array<COMPONENT::controllable> &ctrls
 )
 {
-    int key = GetKeyPressed();
-
-    if (key <= 0)
-        return;
     for (auto &&[ctrl] : Zipper(ctrls)) {
-        ctrl.inputs.push(key);
+        for (int key = KEY_NULL; key < KEY_KB_MENU; key++) {
+            if (IsKeyDown(key)) {
+                ctrl.inputs.push(key);
+            }
+        }
     }
 }
