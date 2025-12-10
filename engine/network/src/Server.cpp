@@ -145,3 +145,45 @@ void rtype::engine::network::Server::sendPingAndCheckInactive() {
         }
     }
 }
+
+void rtype::engine::network::Server::kickAllClients(const Reason &reason) {
+    kick_packet_t kickPacket;
+    kickPacket.reason = reason;
+    std::vector<uint8_t> buffer = this->_serialization.serialize_kick_packet(kickPacket);
+    this->broadcast(buffer);
+
+    std::cout << "[SERVER] Kicked all clients - Reason: " << reasonsMap.at(reason) << std::endl;
+
+    this->_clients.clear();
+}
+
+bool rtype::engine::network::Server::assignControllableEntity(const uint64_t &clientID) {
+    // Check if there are available entities
+    if (this->_availableControllableEntities.empty()) {
+        std::cout << "[SERVER] No more controllable entities available for client " << clientID << std::endl;
+        return false;
+    }
+
+    // Get the next available entity
+    size_t entityId = this->_availableControllableEntities.top();
+    this->_availableControllableEntities.pop();
+
+    // Assign the entity to the client
+    this->_clientToEntityMap[clientID] = entityId;
+
+    std::cout << "[SERVER] Assigned entity " << entityId << " to client " << clientID << std::endl;
+    return true;
+}
+
+void rtype::engine::network::Server::releaseControllableEntity(const uint64_t &clientID) {
+    // Check if the client has an assigned entity
+    auto it = this->_clientToEntityMap.find(clientID);
+    if (it != this->_clientToEntityMap.end()) {
+        // Release the entity back to the pool
+        size_t entityId = it->second;
+        this->_availableControllableEntities.push(entityId);
+        this->_clientToEntityMap.erase(it);
+
+        std::cout << "[SERVER] Released entity " << entityId << " from client " << clientID << std::endl;
+    }
+}

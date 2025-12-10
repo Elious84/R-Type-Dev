@@ -22,6 +22,7 @@ void rtype::engine::network::Client::handleDeny(const std::vector<uint8_t> &buff
     deny_packet_t packet = this->_serialization.deserialize_deny_buffer(buffer);
 
     this->_isConnected = false;
+    this->_shouldClose = true;
 
     std::cout << "DENY: Connection denied by server. Reason: "
               << reasonsMap.at(packet.reason) << std::endl;

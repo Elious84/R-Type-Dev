@@ -13,14 +13,35 @@ void rtype::engine::network::Server::handleConnect(const std::string &clientIP, 
     bool success = this->addClient(clientIP, clientPort);
 
     if (success) {
-        accept_packet_t acceptPacket;
-        acceptPacket.client_id = this->_clients.back().client_id;
-        std::vector<uint8_t> response = this->_serialization.serialize_accept_packet(acceptPacket);
-        this->_network.send(response, clientIP, clientPort);
+        uint64_t clientID = this->_clients.back().client_id;
 
-        std::cout << "[SERVER] Client connected: " << clientIP << ":" << clientPort
-                  << " (ID: " << static_cast<int>(acceptPacket.client_id) << ")" << std::endl;
+        // Try to assign a controllable entity to the client
+        bool entityAssigned = this->assignControllableEntity(clientID);
+
+        if (entityAssigned) {
+            // Entity successfully assigned, send ACCEPT
+            accept_packet_t acceptPacket;
+            acceptPacket.client_id = clientID;
+            std::vector<uint8_t> response = this->_serialization.serialize_accept_packet(acceptPacket);
+            this->_network.send(response, clientIP, clientPort);
+
+            std::cout << "[SERVER] Client connected: " << clientIP << ":" << clientPort
+                      << " (ID: " << static_cast<int>(acceptPacket.client_id) << ")" << std::endl;
+        } else {
+            // No more controllable entities available, send DENY and remove the client
+            deny_packet_t denyPacket;
+            denyPacket.reason = rtype::engine::network::Reason::NO_MORE_ENTITY_CONTROLLABLE;
+            std::vector<uint8_t> response = this->_serialization.serialize_deny_packet(denyPacket);
+            this->_network.send(response, clientIP, clientPort);
+
+            std::cout << "[SERVER] Client denied: " << clientIP << ":" << clientPort
+                      << " (Reason: " << reasonsMap.at(denyPacket.reason) << ")" << std::endl;
+
+            // Remove the client since no entity can be assigned
+            this->removeClient(clientID);
+        }
     } else {
+        // Server is full, send DENY with FULL reason
         deny_packet_t denyPacket;
         denyPacket.reason = rtype::engine::network::Reason::FULL;
         std::vector<uint8_t> response = this->_serialization.serialize_deny_packet(denyPacket);
@@ -36,6 +57,10 @@ void rtype::engine::network::Server::handleDisconnect(const std::string &clientI
         if (client.ip_address == clientIP && client.port == clientPort) {
             std::cout << "[SERVER] Client disconnected: " << clientIP << ":" << clientPort
                       << " (ID: " << static_cast<int>(client.client_id) << ")" << std::endl;
+
+            // Release the controllable entity assigned to this client
+            this->releaseControllableEntity(client.client_id);
+
             this->removeClient(client.client_id);
             break;
         }
@@ -54,6 +79,9 @@ void rtype::engine::network::Server::handleKick(const uint64_t &clientID, const 
             std::cout << "[SERVER] Kicked client: " << client.ip_address << ":" << client.port
                       << " (ID: " << static_cast<int>(clientID) << ") - Reason: "
                       << reasonsMap.at(reason) << std::endl;
+
+            // Release the controllable entity assigned to this client
+            this->releaseControllableEntity(clientID);
 
             this->removeClient(clientID);
             break;

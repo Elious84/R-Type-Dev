@@ -23,7 +23,8 @@ namespace rtype::engine::network {
         CONNECTION_ERROR,
         CHEATER,
         SERVER_CLOSED,
-        INACTIVE
+        INACTIVE,
+        NO_MORE_ENTITY_CONTROLLABLE
     };
 
     /**
@@ -36,7 +37,8 @@ namespace rtype::engine::network {
         {rtype::engine::network::Reason::CONNECTION_ERROR, "Connection error"},
         {rtype::engine::network::Reason::CHEATER, "Cheater"},
         {rtype::engine::network::Reason::SERVER_CLOSED, "Server closed"},
-        {rtype::engine::network::Reason::INACTIVE, "Inactive"}
+        {rtype::engine::network::Reason::INACTIVE, "Inactive"},
+        {rtype::engine::network::Reason::NO_MORE_ENTITY_CONTROLLABLE, "No more entity controllable"},
     };
 }
 

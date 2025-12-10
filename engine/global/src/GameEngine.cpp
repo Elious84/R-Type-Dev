@@ -26,6 +26,11 @@ rtype::engine::GameEngine::GameEngine(const EngineMode &mode, const std::string 
 
     // Spawn entities.
     this->spawnEntities();
+
+    // Initialize controllable entities pool for server mode
+    if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
+        this->_server.initControllableEntities<COMPONENT::controllable>(this->_registry);
+    }
 }
 
 // void rtype::engine::GameEngine::run()
@@ -119,10 +124,7 @@ void rtype::engine::GameEngine::run() {
     // Kick all clients before closing server
     if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
         std::cout << "SERVER: Shutting down, kicking all clients..." << std::endl;
-        const auto &clients = this->_server.getClients();
-        for (const auto &client : clients) {
-            this->_server.handleKick(client.client_id, rtype::engine::network::Reason::SERVER_CLOSED);
-        }
+        this->_server.kickAllClients(rtype::engine::network::Reason::SERVER_CLOSED);
     }
 
     CloseWindow();
