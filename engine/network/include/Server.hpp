@@ -17,6 +17,7 @@
 #include <unordered_map>
 #include "Network.hpp"
 #include "Serialization.hpp"
+#include "utl_controllable.hpp"
 
 #define MAX_CLIENTS 4
 #define SECONDE_PING 20
@@ -158,13 +159,10 @@ namespace rtype::engine::network {
             void kickAllClients(const Reason &reason);
 
             /**
-             * @brief Initialize the pool of controllable entities from the registry
-             * This method should be called once after spawning entities in the registry
-             *
-             * @tparam Component The controllable component type
-             * @param registry Reference to the game registry
+             * @brief Get all controllable entities
+             * 
+             * @param registry Registry object
              */
-            template <typename Component>
             void initControllableEntities(rtype::engine::Registry &registry);
 
             /**
@@ -265,35 +263,13 @@ namespace rtype::engine::network {
             /**
              * @brief Stack of available controllable entity IDs
              */
-            std::stack<size_t> _availableControllableEntities;
+            std::queue<size_t> _availableControllableEntities;
 
             /**
              * @brief Map of client ID to assigned controllable entity ID
              */
             std::unordered_map<uint64_t, size_t> _clientToEntityMap;
     };
-
-    // Template implementation
-    template <typename Component>
-    void Server::initControllableEntities(rtype::engine::Registry &registry) {
-        containers::hybrid_array<Component> &controllables = registry.getComponents<Component>();
-
-        // Clear any existing pool
-        while (!this->_availableControllableEntities.empty()) {
-            this->_availableControllableEntities.pop();
-        }
-        this->_clientToEntityMap.clear();
-
-        // Iterate through all entities to find controllable ones
-        for (size_t entityId = 0; entityId < controllables.size(); ++entityId) {
-            if (controllables[entityId].has_value()) {
-                this->_availableControllableEntities.push(entityId);
-            }
-        }
-
-        std::cout << "[SERVER] Initialized " << this->_availableControllableEntities.size()
-                  << " controllable entities" << std::endl;
-    }
 }
 
 #endif /* !SERVER_HPP_ */

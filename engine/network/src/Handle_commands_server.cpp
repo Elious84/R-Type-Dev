@@ -56,7 +56,7 @@ void rtype::engine::network::Server::handleDisconnect(const std::string &clientI
     for (const client_info &client : this->_clients) {
         if (client.ip_address == clientIP && client.port == clientPort) {
             std::cout << "[SERVER] Client disconnected: " << clientIP << ":" << clientPort
-                      << " (ID: " << static_cast<int>(client.client_id) << ")" << std::endl;
+                      << " (ID: " << client.client_id << ")" << std::endl;
 
             // Release the controllable entity assigned to this client
             this->releaseControllableEntity(client.client_id);
@@ -77,7 +77,7 @@ void rtype::engine::network::Server::handleKick(const uint64_t &clientID, const 
             this->_network.send(buffer, client.ip_address, client.port);
 
             std::cout << "[SERVER] Kicked client: " << client.ip_address << ":" << client.port
-                      << " (ID: " << static_cast<int>(clientID) << ") - Reason: "
+                      << " (ID: " << clientID << ") - Reason: "
                       << reasonsMap.at(reason) << std::endl;
 
             // Release the controllable entity assigned to this client
@@ -94,7 +94,7 @@ void rtype::engine::network::Server::handlePing(const std::string &clientIP, con
         if (client.ip_address == clientIP && client.port == clientPort) {
             client.last_ping_response = std::chrono::steady_clock::now();
             std::cout << "[SERVER] Received PING from client " << clientIP << ":" << clientPort
-                      << " (ID: " << static_cast<int>(client.client_id) << ")" << std::endl;
+                      << " (ID: " << client.client_id << ")" << std::endl;
             break;
         }
     }

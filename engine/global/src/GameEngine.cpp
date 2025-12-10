@@ -29,7 +29,7 @@ rtype::engine::GameEngine::GameEngine(const EngineMode &mode, const std::string 
 
     // Initialize controllable entities pool for server mode
     if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
-        this->_server.initControllableEntities<COMPONENT::controllable>(this->_registry);
+        this->_server.initControllableEntities(this->_registry);
     }
 }
 

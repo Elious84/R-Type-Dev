@@ -41,8 +41,8 @@ bool rtype::engine::network::Server::addClient(const std::string &ip, const uint
 bool rtype::engine::network::Server::removeClient(const uint64_t &id) {
     for (size_t i = 0; i < this->_clients.size(); i++) {
         if (this->_clients[i].client_id == id) {
-            this->_clients.erase(this->_clients.begin() + i);
             this->_freeClientsIds.push(id);
+            this->_clients.erase(this->_clients.begin() + i);
             return true;
         }
     }
@@ -157,6 +157,21 @@ void rtype::engine::network::Server::kickAllClients(const Reason &reason) {
     this->_clients.clear();
 }
 
+void rtype::engine::network::Server::initControllableEntities(rtype::engine::Registry &registry) {
+        const containers::hybrid_array<rtype::engine::component::controllable> &controllables
+            = registry.getComponents<rtype::engine::component::controllable>();
+
+        // Iterate through all entities to find controllable ones
+        for (size_t entityId = 0; entityId < controllables.size(); entityId++) {
+            if (controllables[entityId].has_value()) {
+                this->_availableControllableEntities.push(entityId);
+            }
+        }
+
+        std::cout << "[SERVER] Initialized " << this->_availableControllableEntities.size()
+                  << " controllable entities" << std::endl;
+    }
+
 bool rtype::engine::network::Server::assignControllableEntity(const uint64_t &clientID) {
     // Check if there are available entities
     if (this->_availableControllableEntities.empty()) {
@@ -165,7 +180,7 @@ bool rtype::engine::network::Server::assignControllableEntity(const uint64_t &cl
     }
 
     // Get the next available entity
-    size_t entityId = this->_availableControllableEntities.top();
+    size_t entityId = this->_availableControllableEntities.front();
     this->_availableControllableEntities.pop();
 
     // Assign the entity to the client
