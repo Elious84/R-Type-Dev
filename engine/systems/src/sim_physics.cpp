@@ -7,18 +7,27 @@
 
 #include "sim_physics.hpp"
 
-void rtype::engine::system::position_system(const float & deltaTime,
+void rtype::engine::system::position_system(const float &,
     rtype::engine::Registry&,
     containers::hybrid_array<rtype::engine::component::position> &poss,
-    containers::hybrid_array<rtype::engine::component::velocity> &vels
-) {
-    for (size_t i = 0; i < poss.size() && i < vels.size(); i++) {
-        std::optional<rtype::engine::component::position> &pos = poss[i];
-        std::optional<rtype::engine::component::velocity> &vel = vels[i];
+    containers::hybrid_array<COMPONENT::proposed_position> &pPoss
+)
+{
+    for (auto &&[pos, ppos] : rtype::Zipper(poss, pPoss)) {
+        pos.x = ppos.x;
+        pos.y = ppos.y;
+    }
+}
 
-        if (pos && vel) {
-            pos->x += vel->x * deltaTime;
-            pos->y += vel->y * deltaTime;
-        }
+void rtype::engine::system::movement_system(const float &deltaTime,
+    rtype::engine::Registry &,
+    containers::hybrid_array<COMPONENT::position> &poss,
+    containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
+    containers::hybrid_array<COMPONENT::velocity> &vels
+)
+{
+    for (auto &&[pos, ppos, vel] : rtype::Zipper(poss, pPoss, vels)) {
+        ppos.x += vel.x * deltaTime;
+        ppos.y += vel.y * deltaTime;
     }
 }

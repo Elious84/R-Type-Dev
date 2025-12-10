@@ -4,6 +4,7 @@
             "name": "Player",
             "components": {
                 "position": {"x": 400.0, "y": 300.0},
+                "proposed_position": {"x": 400.0, "y": 300.0},
                 "velocity": {"x": 0.0, "y": 0.0},
                 "drawable": {"width": 50.0, "height": 50.0, "r": 0, "g": 255, "b": 0},
                 "controllable": {},

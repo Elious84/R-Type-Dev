@@ -31,6 +31,25 @@ const std::unordered_map<
             }
         }
     },
+    // Proposed position component.
+    {
+        "proposed_position",
+        [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            if (!object.contains("x") || !object.contains("y")) {
+                throw ParameterException("the proposed_position component must have x and y fields");
+            }
+
+            try {
+                float x = object["x"].get<float>();
+                float y = object["y"].get<float>();
+
+                registry.addComponent(entity, COMPONENT::proposed_position{x, y});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for proposed_position");
+            }
+        }
+    },
     // Velocity component.
     {
         "velocity",
