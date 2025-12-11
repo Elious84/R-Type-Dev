@@ -8,6 +8,8 @@
 #ifndef GAMEENGINE_HPP_
 #define GAMEENGINE_HPP_
 
+#include <raylib.h>
+
 #include "Config.hpp"
 #include "Entity.hpp"
 #include "Registry.hpp"
@@ -21,8 +23,8 @@
 
 #include "logic_time.hpp"
 #include "logic_entity_spawner_sys.hpp"
+#include "logic_control.hpp"
 
-#include "utl_controllable.hpp"
 #include "utl_scripts_sys.hpp"
 #include "utl_inputs.hpp"
 
