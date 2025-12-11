@@ -14,6 +14,7 @@
 
 #include "Registry.hpp"
 #include "sim_position.hpp"
+#include "sim_proposed_position.hpp"
 #include "sim_velocity.hpp"
 #include "graph_drawable.hpp"
 #include "logic_controllable.hpp"

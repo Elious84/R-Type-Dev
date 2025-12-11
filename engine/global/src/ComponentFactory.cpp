@@ -31,6 +31,25 @@ const std::unordered_map<
             }
         }
     },
+    // Proposed position component.
+    {
+        "proposed_position",
+        [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            if (!object.contains("x") || !object.contains("y")) {
+                throw ParameterException("the proposed_position component must have x and y fields");
+            }
+
+            try {
+                float x = object["x"].get<float>();
+                float y = object["y"].get<float>();
+
+                registry.addComponent(entity, COMPONENT::proposed_position{x, y});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for proposed_position");
+            }
+        }
+    },
     // Velocity component.
     {
         "velocity",
@@ -116,19 +135,9 @@ const std::unordered_map<
     // Collision component.
     {
         "collision",
-        [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
-            if (!object.contains("xPlus") || !object.contains("xMinus") ||
-                !object.contains("yPlus") || !object.contains("yMinus")) {
-                throw ParameterException("the collision component must have xPlus, xMinus, yPlus and yMinus fields");
-            }
-
+        [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &) {
             try {
-                bool xPlus = object["xPlus"].get<bool>();
-                bool xMinus = object["xMinus"].get<bool>();
-                bool yPlus = object["yPlus"].get<bool>();
-                bool yMinus = object["yMinus"].get<bool>();
-
-                registry.addComponent(entity, COMPONENT::collision{xPlus, xMinus, yPlus, yMinus});
+                registry.addComponent(entity, COMPONENT::collision{});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for collision");

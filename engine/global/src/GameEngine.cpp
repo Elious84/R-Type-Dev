@@ -17,6 +17,7 @@ rtype::engine::GameEngine::GameEngine(const EngineType &type, const std::string 
 {
     // Register components
     this->_registry.registerComponent<COMPONENT::position>();
+    this->_registry.registerComponent<COMPONENT::proposed_position>();
     this->_registry.registerComponent<COMPONENT::velocity>();
     this->_registry.registerComponent<COMPONENT::drawable>();
     this->_registry.registerComponent<COMPONENT::controllable>();
@@ -33,11 +34,12 @@ rtype::engine::GameEngine::GameEngine(const EngineType &type, const std::string 
     this->_registry.registerComponent<COMPONENT::health>();
     this->_registry.registerComponent<COMPONENT::regen>();
     this->_registry.registerComponent<COMPONENT::decay>();
-    // this->_registry.registerComponent<COMPONENT::proposed_position>();
 
     // Register systems
     this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::LOGIC, SYSTEM::control_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
+
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
     this->_registry.addSystem<COMPONENT::elapsed_time, COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::time);
     this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);

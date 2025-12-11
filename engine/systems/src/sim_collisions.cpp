@@ -51,14 +51,14 @@ static void check_collision(COMPONENT::position &mPos,
     // Check collision side
     if (overlapX < overlapY) {
         if (dx > 0)
-            mCollision.xMinus = true;
+            mCollision.x = 10;
         else
-            mCollision.xPlus = true;
+            mCollision.x = -10;
     } else {
         if (dy > 0)
-            mCollision.yMinus = true;
+            mCollision.y = -10;
         else
-            mCollision.yPlus = true;
+            mCollision.y = 10;
     }
 }
 
@@ -86,10 +86,8 @@ void rtype::engine::system::collision_system(const float &,
         COMPONENT::collision &mCol = std::get<4>(tuple);
 
         // Reset main entity collisions
-        mCol.xMinus = false;
-        mCol.xPlus = false;
-        mCol.yMinus = false;
-        mCol.yPlus = false;
+        mCol.x = 0;
+        mCol.y = 0;
 
         for (auto &&[tI, tPos, tHitbox, tLayer] : rtype::IndexedZipper(poss, hbs, layers)) {
             // Check if target layer is present in mask
