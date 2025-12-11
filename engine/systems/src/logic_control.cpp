@@ -13,7 +13,7 @@ void rtype::engine::system::control_system(const float &,
 )
 {
     for (auto &&[ctrl] : Zipper(ctrls)) {
-        for (int key = KEY_NULL; key < KEY_KB_MENU; key++) {
+        for (uint16_t key = KEY_NULL; key < KEY_KB_MENU; key++) {
             if (IsKeyDown(key)) {
                 ctrl.inputs.push(key);
             }

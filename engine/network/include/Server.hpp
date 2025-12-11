@@ -19,7 +19,7 @@
 #include "Serialization.hpp"
 #include "Registry.hpp"
 #include "sim_velocity.hpp"
-#include "utl_controllable.hpp"
+#include "logic_controllable.hpp"
 
 #define MAX_CLIENTS 4
 #define SECONDE_PING 20

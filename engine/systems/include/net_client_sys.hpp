@@ -9,8 +9,8 @@
 #define NET_CLIENT_SYS_HPP_
 
 #include "Client.hpp"
-#include "utl_controllable.hpp"
 #include "Zipper.hpp"
+#include "logic_controllable.hpp"
 #include "net_data_packets.hpp"
 #include "Serialization.hpp"
 

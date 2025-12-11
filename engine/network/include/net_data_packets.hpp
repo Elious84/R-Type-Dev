@@ -154,7 +154,7 @@ namespace rtype::engine::network {
      */
     typedef struct input_packet_s {
         uint8_t opcode = INPUT;
-        Input input = rtype::engine::network::Input::NO_INPUT;
+        uint16_t input = 0;
     } input_packet_t;
 
     /**
@@ -164,7 +164,7 @@ namespace rtype::engine::network {
     typedef struct entity_update_packet_s {
         uint8_t opcode = ENTITY_UPDATE;
         uint64_t entity_id = 0;
-        uint8_t component_id = rtype::engine::network::Component::NULL_COMPONENT;
+        rtype::engine::network::Component component_id = rtype::engine::network::Component::NULL_COMPONENT;
         uint8_t data_size = 0;
         std::vector<uint8_t> data;
     } entity_update_packet_t;

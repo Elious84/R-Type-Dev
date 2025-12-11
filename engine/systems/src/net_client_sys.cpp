@@ -21,14 +21,12 @@ void rtype::engine::system::client_system(rtype::engine::network::Client &client
     for (auto &&tuple : rtype::Zipper(ctrls)) {
         rtype::engine::component::controllable &ctrl = std::get<0>(tuple);
 
-        if (ctrl.input == rtype::engine::network::Input::NO_INPUT) {
-            continue;
+        while (!ctrl.inputs.empty()) {
+            rtype::engine::network::input_packet_t packet;
+
+            packet.input = ctrl.inputs.front();
+            ctrl.inputs.pop();
+            client.sendServer(ser.serialize_input_packet(packet));
         }
-
-        rtype::engine::network::input_packet_t packet;
-
-        packet.input = ctrl.input;
-        client.sendServer(ser.serialize_input_packet(packet));
-        ctrl.input = rtype::engine::network::Input::NO_INPUT;
     }
 }

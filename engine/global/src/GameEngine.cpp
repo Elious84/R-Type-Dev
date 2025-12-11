@@ -202,7 +202,7 @@ void rtype::engine::GameEngine::registerSystems()
 {
     // Client systems.
     if (this->_mode != rtype::engine::GameEngine::EngineMode::SERVER) {
-        this->_registry.addSystem<COMPONENT::velocity, COMPONENT::controllable, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
+        this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
         // Client system.
         this->_registry.addSystem<COMPONENT::controllable>(
             SYS_TYPE::NETWORK,

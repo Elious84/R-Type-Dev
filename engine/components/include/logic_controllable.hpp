@@ -21,7 +21,7 @@ namespace rtype::engine::component {
          * @brief Inputs
          *
          */
-        std::queue<uint8_t> inputs = std::queue<uint8_t>();
+        std::queue<uint16_t> inputs = std::queue<uint16_t>();
     };
 }
 

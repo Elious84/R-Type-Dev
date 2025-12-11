@@ -112,7 +112,7 @@ void SYS::Scripts::exeInputFunction(sol::protected_function &function, container
     if (!ctrl.has_value())
         return;
 
-    std::queue<uint8_t> &inputQueue = ctrl.value().inputs;
+    std::queue<uint16_t> &inputQueue = ctrl.value().inputs;
 
     if (inputQueue.empty()) {
         result = function(0, entityI, delta);

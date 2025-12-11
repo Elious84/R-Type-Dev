@@ -114,24 +114,10 @@ void rtype::engine::network::Server::handleInput(const std::vector<uint8_t> &buf
         return;
     }
 
-    size_t entity_id = this->_clientToEntityMap[client.value().client_id];
-    rtype::engine::component::velocity &vel = this->_registry.getComponents<rtype::engine::component::velocity>()[entity_id].value();
-    rtype::engine::component::controllable &ctrl = this->_registry.getComponents<rtype::engine::component::controllable>()[entity_id].value();
+    std::cout << "[SERVER] Received INPUT (" << packet->input << ") from client " << clientIP << ":" << clientPort
+              << " (ID: " << client->client_id << ")" << std::endl;
 
-    switch (packet->input) {
-        case rtype::engine::network::Input::UP:
-            vel.y = -ctrl.speed;
-            break;
-        case rtype::engine::network::Input::DOWN:
-            vel.y = ctrl.speed;
-            break;
-        case rtype::engine::network::Input::LEFT:
-            vel.x = -ctrl.speed;
-            break;
-        case rtype::engine::network::Input::RIGHT:
-            vel.x = ctrl.speed;
-            break;
-        default:
-            break;
-    }
+    size_t entity_id = this->_clientToEntityMap[client->client_id];
+
+    this->_registry.getComponents<rtype::engine::component::controllable>()[entity_id]->inputs.push(packet->input);
 }
