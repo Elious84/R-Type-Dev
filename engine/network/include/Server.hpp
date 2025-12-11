@@ -17,6 +17,8 @@
 #include <unordered_map>
 #include "Network.hpp"
 #include "Serialization.hpp"
+#include "Registry.hpp"
+#include "sim_velocity.hpp"
 #include "utl_controllable.hpp"
 
 #define MAX_CLIENTS 4
@@ -53,7 +55,7 @@ namespace rtype::engine::network {
              * @param port Port of the server
              * @param maxClients Max number of clients acceptable (default: 4)
              */
-            Server(const uint16_t &port, const uint64_t &maxClients = MAX_CLIENTS);
+            Server(Registry &registry, const uint16_t &port, const uint64_t &maxClients = MAX_CLIENTS);
 
             /**
              * @brief Destroy the Server object
@@ -207,6 +209,29 @@ namespace rtype::engine::network {
             void handlePing(const std::string &clientIP, const uint16_t &clientPort);
 
         private:
+            /**
+             * @brief Get the client from its IP and port
+             * 
+             * @param clientIP Client's IP
+             * @param clientPort Client's port
+             * @return std::optional<client_info> Client infos
+             */
+            std::optional<client_info> getClient(const std::string &clientIP, const uint16_t &clientPort);
+
+            /**
+             * @brief Inputs handling function
+             * 
+             * @param clientIP IP of the client that sent the request
+             * @param clientPort Port of the client that sent the request
+             */
+            void handleInput(const std::vector<uint8_t> &buffer, const std::string &clientIP, const uint16_t &clientPort);
+
+            /**
+             * @brief Registry object
+             * 
+             */
+            Registry &_registry;
+
             /**
              * @brief Server port
              * 

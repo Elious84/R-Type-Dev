@@ -99,3 +99,39 @@ void rtype::engine::network::Server::handlePing(const std::string &clientIP, con
         }
     }
 }
+
+void rtype::engine::network::Server::handleInput(const std::vector<uint8_t> &buffer, const std::string &clientIP, const uint16_t &clientPort) {
+    std::optional<client_info> client = this->getClient(clientIP, clientPort);
+
+    if (!client) {
+        return;
+    }
+
+    Serialization ser;
+    std::optional<input_packet_t> packet = ser.deserialize_input_buffer(buffer);
+
+    if (!packet) {
+        return;
+    }
+
+    size_t entity_id = this->_clientToEntityMap[client.value().client_id];
+    rtype::engine::component::velocity &vel = this->_registry.getComponents<rtype::engine::component::velocity>()[entity_id].value();
+    rtype::engine::component::controllable &ctrl = this->_registry.getComponents<rtype::engine::component::controllable>()[entity_id].value();
+
+    switch (packet->input) {
+        case rtype::engine::network::Input::UP:
+            vel.y = -ctrl.speed;
+            break;
+        case rtype::engine::network::Input::DOWN:
+            vel.y = ctrl.speed;
+            break;
+        case rtype::engine::network::Input::LEFT:
+            vel.x = -ctrl.speed;
+            break;
+        case rtype::engine::network::Input::RIGHT:
+            vel.x = ctrl.speed;
+            break;
+        default:
+            break;
+    }
+}

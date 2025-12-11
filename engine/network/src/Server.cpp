@@ -9,7 +9,8 @@
 #include "net_data_reasons.hpp"
 #include <iostream>
 
-rtype::engine::network::Server::Server(const uint16_t &port, const uint64_t &maxClients) :
+rtype::engine::network::Server::Server(Registry &registry, const uint16_t &port, const uint64_t &maxClients) :
+    _registry(registry),
     _port(port),
     _maxClients(maxClients),
     _io_context(),
@@ -85,6 +86,9 @@ void rtype::engine::network::Server::handleCommand(const std::vector<uint8_t> &b
             break;
         case OpCode::PING:
             this->handlePing(clientIP, clientPort);
+            break;
+        case OpCode::INPUT:
+            this->handleInput(buffer, clientIP, clientPort);
             break;
         default:
             std::cerr << "Invalid command. Opcode received: " << static_cast<int>(opcode) << std::endl;
@@ -201,4 +205,14 @@ void rtype::engine::network::Server::releaseControllableEntity(const uint64_t &c
 
         std::cout << "[SERVER] Released entity " << entityId << " from client " << clientID << std::endl;
     }
+}
+
+std::optional<rtype::engine::network::client_info> rtype::engine::network::Server::getClient(const std::string &clientIP, const uint16_t &clientPort) {
+    for (const client_info &client : this->_clients) {
+        if (client.ip_address == clientIP && client.port == clientPort) {
+            return client;
+        }
+    }
+    std::cerr << "Server: Invalid client (" << clientIP << ":" << clientPort << ")" << std::endl;
+    return std::nullopt;
 }
