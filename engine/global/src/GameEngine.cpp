@@ -250,7 +250,7 @@ void rtype::engine::GameEngine::spawnEntities()
         this->_registry.addComponent(e, COMPONENT::controllable{});
         this->_registry.addComponent(e, COMPONENT::position{100.0, 100.0});
         this->_registry.addComponent(e, COMPONENT::velocity{0.0, 0.0});
-        this->_registry.addComponent(e, COMPONENT::collision{false, false, false, false});
+        this->_registry.addComponent(e, COMPONENT::collision{});
         return;
     }
 
