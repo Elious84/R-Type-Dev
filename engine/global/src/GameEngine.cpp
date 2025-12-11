@@ -220,10 +220,13 @@ void rtype::engine::GameEngine::registerSystems()
         this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
         this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
         // Scripts system.
-        this->_registry.addSystem<COMPONENT::script>(
+        this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
             SYS_TYPE::SIMULATION,
-            [this](const float &, rtype::engine::Registry &, const containers::hybrid_array<COMPONENT::script> &scripts) -> void {
-                this->_scriptManager.scripts_system(scripts, FIXED_DT);
+            [this](const float &, rtype::engine::Registry &,
+                const containers::hybrid_array<COMPONENT::script> &scripts,
+                containers::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void
+            {
+                this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
             }
         );
         // Server system.
@@ -242,7 +245,7 @@ void rtype::engine::GameEngine::spawnEntities()
     if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) {
         // Manually add an entity to test client input sending:
         Entity e = this->_registry.spawnEntity();
-        this->_registry.addComponent(e, COMPONENT::controllable{100.0, rtype::engine::network::Input::NO_INPUT});
+        this->_registry.addComponent(e, COMPONENT::controllable{});
         this->_registry.addComponent(e, COMPONENT::position{100.0, 100.0});
         this->_registry.addComponent(e, COMPONENT::velocity{0.0, 0.0});
         this->_registry.addComponent(e, COMPONENT::collision{false, false, false, false});

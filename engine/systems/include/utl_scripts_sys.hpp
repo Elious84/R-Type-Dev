@@ -15,9 +15,14 @@
 #include "utl_script.hpp"
 #include "logic_elapsed_time.hpp"
 #include "Exceptions.hpp"
+#include "Zipper.hpp"
+#include "SparseArray.hpp"
+#include "logic_controllable.hpp"
 
 #define SCRIPTS_DIR "../scripts/"
-#define ON_UPDATE_FUNC_NAME "on_update"
+#define FUNC_NAME_N 2
+#define COMPONENT rtype::engine::component
+#define SYS rtype::engine::system
 
 namespace rtype::engine::system {
     class Scripts {
@@ -36,21 +41,47 @@ namespace rtype::engine::system {
             ~Scripts() = default;
 
             /**
-             * @brief Load and save an update function
-             *
-             * @param scripts The hybrid array of scripts components
-             * @param delta The elapsed time since the begining of the program in seconds
-             */
-            void cacheAndExecuteUpdateFunctions(const containers::hybrid_array<rtype::engine::component::script> &scripts, float delta);
-
-            /**
              * @brief System function handling external scripts
              *
              * @param scripts The hybrid array of scripts components
              * @param delta The elapsed time since the begining of the program in seconds
              */
-            void scripts_system(const containers::hybrid_array<rtype::engine::component::script> &scripts, float delta);
+            void scripts_system(float delta,
+                const containers::hybrid_array<COMPONENT::script> &scripts,
+                containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
 
+        private:
+            enum functionType {
+                UPDATE,
+                INPUT
+            };
+
+            void handleUpdateFunction(const size_t &entityI, const float delta);
+            void exeUpdateFunction(sol::protected_function &function, const size_t &entityI, const float delta);
+            void handleInputFunction(containers::hybrid_array<COMPONENT::controllable> &ctrlbs
+                , const size_t &entityI, const float delta);
+            void exeInputFunction(sol::protected_function &function, containers::hybrid_array<COMPONENT::controllable> &ctrlbs
+                , const size_t &entityI, const float delta);
+
+            /**
+             * @brief Load and save all available functions
+             *
+             * @param scripts The hybrid array of scripts components
+             * @param delta The elapsed time between two ticks
+             */
+            void cacheAndExecuteFunctions(const containers::hybrid_array<COMPONENT::script> &scripts,
+                containers::hybrid_array<COMPONENT::controllable> &ctrlbs, float delta);
+
+            /**
+             * @brief Execute function
+             *
+             * @param function Lua function
+             * @param entityIndex Index of the entity who owns the lua
+             * @param delta The elapsed time between two ticks
+             */
+            void executeFunction(const sol::protected_function &function, const size_t entityIndex, const float delta) const;
+
+        public:
             /**
              * @brief An exception object related to scripts exceptions
              *
@@ -91,10 +122,16 @@ namespace rtype::engine::system {
             bool _cached;
 
             /**
-             * @brief Cache for all update functions
+             * @brief Cache for all functions
              *
              */
-            std::unordered_map<size_t, sol::protected_function> _updateFunctionsCache;
+            std::unordered_map<size_t, rtype::engine::sparse_array<sol::protected_function>> _functionsCache;
+
+            /**
+             * @brief Names of all handled functions
+             *
+             */
+            static const std::vector<std::string> _functionNames;
     };
 }
 

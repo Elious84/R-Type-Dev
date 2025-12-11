@@ -68,13 +68,13 @@ add_executable(
     ${NETWORK_DIR}/${SRC_DIR}/Handle_commands_server.cpp
 
     # Systems
-    ${SYSTEMS_DIR}/${SRC_DIR}/utl_inputs.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/utl_scripts_sys.cpp
 
     ${SYSTEMS_DIR}/${SRC_DIR}/sim_collisions.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/sim_physics.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/sim_life.cpp
 
+    ${SYSTEMS_DIR}/${SRC_DIR}/logic_control.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/logic_time.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/logic_entity_spawner_sys.cpp
 
