@@ -203,6 +203,8 @@ void rtype::engine::GameEngine::registerSystems()
     // Client systems.
     if (this->_mode != rtype::engine::GameEngine::EngineMode::SERVER) {
         this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
+    }
+    if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) {
         // Client system.
         this->_registry.addSystem<COMPONENT::controllable>(
             SYS_TYPE::NETWORK,
@@ -231,6 +233,8 @@ void rtype::engine::GameEngine::registerSystems()
                 this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
             }
         );
+    }
+    if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
         // Server system.
         this->_registry.addSystem<>(
             SYS_TYPE::NETWORK,
