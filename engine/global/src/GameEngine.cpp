@@ -181,6 +181,7 @@ void rtype::engine::GameEngine::runWindowed()
 void rtype::engine::GameEngine::registerComponents()
 {
     this->_registry.registerComponent<COMPONENT::position>();
+    this->_registry.registerComponent<COMPONENT::proposed_position>();
     this->_registry.registerComponent<COMPONENT::velocity>();
     this->_registry.registerComponent<COMPONENT::drawable>();
     this->_registry.registerComponent<COMPONENT::controllable>();
@@ -214,7 +215,8 @@ void rtype::engine::GameEngine::registerSystems()
     // Server systems.
     if (this->_mode != rtype::engine::GameEngine::EngineMode::CLIENT) {
         this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
-        this->_registry.addSystem<COMPONENT::position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
+        this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
+        this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
         this->_registry.addSystem<COMPONENT::position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
         this->_registry.addSystem<COMPONENT::elapsed_time, COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::time);
         this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);

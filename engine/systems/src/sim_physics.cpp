@@ -7,18 +7,51 @@
 
 #include "sim_physics.hpp"
 
-void rtype::engine::system::position_system(const float & deltaTime,
-    rtype::engine::Registry&,
-    containers::hybrid_array<rtype::engine::component::position> &poss,
-    containers::hybrid_array<rtype::engine::component::velocity> &vels
-) {
-    for (size_t i = 0; i < poss.size() && i < vels.size(); i++) {
-        std::optional<rtype::engine::component::position> &pos = poss[i];
-        std::optional<rtype::engine::component::velocity> &vel = vels[i];
+static std::optional<COMPONENT::collision> getCollisions(containers::hybrid_array<COMPONENT::collision> &cols, size_t entityI) {
+    if (cols.size() > entityI)
+        return cols[entityI];
+    return std::nullopt;
+}
 
-        if (pos && vel) {
-            pos->x += vel->x * deltaTime;
-            pos->y += vel->y * deltaTime;
+static float computeMove(float pos, float col, float ppos) {
+    if (col > 0)
+        return pos += col - 1;
+    if (col < 0)
+        pos += col + 1;
+    return ppos;
+}
+
+void rtype::engine::system::position_system(const float &,
+    rtype::engine::Registry&,
+    containers::hybrid_array<COMPONENT::position> &poss,
+    containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
+    containers::hybrid_array<COMPONENT::collision> &cols
+)
+{
+    for (auto &&[entityI, pos, pPos] : rtype::IndexedZipper(poss, pPoss)) {
+        std::optional<COMPONENT::collision> colOpt = getCollisions(cols, entityI);
+
+        if (colOpt.has_value()) {
+            COMPONENT::collision &col = colOpt.value();
+
+            pos.x = computeMove(pos.x, col.x, pPos.x);
+            pos.y = computeMove(pos.y, col.y, pPos.y);
+        } else {
+            pos.x = pPos.x;
+            pos.y = pPos.y;
         }
+    }
+}
+
+void rtype::engine::system::movement_system(const float &deltaTime,
+    rtype::engine::Registry &,
+    containers::hybrid_array<COMPONENT::position> &poss,
+    containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
+    containers::hybrid_array<COMPONENT::velocity> &vels
+)
+{
+    for (auto &&[pos, ppos, vel] : rtype::Zipper(poss, pPoss, vels)) {
+        ppos.x += vel.x * deltaTime;
+        ppos.y += vel.y * deltaTime;
     }
 }
