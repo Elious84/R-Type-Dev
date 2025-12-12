@@ -19,11 +19,25 @@
 #define COMPONENT rtype::engine::component
 
 namespace rtype::engine::system {
+    /**
+     * @brief Updates entity positions based on their velocities.
+     *
+     * This system iterates over all entities that have position,
+     * proposed_position, and velocity components. It computes new proposed
+     * positions by applying velocity scaled by the elapsed time. The actual
+     * position change will be made by position_system.
+     *
+     * @param deltaTime  Time elapsed since the previous frame (in seconds).
+     * @param registry   Reference to the ECS registry managing entities and components.
+     * @param poss       Array of current position components.
+     * @param pPoss      Array of proposed position components to be updated.
+     * @param vels       Array of velocity components used to compute movement.
+     */
     void movement_system(const float &deltaTime,
-        rtype::engine::Registry &registry,
-        containers::hybrid_array<COMPONENT::position> &poss,
-        containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
-        containers::hybrid_array<COMPONENT::velocity> &vels
+                         rtype::engine::Registry &registry,
+                         containers::hybrid_array<COMPONENT::position> &poss,
+                         containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
+                         containers::hybrid_array<COMPONENT::velocity> &vels
     );
 
     /**
