@@ -15,6 +15,7 @@ rtype::engine::network::Server::Server(Registry &registry, const uint16_t &port,
     _maxClients(maxClients),
     _io_context(),
     _network(_io_context),
+    _serialization(),
     _lastPingSentTime(std::chrono::steady_clock::now())
 {
     for (uint64_t i = maxClients; i >= 1; i--) {
@@ -215,4 +216,16 @@ std::optional<rtype::engine::network::client_info> rtype::engine::network::Serve
     }
     std::cerr << "Server: Invalid client (" << clientIP << ":" << clientPort << ")" << std::endl;
     return std::nullopt;
+}
+
+void  rtype::engine::network::Server::sendUpdateEntities(containers::hybrid_array<COMPONENT::position> &poss,
+    containers::hybrid_array<COMPONENT::drawable> &draws
+)
+{
+    for (auto &&[entityI, pos, draw] : rtype::IndexedZipper(poss, draws)) {
+        auto posPacket = this->_serialization.serialize_entity_update_packet(entityI, rtype::engine::network::Component::POSITION, pos.x, pos.y);
+        auto drawPacket = this->_serialization.serialize_entity_update_packet(entityI, rtype::engine::network::Component::DRAWABLE, draw.color, draw.height, draw.width);
+        this->broadcast(posPacket);
+        this->broadcast(drawPacket);
+    }
 }

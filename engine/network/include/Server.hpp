@@ -19,10 +19,14 @@
 #include "Serialization.hpp"
 #include "Registry.hpp"
 #include "sim_velocity.hpp"
+#include "graph_drawable.hpp"
 #include "logic_controllable.hpp"
+#include "Zipper.hpp"
+#include "net_data_components.hpp"
 
 #define MAX_CLIENTS 4
 #define SECONDE_PING 20
+#define COMPONENT rtype::engine::component
 
 namespace rtype::engine::network {
     struct client_info {
@@ -182,6 +186,10 @@ namespace rtype::engine::network {
              * @param clientID ID of the client
              */
             void releaseControllableEntity(const uint64_t &clientID);
+
+            void sendUpdateEntities(containers::hybrid_array<COMPONENT::position> &poss,
+                containers::hybrid_array<COMPONENT::drawable> &draws
+            );
 
         private:
             /**

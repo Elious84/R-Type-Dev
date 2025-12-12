@@ -236,10 +236,15 @@ void rtype::engine::GameEngine::registerSystems()
     }
     if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
         // Server system.
-        this->_registry.addSystem<>(
+        this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(
             SYS_TYPE::NETWORK,
-            [this](const float &, rtype::engine::Registry &) {
-                rtype::engine::system::server_system(this->_server);
+            [this](const float &,
+                rtype::engine::Registry &registry,
+                containers::hybrid_array<COMPONENT::position> &poss,
+                containers::hybrid_array<COMPONENT::drawable> &draws
+            )
+            {
+                rtype::engine::system::server_system(registry, this->_server, poss, draws);
             }
         );
     }
