@@ -2,5 +2,7 @@
 bin/
 build/
 vcpkg_installed/
+engine/_deps/
+
 
 note/

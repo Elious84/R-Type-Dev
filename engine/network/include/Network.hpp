@@ -15,6 +15,8 @@
 #include <queue>
 #include <tuple>
 #include <mutex>
+#include <map>
+#include <memory>
 
 namespace rtype::engine::network {
 
@@ -32,9 +34,16 @@ namespace rtype::engine::network {
             /**
              * @brief Send raw bytes to a specific IP/port (UDP)
              */
-            void send(const std::vector<uint8_t> &data,
-                      const std::string &ip,
-                      const uint16_t &port);
+            void sendUdp(const std::vector<uint8_t> &data,
+                         const std::string &ip,
+                         const uint16_t &port);
+
+            /**
+             * @brief Send raw bytes to a specific IP/port (TCP)
+             */
+            void sendTcp(const std::vector<uint8_t> &data,
+                         const std::string &ip,
+                         const uint16_t &port);
 
             /**
              * @brief Poll the socket and store all received packets in the internal queue (non-blocking)
@@ -60,7 +69,11 @@ namespace rtype::engine::network {
         private:
             boost::asio::io_context &_io;
             boost::asio::ip::udp::socket socket_;
+            boost::asio::ip::tcp::socket tcpSocket_;
+            std::unique_ptr<boost::asio::ip::tcp::acceptor> tcpAcceptor_;
+            std::map<std::string, std::shared_ptr<boost::asio::ip::tcp::socket>> tcpClients_;
             std::array<uint8_t, 2048> buffer_;
+            std::array<uint8_t, 2048> tcpBuffer_;
 
             std::queue<std::tuple<std::vector<uint8_t>, std::string, uint16_t>> _packetQueue;
             std::mutex _queueMutex; // protège la queue pour multi-thread

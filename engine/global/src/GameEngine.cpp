@@ -9,6 +9,7 @@
 #include "Serialization.hpp"
 #include "net_data_packets.hpp"
 #include <raylib.h>
+#include <thread>
 
 rtype::engine::GameEngine::GameEngine(const EngineMode &mode, const std::string &configFilePath, const std::string &serverIP, const unsigned short &port):
     _registry(),
