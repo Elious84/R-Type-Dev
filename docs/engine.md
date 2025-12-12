@@ -20,12 +20,12 @@ flowchart TB
         G2["Systems"]
     end
 
-    subgraph Physical
+    subgraph Logic
         P1["Components"]
         P2["Systems"]
     end
 
-    subgraph Control
+    subgraph Simulation
         C1["Components"]
         C2["Systems"]
     end
@@ -38,8 +38,8 @@ flowchart TB
     A-->B
     A-->Network
     A-->Graphical
-    A-->Physical
-    A-->Control
+    A-->Logic
+    A-->Simulation
     A1<-->A
     A2<-->A
 
