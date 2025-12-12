@@ -35,8 +35,9 @@ namespace rtype::engine::network {
     {
         boost::system::error_code ec;
 
-        // Server side: find the client socket in tcpClients_ (use only IP as key)
-        auto it = tcpClients_.find(ip);
+        // Server side: find the client socket in tcpClients_ (use IP:PORT as key)
+        std::string key = ip + ":" + std::to_string(port);
+        auto it = tcpClients_.find(key);
         if (it != tcpClients_.end()) {
             // Send via the existing client connection
             boost::asio::write(*it->second, boost::asio::buffer(data), ec);
@@ -84,8 +85,8 @@ namespace rtype::engine::network {
                     newSocket->non_blocking(true);
                     boost::asio::ip::tcp::endpoint remote_ep = newSocket->remote_endpoint(ec);
                     if (!ec) {
-                        // Use only IP as key (port is different for TCP vs UDP)
-                        std::string key = remote_ep.address().to_string();
+                        // Use IP:PORT as key to distinguish multiple clients from same IP
+                        std::string key = remote_ep.address().to_string() + ":" + std::to_string(remote_ep.port());
                         tcpClients_[key] = newSocket;
                     }
                 }
@@ -106,9 +107,15 @@ namespace rtype::engine::network {
             if (!ec && size > 0) {
                 std::vector<uint8_t> data(tcpBuffer_.begin(), tcpBuffer_.begin() + size);
 
-                // Key is just IP
-                std::string ip = it->first;
-                uint16_t port = 0; // Port doesn't matter for commands
+                // Get the real IP and port from the socket endpoint
+                boost::asio::ip::tcp::endpoint remote_ep = it->second->remote_endpoint(ec);
+                if (ec) {
+                    ++it;
+                    continue;
+                }
+
+                std::string ip = remote_ep.address().to_string();
+                uint16_t port = remote_ep.port();
 
                 std::lock_guard<std::mutex> lock(_queueMutex);
                 _packetQueue.emplace(std::move(data), ip, port);
