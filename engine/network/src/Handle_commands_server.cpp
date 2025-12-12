@@ -117,7 +117,14 @@ void rtype::engine::network::Server::handleInput(const std::vector<uint8_t> &buf
     std::cout << "[SERVER] Received INPUT (" << packet->input << ") from client " << clientIP << ":" << clientPort
               << " (ID: " << client->client_id << ")" << std::endl;
 
-    size_t entity_id = this->_clientToEntityMap[client->client_id];
+    // Find the entity assigned to this client
+    auto it = this->_clientToEntityMap.find(client->client_id);
+    if (it == this->_clientToEntityMap.end()) {
+        std::cerr << "[SERVER] ERROR: No entity assigned to client " << client->client_id << std::endl;
+        return;
+    }
+
+    size_t entity_id = it->second;
 
     this->_registry.getComponents<rtype::engine::component::controllable>()[entity_id]->inputs.push(packet->input);
 }
