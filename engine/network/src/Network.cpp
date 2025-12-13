@@ -6,7 +6,6 @@
 */
 
 #include "Network.hpp"
-#include <iostream>
 
 namespace rtype::engine::network {
 
@@ -27,15 +26,7 @@ namespace rtype::engine::network {
         };
 
         boost::system::error_code ec;
-        size_t bytes_sent = socket_.send_to(boost::asio::buffer(data), dest, 0, ec);
-
-        if (ec) {
-            std::cerr << "[Network::sendUdp] Error sending UDP packet to "
-                      << ip << ":" << port << " - " << ec.message() << std::endl;
-        } else if (bytes_sent != data.size()) {
-            std::cerr << "[Network::sendUdp] Warning: Only sent " << bytes_sent
-                      << " of " << data.size() << " bytes to " << ip << ":" << port << std::endl;
-        }
+        socket_.send_to(boost::asio::buffer(data), dest, 0, ec);
     }
 
     void Network::sendTcp(const std::vector<uint8_t> &data,
