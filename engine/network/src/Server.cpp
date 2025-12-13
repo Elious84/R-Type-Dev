@@ -118,7 +118,7 @@ void rtype::engine::network::Server::run() {
 
 void rtype::engine::network::Server::broadcast(const std::vector<uint8_t> &buffer) {
     for (const client_info &client : this->_clients) {
-        this->_network.sendTcp(buffer, client.ip_address, client.port);
+        this->_network.send(buffer, client.ip_address, client.port);
     }
 }
 

@@ -42,14 +42,14 @@ void rtype::engine::network::Client::connect() {
     connect_packet_t packet;
     std::vector<uint8_t> buffer = this->_serialization.serialize_connect_packet(packet);
 
-    this->_network.sendTcp(buffer, this->_serverIP, this->_serverPort);
+    this->_network.send(buffer, this->_serverIP, this->_serverPort);
 }
 
 void rtype::engine::network::Client::disconnect() {
     disconnect_packet_t packet;
     std::vector<uint8_t> buffer = this->_serialization.serialize_disconnect_packet(packet);
 
-    this->_network.sendTcp(buffer, this->_serverIP, this->_serverPort);
+    this->_network.send(buffer, this->_serverIP, this->_serverPort);
 }
 
 void rtype::engine::network::Client::handleCommand(const std::vector<uint8_t> &buffer) {
@@ -94,5 +94,5 @@ void rtype::engine::network::Client::run() {
 }
 
 void rtype::engine::network::Client::sendServer(const std::vector<uint8_t> &buffer) {
-    this->_network.sendTcp(buffer, this->_serverIP, this->_serverPort);
+    this->_network.send(buffer, this->_serverIP, this->_serverPort);
 }

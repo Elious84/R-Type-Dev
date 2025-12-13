@@ -46,7 +46,7 @@ void rtype::engine::network::Client::handleDisconnect(const std::vector<uint8_t>
 void rtype::engine::network::Client::handleKick(const std::vector<uint8_t> &buffer) {
     std::optional<kick_packet_t> packet = this->_serialization.deserialize_kick_buffer(buffer);
 
-    if (!packet) {
+    if (packet) {
         return;
     }
 
@@ -63,5 +63,5 @@ void rtype::engine::network::Client::handlePing(const std::vector<uint8_t> &) {
     // Respond to server with PING
     ping_packet_t pingPacket;
     std::vector<uint8_t> response = this->_serialization.serialize_ping_packet(pingPacket);
-    this->_network.sendTcp(response, this->_serverIP, this->_serverPort);
+    this->_network.send(response, this->_serverIP, this->_serverPort);
 }
