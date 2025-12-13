@@ -63,5 +63,5 @@ void rtype::engine::network::Client::handlePing(const std::vector<uint8_t> &) {
     // Respond to server with PING
     ping_packet_t pingPacket;
     std::vector<uint8_t> response = this->_serialization.serialize_ping_packet(pingPacket);
-    this->_network.sendTcp(response, this->_serverIP, this->_serverPort);
+    this->_network.send(response, this->_serverIP, this->_serverPort);
 }
