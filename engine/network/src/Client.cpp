@@ -40,14 +40,14 @@ bool rtype::engine::network::Client::shouldClose() const {
 
 void rtype::engine::network::Client::connect() {
     connect_packet_t packet;
-    std::vector<uint8_t> buffer = this->_serialization.serialize_connect_packet(packet);
+    std::vector<uint8_t> buffer = this->_serialization.serialize<rtype::engine::network::connect_packet_t>(packet);
 
     this->_network.send(buffer, this->_serverIP, this->_serverPort);
 }
 
 void rtype::engine::network::Client::disconnect() {
     disconnect_packet_t packet;
-    std::vector<uint8_t> buffer = this->_serialization.serialize_disconnect_packet(packet);
+    std::vector<uint8_t> buffer = this->_serialization.serialize<rtype::engine::network::disconnect_packet_t>(packet);
 
     this->_network.send(buffer, this->_serverIP, this->_serverPort);
 }

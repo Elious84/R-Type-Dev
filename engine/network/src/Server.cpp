@@ -131,7 +131,7 @@ void rtype::engine::network::Server::sendPingAndCheckInactive() {
     if (timeSinceLastPing >= SECONDE_PING) {
         std::cout << "[SERVER] Sending PING to all clients" << std::endl;
         ping_packet_t pingPacket;
-        std::vector<uint8_t> buffer = this->_serialization.serialize_ping_packet(pingPacket);
+        std::vector<uint8_t> buffer = this->_serialization.serialize<rtype::engine::network::ping_packet_t>(pingPacket);
         this->broadcast(buffer);
         this->_lastPingSentTime = currentTime;
 
@@ -154,7 +154,7 @@ void rtype::engine::network::Server::sendPingAndCheckInactive() {
 void rtype::engine::network::Server::kickAllClients(const Reason &reason) {
     kick_packet_t kickPacket;
     kickPacket.reason = reason;
-    std::vector<uint8_t> buffer = this->_serialization.serialize_kick_packet(kickPacket);
+    std::vector<uint8_t> buffer = this->_serialization.serialize<rtype::engine::network::kick_packet_t>(kickPacket);
     this->broadcast(buffer);
 
     std::cout << "[SERVER] Kicked all clients - Reason: " << reasonsMap.at(reason) << std::endl;

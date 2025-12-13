@@ -10,7 +10,7 @@
 #include <iostream>
 
 void rtype::engine::network::Client::handleAccept(const std::vector<uint8_t> &buffer) {
-    std::optional<accept_packet_t> packet = this->_serialization.deserialize_accept_buffer(buffer);
+    std::optional<accept_packet_t> packet = this->_serialization.deserialize<rtype::engine::network::accept_packet_t>(buffer);
 
     if (!packet) {
         return;
@@ -23,7 +23,7 @@ void rtype::engine::network::Client::handleAccept(const std::vector<uint8_t> &bu
 }
 
 void rtype::engine::network::Client::handleDeny(const std::vector<uint8_t> &buffer) {
-    std::optional<deny_packet_t> packet = this->_serialization.deserialize_deny_buffer(buffer);
+    std::optional<deny_packet_t> packet = this->_serialization.deserialize<rtype::engine::network::deny_packet_t>(buffer);
 
     if (!packet) {
         return;
@@ -44,7 +44,7 @@ void rtype::engine::network::Client::handleDisconnect(const std::vector<uint8_t>
 }
 
 void rtype::engine::network::Client::handleKick(const std::vector<uint8_t> &buffer) {
-    std::optional<kick_packet_t> packet = this->_serialization.deserialize_kick_buffer(buffer);
+    std::optional<kick_packet_t> packet = this->_serialization.deserialize<rtype::engine::network::kick_packet_t>(buffer);
 
     if (!packet) {
         return;
@@ -62,6 +62,6 @@ void rtype::engine::network::Client::handlePing(const std::vector<uint8_t> &) {
 
     // Respond to server with PING
     ping_packet_t pingPacket;
-    std::vector<uint8_t> response = this->_serialization.serialize_ping_packet(pingPacket);
+    std::vector<uint8_t> response = this->_serialization.serialize<rtype::engine::network::ping_packet_t>(pingPacket);
     this->_network.send(response, this->_serverIP, this->_serverPort);
 }

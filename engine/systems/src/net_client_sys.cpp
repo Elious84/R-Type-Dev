@@ -27,7 +27,7 @@ void rtype::engine::system::client_system(rtype::engine::network::Client &client
 
             packet.input = ctrl.inputs.front();
             ctrl.inputs.pop();
-            client.sendServer(ser.serialize_input_packet(packet));
+            client.sendServer(ser.serialize<rtype::engine::network::input_packet_t>(packet));
         }
     }
 }
