@@ -65,3 +65,9 @@ void rtype::engine::network::Client::handlePing(const std::vector<uint8_t> &) {
     std::vector<uint8_t> response = this->_serialization.serialize<rtype::engine::network::ping_packet_t>(pingPacket);
     this->_network.send(response, this->_serverIP, this->_serverPort);
 }
+
+void rtype::engine::network::Client::handleWorldUpdate(const std::vector<uint8_t> &buffer) {
+    std::cout << "[CLIENT] Received WORLD_UPDATE" << std::endl;
+
+    this->_serialization.deserialize_world_update_buffer(this->_registry, buffer);
+}

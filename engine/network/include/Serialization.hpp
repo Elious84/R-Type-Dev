@@ -15,6 +15,7 @@
 #include <cstring>
 #include "Registry.hpp"
 #include "sim_position.hpp"
+#include "graph_drawable.hpp"
 #include <unordered_map>
 #include <optional>
 #include "Utils.hpp"
@@ -107,7 +108,7 @@ namespace rtype::engine::network {
             template <typename... Args>
             std::vector<uint8_t> serialize_entity_component(uint8_t component_id, Args... data) {
                 std::vector<uint8_t> buffer;
-                uint8_t data_size = (sizeof(Args) + ...);
+                size_t data_size = (sizeof(Args) + ...);
 
                 buffer.reserve(1 /* component_id */ + data_size);
                 buffer.push_back(component_id);
@@ -160,7 +161,7 @@ namespace rtype::engine::network {
 
                 std::memcpy(bytes, &value, sizeof(T));
 
-                for (int i = sizeof(T) - 1; i >= 0; i--) {
+                for (size_t i = 0; i < sizeof(T); i++) {
                     buffer.push_back(bytes[i]);
                 }
             };

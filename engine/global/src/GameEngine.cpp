@@ -16,7 +16,7 @@ rtype::engine::GameEngine::GameEngine(const EngineMode &mode, const std::string 
     _mode(mode),
     _configFilePath(configFilePath),
     _server(this->_registry, port),
-    _client(serverIP, port)
+    _client(this->_registry, serverIP, port)
 {
     // Register components.
     this->registerComponents();
@@ -203,6 +203,7 @@ void rtype::engine::GameEngine::registerSystems()
     // Client systems.
     if (this->_mode != rtype::engine::GameEngine::EngineMode::SERVER) {
         this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
+        this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
     }
     if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) {
         // Client system.
@@ -255,11 +256,11 @@ void rtype::engine::GameEngine::spawnEntities()
     // A client must not load the game. It must receive the entities from the server.
     if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) {
         // Manually add an entity to test client input sending:
-        Entity e = this->_registry.spawnEntity();
-        this->_registry.addComponent(e, COMPONENT::controllable{});
-        this->_registry.addComponent(e, COMPONENT::position{100.0, 100.0});
-        this->_registry.addComponent(e, COMPONENT::velocity{0.0, 0.0});
-        this->_registry.addComponent(e, COMPONENT::collision{});
+        // Entity e = this->_registry.spawnEntity();
+        // this->_registry.addComponent(e, COMPONENT::controllable{});
+        // this->_registry.addComponent(e, COMPONENT::position{100.0, 100.0});
+        // this->_registry.addComponent(e, COMPONENT::velocity{0.0, 0.0});
+        // this->_registry.addComponent(e, COMPONENT::collision{});
         return;
     }
 

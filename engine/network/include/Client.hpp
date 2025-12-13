@@ -22,7 +22,7 @@ namespace rtype::engine::network {
              * @brief Construct a new Client object
              *
              */
-            Client(const std::string &serverIP, uint16_t serverPort);
+            Client(Registry &registry, const std::string &serverIP, uint16_t serverPort);
 
             /**
              * @brief Destroy the Client object
@@ -128,6 +128,20 @@ namespace rtype::engine::network {
             void handlePing(const std::vector<uint8_t> &buffer);
 
         private:
+
+            /**
+             * @brief Handle WORLD_UPDATE opcode
+             * 
+             * @param buffer Buffer received
+             */
+            void handleWorldUpdate(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Registry object
+             * 
+             */
+            Registry &_registry;
+
             /**
              * @brief Client ID
              * 

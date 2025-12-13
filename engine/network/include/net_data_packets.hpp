@@ -154,7 +154,7 @@ namespace rtype::engine::network {
      */
     typedef struct entity_update_data_s {
         uint64_t entity_id = 0;
-        uint8_t entity_data_size = 0;
+        uint16_t entity_data_size = 0;
         std::vector<uint8_t> data; /* component_1's ID + component_1's data +
                                       component_2's ID + component_2's data +
                                       ... +
@@ -167,7 +167,7 @@ namespace rtype::engine::network {
      */
     typedef struct world_update_packet_s {
         uint8_t opcode = WORLD_UPDATE;
-        uint8_t data_size = 0;
+        uint16_t data_size = 0;
         std::vector<entity_update_data_t> data;
     } world_update_packet_t;
 
