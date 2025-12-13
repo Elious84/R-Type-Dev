@@ -16,6 +16,7 @@ void rtype::engine::system::client_system(rtype::engine::network::Client &client
         return;
     }
 
+    // Send client inputs done during the tick.
     rtype::engine::network::Serialization ser;
 
     for (auto &&tuple : rtype::Zipper(ctrls)) {

@@ -46,7 +46,7 @@ void rtype::engine::network::Client::handleDisconnect(const std::vector<uint8_t>
 void rtype::engine::network::Client::handleKick(const std::vector<uint8_t> &buffer) {
     std::optional<kick_packet_t> packet = this->_serialization.deserialize_kick_buffer(buffer);
 
-    if (packet) {
+    if (!packet) {
         return;
     }
 
