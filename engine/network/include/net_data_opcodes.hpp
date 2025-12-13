@@ -33,12 +33,11 @@ namespace rtype::engine::network {
         START_GAME = 0x15,
 
         // ECS Management (0x20 -> 0x2F)
-        ENTITY_CREATE = 0x20,
-        ENTITY_DESTROY = 0x21,
+        ENTITY_DESTROY = 0x20,
 
         // Game Sync (0x30 -> 0x3F)
         INPUT = 0x30,
-        ENTITY_UPDATE = 0x31,
+        WORLD_UPDATE = 0x31,
 
         // Game Control (0x40 -> 0x4F)
         DEATH = 0x40,

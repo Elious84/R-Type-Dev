@@ -220,12 +220,17 @@ std::optional<rtype::engine::network::client_info> rtype::engine::network::Serve
 
 void  rtype::engine::network::Server::sendUpdateEntities(containers::hybrid_array<COMPONENT::position> &poss,
     containers::hybrid_array<COMPONENT::drawable> &draws
-)
-{
-    for (auto &&[entityI, pos, draw] : rtype::IndexedZipper(poss, draws)) {
-        auto posPacket = this->_serialization.serialize_entity_update_packet(entityI, rtype::engine::network::Component::POSITION, pos.x, pos.y);
-        auto drawPacket = this->_serialization.serialize_entity_update_packet(entityI, rtype::engine::network::Component::DRAWABLE, draw.color, draw.height, draw.width);
-        this->broadcast(posPacket);
-        this->broadcast(drawPacket);
+) {
+    std::vector<uint8_t> worldUpdateBuffer;
+
+    for (auto &&[entityId, pos, draw] : rtype::IndexedZipper(poss, draws)) {
+        std::vector<uint8_t> buffer1 = this->_serialization.serialize_entity_component(rtype::engine::network::Component::POSITION, pos.x, pos.y);
+        std::vector<uint8_t> buffer2 = this->_serialization.serialize_entity_component(rtype::engine::network::Component::DRAWABLE, draw.color, draw.height, draw.width);
+
+        worldUpdateBuffer += this->_serialization.serialize_entity_update_data(entityId, buffer1 + buffer2);
     }
+
+    worldUpdateBuffer = this->_serialization.serialize_world_update_packet(worldUpdateBuffer);
+
+    this->broadcast(worldUpdateBuffer);
 }

@@ -26,14 +26,18 @@ const std::unordered_map<
             const size_t &entity_id,
             size_t &i
         ) {
-            float x = obj.net_buffer_read<float>(buffer, i);
-            float y = obj.net_buffer_read<float>(buffer, i);
+            std::optional<float> x = obj.net_buffer_read<float>(buffer, i);
+            std::optional<float> y = obj.net_buffer_read<float>(buffer, i);
+
+            if (!x || !y) {
+                return;
+            }
 
             if (!registry.getComponents<rtype::engine::component::position>()[entity_id].has_value()) {
-                registry.addComponent(entity_id, rtype::engine::component::position{x, y});
+                registry.addComponent(entity_id, rtype::engine::component::position{*x, *y});
             } else {
-                registry.getComponents<rtype::engine::component::position>()[entity_id].value().x = x;
-                registry.getComponents<rtype::engine::component::position>()[entity_id].value().y = y;
+                registry.getComponents<rtype::engine::component::position>()[entity_id].value().x = *x;
+                registry.getComponents<rtype::engine::component::position>()[entity_id].value().y = *y;
             }
         }
     },
@@ -273,9 +277,10 @@ std::vector<uint8_t> rtype::engine::network::Serialization::serialize_lobby_stat
 
 std::optional<rtype::engine::network::lobby_state_packet_t> rtype::engine::network::Serialization::deserialize_lobby_state_buffer(const std::vector<uint8_t> &buffer) const {
     lobby_state_packet_t packet;
+    size_t buffer_size = buffer.size();
 
     // Check if opcode and data size are at least present.
-    if (buffer.size() < 2) {
+    if (buffer_size < 2) {
         std::cerr << "missing or incomplete header in lobby state buffer" << std::endl;
         return std::nullopt;
     }
@@ -286,7 +291,7 @@ std::optional<rtype::engine::network::lobby_state_packet_t> rtype::engine::netwo
     // Check if the buffer contains all the bytes.
     size_t expected_size = 2 /* opcode + data_size */ + packet.data_size * 2 /* client_id + is_ready */;
 
-    if (buffer.size() != expected_size) {
+    if (buffer_size != expected_size) {
         std::cerr << "invalid number of bytes in lobby state buffer" << std::endl;
         return std::nullopt;
     }
@@ -349,81 +354,92 @@ std::optional<rtype::engine::network::start_game_packet_t> rtype::engine::networ
     return packet;
 }
 
-std::vector<uint8_t> rtype::engine::network::Serialization::serialize_entity_create_packet(const entity_create_packet_t &packet) const {
-    size_t packet_size = sizeof(packet);
-    std::vector<uint8_t> buffer(packet_size);
-
-    std::memcpy(buffer.data(), &packet, packet_size);
-    return buffer;
-}
-
-std::optional<rtype::engine::network::entity_create_packet_t> rtype::engine::network::Serialization::deserialize_entity_create_buffer(const std::vector<uint8_t> &buffer) const {
-    size_t packet_size = sizeof(entity_create_packet_t);
-
-    if (buffer.size() < packet_size) {
-        std::cerr << "incomplete entity create packet" << std::endl;
-        return std::nullopt;
-    }
-
-    entity_create_packet_t packet;
-
-    std::memcpy(&packet, buffer.data(), packet_size);
-    return packet;
-}
-
-std::vector<uint8_t> rtype::engine::network::Serialization::serialize_entity_update_packet(const entity_update_packet_t &packet) const {
+std::vector<uint8_t> rtype::engine::network::Serialization::serialize_entity_update_data(uint64_t entity_id, const std::vector<uint8_t> &data) {
     std::vector<uint8_t> buffer;
+    size_t data_size = data.size();
 
-    buffer.reserve(11 /* opcode + entity_id + component_id + data_size */ + packet.data_size);
-
-    buffer.push_back(packet.opcode);
-    net_buffer_append(buffer, packet.entity_id);
-    buffer.push_back(packet.component_id);
-    buffer.push_back(packet.data_size);
-
-    for (const uint8_t &byte : packet.data) {
-        buffer.push_back(byte);
-    }
-
+    buffer.reserve(9 /* entity_id + entity_data_size */ + data_size);
+    net_buffer_append(buffer, entity_id);
+    buffer.push_back(data_size);
+    buffer += data;
     return buffer;
 }
 
-void rtype::engine::network::Serialization::deserialize_entity_update_buffer(Registry &registry, const std::vector<uint8_t> &buffer) const {
-    size_t i = 0;
+std::vector<uint8_t> rtype::engine::network::Serialization::serialize_world_update_packet(const std::vector<uint8_t> &data) {
+    std::vector<uint8_t> buffer;
+    size_t data_size = data.size();
 
-    // CHeck if all the required fields are present.
-    if (buffer.size() < 11 /* opcode + entity_id + component_id + data_size */) {
-        std::cerr << "missing required fields in entity update buffer" << std::endl;
+    buffer.reserve(2 /* opcode + data_size */ + data_size);
+    buffer.push_back(rtype::engine::network::OpCode::WORLD_UPDATE);
+    buffer.push_back(data_size);
+    buffer += data;
+    return buffer;
+}
+
+void rtype::engine::network::Serialization::deserialize_world_update_buffer(Registry &registry, const std::vector<uint8_t> &buffer) const {
+    size_t i = 0;
+    size_t buffer_size = buffer.size();
+
+    // Check if all the required fields are present.
+    if (buffer_size < 2 /* opcode + data_size */) {
+        std::cerr << "missing required fields in world update buffer" << std::endl;
         return;
     }
 
     // OpCode extraction.
-    uint8_t opcode = net_buffer_read<uint8_t>(buffer, i);
+    std::optional<uint8_t> opcode = net_buffer_read<uint8_t>(buffer, i);
+
+    if (!opcode) {
+        return;
+    }
 
     // Check OpCode sanity.
-    if (opcode != rtype::engine::network::OpCode::ENTITY_UPDATE) {
+    if (*opcode != rtype::engine::network::OpCode::WORLD_UPDATE) {
         std::cerr << "invalid opcode" << std::endl;
         return;
     }
 
-    size_t entity_id = net_buffer_read<size_t>(buffer, i);
-    rtype::engine::network::Component component_id = net_buffer_read<rtype::engine::network::Component>(buffer, i);
-    uint8_t data_size = net_buffer_read<uint8_t>(buffer, i);
+    std::optional<uint8_t> data_size = net_buffer_read<uint8_t>(buffer, i);
+
+    if (!data_size) {
+        return;
+    }
 
     // Check data_size sanity.
-    if (data_size > buffer.size() - 11) {
+    if (*data_size != buffer_size - i) {
         std::cerr << "uncorresponding data size" << std::endl;
         return;
     }
 
-    // Component not found.
-    if (this->_updateFunctionsMap.find(component_id) == this->_updateFunctionsMap.end()) {
-        std::cerr << "unknown component" << std::endl;
-        return;
-    }
+    // Explore all the entities listed.
+    while (i < buffer_size) {
+        std::optional<size_t> entity_id = net_buffer_read<size_t>(buffer, i);
+        std::optional<uint8_t> entity_data_size = net_buffer_read<uint8_t>(buffer, i);
 
-    // Call the update function of the component.
-    this->_updateFunctionsMap.at(component_id)(*this, registry, buffer, entity_id, i);
+        if (!entity_id || !entity_data_size) {
+            return;
+        }
+
+        size_t bytes_to_explore = i + *entity_data_size;
+
+        // Explore all the components of the current entity.
+        while (i < bytes_to_explore) {
+            std::optional<rtype::engine::network::Component> component_id = net_buffer_read<rtype::engine::network::Component>(buffer, i);
+
+            if (!component_id) {
+                return;
+            }
+
+            // Component not found.
+            if (this->_updateFunctionsMap.find(*component_id) == this->_updateFunctionsMap.end()) {
+                std::cerr << "unknown component" << std::endl;
+                continue;
+            }
+
+            // Call the update function of the component.
+            this->_updateFunctionsMap.at(*component_id)(*this, registry, buffer, *entity_id, i);
+        }
+    }
 }
 
 std::vector<uint8_t> rtype::engine::network::Serialization::serialize_entity_destroy_packet(const entity_destroy_packet_t &packet) const {

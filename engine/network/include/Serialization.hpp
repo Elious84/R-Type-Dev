@@ -17,6 +17,7 @@
 #include "sim_position.hpp"
 #include <unordered_map>
 #include <optional>
+#include "Utils.hpp"
 
 namespace rtype::engine::network {
     class Serialization {
@@ -234,62 +235,48 @@ namespace rtype::engine::network {
             std::optional<start_game_packet_t> deserialize_start_game_buffer(const std::vector<uint8_t> &buffer) const;
 
             /**
-             * @brief Serialize entity create packet
+             * @brief Serialize an entity's specific component
              * 
-             * @param packet Entity create packet
+             * @tparam Args Type of a component's attribute
+             * @param component_id ID of the component
+             * @param data Component's attributes
              * @return std::vector<uint8_t> Buffer
              */
-            std::vector<uint8_t> serialize_entity_create_packet(const entity_create_packet_t &packet) const;
-
-            /**
-             * @brief Deserialize entity create packet
-             * 
-             * @param buffer Buffer
-             * @return std::optional<entity_create_packet_t> Entity create packet
-             */
-            std::optional<entity_create_packet_t> deserialize_entity_create_buffer(const std::vector<uint8_t> &buffer) const;
-
-            /**
-             * @brief Entity update serialization without using packet structure
-             * 
-             * @tparam Args Component's types data fields
-             * @param entity_id ID of the entity
-             * @param component_id ID of the component
-             * @param data Component's data fields
-             * @return std::vector<uint8_t> Bytes buffer ready to be sent
-             */
             template <typename... Args>
-            std::vector<uint8_t> serialize_entity_update_packet(uint64_t entity_id, uint8_t component_id, Args... data) const {
+            std::vector<uint8_t> serialize_entity_component(uint8_t component_id, Args... data) {
                 std::vector<uint8_t> buffer;
                 uint8_t data_size = (sizeof(Args) + ...);
 
-                buffer.reserve(11 /* opcode + entity_id + component_id + data_size */ + data_size);
-
-                buffer.push_back(rtype::engine::network::OpCode::ENTITY_UPDATE);
-                net_buffer_append(buffer, entity_id);
+                buffer.reserve(1 /* component_id */ + data_size);
                 buffer.push_back(component_id);
-                buffer.push_back(data_size);
-
                 (net_buffer_append(buffer, data), ...);
-
                 return buffer;
             };
 
             /**
-             * @brief Entity update serialization using packet structure
+             * @brief Serialize entity update data
              * 
-             * @param packet Packet to send
-             * @return std::vector<uint8_t> Bytes buffer ready to be sent
+             * @param entity_id ID of the entity
+             * @param data A list of bytes of the entity's components and their attributes
+             * @return std::vector<uint8_t> Buffer
              */
-            std::vector<uint8_t> serialize_entity_update_packet(const entity_update_packet_t &packet) const;
+            std::vector<uint8_t> serialize_entity_update_data(uint64_t entity_id, const std::vector<uint8_t> &data);
 
             /**
-             * @brief Entity update packet deserialization function
+             * @brief Serialize world update packet
+             * 
+             * @param data List of bytes corresponding to all the entities of the world
+             * @return std::vector<uint8_t> Buffer
+             */
+            std::vector<uint8_t> serialize_world_update_packet(const std::vector<uint8_t> &data);
+
+            /**
+             * @brief World update packet deserialization function
              * 
              * @param registry Game engine registry object
              * @param buffer Bytes buffer received
              */
-            void deserialize_entity_update_buffer(Registry &registry, const std::vector<uint8_t> &buffer) const;
+            void deserialize_world_update_buffer(Registry &registry, const std::vector<uint8_t> &buffer) const;
 
             /**
              * @brief Serialize entity destroy packet
@@ -405,11 +392,14 @@ namespace rtype::engine::network {
              * @return T Element read
              */
             template <typename T>
-            T net_buffer_read(const std::vector<uint8_t> &buffer, size_t &i) const {
+            std::optional<T> net_buffer_read(const std::vector<uint8_t> &buffer, size_t &i) const {
                 T value;
+                size_t buffer_size = buffer.size();
 
-                if (i + sizeof(T) > buffer.size()) {
-                    throw IndexException("reading is out of buffer's range");
+                if (i + sizeof(T) > buffer_size) {
+                    i = buffer_size;
+                    std::cerr << "reading is out of buffer's range" << std::endl;
+                    return std::nullopt;
                 }
 
                 std::memcpy(&value, &buffer[i], sizeof(T));
