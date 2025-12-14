@@ -25,6 +25,8 @@ void rtype::engine::network::Server::handleConnect(const std::string &clientIP, 
             std::vector<uint8_t> response = this->_serialization.serialize<rtype::engine::network::accept_packet_t>(acceptPacket);
             this->_network.send(response, clientIP, clientPort);
 
+            this->sendClientEntityControlled(this->_clients.back());
+
             std::cout << "[SERVER] Client connected: " << clientIP << ":" << clientPort
                       << " (ID: " << static_cast<int>(acceptPacket.client_id) << ")" << std::endl;
         } else {

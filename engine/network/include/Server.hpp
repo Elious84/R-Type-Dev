@@ -217,6 +217,13 @@ namespace rtype::engine::network {
              */
             void handlePing(const std::string &clientIP, const uint16_t &clientPort);
 
+            /**
+             * @brief Send to clients which entity they have control on
+             * 
+             * @param client Client to send
+             */
+            void sendClientEntityControlled(const client_info &client);
+
         private:
             /**
              * @brief Get the client from its IP and port

@@ -108,7 +108,7 @@ namespace rtype::engine::network {
              * @return std::vector<uint8_t> Serialized buffer
              */
             template <typename... Args>
-            std::vector<uint8_t> serialize_entity_update_packet(uint64_t entity_id, uint8_t component_id, Args... data) {
+            std::vector<uint8_t> serialize_entity_update_packet(uint64_t entity_id, uint8_t component_id, Args... data) const {
                 std::vector<uint8_t> buffer;
                 size_t data_size = (sizeof(Args) + ... + 0);
 
@@ -138,7 +138,7 @@ namespace rtype::engine::network {
              * @return std::vector<uint8_t> Buffer
              */
             template <typename... Args>
-            std::vector<uint8_t> serialize_entity_component(uint8_t component_id, Args... data) {
+            std::vector<uint8_t> serialize_entity_component(uint8_t component_id, Args... data) const {
                 std::vector<uint8_t> buffer;
                 size_t data_size = (sizeof(Args) + ... + 0);
 

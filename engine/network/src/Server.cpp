@@ -233,19 +233,14 @@ void rtype::engine::network::Server::sendUpdateEntities(containers::hybrid_array
     worldUpdateBuffer = this->_serialization.serialize_world_update_packet(worldUpdateBuffer);
 
     this->broadcast(worldUpdateBuffer);
+}
 
-    // Send to clients which entity they have control on.
-    for (const client_info &client : this->_clients) {
-        if (this->_clientToEntityMap.find(client.client_id) == this->_clientToEntityMap.end()) {
-            continue;
-        }
+void rtype::engine::network::Server::sendClientEntityControlled(const client_info &client) {
+    size_t affectedEntityId = this->_clientToEntityMap[client.client_id];
+    std::vector<uint8_t> entityUpdateBuffer = this->_serialization.serialize_entity_update_packet(
+        affectedEntityId,
+        rtype::engine::network::Component::CONTROLLABLE
+    );
 
-        size_t affectedEntityId = this->_clientToEntityMap.at(client.client_id);
-        std::vector<uint8_t> entityUpdateBuffer = this->_serialization.serialize_entity_update_packet(
-            affectedEntityId,
-            rtype::engine::network::Component::CONTROLLABLE
-        );
-
-        this->_network.send(entityUpdateBuffer, client.ip_address, client.port);
-    }
+    this->_network.send(entityUpdateBuffer, client.ip_address, client.port);
 }
