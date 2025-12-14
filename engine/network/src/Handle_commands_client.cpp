@@ -71,3 +71,9 @@ void rtype::engine::network::Client::handleWorldUpdate(const std::vector<uint8_t
 
     this->_serialization.deserialize_world_update_buffer(this->_registry, buffer);
 }
+
+void rtype::engine::network::Client::handleEntityUpdate(const std::vector<uint8_t> &buffer) {
+    std::cout << "[CLIENT] Received ENTITY_UPDATE" << std::endl;
+
+    this->_serialization.deserialize_entity_update_buffer(this->_registry, buffer);
+}

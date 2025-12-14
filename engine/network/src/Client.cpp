@@ -79,6 +79,9 @@ void rtype::engine::network::Client::handleCommand(const std::vector<uint8_t> &b
         case OpCode::WORLD_UPDATE:
             this->handleWorldUpdate(buffer);
             break;
+        case OpCode::ENTITY_UPDATE:
+            this->handleEntityUpdate(buffer);
+            break;
         default:
             std::cerr << "Invalid command. Opcode received: " << static_cast<int>(opcode) << std::endl;
             break;

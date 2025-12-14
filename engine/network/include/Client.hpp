@@ -128,13 +128,19 @@ namespace rtype::engine::network {
             void handlePing(const std::vector<uint8_t> &buffer);
 
         private:
-
             /**
              * @brief Handle WORLD_UPDATE opcode
              * 
              * @param buffer Buffer received
              */
             void handleWorldUpdate(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Handle ENTITY_UPDATE opcode
+             * 
+             * @param buffer Buffer received
+             */
+            void handleEntityUpdate(const std::vector<uint8_t> &buffer);
 
             /**
              * @brief Registry object

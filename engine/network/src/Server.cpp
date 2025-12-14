@@ -218,19 +218,34 @@ std::optional<rtype::engine::network::client_info> rtype::engine::network::Serve
     return std::nullopt;
 }
 
-void  rtype::engine::network::Server::sendUpdateEntities(containers::hybrid_array<COMPONENT::position> &poss,
+void rtype::engine::network::Server::sendUpdateEntities(containers::hybrid_array<COMPONENT::position> &poss,
     containers::hybrid_array<COMPONENT::drawable> &draws
 ) {
     std::vector<uint8_t> worldUpdateBuffer;
 
     for (auto &&[entityId, pos, draw] : rtype::IndexedZipper(poss, draws)) {
-        std::vector<uint8_t> buffer1 = this->_serialization.serialize_entity_component(rtype::engine::network::Component::POSITION, pos.x, pos.y);
-        std::vector<uint8_t> buffer2 = this->_serialization.serialize_entity_component(rtype::engine::network::Component::DRAWABLE, draw.color, draw.height, draw.width);
+        std::vector<uint8_t> positionBuffer = this->_serialization.serialize_entity_component(rtype::engine::network::Component::POSITION, pos.x, pos.y);
+        std::vector<uint8_t> drawableBuffer = this->_serialization.serialize_entity_component(rtype::engine::network::Component::DRAWABLE, draw.color, draw.height, draw.width);
 
-        worldUpdateBuffer += this->_serialization.serialize_entity_update_data(entityId, buffer1 + buffer2);
+        worldUpdateBuffer += this->_serialization.serialize_entity_update_data(entityId, positionBuffer + drawableBuffer);
     }
 
     worldUpdateBuffer = this->_serialization.serialize_world_update_packet(worldUpdateBuffer);
 
     this->broadcast(worldUpdateBuffer);
+
+    // Send to clients which entity they have control on.
+    for (const client_info &client : this->_clients) {
+        if (this->_clientToEntityMap.find(client.client_id) == this->_clientToEntityMap.end()) {
+            continue;
+        }
+
+        size_t affectedEntityId = this->_clientToEntityMap.at(client.client_id);
+        std::vector<uint8_t> entityUpdateBuffer = this->_serialization.serialize_entity_update_packet(
+            affectedEntityId,
+            rtype::engine::network::Component::CONTROLLABLE
+        );
+
+        this->_network.send(entityUpdateBuffer, client.ip_address, client.port);
+    }
 }

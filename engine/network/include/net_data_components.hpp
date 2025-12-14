@@ -18,7 +18,8 @@ namespace rtype::engine::network {
     enum Component : uint8_t {
         NULL_COMPONENT,
         POSITION,
-        DRAWABLE
+        DRAWABLE,
+        CONTROLLABLE
     };
 }
 

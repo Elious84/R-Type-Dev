@@ -172,6 +172,18 @@ namespace rtype::engine::network {
     } world_update_packet_t;
 
     /**
+     * @brief Entity update packet
+     * 
+     */
+    typedef struct entity_update_packet_s {
+        uint8_t opcode = ENTITY_UPDATE;
+        uint64_t entity_id = 0;
+        rtype::engine::network::Component component_id = rtype::engine::network::Component::NULL_COMPONENT;
+        uint16_t data_size = 0;
+        std::vector<entity_update_data_t> data;
+    } entity_update_packet_t;
+
+    /**
      * @brief Death packet
      * 
      */

@@ -67,6 +67,20 @@ const std::unordered_map<
             }
         }
     },
+    {
+        rtype::engine::network::Component::CONTROLLABLE,
+        [](
+            const Serialization &,
+            Registry &registry,
+            const std::vector<uint8_t> &,
+            const size_t &entity_id,
+            size_t &
+        ) {
+            if (!registry.getComponents<rtype::engine::component::controllable>()[entity_id].has_value()) {
+                registry.addComponent(entity_id, rtype::engine::component::controllable{});
+            }
+        }
+    },
 };
 
 rtype::engine::network::OpCode rtype::engine::network::Serialization::get_opcode(const std::vector<uint8_t> &buffer) const {
@@ -136,6 +150,53 @@ std::optional<rtype::engine::network::lobby_state_packet_t> rtype::engine::netwo
     }
 
     return packet;
+}
+
+void rtype::engine::network::Serialization::deserialize_entity_update_buffer(Registry &registry, const std::vector<uint8_t> &buffer) const {
+    size_t i = 0;
+    size_t buffer_size = buffer.size();
+
+    // Check if all the required fields are present.
+    if (buffer_size < 12 /* opcode + entity_id + component_id + data_size */) {
+        std::cerr << "missing required fields in world update buffer" << std::endl;
+        return;
+    }
+
+    // OpCode extraction.
+    std::optional<uint8_t> opcode = net_buffer_read<uint8_t>(buffer, i);
+
+    if (!opcode) {
+        return;
+    }
+
+    // Check OpCode sanity.
+    if (*opcode != rtype::engine::network::OpCode::ENTITY_UPDATE) {
+        std::cerr << "invalid opcode" << std::endl;
+        return;
+    }
+
+    std::optional<uint64_t> entity_id = net_buffer_read<uint64_t>(buffer, i);
+    std::optional<rtype::engine::network::Component> component_id = net_buffer_read<rtype::engine::network::Component>(buffer, i);
+    std::optional<uint16_t> data_size = net_buffer_read<uint16_t>(buffer, i);
+
+    if (!entity_id || !component_id || !data_size) {
+        return;
+    }
+
+    // Check data_size sanity.
+    if (*data_size != buffer_size - i) {
+        std::cerr << "uncorresponding data size" << std::endl;
+        return;
+    }
+
+    // Component not found.
+    if (this->_updateFunctionsMap.find(*component_id) == this->_updateFunctionsMap.end()) {
+        std::cerr << "unknown component" << std::endl;
+        return;
+    }
+
+    // Call the update function of the component.
+    this->_updateFunctionsMap.at(*component_id)(*this, registry, buffer, *entity_id, i);
 }
 
 std::vector<uint8_t> rtype::engine::network::Serialization::serialize_entity_update_data(uint64_t entity_id, const std::vector<uint8_t> &data) {
