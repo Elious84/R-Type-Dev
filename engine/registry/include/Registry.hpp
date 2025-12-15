@@ -13,11 +13,6 @@
 #include "Exceptions.hpp"
 #include <map>
 
-/**
- * @file Registry.hpp
- * @brief Defines the Registry class, the central ECS container for components, systems, and entities.
- */
-
 namespace rtype::engine {
     /**
      * @class Registry
@@ -37,6 +32,17 @@ namespace rtype::engine {
             using system_function = std::function<void(const float &, Registry&)>;
 
             // ------------------ COMPONENT MANAGEMENT --------------
+
+            Registry():
+                _componentsArrays(),
+                _eraseFunctions(),
+                _systems(),
+                _nextId(0),
+                _deadEntities(),
+                _globalCompVersion(1)
+            {}
+
+            ~Registry() = default;
 
             /**
              * @brief Stores components along with per-entity version information.
@@ -142,6 +148,18 @@ namespace rtype::engine {
                 return getStorage<Component>().components;
             }
 
+            template <typename Component>
+            const std::optional<Component> getComponent(const size_t id) const {
+                return getStorage<Component>().components[id];
+            }
+
+            template <typename Component>
+            std::optional<Component> getComponent(const size_t id) {
+                getStorage<Component>().versions[id] = this->_globalCompVersion++;
+
+                return getStorage<Component>().components[id];
+            }
+
             /**
              * @brief Adds a component to a specific entity.
              *
@@ -155,7 +173,7 @@ namespace rtype::engine {
             addComponent(const rtype::engine::Entity &to, Component &&c) {
                 VersionedStorage<Component> &storage = getStorage<Component>();
 
-                storage.versions.insert_at(to._id, _globalVersion++);
+                storage.versions.insert_at(to._id, this->_globalCompVersion++);
                 return storage.components.insert_at(to._id, std::forward<Component>(c));
             }
 
@@ -172,7 +190,7 @@ namespace rtype::engine {
             addComponent(const size_t &id, Component &&c) {
                 VersionedStorage<Component> &storage = getStorage<Component>();
 
-                storage.versions.insert_at(id, _globalVersion++);
+                storage.versions.insert_at(id, _globalCompVersion++);
                 return storage.components.insert_at(id, std::forward<Component>(c));
             }
 
@@ -212,7 +230,7 @@ namespace rtype::engine {
 
                 if (optComp.has_value()) {
                     function(*optComp);
-                    storage.versions[entityId] = this->_globalVersion++;
+                    storage.versions[entityId] = this->_globalCompVersion++;
                 }
             }
 
@@ -297,7 +315,7 @@ namespace rtype::engine {
             }
 
             uint32_t getGlobalVersion() const {
-                return this->_globalVersion;
+                return this->_globalCompVersion;
             }
 
         private:
@@ -319,14 +337,17 @@ namespace rtype::engine {
             /**
              * @brief ID counter for generating new entities.
              */
-            size_t _nextId = 0;
+            size_t _nextId;
 
             /**
              * @brief Set of IDs of destroyed entities available for reuse.
              */
             std::unordered_set<size_t> _deadEntities;
 
-            uint32_t _globalVersion = 1;
+            /**
+             * @brief Global component version.
+             */
+            uint32_t _globalCompVersion;
     };
 }
 

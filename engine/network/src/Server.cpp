@@ -16,12 +16,15 @@ rtype::engine::network::Server::Server(Registry &registry, const uint16_t &port,
     _io_context(),
     _network(_io_context),
     _serialization(),
-    _lastPingSentTime(std::chrono::steady_clock::now())
+    _lastPingSentTime(std::chrono::steady_clock::now()),
+    _componentsVersions()
 {
     for (uint64_t i = maxClients; i >= 1; i--) {
         this->_freeClientsIds.push(i);
     }
     this->_isRunning = false;
+    this->registerComponent<COMPONENT::position>();
+    this->registerComponent<COMPONENT::drawable>();
 }
 
 bool rtype::engine::network::Server::addClient(const std::string &ip, const uint16_t &port) {
@@ -218,19 +221,24 @@ std::optional<rtype::engine::network::client_info> rtype::engine::network::Serve
     return std::nullopt;
 }
 
-void  rtype::engine::network::Server::sendUpdateEntities(containers::hybrid_array<COMPONENT::position> &poss,
-    containers::hybrid_array<COMPONENT::drawable> &draws
-) {
+void  rtype::engine::network::Server::sendUpdateEntities() {
     std::vector<uint8_t> worldUpdateBuffer;
+    rtype::engine::Registry::VersionedStorage<COMPONENT::position> &posStor = this->_registry.getStorage<COMPONENT::position>();
+    rtype::engine::Registry::VersionedStorage<COMPONENT::drawable> &drawStor = this->_registry.getStorage<COMPONENT::drawable>();
 
-    for (auto &&[entityId, pos, draw] : rtype::IndexedZipper(poss, draws)) {
-        std::vector<uint8_t> buffer1 = this->_serialization.serialize_entity_component(rtype::engine::network::Component::POSITION, pos.x, pos.y);
-        std::vector<uint8_t> buffer2 = this->_serialization.serialize_entity_component(rtype::engine::network::Component::DRAWABLE, draw.color, draw.height, draw.width);
+    for (auto &&[entityId, pos, posV, draw, drawV] : rtype::IndexedZipper(posStor.components, posStor.versions, drawStor.components, drawStor.versions)) {
+        std::vector<uint8_t> buffer;
 
-        worldUpdateBuffer += this->_serialization.serialize_entity_update_data(entityId, buffer1 + buffer2);
+        if (this->getAddCompVersion<COMPONENT::position>(entityId) < posV) {
+            buffer += this->_serialization.serialize_entity_component(rtype::engine::network::Component::POSITION, pos.x, pos.y);
+            this->setCompVersion<COMPONENT::position>(entityId, posV);
+        }
+        if (this->getAddCompVersion<COMPONENT::drawable>(entityId) < drawV) {
+            buffer += this->_serialization.serialize_entity_component(rtype::engine::network::Component::DRAWABLE, draw.color, draw.height, draw.width);
+            this->setCompVersion<COMPONENT::drawable>(entityId, posV);
+        }
+        worldUpdateBuffer += this->_serialization.serialize_entity_update_data(entityId, buffer);
     }
-
     worldUpdateBuffer = this->_serialization.serialize_world_update_packet(worldUpdateBuffer);
-
     this->broadcast(worldUpdateBuffer);
 }

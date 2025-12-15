@@ -188,9 +188,7 @@ namespace rtype::engine::network {
              */
             void releaseControllableEntity(const uint64_t &clientID);
 
-            void sendUpdateEntities(containers::hybrid_array<COMPONENT::position> &poss,
-                containers::hybrid_array<COMPONENT::drawable> &draws
-            );
+            void sendUpdateEntities();
 
         private:
             /**
@@ -235,9 +233,48 @@ namespace rtype::engine::network {
              */
             void handleInput(const std::vector<uint8_t> &buffer, const std::string &clientIP, const uint16_t &clientPort);
 
+            template <typename Component>
+            void registerComponent() {
+                std::type_index key(typeid(Component));
+
+                if (this->_componentsVersions.find(key) == this->_componentsVersions.end())
+                    this->_componentsVersions[key] = containers::hybrid_array<uint32_t>{};
+            }
+
+            template <typename Component>
+            void setCompVersion(size_t id, uint32_t version) {
+                this->_componentsVersions[typeid(Component)].insert_at(id, version);
+            }
+
+            // template <typename Component>
+            // uint32_t getAddCompVersion(size_t id) {
+            //     std::type_index key(typeid(Component));
+            //     std::optional<uint32_t> version;
+
+            //     if (this->_componentsVersions.find(key) == this->_componentsVersions.end())
+            //         this->setCompVersion<Component>(id, 0);
+            //     version = this->_componentsVersions[typeid(Component)][id];
+            //     if (!version.has_value())
+            //         version.value() = 0;
+            //     return version.value();
+            // }
+
+            template <typename Component>
+            uint32_t getAddCompVersion(size_t id)
+            {
+                auto& versions = _componentsVersions[std::type_index(typeid(Component))];
+
+                if (id >= versions.size())
+                    this->setCompVersion<Component>(id, 0);
+                auto& version = versions[id];
+                if (!version.has_value())
+                    version = 0;
+                return version.value();
+            }
+
             /**
              * @brief Registry object
-             * 
+             *
              */
             Registry &_registry;
 
@@ -303,6 +340,8 @@ namespace rtype::engine::network {
              * @brief Map of client ID to assigned controllable entity ID
              */
             std::unordered_map<uint64_t, size_t> _clientToEntityMap;
+
+            std::unordered_map<std::type_index, containers::hybrid_array<uint32_t>> _componentsVersions;
     };
 }
 
