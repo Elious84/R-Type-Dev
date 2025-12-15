@@ -273,7 +273,7 @@ namespace rtype::engine::network {
                 (net_buffer_append(buffer, data), ...);
 
                 return buffer;
-            };
+            }
 
             /**
              * @brief Entity update serialization using packet structure
@@ -394,7 +394,7 @@ namespace rtype::engine::network {
                 for (int i = sizeof(T) - 1; i >= 0; i--) {
                     buffer.push_back(bytes[i]);
                 }
-            };
+            }
 
             /**
              * @brief Utility function to read a new type from a bytes buffer
