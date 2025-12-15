@@ -144,13 +144,13 @@ RUN apt-get update && apt-get install -y \
 
 WORKDIR /app
 
-# Copy server binary from builder
-COPY --from=builder /workspace/build/bin/r-type_server .
+# Copy engine binary from builder
+COPY --from=builder /workspace/build/bin/engine .
 
 # Expose default server port (adjust as needed)
 EXPOSE 8080
 
-CMD ["./r-type_server"]
+CMD ["./engine", "-t", "server", "-p", "8080"]
 
 # Stage 5: Client runtime (for testing/headless scenarios)
 FROM ubuntu:24.04 AS client
@@ -170,10 +170,10 @@ RUN apt-get update && apt-get install -y \
 
 WORKDIR /app
 
-# Copy client binary from builder
-COPY --from=builder /workspace/build/bin/r-type_client .
+# Copy engine binary from builder
+COPY --from=builder /workspace/build/bin/engine .
 
-CMD ["./r-type_client"]
+CMD ["./engine", "-t", "client"]
 
 # Stage 6: Engine runtime (for testing engine components)
 FROM ubuntu:24.04 AS engine
