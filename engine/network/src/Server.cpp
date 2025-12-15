@@ -229,16 +229,33 @@ void  rtype::engine::network::Server::sendUpdateEntities() {
     for (auto &&[entityId, pos, posV, draw, drawV] : rtype::IndexedZipper(posStor.components, posStor.versions, drawStor.components, drawStor.versions)) {
         std::vector<uint8_t> buffer;
 
+        // buffer += this->_serialization.serialize_entity_component(rtype::engine::network::Component::POSITION, pos.x, pos.y);
+        // buffer += this->_serialization.serialize_entity_component(rtype::engine::network::Component::DRAWABLE, draw.color, draw.height, draw.width);
+
         if (this->getAddCompVersion<COMPONENT::position>(entityId) < posV) {
+            std::cout << "version: " << this->getAddCompVersion<COMPONENT::position>(entityId) << " / posV: " << posV << std::endl;
             buffer += this->_serialization.serialize_entity_component(rtype::engine::network::Component::POSITION, pos.x, pos.y);
             this->setCompVersion<COMPONENT::position>(entityId, posV);
         }
         if (this->getAddCompVersion<COMPONENT::drawable>(entityId) < drawV) {
             buffer += this->_serialization.serialize_entity_component(rtype::engine::network::Component::DRAWABLE, draw.color, draw.height, draw.width);
-            this->setCompVersion<COMPONENT::drawable>(entityId, posV);
+            this->setCompVersion<COMPONENT::drawable>(entityId, drawV);
         }
-        worldUpdateBuffer += this->_serialization.serialize_entity_update_data(entityId, buffer);
+        if (!buffer.empty())
+            worldUpdateBuffer += this->_serialization.serialize_entity_update_data(entityId, buffer);
     }
-    worldUpdateBuffer = this->_serialization.serialize_world_update_packet(worldUpdateBuffer);
-    this->broadcast(worldUpdateBuffer);
+    if (!worldUpdateBuffer.empty()) {
+        worldUpdateBuffer = this->_serialization.serialize_world_update_packet(worldUpdateBuffer);
+        this->broadcast(worldUpdateBuffer);
+    }
+}
+
+void rtype::engine::network::Server::sendClientEntityControlled(const client_info &client) {
+    size_t affectedEntityId = this->_clientToEntityMap[client.client_id];
+    std::vector<uint8_t> entityUpdateBuffer = this->_serialization.serialize_entity_update_packet(
+        affectedEntityId,
+        rtype::engine::network::Component::CONTROLLABLE
+    );
+
+    this->_network.send(entityUpdateBuffer, client.ip_address, client.port);
 }

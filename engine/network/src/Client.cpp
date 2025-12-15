@@ -7,7 +7,8 @@
 
 #include "Client.hpp"
 
-rtype::engine::network::Client::Client(const std::string &serverIP, uint16_t serverPort) :
+rtype::engine::network::Client::Client(Registry &registry, const std::string &serverIP, uint16_t serverPort) :
+    _registry(registry),
     _id(0),
     _serverIP(serverIP),
     _serverPort(serverPort),
@@ -74,6 +75,12 @@ void rtype::engine::network::Client::handleCommand(const std::vector<uint8_t> &b
             break;
         case OpCode::PING:
             this->handlePing(buffer);
+            break;
+        case OpCode::WORLD_UPDATE:
+            this->handleWorldUpdate(buffer);
+            break;
+        case OpCode::ENTITY_UPDATE:
+            this->handleEntityUpdate(buffer);
             break;
         default:
             std::cerr << "Invalid command. Opcode received: " << static_cast<int>(opcode) << std::endl;

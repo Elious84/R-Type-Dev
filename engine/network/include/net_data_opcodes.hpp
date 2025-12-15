@@ -38,6 +38,7 @@ namespace rtype::engine::network {
         // Game Sync (0x30 -> 0x3F)
         INPUT = 0x30,
         WORLD_UPDATE = 0x31,
+        ENTITY_UPDATE = 0x32,
 
         // Game Control (0x40 -> 0x4F)
         DEATH = 0x40,
