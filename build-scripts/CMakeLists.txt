@@ -36,6 +36,8 @@ find_package(msgpack-cxx CONFIG REQUIRED)
 option(BUILD_TESTING "Build tests" OFF)
 
 # Add subdirectories
+add_subdirectory(server)
+add_subdirectory(client)
 add_subdirectory(engine)
 
 # Tests
