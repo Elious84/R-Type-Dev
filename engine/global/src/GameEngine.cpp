@@ -12,9 +12,10 @@
 
 rtype::engine::GameEngine::GameEngine(const EngineMode &mode, const std::string &configFilePath, const std::string &serverIP, const unsigned short &port):
     _registry(),
-    _scriptManager(this->_registry),
     _mode(mode),
     _configFilePath(configFilePath),
+    _configLoader(this->_registry),
+    _scriptManager(this->_registry, this->_configLoader),
     _server(this->_registry, port),
     _client(this->_registry, serverIP, port)
 {
@@ -265,10 +266,8 @@ void rtype::engine::GameEngine::spawnEntities()
     }
 
     // Load config files.
-    rtype::engine::ConfigLoader configLoader(this->_registry);
-
     try {
-        configLoader.loadConfig(this->_configFilePath);
+        this->_configLoader.loadConfig(this->_configFilePath);
     } catch (const std::exception &e) {
         std::cerr << "Failed to load config: " << e.what() << std::endl;
     }

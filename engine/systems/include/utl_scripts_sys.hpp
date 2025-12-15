@@ -18,6 +18,7 @@
 #include "Zipper.hpp"
 #include "SparseArray.hpp"
 #include "logic_controllable.hpp"
+#include "ConfigLoader.hpp"
 
 #define SCRIPTS_DIR "../scripts/"
 #define FUNC_NAME_N 2
@@ -32,7 +33,7 @@ namespace rtype::engine::system {
              *
              * @param registry The registry object
              */
-            Scripts(Registry &registry);
+            Scripts(Registry &registry, rtype::engine::ConfigLoader &loader);
 
             /**
              * @brief Destroy the Scripts object
@@ -126,6 +127,8 @@ namespace rtype::engine::system {
              *
              */
             std::unordered_map<size_t, rtype::engine::sparse_array<sol::protected_function>> _functionsCache;
+
+            rtype::engine::ConfigLoader &_loader;
 
             /**
              * @brief Names of all handled functions

@@ -3,14 +3,27 @@ end
 
 function input_manager(input, entity_id, delta)
     local vel = get_velocity(entity_id)
+    local pos = get_position(entity_id)
     local up = 265
     local down = 264
     local left = 262
     local right = 263
+    local fire = 32
 
     vel.x = 0
     vel.y = 0
 
+    if input == fire then
+        spawn(
+            '{'
+            .. '"position": { "x": ' .. pos.x .. ', "y": ' .. pos.y .. ' },'
+            .. '"proposed_position": { "x": ' .. pos.x .. ', "y": ' .. pos.y .. ' },'
+            .. '"velocity": { "x": 75.0, "y": 0.0 },'
+            .. '"drawable": { "width": 20.0, "height": 20.0, "r": 255, "g": 255, "b": 255 },'
+            .. '"script": { "file": "sinus.lua" }'
+            .. '}'
+        )
+    end
     if input == up then
         vel.y = -100
     end
