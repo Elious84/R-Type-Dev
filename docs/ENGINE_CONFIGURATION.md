@@ -73,32 +73,32 @@ The files referenced in the `entity_config` section contain the actual game obje
 Define the properties of an entity by adding sections under `components`.
 
 * **position**: Sets the starting X and Y coordinates.
-  * **x**: float
-  * **y**: float
+  * `x`: float
+  * `y`: float
 * **proposed_position**: Sets the proposed X and Y coordinates.
-  * **x**: float
-  * **y**: float
+  * `x`: float
+  * `y`: float
 * **velocity**: Sets movement speed.
-  * **x**: float
-  * **y**: float
+  * `x`: float
+  * `y`: float
 * **drawable**: Defines the size and color of the entity.
-  * **width**: float
-  * **height**: float
-  * **r**: unsigned char
-  * **g**: unsigned char
-  * **b**: unsigned char
-  * ***a**: unsigned char*
+  * `width`: float
+  * `height`: float
+  * `r`: unsigned char
+  * `g`: unsigned char
+  * `b`: unsigned char
+  * *`a`: unsigned char*
 * **controllable**: Defines if the entity can be controlled by a player's inputs.
 * **collision**: Defines if the entity can collide with its collidable environement.
 * **rectangular_hitbox**: Defines the physical size for contact detection.
-  * **width**: float
-  * **height**: float
+  * `width`: float
+  * `height`: float
 * **layer**: Defines the entity's layers.
-  * **ids**: [int]
+  * `ids`: [int]
 * **mask**: Defines the entity's layers with which it can interact (ex: by colliding).
-  * **ids**: [int]
+  * `ids`: [int]
 * **script**: Links a logic file (`.lua`) to the object, called every frame.
-  * **file**: string
+  * `file`: string
 
 **Example (`player.json`):**
 
