@@ -158,7 +158,7 @@ void rtype::engine::network::Serialization::deserialize_entity_update_buffer(Reg
 
     // Check if all the required fields are present.
     if (buffer_size < 12 /* opcode + entity_id + component_id + data_size */) {
-        std::cerr << "missing required fields in world update buffer" << std::endl;
+        std::cerr << __func__ << ": missing required fields (size: " << buffer_size << ")" << std::endl;
         return;
     }
 
@@ -171,7 +171,7 @@ void rtype::engine::network::Serialization::deserialize_entity_update_buffer(Reg
 
     // Check OpCode sanity.
     if (*opcode != rtype::engine::network::OpCode::ENTITY_UPDATE) {
-        std::cerr << "invalid opcode" << std::endl;
+        std::cerr << __func__ << ": invalid opcode (received: " << static_cast<int>(*opcode) << ")" << std::endl;
         return;
     }
 
@@ -185,13 +185,13 @@ void rtype::engine::network::Serialization::deserialize_entity_update_buffer(Reg
 
     // Check data_size sanity.
     if (*data_size != buffer_size - i) {
-        std::cerr << "uncorresponding data size" << std::endl;
+        std::cerr << __func__ << ": uncorresponding data size (current: " << buffer_size - i << " ; expected: " << *data_size << ")" << std::endl;
         return;
     }
 
     // Component not found.
     if (this->_updateFunctionsMap.find(*component_id) == this->_updateFunctionsMap.end()) {
-        std::cerr << "unknown component" << std::endl;
+        std::cerr << __func__ << ": unknown component (received: " << static_cast<int>(*component_id) << ")" << std::endl;
         return;
     }
 
@@ -227,7 +227,7 @@ void rtype::engine::network::Serialization::deserialize_world_update_buffer(Regi
 
     // Check if all the required fields are present.
     if (buffer_size < 3 /* opcode + data_size */) {
-        std::cerr << "missing required fields in world update buffer" << std::endl;
+        std::cerr << __func__ << ": missing required fields (size: " << buffer_size << ")" << std::endl;
         return;
     }
 
@@ -240,7 +240,7 @@ void rtype::engine::network::Serialization::deserialize_world_update_buffer(Regi
 
     // Check OpCode sanity.
     if (*opcode != rtype::engine::network::OpCode::WORLD_UPDATE) {
-        std::cerr << "invalid opcode" << std::endl;
+        std::cerr << __func__ << ": invalid opcode (received: " << static_cast<int>(*opcode) << ")" << std::endl;
         return;
     }
 
@@ -252,7 +252,7 @@ void rtype::engine::network::Serialization::deserialize_world_update_buffer(Regi
 
     // Check data_size sanity.
     if (*data_size != buffer_size - i) {
-        std::cerr << "uncorresponding data size" << std::endl;
+        std::cerr << __func__ << ": uncorresponding data size (current: " << buffer_size - i << " ; expected: " << *data_size << ")" << std::endl;
         return;
     }
 
@@ -277,7 +277,7 @@ void rtype::engine::network::Serialization::deserialize_world_update_buffer(Regi
 
             // Component not found.
             if (this->_updateFunctionsMap.find(*component_id) == this->_updateFunctionsMap.end()) {
-                std::cerr << "unknown component" << std::endl;
+                std::cerr << __func__ << ": unknown component (received: " << static_cast<int>(*component_id) << ")" << std::endl;
                 continue;
             }
 
