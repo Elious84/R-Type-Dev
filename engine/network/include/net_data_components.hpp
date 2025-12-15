@@ -13,15 +13,13 @@
 namespace rtype::engine::network {
     /**
      * @brief Network components enum
-     * 
+     *
      */
     enum Component : uint8_t {
         NULL_COMPONENT,
         POSITION,
-        VELOCITY,
-        RECTANGLE_SHAPE,
-        CIRCLE_SHAPE,
-        SPRITE
+        DRAWABLE,
+        CONTROLLABLE
     };
 }
 

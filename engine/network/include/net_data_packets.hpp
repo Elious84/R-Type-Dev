@@ -131,15 +131,6 @@ namespace rtype::engine::network {
     } start_game_packet_t;
 
     /**
-     * @brief Entity create packet
-     * 
-     */
-    typedef struct entity_create_packet_s {
-        uint8_t opcode = ENTITY_CREATE;
-        uint64_t entity_id = 0;
-    } entity_create_packet_t;
-
-    /**
      * @brief Entity destroy packet
      * 
      */
@@ -158,6 +149,29 @@ namespace rtype::engine::network {
     } input_packet_t;
 
     /**
+     * @brief Entity update data
+     * 
+     */
+    typedef struct entity_update_data_s {
+        uint64_t entity_id = 0;
+        uint16_t entity_data_size = 0;
+        std::vector<uint8_t> data; /* component_1's ID + component_1's data +
+                                      component_2's ID + component_2's data +
+                                      ... +
+                                      component_n's ID + component_n's data */
+    } entity_update_data_t;
+
+    /**
+     * @brief World update packet
+     * 
+     */
+    typedef struct world_update_packet_s {
+        uint8_t opcode = WORLD_UPDATE;
+        uint16_t data_size = 0;
+        std::vector<entity_update_data_t> data;
+    } world_update_packet_t;
+
+    /**
      * @brief Entity update packet
      * 
      */
@@ -165,8 +179,8 @@ namespace rtype::engine::network {
         uint8_t opcode = ENTITY_UPDATE;
         uint64_t entity_id = 0;
         rtype::engine::network::Component component_id = rtype::engine::network::Component::NULL_COMPONENT;
-        uint8_t data_size = 0;
-        std::vector<uint8_t> data;
+        uint16_t data_size = 0;
+        std::vector<entity_update_data_t> data;
     } entity_update_packet_t;
 
     /**

@@ -15,8 +15,11 @@
 #include <cstring>
 #include "Registry.hpp"
 #include "sim_position.hpp"
+#include "graph_drawable.hpp"
 #include <unordered_map>
 #include <optional>
+#include "Utils.hpp"
+#include "logic_controllable.hpp"
 
 namespace rtype::engine::network {
     class Serialization {
@@ -42,148 +45,42 @@ namespace rtype::engine::network {
             rtype::engine::network::OpCode get_opcode(const std::vector<uint8_t> &buffer) const;
 
             /**
-             * @brief Serialize ping packet
+             * @brief Serialization method
              * 
-             * @param packet Ping packet
-             * @return std::vector<uint8_t> Buffer
+             * @tparam T Type of the packet to serialize
+             * @param packet Packet to serialize
+             * @return std::vector<uint8_t> Serialized buffer
              */
-            std::vector<uint8_t> serialize_ping_packet(const ping_packet_t &packet) const;
+            template <typename T>
+            std::vector<uint8_t> serialize(const T &packet) const {
+                size_t packet_size = sizeof(packet);
+                std::vector<uint8_t> buffer(packet_size);
+
+                std::memcpy(buffer.data(), &packet, packet_size);
+                return buffer;
+            }
 
             /**
-             * @brief Deserialize ping packet
+             * @brief Deserialization method
              * 
-             * @param buffer Buffer
-             * @return std::optional<ping_packet_t> Ping packet
+             * @tparam T Type of the packet to get
+             * @param buffer Serialized buffer
+             * @return std::optional<T> Deserialized packet
              */
-            std::optional<ping_packet_t> deserialize_ping_buffer(const std::vector<uint8_t> &buffer) const;
+            template <typename T>
+            std::optional<T> deserialize(const std::vector<uint8_t> &buffer) const {
+                size_t packet_size = sizeof(T);
 
-            /**
-             * @brief Serialize connect packet
-             * 
-             * @param packet Connect packet
-             * @return std::vector<uint8_t> Buffer
-             */
-            std::vector<uint8_t> serialize_connect_packet(const connect_packet_t &packet) const;
+                if (buffer.size() < packet_size) {
+                    std::cerr << "incomplete packet" << std::endl;
+                    return std::nullopt;
+                }
 
-            /**
-             * @brief Deserialize connect packet
-             * 
-             * @param buffer Buffer
-             * @return std::optional<connect_packet_t> Connect packet
-             */
-            std::optional<connect_packet_t> deserialize_connect_buffer(const std::vector<uint8_t> &buffer) const;
+                T packet;
 
-            /**
-             * @brief Serialize accept packet
-             * 
-             * @param packet Accept packet
-             * @return std::vector<uint8_t> Buffer
-             */
-            std::vector<uint8_t> serialize_accept_packet(const accept_packet_t &packet) const;
-
-            /**
-             * @brief Deserialize accept packet
-             * 
-             * @param buffer Buffer
-             * @return std::optional<accept_packet_t> Accept packet
-             */
-            std::optional<accept_packet_t> deserialize_accept_buffer(const std::vector<uint8_t> &buffer) const;
-
-            /**
-             * @brief Serialize deny packet
-             * 
-             * @param packet Deny packet
-             * @return std::vector<uint8_t> Buffer
-             */
-            std::vector<uint8_t> serialize_deny_packet(const deny_packet_t &packet) const;
-
-            /**
-             * @brief Deserialize deny packet
-             * 
-             * @param buffer Buffer
-             * @return std::optional<deny_packet_t> Deny packet
-             */
-            std::optional<deny_packet_t> deserialize_deny_buffer(const std::vector<uint8_t> &buffer) const;
-
-            /**
-             * @brief Serialize disconnect packet
-             * 
-             * @param packet Disconnect packet
-             * @return std::vector<uint8_t> Buffer
-             */
-            std::vector<uint8_t> serialize_disconnect_packet(const disconnect_packet_t &packet) const;
-
-            /**
-             * @brief Deserialize disconnect packet
-             * 
-             * @param buffer Buffer
-             * @return std::optional<disconnect_packet_t> Disconnect packet
-             */
-            std::optional<disconnect_packet_t> deserialize_disconnect_buffer(const std::vector<uint8_t> &buffer) const;
-
-            /**
-             * @brief Serialize kick packet
-             * 
-             * @param packet Kick packet
-             * @return std::vector<uint8_t> Buffer
-             */
-            std::vector<uint8_t> serialize_kick_packet(const kick_packet_t &packet) const;
-
-            /**
-             * @brief Deserialize kick packet
-             * 
-             * @param buffer Buffer
-             * @return std::optional<kick_packet_t> Kick packet
-             */
-            std::optional<kick_packet_t> deserialize_kick_buffer(const std::vector<uint8_t> &buffer) const;
-
-            /**
-             * @brief Serialize join lobby packet
-             * 
-             * @param packet Join lobby packet
-             * @return std::vector<uint8_t> Buffer
-             */
-            std::vector<uint8_t> serialize_join_lobby_packet(const join_lobby_packet_t &packet) const;
-
-            /**
-             * @brief Deserialize join lobby packet
-             * 
-             * @param buffer Buffer
-             * @return std::optional<join_lobby_packet_t> Join lobby packet
-             */
-            std::optional<join_lobby_packet_t> deserialize_join_lobby_buffer(const std::vector<uint8_t> &buffer) const;
-
-            /**
-             * @brief Serialize accept lobby packet
-             * 
-             * @param packet Accept lobby packet
-             * @return std::vector<uint8_t> Buffer
-             */
-            std::vector<uint8_t> serialize_accept_lobby_packet(const accept_lobby_packet_t &packet) const;
-
-            /**
-             * @brief Deserialize accept lobby packet
-             * 
-             * @param buffer Buffer
-             * @return std::optional<accept_lobby_packet_t> Accept lobby packet
-             */
-            std::optional<accept_lobby_packet_t> deserialize_accept_lobby_buffer(const std::vector<uint8_t> &buffer) const;
-
-            /**
-             * @brief Serialize deny lobby packet
-             * 
-             * @param packet Deny lobby packet
-             * @return std::vector<uint8_t> Buffer
-             */
-            std::vector<uint8_t> serialize_deny_lobby_packet(const deny_lobby_packet_t &packet) const;
-
-            /**
-             * @brief Deserialize deny lobby packet
-             * 
-             * @param buffer Buffer
-             * @return std::optional<deny_lobby_packet_t> Deny lobby packet
-             */
-            std::optional<deny_lobby_packet_t> deserialize_deny_lobby_buffer(const std::vector<uint8_t> &buffer) const;
+                std::memcpy(&packet, buffer.data(), packet_size);
+                return packet;
+            }
 
             /**
              * @brief Lobby state packet serialization function
@@ -202,86 +99,27 @@ namespace rtype::engine::network {
             std::optional<lobby_state_packet_t> deserialize_lobby_state_buffer(const std::vector<uint8_t> &buffer) const;
 
             /**
-             * @brief Serialize ready packet
+             * @brief Serialize entity update packet
              * 
-             * @param packet Ready packet
-             * @return std::vector<uint8_t> Buffer
-             */
-            std::vector<uint8_t> serialize_ready_packet(const ready_packet_t &packet) const;
-
-            /**
-             * @brief Deserialize ready packet
-             * 
-             * @param buffer Buffer
-             * @return std::optional<ready_packet_t> Ready packet
-             */
-            std::optional<ready_packet_t> deserialize_ready_buffer(const std::vector<uint8_t> &buffer) const;
-
-            /**
-             * @brief Serialize start game packet
-             * 
-             * @param packet Start game packet
-             * @return std::vector<uint8_t> Buffer
-             */
-            std::vector<uint8_t> serialize_start_game_packet(const start_game_packet_t &packet) const;
-
-            /**
-             * @brief Deserialize start game packet
-             * 
-             * @param buffer Buffer
-             * @return std::optional<start_game_packet_t> Start game packet
-             */
-            std::optional<start_game_packet_t> deserialize_start_game_buffer(const std::vector<uint8_t> &buffer) const;
-
-            /**
-             * @brief Serialize entity create packet
-             * 
-             * @param packet Entity create packet
-             * @return std::vector<uint8_t> Buffer
-             */
-            std::vector<uint8_t> serialize_entity_create_packet(const entity_create_packet_t &packet) const;
-
-            /**
-             * @brief Deserialize entity create packet
-             * 
-             * @param buffer Buffer
-             * @return std::optional<entity_create_packet_t> Entity create packet
-             */
-            std::optional<entity_create_packet_t> deserialize_entity_create_buffer(const std::vector<uint8_t> &buffer) const;
-
-            /**
-             * @brief Entity update serialization without using packet structure
-             * 
-             * @tparam Args Component's types data fields
+             * @tparam Args Entity's component data type
              * @param entity_id ID of the entity
              * @param component_id ID of the component
-             * @param data Component's data fields
-             * @return std::vector<uint8_t> Bytes buffer ready to be sent
+             * @param data Entity's component data
+             * @return std::vector<uint8_t> Serialized buffer
              */
             template <typename... Args>
             std::vector<uint8_t> serialize_entity_update_packet(uint64_t entity_id, uint8_t component_id, Args... data) const {
                 std::vector<uint8_t> buffer;
-                uint8_t data_size = (sizeof(Args) + ...);
+                size_t data_size = (sizeof(Args) + ... + 0);
 
-                buffer.reserve(11 /* opcode + entity_id + component_id + data_size */ + data_size);
-
+                buffer.reserve(12 /* opcode + entity_id + component_id + data_size */ + data_size);
                 buffer.push_back(rtype::engine::network::OpCode::ENTITY_UPDATE);
                 net_buffer_append(buffer, entity_id);
                 buffer.push_back(component_id);
-                buffer.push_back(data_size);
-
+                net_buffer_append(buffer, static_cast<uint16_t>(data_size));
                 (net_buffer_append(buffer, data), ...);
-
                 return buffer;
             };
-
-            /**
-             * @brief Entity update serialization using packet structure
-             * 
-             * @param packet Packet to send
-             * @return std::vector<uint8_t> Bytes buffer ready to be sent
-             */
-            std::vector<uint8_t> serialize_entity_update_packet(const entity_update_packet_t &packet) const;
 
             /**
              * @brief Entity update packet deserialization function
@@ -292,84 +130,48 @@ namespace rtype::engine::network {
             void deserialize_entity_update_buffer(Registry &registry, const std::vector<uint8_t> &buffer) const;
 
             /**
-             * @brief Serialize entity destroy packet
+             * @brief Serialize an entity's specific component
              * 
-             * @param packet Entity destroy packet
+             * @tparam Args Type of a component's attribute
+             * @param component_id ID of the component
+             * @param data Component's attributes
              * @return std::vector<uint8_t> Buffer
              */
-            std::vector<uint8_t> serialize_entity_destroy_packet(const entity_destroy_packet_t &packet) const;
+            template <typename... Args>
+            std::vector<uint8_t> serialize_entity_component(uint8_t component_id, Args... data) const {
+                std::vector<uint8_t> buffer;
+                size_t data_size = (sizeof(Args) + ... + 0);
+
+                buffer.reserve(1 /* component_id */ + data_size);
+                buffer.push_back(component_id);
+                (net_buffer_append(buffer, data), ...);
+                return buffer;
+            };
 
             /**
-             * @brief Deserialize entity destroy packet
+             * @brief Serialize entity update data
              * 
-             * @param buffer Buffer
-             * @return std::optional<entity_destroy_packet_t> Entity destroy packet
-             */
-            std::optional<entity_destroy_packet_t> deserialize_entity_destroy_buffer(const std::vector<uint8_t> &buffer) const;
-
-            /**
-             * @brief Serialize input packet
-             * 
-             * @param packet Input packet
+             * @param entity_id ID of the entity
+             * @param data A list of bytes of the entity's components and their attributes
              * @return std::vector<uint8_t> Buffer
              */
-            std::vector<uint8_t> serialize_input_packet(const input_packet_t &packet) const;
+            std::vector<uint8_t> serialize_entity_update_data(uint64_t entity_id, const std::vector<uint8_t> &data);
 
             /**
-             * @brief Deserialize input packet
+             * @brief Serialize world update packet
              * 
-             * @param buffer Buffer
-             * @return std::optional<input_packet_t> Input packet
-             */
-            std::optional<input_packet_t> deserialize_input_buffer(const std::vector<uint8_t> &buffer) const;
-
-            /**
-             * @brief Serialize death packet
-             * 
-             * @param packet Death packet
+             * @param data List of bytes corresponding to all the entities of the world
              * @return std::vector<uint8_t> Buffer
              */
-            std::vector<uint8_t> serialize_death_packet(const death_packet_t &packet) const;
+            std::vector<uint8_t> serialize_world_update_packet(const std::vector<uint8_t> &data);
 
             /**
-             * @brief Deserialize death packet
+             * @brief World update packet deserialization function
              * 
-             * @param buffer Buffer
-             * @return std::optional<death_packet_t> Death packet
+             * @param registry Game engine registry object
+             * @param buffer Bytes buffer received
              */
-            std::optional<death_packet_t> deserialize_death_buffer(const std::vector<uint8_t> &buffer) const;
-
-            /**
-             * @brief Serialize win packet
-             * 
-             * @param packet Win packet
-             * @return std::vector<uint8_t> Buffer
-             */
-            std::vector<uint8_t> serialize_win_packet(const win_packet_t &packet) const;
-
-            /**
-             * @brief Deserialize win packet
-             * 
-             * @param buffer Buffer
-             * @return std::optional<win_packet_t> Win packet
-             */
-            std::optional<win_packet_t> deserialize_win_buffer(const std::vector<uint8_t> &buffer) const;
-
-            /**
-             * @brief Serialize lose packet
-             * 
-             * @param packet Lose packet
-             * @return std::vector<uint8_t> Buffer
-             */
-            std::vector<uint8_t> serialize_lose_packet(const lose_packet_t &packet) const;
-
-            /**
-             * @brief Deserialize lose packet
-             * 
-             * @param buffer Buffer
-             * @return std::optional<lose_packet_t> Lose packet
-             */
-            std::optional<lose_packet_t> deserialize_lose_buffer(const std::vector<uint8_t> &buffer) const;
+            void deserialize_world_update_buffer(Registry &registry, const std::vector<uint8_t> &buffer) const;
 
             // template <typename T>
             // void net_buffer_append(std::vector<uint8_t> &buffer, const T &value) {
@@ -391,7 +193,7 @@ namespace rtype::engine::network {
 
                 std::memcpy(bytes, &value, sizeof(T));
 
-                for (int i = sizeof(T) - 1; i >= 0; i--) {
+                for (size_t i = 0; i < sizeof(T); i++) {
                     buffer.push_back(bytes[i]);
                 }
             };
@@ -405,11 +207,14 @@ namespace rtype::engine::network {
              * @return T Element read
              */
             template <typename T>
-            T net_buffer_read(const std::vector<uint8_t> &buffer, size_t &i) const {
+            std::optional<T> net_buffer_read(const std::vector<uint8_t> &buffer, size_t &i) const {
                 T value;
+                size_t buffer_size = buffer.size();
 
-                if (i + sizeof(T) > buffer.size()) {
-                    throw IndexException("reading is out of buffer's range");
+                if (i + sizeof(T) > buffer_size) {
+                    i = buffer_size;
+                    std::cerr << "reading is out of buffer's range" << std::endl;
+                    return std::nullopt;
                 }
 
                 std::memcpy(&value, &buffer[i], sizeof(T));

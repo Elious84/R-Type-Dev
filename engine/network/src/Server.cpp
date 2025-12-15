@@ -15,6 +15,7 @@ rtype::engine::network::Server::Server(Registry &registry, const uint16_t &port,
     _maxClients(maxClients),
     _io_context(),
     _network(_io_context),
+    _serialization(),
     _lastPingSentTime(std::chrono::steady_clock::now())
 {
     for (uint64_t i = maxClients; i >= 1; i--) {
@@ -130,7 +131,7 @@ void rtype::engine::network::Server::sendPingAndCheckInactive() {
     if (timeSinceLastPing >= SECONDE_PING) {
         std::cout << "[SERVER] Sending PING to all clients" << std::endl;
         ping_packet_t pingPacket;
-        std::vector<uint8_t> buffer = this->_serialization.serialize_ping_packet(pingPacket);
+        std::vector<uint8_t> buffer = this->_serialization.serialize<rtype::engine::network::ping_packet_t>(pingPacket);
         this->broadcast(buffer);
         this->_lastPingSentTime = currentTime;
 
@@ -153,7 +154,7 @@ void rtype::engine::network::Server::sendPingAndCheckInactive() {
 void rtype::engine::network::Server::kickAllClients(const Reason &reason) {
     kick_packet_t kickPacket;
     kickPacket.reason = reason;
-    std::vector<uint8_t> buffer = this->_serialization.serialize_kick_packet(kickPacket);
+    std::vector<uint8_t> buffer = this->_serialization.serialize<rtype::engine::network::kick_packet_t>(kickPacket);
     this->broadcast(buffer);
 
     std::cout << "[SERVER] Kicked all clients - Reason: " << reasonsMap.at(reason) << std::endl;
@@ -215,4 +216,31 @@ std::optional<rtype::engine::network::client_info> rtype::engine::network::Serve
     }
     std::cerr << "Server: Invalid client (" << clientIP << ":" << clientPort << ")" << std::endl;
     return std::nullopt;
+}
+
+void rtype::engine::network::Server::sendUpdateEntities(containers::hybrid_array<COMPONENT::position> &poss,
+    containers::hybrid_array<COMPONENT::drawable> &draws
+) {
+    std::vector<uint8_t> worldUpdateBuffer;
+
+    for (auto &&[entityId, pos, draw] : rtype::IndexedZipper(poss, draws)) {
+        std::vector<uint8_t> positionBuffer = this->_serialization.serialize_entity_component(rtype::engine::network::Component::POSITION, pos.x, pos.y);
+        std::vector<uint8_t> drawableBuffer = this->_serialization.serialize_entity_component(rtype::engine::network::Component::DRAWABLE, draw.color, draw.height, draw.width);
+
+        worldUpdateBuffer += this->_serialization.serialize_entity_update_data(entityId, positionBuffer + drawableBuffer);
+    }
+
+    worldUpdateBuffer = this->_serialization.serialize_world_update_packet(worldUpdateBuffer);
+
+    this->broadcast(worldUpdateBuffer);
+}
+
+void rtype::engine::network::Server::sendClientEntityControlled(const client_info &client) {
+    size_t affectedEntityId = this->_clientToEntityMap[client.client_id];
+    std::vector<uint8_t> entityUpdateBuffer = this->_serialization.serialize_entity_update_packet(
+        affectedEntityId,
+        rtype::engine::network::Component::CONTROLLABLE
+    );
+
+    this->_network.send(entityUpdateBuffer, client.ip_address, client.port);
 }
