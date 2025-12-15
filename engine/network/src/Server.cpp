@@ -218,7 +218,7 @@ std::optional<rtype::engine::network::client_info> rtype::engine::network::Serve
     return std::nullopt;
 }
 
-void rtype::engine::network::Server::sendUpdateEntities(containers::hybrid_array<COMPONENT::position> &poss,
+void rtype::engine::network::Server::sendWorldUpdate(containers::hybrid_array<COMPONENT::position> &poss,
     containers::hybrid_array<COMPONENT::drawable> &draws
 ) {
     std::vector<uint8_t> worldUpdateBuffer;

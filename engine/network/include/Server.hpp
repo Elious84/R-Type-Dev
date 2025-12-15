@@ -188,7 +188,7 @@ namespace rtype::engine::network {
              */
             void releaseControllableEntity(const uint64_t &clientID);
 
-            void sendUpdateEntities(containers::hybrid_array<COMPONENT::position> &poss,
+            void sendWorldUpdate(containers::hybrid_array<COMPONENT::position> &poss,
                 containers::hybrid_array<COMPONENT::drawable> &draws
             );
 

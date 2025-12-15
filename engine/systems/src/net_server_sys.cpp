@@ -13,5 +13,5 @@ void rtype::engine::system::server_system(rtype::engine::Registry &,
     containers::hybrid_array<COMPONENT::drawable> &draws
 ) {
     server.run();
-    server.sendUpdateEntities(poss, draws);
+    server.sendWorldUpdate(poss, draws);
 }
