@@ -22,36 +22,53 @@ static float computeMove(float pos, float col, float ppos) {
 }
 
 void rtype::engine::system::position_system(const float &,
-    rtype::engine::Registry&,
+    rtype::engine::Registry &registry,
     containers::hybrid_array<COMPONENT::position> &poss,
     containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
     containers::hybrid_array<COMPONENT::collision> &cols
 )
 {
-    for (auto &&[entityI, pos, pPos] : rtype::IndexedZipper(poss, pPoss)) {
-        std::optional<COMPONENT::collision> colOpt = getCollisions(cols, entityI);
+    for (auto &&[entityId, pos, pPos] : rtype::IndexedZipper(poss, pPoss)) {
+        std::optional<COMPONENT::collision> colOpt = getCollisions(cols, entityId);
+        float x;
+        float y;
 
         if (colOpt.has_value()) {
             COMPONENT::collision &col = colOpt.value();
 
-            pos.x = computeMove(pos.x, col.x, pPos.x);
-            pos.y = computeMove(pos.y, col.y, pPos.y);
+            x = computeMove(pos.x, col.x, pPos.x);
+            y = computeMove(pos.y, col.y, pPos.y);
         } else {
-            pos.x = pPos.x;
-            pos.y = pPos.y;
+            x = pPos.x;
+            y = pPos.y;
+        }
+        if (pos.x != x || pos.y != y) {
+            registry.updateComponent<COMPONENT::position>(entityId,
+                [x, y](COMPONENT::position &pos)
+                {
+                    pos.x = x;
+                    pos.y = y;
+                }
+            );
         }
     }
 }
 
 void rtype::engine::system::movement_system(const float &deltaTime,
-    rtype::engine::Registry &,
+    rtype::engine::Registry &registry,
     containers::hybrid_array<COMPONENT::position> &poss,
     containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
     containers::hybrid_array<COMPONENT::velocity> &vels
 )
 {
-    for (auto &&[pos, ppos, vel] : rtype::Zipper(poss, pPoss, vels)) {
-        ppos.x += vel.x * deltaTime;
-        ppos.y += vel.y * deltaTime;
+    for (auto &&[entityId,pos, ppos, vel] : rtype::IndexedZipper(poss, pPoss, vels)) {
+        registry.updateComponent<COMPONENT::proposed_position>(entityId,
+            [deltaTime, &vel](COMPONENT::proposed_position &ppos)
+            {
+                ppos.x += vel.x * deltaTime;
+                ppos.y += vel.y * deltaTime;
+            }
+        );
     }
+
 }
