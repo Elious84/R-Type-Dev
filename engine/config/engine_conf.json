@@ -3,7 +3,6 @@
     "entity_config": [
         "entity_files/player.json",
         "entity_files/moving_entities.json",
-        "entity_files/static_entities.json",
-        "entity_files/entity_spawner.json"
+        "entity_files/static_entities.json"
     ]
 }

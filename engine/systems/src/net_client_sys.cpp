@@ -16,6 +16,7 @@ void rtype::engine::system::client_system(rtype::engine::network::Client &client
         return;
     }
 
+    // Send client inputs done during the tick.
     rtype::engine::network::Serialization ser;
 
     for (auto &&tuple : rtype::Zipper(ctrls)) {
@@ -26,7 +27,7 @@ void rtype::engine::system::client_system(rtype::engine::network::Client &client
 
             packet.input = ctrl.inputs.front();
             ctrl.inputs.pop();
-            client.sendServer(ser.serialize_input_packet(packet));
+            client.sendServer(ser.serialize<rtype::engine::network::input_packet_t>(packet));
         }
     }
 }

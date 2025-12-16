@@ -2,14 +2,10 @@
 
 ## Protocol's structure
 
-3 fields:
-
 - `OpCode` (1x `uInt8`):
   - Code of an instruction.
-- `Data size` (1x `uInt8`):
-  - Number of bytes of the data field. This can be ignored for commands with a constant number of data elements.
-- `Data` (Xx `uInt8`):
-  - Specific data of the instruction.
+- `Data`:
+  - Specific data of the instruction (varies according to the instruction).
 
 ## Instructions
 
@@ -51,8 +47,7 @@ These codes handle Entity lifecycle and critical Component updates (reliability 
 
 | OpCode | Name | Sender | Description | Data | Protocol |
 | --- | --- | --- | --- | --- | --- |
-| **0x20** | `ENTITY_CREATE` | Server | Creates a new Entity on the client. | `uInt64`: Entity ID, [{`uInt8`: Component ID, ...}] | TCP |
-| **0x21** | `ENTITY_DESTROY` | Server | Destroys an Entity. | `uInt64`: Entity ID | TCP |
+| **0x20** | `ENTITY_DESTROY` | Server | Destroys an Entity. | `uInt64`: Entity ID | TCP |
 
 ---
 
@@ -62,8 +57,9 @@ These codes handle player input and fast position updates for low latency.
 
 | OpCode | Name | Sender | Description | Data | Protocol |
 | --- | --- | --- | --- | --- | --- |
-| **0x30** | `INPUT` | Client | The player transmits the key pressed mask. | `uInt8`: Movement Mask (ex: 1 = UP, 2 = DOWN, ...) | UDP |
-| **0x31** | `ENTITY_UPDATE` | Server | Updates Entity's components. | `uInt64`: Entity ID, [{`uInt8`: Component ID, ...}] | UDP |
+| **0x30** | `INPUT` | Client | The player transmits the key pressed mask. | `uInt8`: Movement Mask | UDP |
+| **0x31** | `WORLD_UPDATE` | Server | Updates Entity's components. | `uInt16`: Data's Size, [`uInt8`]: List of Bytes Representing a Component ID and its Data | UDP |
+| **0x32** | `ENTITY_UPDATE` | Server | Updates a specific Entity's components. | `uInt64`: Entity ID, `uInt8`: Component ID, `uInt16`: Data's Size, [`uInt8`]: List of Bytes Representing the Component's Data | UDP |
 
 ---
 

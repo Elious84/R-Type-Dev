@@ -22,8 +22,10 @@ void rtype::engine::network::Server::handleConnect(const std::string &clientIP, 
             // Entity successfully assigned, send ACCEPT
             accept_packet_t acceptPacket;
             acceptPacket.client_id = clientID;
-            std::vector<uint8_t> response = this->_serialization.serialize_accept_packet(acceptPacket);
-            this->_network.sendTcp(response, clientIP, clientPort);
+            std::vector<uint8_t> response = this->_serialization.serialize<rtype::engine::network::accept_packet_t>(acceptPacket);
+            this->_network.send(response, clientIP, clientPort);
+
+            this->sendClientEntityControlled(this->_clients.back());
 
             std::cout << "[SERVER] Client connected: " << clientIP << ":" << clientPort
                       << " (ID: " << static_cast<int>(acceptPacket.client_id) << ")" << std::endl;
@@ -31,8 +33,8 @@ void rtype::engine::network::Server::handleConnect(const std::string &clientIP, 
             // No more controllable entities available, send DENY and remove the client
             deny_packet_t denyPacket;
             denyPacket.reason = rtype::engine::network::Reason::NO_MORE_ENTITY_CONTROLLABLE;
-            std::vector<uint8_t> response = this->_serialization.serialize_deny_packet(denyPacket);
-            this->_network.sendTcp(response, clientIP, clientPort);
+            std::vector<uint8_t> response = this->_serialization.serialize<rtype::engine::network::deny_packet_t>(denyPacket);
+            this->_network.send(response, clientIP, clientPort);
 
             std::cout << "[SERVER] Client denied: " << clientIP << ":" << clientPort
                       << " (Reason: " << reasonsMap.at(denyPacket.reason) << ")" << std::endl;
@@ -44,8 +46,8 @@ void rtype::engine::network::Server::handleConnect(const std::string &clientIP, 
         // Server is full, send DENY with FULL reason
         deny_packet_t denyPacket;
         denyPacket.reason = rtype::engine::network::Reason::FULL;
-        std::vector<uint8_t> response = this->_serialization.serialize_deny_packet(denyPacket);
-        this->_network.sendTcp(response, clientIP, clientPort);
+        std::vector<uint8_t> response = this->_serialization.serialize<rtype::engine::network::deny_packet_t>(denyPacket);
+        this->_network.send(response, clientIP, clientPort);
 
         std::cout << "[SERVER] Client denied: " << clientIP << ":" << clientPort
                   << " (Reason: " << reasonsMap.at(denyPacket.reason) << ")" << std::endl;
@@ -73,8 +75,8 @@ void rtype::engine::network::Server::handleKick(const uint64_t &clientID, const 
             kick_packet_t kickPacket;
             kickPacket.client_id = clientID;
             kickPacket.reason = reason;
-            std::vector<uint8_t> buffer = this->_serialization.serialize_kick_packet(kickPacket);
-            this->_network.sendTcp(buffer, client.ip_address, client.port);
+            std::vector<uint8_t> buffer = this->_serialization.serialize<rtype::engine::network::kick_packet_t>(kickPacket);
+            this->_network.send(buffer, client.ip_address, client.port);
 
             std::cout << "[SERVER] Kicked client: " << client.ip_address << ":" << client.port
                       << " (ID: " << clientID << ") - Reason: "
@@ -108,7 +110,7 @@ void rtype::engine::network::Server::handleInput(const std::vector<uint8_t> &buf
     }
 
     Serialization ser;
-    std::optional<input_packet_t> packet = ser.deserialize_input_buffer(buffer);
+    std::optional<input_packet_t> packet = ser.deserialize<rtype::engine::network::input_packet_t>(buffer);
 
     if (!packet) {
         return;
@@ -117,14 +119,7 @@ void rtype::engine::network::Server::handleInput(const std::vector<uint8_t> &buf
     std::cout << "[SERVER] Received INPUT (" << packet->input << ") from client " << clientIP << ":" << clientPort
               << " (ID: " << client->client_id << ")" << std::endl;
 
-    // Find the entity assigned to this client
-    auto it = this->_clientToEntityMap.find(client->client_id);
-    if (it == this->_clientToEntityMap.end()) {
-        std::cerr << "[SERVER] ERROR: No entity assigned to client " << client->client_id << std::endl;
-        return;
-    }
-
-    size_t entity_id = it->second;
+    size_t entity_id = this->_clientToEntityMap[client->client_id];
 
     this->_registry.getComponents<rtype::engine::component::controllable>()[entity_id]->inputs.push(packet->input);
 }

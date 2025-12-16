@@ -9,15 +9,15 @@
 #include "Serialization.hpp"
 #include "net_data_packets.hpp"
 #include <raylib.h>
-#include <thread>
 
 rtype::engine::GameEngine::GameEngine(const EngineMode &mode, const std::string &configFilePath, const std::string &serverIP, const unsigned short &port):
     _registry(),
-    _scriptManager(this->_registry),
     _mode(mode),
     _configFilePath(configFilePath),
+    _configLoader(this->_registry),
+    _scriptManager(this->_registry, this->_configLoader),
     _server(this->_registry, port),
-    _client(serverIP, port)
+    _client(this->_registry, serverIP, port)
 {
     // Register components.
     this->registerComponents();
@@ -204,6 +204,7 @@ void rtype::engine::GameEngine::registerSystems()
     // Client systems.
     if (this->_mode != rtype::engine::GameEngine::EngineMode::SERVER) {
         this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
+        this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
     }
     if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) {
         // Client system.
@@ -237,10 +238,15 @@ void rtype::engine::GameEngine::registerSystems()
     }
     if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
         // Server system.
-        this->_registry.addSystem<>(
+        this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(
             SYS_TYPE::NETWORK,
-            [this](const float &, rtype::engine::Registry &) {
-                rtype::engine::system::server_system(this->_server);
+            [this](const float &,
+                rtype::engine::Registry &registry,
+                containers::hybrid_array<COMPONENT::position> &poss,
+                containers::hybrid_array<COMPONENT::drawable> &draws
+            )
+            {
+                rtype::engine::system::server_system(registry, this->_server, poss, draws);
             }
         );
     }
@@ -251,19 +257,17 @@ void rtype::engine::GameEngine::spawnEntities()
     // A client must not load the game. It must receive the entities from the server.
     if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) {
         // Manually add an entity to test client input sending:
-        Entity e = this->_registry.spawnEntity();
-        this->_registry.addComponent(e, COMPONENT::controllable{});
-        this->_registry.addComponent(e, COMPONENT::position{100.0, 100.0});
-        this->_registry.addComponent(e, COMPONENT::velocity{0.0, 0.0});
-        this->_registry.addComponent(e, COMPONENT::collision{});
+        // Entity e = this->_registry.spawnEntity();
+        // this->_registry.addComponent(e, COMPONENT::controllable{});
+        // this->_registry.addComponent(e, COMPONENT::position{100.0, 100.0});
+        // this->_registry.addComponent(e, COMPONENT::velocity{0.0, 0.0});
+        // this->_registry.addComponent(e, COMPONENT::collision{});
         return;
     }
 
     // Load config files.
-    rtype::engine::ConfigLoader configLoader(this->_registry);
-
     try {
-        configLoader.loadConfig(this->_configFilePath);
+        this->_configLoader.loadConfig(this->_configFilePath);
     } catch (const std::exception &e) {
         std::cerr << "Failed to load config: " << e.what() << std::endl;
     }
