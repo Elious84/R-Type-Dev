@@ -82,6 +82,23 @@ namespace rtype::engine::system {
              */
             void executeFunction(const sol::protected_function &function, const size_t entityIndex, const float delta) const;
 
+            template <typename Component>
+            void bindComponentGetters(Registry& registry, const std::string& name)
+            {
+                this->_lua.set_function(
+                    "get_" + name,
+                    [&registry](size_t entityId) -> Component& {
+                        return registry.getComponents<Component>()[entityId].value();
+                    }
+                );
+                this->_lua.set_function(
+                    "get_" + name + "_const",
+                    [&registry](size_t entityId) -> const Component& {
+                        return registry.getComponents<Component>()[entityId].value();
+                    }
+                );
+            }
+
         public:
             /**
              * @brief An exception object related to scripts exceptions
