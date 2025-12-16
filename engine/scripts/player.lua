@@ -1,6 +1,3 @@
-function on_update(entity_id, delta)
-end
-
 function input_manager(input, entity_id, delta)
     local vel = get_velocity(entity_id)
     local pos = get_position(entity_id)
