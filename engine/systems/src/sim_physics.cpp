@@ -42,13 +42,15 @@ void rtype::engine::system::position_system(const float &,
             x = pPos.x;
             y = pPos.y;
         }
-        registry.updateComponent<COMPONENT::position>(entityId,
-            [x, y](COMPONENT::position &pos)
-            {
-                pos.x = x;
-                pos.y = y;
-            }
-        );
+        if (pos.x != x || pos.y != y) {
+            registry.updateComponent<COMPONENT::position>(entityId,
+                [x, y](COMPONENT::position &pos)
+                {
+                    pos.x = x;
+                    pos.y = y;
+                }
+            );
+        }
     }
 }
 

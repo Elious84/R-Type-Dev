@@ -12,5 +12,5 @@ void rtype::engine::system::server_system(rtype::engine::Registry &,
 )
 {
     server.run();
-    server.sendUpdateEntities();
+    server.sendUpdateEntities(true);
 }

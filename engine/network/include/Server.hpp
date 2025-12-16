@@ -52,6 +52,14 @@ namespace rtype::engine::network {
         std::chrono::steady_clock::time_point last_ping_response;
     };
 
+    /**
+     * @brief Game server handling client connections and synchronization.
+     *
+     * The Server class manages connected clients, handles incoming
+     * network commands, synchronizes ECS entities, and assigns
+     * controllable entities to clients. It is designed to be updated
+     * every tick/frame.
+     */
     class Server {
         public:
             /**
@@ -64,13 +72,13 @@ namespace rtype::engine::network {
 
             /**
              * @brief Destroy the Server object
-             * 
+             *
              */
             ~Server() = default;
 
             /**
              * @brief Add a client to the list of handled clients
-             * 
+             *
              * @param ip IP of the client
              * @param port Port of the client
              * @return true The client has been added successfully
@@ -80,7 +88,7 @@ namespace rtype::engine::network {
 
             /**
              * @brief Remove a client
-             * 
+             *
              * @param id ID of the client to remove
              * @return true The client has been removed successfully
              * @return false The client can't be found
@@ -89,14 +97,14 @@ namespace rtype::engine::network {
 
             /**
              * @brief Get the server port
-             * 
+             *
              * @return uint16_t Port
              */
             uint16_t getPort() const;
 
             /**
              * @brief Get if the server is running
-             * 
+             *
              * @return true The server is running
              * @return false The server is not running
              */
@@ -104,14 +112,14 @@ namespace rtype::engine::network {
 
             /**
              * @brief Get the max client acceptable
-             * 
+             *
              * @return uint64_t Max clients
              */
             uint64_t getMaxClients() const;
 
             /**
              * @brief Get the stack of free client IDs
-             * 
+             *
              * @return const std::stack<uint64_t>& The stack of free client IDs
              */
             const std::stack<uint64_t> &getFreeClientsIds() const;
@@ -167,7 +175,7 @@ namespace rtype::engine::network {
 
             /**
              * @brief Get all controllable entities
-             * 
+             *
              * @param registry Registry object
              */
             void initControllableEntities(rtype::engine::Registry &registry);
@@ -188,7 +196,18 @@ namespace rtype::engine::network {
              */
             void releaseControllableEntity(const uint64_t &clientID);
 
-            void sendUpdateEntities();
+            /**
+             * @brief Send updated entity component states to connected clients.
+             *
+             * Iterates over all registered components to determine
+             * which component states need to be synchronized with clients.
+             * When version checking is enabled, only components whose version
+             * has changed since the last update are sent.
+             *
+             * @param versionCheck Enable component version comparison to reduce
+             *                     network traffic by sending only modified data.
+             */
+            void sendUpdateEntities(bool versionCheck);
 
         private:
             /**
@@ -217,7 +236,7 @@ namespace rtype::engine::network {
 
             /**
              * @brief Send to clients which entity they have control on
-             * 
+             *
              * @param client Client to send
              */
             void sendClientEntityControlled(const client_info &client);
@@ -225,7 +244,7 @@ namespace rtype::engine::network {
         private:
             /**
              * @brief Get the client from its IP and port
-             * 
+             *
              * @param clientIP Client's IP
              * @param clientPort Client's port
              * @return std::optional<client_info> Client infos
@@ -234,12 +253,20 @@ namespace rtype::engine::network {
 
             /**
              * @brief Inputs handling function
-             * 
+             *
              * @param clientIP IP of the client that sent the request
              * @param clientPort Port of the client that sent the request
              */
             void handleInput(const std::vector<uint8_t> &buffer, const std::string &clientIP, const uint16_t &clientPort);
 
+            /**
+             * @brief Register a component type for version tracking.
+             *
+             * Initializes an entry in the component version map for the
+             * given component type if it does not already exist.
+             *
+             * @tparam Component Component type to register
+             */
             template <typename Component>
             void registerComponent() {
                 std::type_index key(typeid(Component));
@@ -248,35 +275,70 @@ namespace rtype::engine::network {
                     this->_componentsVersions[key] = containers::hybrid_array<uint32_t>{};
             }
 
+            /**
+             * @brief Set the version of a component for a specific entity.
+             *
+             * Updates or inserts the version number associated with the
+             * given entity ID for the specified component type.
+             *
+             * @tparam Component Component type
+             * @param id Entity ID
+             * @param version New component version
+             */
             template <typename Component>
             void setCompVersion(size_t id, uint32_t version) {
                 this->_componentsVersions[typeid(Component)].insert_at(id, version);
             }
 
-            // template <typename Component>
-            // uint32_t getAddCompVersion(size_t id) {
-            //     std::type_index key(typeid(Component));
-            //     std::optional<uint32_t> version;
-
-            //     if (this->_componentsVersions.find(key) == this->_componentsVersions.end())
-            //         this->setCompVersion<Component>(id, 0);
-            //     version = this->_componentsVersions[typeid(Component)][id];
-            //     if (!version.has_value())
-            //         version.value() = 0;
-            //     return version.value();
-            // }
-
+            /**
+             * @brief Get or initialize the version of a component for an entity.
+             *
+             * If the entity or component version does not exist yet, it is
+             * initialized to zero.
+             *
+             * @tparam Component Component type
+             * @param id Entity ID
+             * @return uint32_t Current component version
+             */
             template <typename Component>
             uint32_t getAddCompVersion(size_t id)
             {
-                auto& versions = _componentsVersions[std::type_index(typeid(Component))];
+                containers::hybrid_array<uint32_t> &versions =
+                    this->_componentsVersions[std::type_index(typeid(Component))];
 
                 if (id >= versions.size())
                     this->setCompVersion<Component>(id, 0);
-                auto& version = versions[id];
-                if (!version.has_value())
-                    version = 0;
-                return version.value();
+                if (!versions[id].has_value())
+                    versions[id] = 0;
+
+                return versions[id].value();
+            }
+
+            /**
+             * @brief Check and update a component version for synchronization.
+             *
+             * Compares the ECS component version with the server stored
+             * version for the given entity. If version checking is disabled or
+             * the received version is newer, the local version is updated.
+             *
+             * @tparam Component Component type
+             * @param versions ECS component versions array
+             * @param entityId Entity ID
+             * @param versionCheck Enable version comparison
+             * @return true The component needs to be synchronized
+             * @return false The component is already up-to-date
+             */
+            template <typename Component>
+            bool handleCompVersion(const containers::hybrid_array<uint32_t> &versions,
+                size_t entityId, bool versionCheck)
+            {
+                size_t version = versions[entityId].value();
+
+                if (!versionCheck || this->getAddCompVersion<Component>(entityId) < version) {
+                    this->setCompVersion<Component>(entityId, version);
+                    return true;
+                }
+                return false;
             }
 
             /**
@@ -287,25 +349,25 @@ namespace rtype::engine::network {
 
             /**
              * @brief Server port
-             * 
+             *
              */
             uint16_t _port;
 
             /**
              * @brief Indicates if the server is running
-             * 
+             *
              */
             bool _isRunning;
 
             /**
              * @brief Max client acceptable
-             * 
+             *
              */
             uint64_t _maxClients;
 
             /**
              * @brief Stack of free client IDs
-             * 
+             *
              */
             std::stack<uint64_t> _freeClientsIds;
 
@@ -348,7 +410,15 @@ namespace rtype::engine::network {
              */
             std::unordered_map<uint64_t, size_t> _clientToEntityMap;
 
+            /**
+             * @brief Component version storage used for network synchronization.
+             *
+             * Maps each component type to an array of version numbers indexed
+             * by entity ID. Versions are used to detect changes in components
+             * and determine whether updates need to be sent to clients.
+             */
             std::unordered_map<std::type_index, containers::hybrid_array<uint32_t>> _componentsVersions;
+
     };
 }
 
