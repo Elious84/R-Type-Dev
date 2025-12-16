@@ -145,12 +145,6 @@ namespace rtype {
                 rtype::engine::Registry _registry;
 
                 /**
-                 * @brief Script Manager object
-                 *
-                 */
-                rtype::engine::system::Scripts _scriptManager;
-
-                /**
                  * @brief Type of the engine (server, client or none)
                  *
                  */
@@ -161,6 +155,14 @@ namespace rtype {
                  *
                  */
                 std::string _configFilePath;
+
+                rtype::engine::ConfigLoader _configLoader;
+
+                /**
+                 * @brief Script Manager object
+                 *
+                 */
+                rtype::engine::system::Scripts _scriptManager;
 
                 /**
                  * @brief Server objet

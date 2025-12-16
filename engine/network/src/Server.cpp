@@ -221,7 +221,7 @@ std::optional<rtype::engine::network::client_info> rtype::engine::network::Serve
     return std::nullopt;
 }
 
-void  rtype::engine::network::Server::sendUpdateEntities(bool versionCheck) {
+void  rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
     std::vector<uint8_t> worldUpdateBuffer;
     rtype::engine::Registry::VersionedStorage<COMPONENT::position> &posStor = this->_registry.getStorage<COMPONENT::position>();
     rtype::engine::Registry::VersionedStorage<COMPONENT::drawable> &drawStor = this->_registry.getStorage<COMPONENT::drawable>();

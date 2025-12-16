@@ -17,9 +17,10 @@ SYS::Scripts::ScriptException::ScriptException(const std::string &exception) noe
 {
 }
 
-SYS::Scripts::Scripts(Registry &registry) :
+SYS::Scripts::Scripts(Registry &registry, rtype::engine::ConfigLoader &loader) :
     _registry(registry),
-    _cached(false)
+    _cached(false),
+    _loader(loader)
 {
     // Libraries available in Lua script.
     this->_lua.open_libraries(sol::lib::base, sol::lib::math);
@@ -51,6 +52,23 @@ SYS::Scripts::Scripts(Registry &registry) :
     // Velocity functions.
     this->_lua.set_function("get_velocity", [&](size_t entityId) -> COMPONENT::velocity & {
         return this->_registry.getComponents<COMPONENT::velocity>()[entityId].value();
+    });
+
+    // Drawable user data.
+    this->_lua.new_usertype<COMPONENT::drawable>("Drawable",
+        "width", &COMPONENT::drawable::width,
+        "height", &COMPONENT::drawable::height
+    );
+
+    // Drawable functions.
+    this->_lua.set_function("get_drawable", [&](size_t entityId) -> COMPONENT::drawable & {
+        return this->_registry.getComponents<COMPONENT::drawable>()[entityId].value();
+    });
+
+    this->_lua.set_function("spawn", [&](std::string config) -> void {
+        rtype::engine::Entity entity = this->_registry.spawnEntity();
+
+        this->_loader.loadComponentsConfig(config, entity);
     });
 }
 

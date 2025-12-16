@@ -207,7 +207,7 @@ namespace rtype::engine::network {
              * @param versionCheck Enable component version comparison to reduce
              *                     network traffic by sending only modified data.
              */
-            void sendUpdateEntities(bool versionCheck);
+            void sendWorldUpdate(bool versionCheck);
 
         private:
             /**
