@@ -3,6 +3,7 @@
 ### Components
 - [Create](engine/component_create.md) - Create a component
 - [Register](engine/component_register.md) - Register a component to the ecs
+- [Add to scripting](engine/script_component_proxy.md) - Make a components available for lua scripts
 
 ### Systems
 - [Create](engine/system_create.md) - Create a system
