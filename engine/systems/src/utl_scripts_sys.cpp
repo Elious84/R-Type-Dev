@@ -17,7 +17,7 @@ SYS::Scripts::ScriptException::ScriptException(const std::string &exception) noe
 {
 }
 
-SYS::Scripts::Scripts(Registry &registry, rtype::engine::ConfigLoader &loader) :
+SYS::Scripts::Scripts(rtype::engine::Registry &registry, rtype::engine::ConfigLoader &loader) :
     _registry(registry),
     _cached(false),
     _loader(loader)
@@ -25,45 +25,8 @@ SYS::Scripts::Scripts(Registry &registry, rtype::engine::ConfigLoader &loader) :
     // Libraries available in Lua script.
     this->_lua.open_libraries(sol::lib::base, sol::lib::math);
 
-    // Position user data.
-    this->_lua.new_usertype<COMPONENT::position>("Position",
-        "x", &COMPONENT::position::x,
-        "y", &COMPONENT::position::y
-    );
-    // Position functions.
-    this->_lua.set_function("get_position", [&](size_t entityId) -> COMPONENT::position & {
-        return this->_registry.getComponents<COMPONENT::position>()[entityId].value();
-    });
-
-    // Elapsed time data.
-    this->_lua.new_usertype<COMPONENT::elapsed_time>("ElapsedTime",
-        "now", &COMPONENT::elapsed_time::now
-    );
-    // Elapsed time functions.
-    this->_lua.set_function("get_elapsed_time", [&](size_t entityId) -> COMPONENT::elapsed_time & {
-        return this->_registry.getComponents<COMPONENT::elapsed_time>()[entityId].value();
-    });
-
-    // Velocity user data.
-    this->_lua.new_usertype<COMPONENT::velocity>("Velocity",
-        "x", &COMPONENT::velocity::x,
-        "y", &COMPONENT::velocity::y
-    );
-    // Velocity functions.
-    this->_lua.set_function("get_velocity", [&](size_t entityId) -> COMPONENT::velocity & {
-        return this->_registry.getComponents<COMPONENT::velocity>()[entityId].value();
-    });
-
-    // Drawable user data.
-    this->_lua.new_usertype<COMPONENT::drawable>("Drawable",
-        "width", &COMPONENT::drawable::width,
-        "height", &COMPONENT::drawable::height
-    );
-
-    // Drawable functions.
-    this->_lua.set_function("get_drawable", [&](size_t entityId) -> COMPONENT::drawable & {
-        return this->_registry.getComponents<COMPONENT::drawable>()[entityId].value();
-    });
+    this->addComponentsUserTypes();
+    this->setComponentGetters(registry);
 
     this->_lua.set_function("spawn", [&](std::string config) -> void {
         rtype::engine::Entity entity = this->_registry.spawnEntity();
@@ -183,4 +146,51 @@ void SYS::Scripts::scripts_system(float delta,
                 this->exeInputFunction(func.value(), ctrlbs, entityI, delta);
         }
     }
+}
+
+void SYS::Scripts::addComponentsUserTypes()
+{
+    this->_lua.new_usertype<SYS::Scripts::PositionProxy>("Position",
+        "x", sol::property(
+            &SYS::Scripts::PositionProxy::get_x,
+            &SYS::Scripts::PositionProxy::set_x
+        ),
+        "y", sol::property(
+            &SYS::Scripts::PositionProxy::get_y,
+            &SYS::Scripts::PositionProxy::set_y
+        )
+    );
+    this->_lua.new_usertype<SYS::Scripts::VelocityProxy>("Velocity",
+        "x", sol::property(
+            &SYS::Scripts::VelocityProxy::get_x,
+            &SYS::Scripts::VelocityProxy::set_x
+        ),
+        "y", sol::property(
+            &SYS::Scripts::VelocityProxy::get_y,
+            &SYS::Scripts::VelocityProxy::set_y
+        )
+    );
+    this->_lua.new_usertype<SYS::Scripts::ElapsedTimeProxy>("ElapsedTime",
+        "now", sol::property(
+            &SYS::Scripts::ElapsedTimeProxy::get_now
+        )
+    );
+    this->_lua.new_usertype<SYS::Scripts::DrawableProxy>("Drawable",
+        "width", sol::property(
+            &SYS::Scripts::DrawableProxy::get_width,
+            &SYS::Scripts::DrawableProxy::set_width
+        ),
+        "height", sol::property(
+            &SYS::Scripts::DrawableProxy::get_height,
+            &SYS::Scripts::DrawableProxy::set_height
+        )
+    );
+}
+
+void SYS::Scripts::setComponentGetters(rtype::engine::Registry &registry)
+{
+    this->bindComponentGetters<COMPONENT::position, SYS::Scripts::PositionProxy>(registry, "position");
+    this->bindComponentGetters<COMPONENT::velocity, SYS::Scripts::VelocityProxy>(registry, "velocity");
+    this->bindComponentGetters<COMPONENT::elapsed_time, SYS::Scripts::ElapsedTimeProxy>(registry, "elapsed_time");
+    this->bindComponentGetters<COMPONENT::drawable, SYS::Scripts::DrawableProxy>(registry, "drawable");
 }

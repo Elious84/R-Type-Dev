@@ -160,6 +160,16 @@ namespace rtype::engine {
                 return getStorage<Component>().components[id];
             }
 
+            template <typename Component>
+            std::optional<Component> &getUpdateComponent(const size_t entityId) {
+                VersionedStorage<Component> &storage = getStorage<Component>();
+                std::optional<Component> &optComp = storage.components[entityId];
+
+                if (optComp.has_value())
+                    storage.versions[entityId] = this->_globalCompVersion++;
+                return optComp;
+            }
+
             /**
              * @brief Adds a component to a specific entity.
              *
