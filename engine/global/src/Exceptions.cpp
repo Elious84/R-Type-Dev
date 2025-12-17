@@ -31,3 +31,8 @@ rtype::engine::TypeException::TypeException(const std::string &exception) noexce
     Exception(exception)
 {
 }
+
+rtype::engine::ComponentException::ComponentException(const std::string &exception) noexcept :
+    Exception(exception)
+{
+}

@@ -29,7 +29,7 @@ void rtype::engine::network::Server::handleConnect(const std::string &clientIP, 
 
             std::cout << "[SERVER] Client connected: " << clientIP << ":" << clientPort
                       << " (ID: " << static_cast<int>(acceptPacket.client_id) << ")" << std::endl;
-            this->sendUpdateEntities(false);
+            this->sendWorldUpdate(false);
         } else {
             // No more controllable entities available, send DENY and remove the client
             deny_packet_t denyPacket;
