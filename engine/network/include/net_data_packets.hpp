@@ -96,13 +96,13 @@ namespace rtype::engine::network {
     } deny_lobby_packet_t;
 
     /**
-     * @brief Lobby state data
+     * @brief Player data
      * 
      */
-    typedef struct lobby_state_data_s {
+    typedef struct player_s {
         uint8_t client_id = 0;
         uint8_t is_ready = false;
-    } lobby_state_data_t;
+    } player_t;
 
     /**
      * @brief Lobby state packet
@@ -110,8 +110,7 @@ namespace rtype::engine::network {
      */
     typedef struct lobby_state_packet_s {
         uint8_t opcode = LOBBY_STATE;
-        uint8_t data_size = 0;
-        std::vector<lobby_state_data_t> data;
+        std::vector<player_t> players;
     } lobby_state_packet_t;
 
     /**

@@ -94,24 +94,15 @@ rtype::engine::network::OpCode rtype::engine::network::Serialization::get_opcode
 std::vector<uint8_t> rtype::engine::network::Serialization::serialize_lobby_state_packet(const lobby_state_packet_t &packet) const {
     std::vector<uint8_t> buffer;
 
-    buffer.reserve(2 /* opcode + data_size */ + packet.data_size * 2 /* client_id + is_ready */);
+    buffer.reserve(1 /* opcode */ + packet.players.size() * 2 /* client_id + is_ready */);
 
     // Opcode.
     buffer.push_back(packet.opcode);
 
-    // Data size.
-    buffer.push_back(packet.data_size);
-
-    // Check if packet.data contains the same number of elements as packet.data_size.
-    if (packet.data.size() != packet.data_size) {
-        std::cerr << "invalid number of elements in data field of lobby state packet" << std::endl;
-        return std::vector<uint8_t>();
-    }
-
     // Data.
-    for (const rtype::engine::network::lobby_state_data_t &data : packet.data) {
-        buffer.push_back(data.client_id);
-        buffer.push_back(data.is_ready);
+    for (const rtype::engine::network::player_t &player : packet.players) {
+        buffer.push_back(player.client_id);
+        buffer.push_back(player.is_ready);
     }
 
     return buffer;
@@ -120,33 +111,28 @@ std::vector<uint8_t> rtype::engine::network::Serialization::serialize_lobby_stat
 std::optional<rtype::engine::network::lobby_state_packet_t> rtype::engine::network::Serialization::deserialize_lobby_state_buffer(const std::vector<uint8_t> &buffer) const {
     lobby_state_packet_t packet;
     size_t buffer_size = buffer.size();
+    size_t i = 1;
 
-    // Check if opcode and data size are at least present.
-    if (buffer_size < 2) {
+    // Check if opcode field is at least present.
+    if (buffer_size < 1) {
         std::cerr << "missing or incomplete header in lobby state buffer" << std::endl;
         return std::nullopt;
     }
 
     packet.opcode = buffer[0];
-    packet.data_size = buffer[1];
 
-    // Check if the buffer contains all the bytes.
-    size_t expected_size = 2 /* opcode + data_size */ + packet.data_size * 2 /* client_id + is_ready */;
+    while (i < buffer_size) {
+        player_t player;
+        std::optional<uint8_t> client_id = net_buffer_read<uint8_t>(buffer, i);
+        std::optional<uint8_t> is_ready = net_buffer_read<uint8_t>(buffer, i);
 
-    if (buffer_size != expected_size) {
-        std::cerr << "invalid number of bytes in lobby state buffer" << std::endl;
-        return std::nullopt;
-    }
+        if (!client_id || !is_ready) {
+            return packet;
+        }
 
-    packet.data.reserve(packet.data_size);
-
-    for (uint8_t i = 0; i < packet.data_size; i++) {
-        size_t offset = 2 + i * 2; // Offset, starting from 2 to skip opcode and data_size bytes.
-        lobby_state_data_t item;
-
-        item.client_id = buffer[offset];
-        item.is_ready = buffer[offset + 1];
-        packet.data.push_back(item);
+        player.client_id = *client_id;
+        player.is_ready = *is_ready;
+        packet.players.push_back(player);
     }
 
     return packet;
