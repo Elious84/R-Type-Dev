@@ -106,6 +106,21 @@ namespace rtype {
                  */
                 ~TypeException() noexcept = default;
         };
+        class ComponentException : public Exception {
+            public:
+                /**
+                 * @brief Construct a new Component Exception object
+                 *
+                 * @param exception The description of the exception
+                 */
+                ComponentException(const std::string &exception) noexcept;
+
+                /**
+                 * @brief Destroy the Type Component object
+                 *
+                 */
+                ~ComponentException() noexcept = default;
+        };
     }
 }
 

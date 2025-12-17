@@ -89,6 +89,16 @@ The engine provides helper functions to retrieve and modify entity data. Assign 
 * `get_velocity(entity_id)`: Returns the entity's velocity object. Access or modify `x` and `y` properties.
 * `get_elapsed_time(entity_id)`: Returns a time object. Access the `now` property to get the total running time.
 
+> ! If you are not going to modify the entity data, use the const getters, failing to do so may result in optimisation issues and lag.
+
+## Data Access (const Getters)
+
+Same as the normal getters but to use when you don't need to modify the entity's data.
+
+* `get_position_const(entity_id)`: Returns the entity's coordinate object. Access `x` and `y` properties.
+* `get_velocity_const(entity_id)`: Returns the entity's velocity object. Access `x` and `y` properties.
+* `get_elapsed_time_const(entity_id)`: Returns a time object. Access the `now` property to get the total running time.
+
 ## Usage Guidelines
 
 When writing scripts, be sure to respect the following rules to ensure engine stability:
