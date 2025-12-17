@@ -99,6 +99,50 @@ namespace rtype::engine::network {
             std::optional<lobby_state_packet_t> deserialize_lobby_state_buffer(const std::vector<uint8_t> &buffer) const;
 
             /**
+             * @brief Serialize a specific component
+             * 
+             * @tparam Args Type of a component's attribute
+             * @param component_id ID of the component
+             * @param data Component's attributes
+             * @return std::vector<uint8_t> Buffer
+             */
+            template <typename... Args>
+            std::vector<uint8_t> serialize_component(uint8_t component_id, Args... data) const {
+                std::vector<uint8_t> buffer;
+                size_t data_size = (sizeof(Args) + ... + 0);
+
+                buffer.reserve(1 /* component_id */ + data_size);
+                buffer.push_back(component_id);
+                (net_buffer_append(buffer, data), ...);
+                return buffer;
+            };
+
+            /**
+             * @brief Serialize an entity and its datas
+             * 
+             * @param entity_id ID of the entity
+             * @param data A list of bytes of the entity's components and their attributes
+             * @return std::vector<uint8_t> Buffer
+             */
+            std::vector<uint8_t> serialize_entity(uint64_t entity_id, const std::vector<uint8_t> &data);
+
+            /**
+             * @brief Serialize world update packet
+             * 
+             * @param data List of bytes corresponding to all the entities of the world
+             * @return std::vector<uint8_t> Buffer
+             */
+            std::vector<uint8_t> serialize_world_update_packet(const std::vector<uint8_t> &data);
+
+            /**
+             * @brief World update packet deserialization function
+             * 
+             * @param registry Game engine registry object
+             * @param buffer Bytes buffer received
+             */
+            void deserialize_world_update_buffer(Registry &registry, const std::vector<uint8_t> &buffer) const;
+
+            /**
              * @brief Serialize entity update packet
              * 
              * @tparam Args Entity's component data type
@@ -128,50 +172,6 @@ namespace rtype::engine::network {
              * @param buffer Bytes buffer received
              */
             void deserialize_entity_update_buffer(Registry &registry, const std::vector<uint8_t> &buffer) const;
-
-            /**
-             * @brief Serialize an entity's specific component
-             * 
-             * @tparam Args Type of a component's attribute
-             * @param component_id ID of the component
-             * @param data Component's attributes
-             * @return std::vector<uint8_t> Buffer
-             */
-            template <typename... Args>
-            std::vector<uint8_t> serialize_entity_component(uint8_t component_id, Args... data) const {
-                std::vector<uint8_t> buffer;
-                size_t data_size = (sizeof(Args) + ... + 0);
-
-                buffer.reserve(1 /* component_id */ + data_size);
-                buffer.push_back(component_id);
-                (net_buffer_append(buffer, data), ...);
-                return buffer;
-            };
-
-            /**
-             * @brief Serialize entity update data
-             * 
-             * @param entity_id ID of the entity
-             * @param data A list of bytes of the entity's components and their attributes
-             * @return std::vector<uint8_t> Buffer
-             */
-            std::vector<uint8_t> serialize_entity_update_data(uint64_t entity_id, const std::vector<uint8_t> &data);
-
-            /**
-             * @brief Serialize world update packet
-             * 
-             * @param data List of bytes corresponding to all the entities of the world
-             * @return std::vector<uint8_t> Buffer
-             */
-            std::vector<uint8_t> serialize_world_update_packet(const std::vector<uint8_t> &data);
-
-            /**
-             * @brief World update packet deserialization function
-             * 
-             * @param registry Game engine registry object
-             * @param buffer Bytes buffer received
-             */
-            void deserialize_world_update_buffer(Registry &registry, const std::vector<uint8_t> &buffer) const;
 
             // template <typename T>
             // void net_buffer_append(std::vector<uint8_t> &buffer, const T &value) {
