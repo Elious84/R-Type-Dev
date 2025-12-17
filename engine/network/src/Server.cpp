@@ -224,10 +224,10 @@ void rtype::engine::network::Server::sendWorldUpdate(containers::hybrid_array<CO
     std::vector<uint8_t> worldUpdateBuffer;
 
     for (auto &&[entityId, pos, draw] : rtype::IndexedZipper(poss, draws)) {
-        std::vector<uint8_t> positionBuffer = this->_serialization.serialize_entity_component(rtype::engine::network::Component::POSITION, pos.x, pos.y);
-        std::vector<uint8_t> drawableBuffer = this->_serialization.serialize_entity_component(rtype::engine::network::Component::DRAWABLE, draw.color, draw.height, draw.width);
+        std::vector<uint8_t> positionBuffer = this->_serialization.serialize_component(rtype::engine::network::Component::POSITION, pos.x, pos.y);
+        std::vector<uint8_t> drawableBuffer = this->_serialization.serialize_component(rtype::engine::network::Component::DRAWABLE, draw.color, draw.height, draw.width);
 
-        worldUpdateBuffer += this->_serialization.serialize_entity_update_data(entityId, positionBuffer + drawableBuffer);
+        worldUpdateBuffer += this->_serialization.serialize_entity(entityId, positionBuffer + drawableBuffer);
     }
 
     worldUpdateBuffer = this->_serialization.serialize_world_update_packet(worldUpdateBuffer);
@@ -237,10 +237,9 @@ void rtype::engine::network::Server::sendWorldUpdate(containers::hybrid_array<CO
 
 void rtype::engine::network::Server::sendClientEntityControlled(const client_info &client) {
     size_t affectedEntityId = this->_clientToEntityMap[client.client_id];
-    std::vector<uint8_t> entityUpdateBuffer = this->_serialization.serialize_entity_update_packet(
-        affectedEntityId,
-        rtype::engine::network::Component::CONTROLLABLE
-    );
+    std::vector<uint8_t> controllableBuffer = this->_serialization.serialize_component(rtype::engine::network::Component::CONTROLLABLE);
+    std::vector<uint8_t> entityBuffer = this->_serialization.serialize_entity(affectedEntityId, controllableBuffer);
+    std::vector<uint8_t> entityUpdateBuffer = this->_serialization.serialize_entity_update_packet(entityBuffer);
 
     this->_network.send(entityUpdateBuffer, client.ip_address, client.port);
 }

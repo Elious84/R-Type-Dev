@@ -123,13 +123,13 @@ std::optional<rtype::engine::network::lobby_state_packet_t> rtype::engine::netwo
     std::optional<uint8_t> opcode = net_buffer_read<uint8_t>(buffer, i);
 
     if (!opcode) {
-        return;
+        return std::nullopt;
     }
 
     // Check OpCode sanity.
     if (*opcode != rtype::engine::network::OpCode::LOBBY_STATE) {
         std::cerr << __func__ << ": invalid opcode (received: " << static_cast<int>(*opcode) << ")" << std::endl;
-        return;
+        return std::nullopt;
     }
 
     packet.opcode = *opcode;

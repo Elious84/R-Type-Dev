@@ -159,37 +159,6 @@ namespace rtype::engine::network {
              */
             void deserialize_entity_update_buffer(Registry &registry, const std::vector<uint8_t> &buffer) const;
 
-            /**
-             * @brief Serialize entity update packet
-             * 
-             * @tparam Args Entity's component data type
-             * @param entity_id ID of the entity
-             * @param component_id ID of the component
-             * @param data Entity's component data
-             * @return std::vector<uint8_t> Serialized buffer
-             */
-            template <typename... Args>
-            std::vector<uint8_t> serialize_entity_update_packet(uint64_t entity_id, uint8_t component_id, Args... data) const {
-                std::vector<uint8_t> buffer;
-                size_t data_size = (sizeof(Args) + ... + 0);
-
-                buffer.reserve(12 /* opcode + entity_id + component_id + data_size */ + data_size);
-                buffer.push_back(rtype::engine::network::OpCode::ENTITY_UPDATE);
-                net_buffer_append(buffer, entity_id);
-                buffer.push_back(component_id);
-                net_buffer_append(buffer, static_cast<uint16_t>(data_size));
-                (net_buffer_append(buffer, data), ...);
-                return buffer;
-            };
-
-            /**
-             * @brief Entity update packet deserialization function
-             * 
-             * @param registry Game engine registry object
-             * @param buffer Bytes buffer received
-             */
-            void deserialize_entity_update_buffer(Registry &registry, const std::vector<uint8_t> &buffer) const;
-
         private:
             /**
              * @brief Iterate on the data_size next buffer bytes to extract all the entity's components and update them
