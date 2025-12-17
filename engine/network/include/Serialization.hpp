@@ -124,7 +124,7 @@ namespace rtype::engine::network {
              * @param data A list of bytes of the entity's components and their attributes
              * @return std::vector<uint8_t> Buffer
              */
-            std::vector<uint8_t> serialize_entity(uint64_t entity_id, const std::vector<uint8_t> &data);
+            std::vector<uint8_t> serialize_entity(uint64_t entity_id, const std::vector<uint8_t> &data) const;
 
             /**
              * @brief Serialize world update packet
@@ -132,7 +132,7 @@ namespace rtype::engine::network {
              * @param data List of bytes corresponding to all the entities of the world
              * @return std::vector<uint8_t> Buffer
              */
-            std::vector<uint8_t> serialize_world_update_packet(const std::vector<uint8_t> &data);
+            std::vector<uint8_t> serialize_world_update_packet(const std::vector<uint8_t> &data) const;
 
             /**
              * @brief World update packet deserialization function
@@ -141,6 +141,23 @@ namespace rtype::engine::network {
              * @param buffer Bytes buffer received
              */
             void deserialize_world_update_buffer(Registry &registry, const std::vector<uint8_t> &buffer) const;
+
+            /**
+             * @brief Serialize entity update packet
+             * 
+             * @param entity_id ID of the entity
+             * @param data Entity's components and datas
+             * @return std::vector<uint8_t> Buffer
+             */
+            std::vector<uint8_t> serialize_entity_update_packet(const std::vector<uint8_t> &data) const;
+
+            /**
+             * @brief Deserialize entity update buffer
+             * 
+             * @param registry Game engine registry object
+             * @param buffer Bytes buffer received
+             */
+            void deserialize_entity_update_buffer(Registry &registry, const std::vector<uint8_t> &buffer) const;
 
             /**
              * @brief Serialize entity update packet
@@ -173,12 +190,40 @@ namespace rtype::engine::network {
              */
             void deserialize_entity_update_buffer(Registry &registry, const std::vector<uint8_t> &buffer) const;
 
-            // template <typename T>
-            // void net_buffer_append(std::vector<uint8_t> &buffer, const T &value) {
-            //     const uint8_t *ptr = reinterpret_cast<const uint8_t *>(&value);
+        private:
+            /**
+             * @brief Iterate on the data_size next buffer bytes to extract all the entity's components and update them
+             * 
+             * @param entity_id ID of the entty to be updated
+             * @param data_size Number of bytes to explore
+             * @param registry Game engine registry object
+             * @param buffer Bytes buffer
+             * @param i Index iterator
+             */
+            void update_entity_components(
+                const size_t &entity_id,
+                const uint16_t &data_size,
+                Registry &registry,
+                const std::vector<uint8_t> &buffer,
+                size_t &i
+            ) const;
 
-            //     buffer.insert(buffer.end(), ptr, ptr + sizeof(T));
-            // }
+            /**
+             * @brief Call an entity's component update function from the given ID
+             * 
+             * @param entity_id ID of the entity to be updated
+             * @param component_id ID of the component to be updated
+             * @param registry Game engine registry object
+             * @param buffer Bytes buffer
+             * @param i Index iterator
+             */
+            void update_component(
+                const size_t &entity_id,
+                const rtype::engine::network::Component &component_id,
+                Registry &registry,
+                const std::vector<uint8_t> &buffer,
+                size_t &i
+            ) const;
 
             /**
              * @brief Utility function to append a new element to a bytes buffer
@@ -222,7 +267,6 @@ namespace rtype::engine::network {
                 return value;
             }
 
-        private:
             static const std::unordered_map<
                 rtype::engine::network::Component,
                 std::function<void (

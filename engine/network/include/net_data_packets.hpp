@@ -148,16 +148,22 @@ namespace rtype::engine::network {
     } input_packet_t;
 
     /**
-     * @brief Entity update data
+     * @brief Component
+     * 
+     */
+    typedef struct component_s {
+        rtype::engine::network::Component component_id = rtype::engine::network::Component::NULL_COMPONENT;
+        std::vector<uint8_t> data;
+    } component_t;
+
+    /**
+     * @brief Entity
      * 
      */
     typedef struct entity_s {
         uint64_t entity_id = 0;
         uint16_t data_size = 0;
-        std::vector<uint8_t> components; /* component_1's ID + component_1's data +
-                                            component_2's ID + component_2's data +
-                                            ... +
-                                            component_n's ID + component_n's data */
+        std::vector<component_t> components;
     } entity_t;
 
     /**
@@ -175,10 +181,7 @@ namespace rtype::engine::network {
      */
     typedef struct entity_update_packet_s {
         uint8_t opcode = ENTITY_UPDATE;
-        uint64_t entity_id = 0;
-        rtype::engine::network::Component component_id = rtype::engine::network::Component::NULL_COMPONENT;
-        uint16_t data_size = 0;
-        std::vector<uint8_t> data;
+        entity_t entity;
     } entity_update_packet_t;
 
     /**
