@@ -119,7 +119,7 @@ namespace rtype::engine::network {
                 net_buffer_append(buffer, static_cast<uint16_t>(data_size));
                 (net_buffer_append(buffer, data), ...);
                 return buffer;
-            };
+            }
 
             /**
              * @brief Entity update packet deserialization function
@@ -196,7 +196,7 @@ namespace rtype::engine::network {
                 for (size_t i = 0; i < sizeof(T); i++) {
                     buffer.push_back(bytes[i]);
                 }
-            };
+            }
 
             /**
              * @brief Utility function to read a new type from a bytes buffer

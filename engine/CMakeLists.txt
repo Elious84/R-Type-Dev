@@ -118,12 +118,13 @@ target_link_libraries(
     nlohmann_json
     raylib
     glfw
+    Boost::asio
     ${LUA_LIBRARIES}
 )
 
-# Windows-specific libraries for raylib
+# Windows-specific libraries for raylib and boost::asio
 if(WIN32)
-    target_link_libraries(engine winmm)
+    target_link_libraries(engine winmm ws2_32)
 endif()
 
 # Compiler version
