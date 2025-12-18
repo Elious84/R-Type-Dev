@@ -10,11 +10,11 @@
 
 #include "GameEngine.hpp"
 
-typedef struct args_s {
+struct args_t {
     rtype::engine::GameEngine::EngineMode type;
     std::string configFilePath;
     std::string serverIP;
     unsigned short port;
-} args_t;
+};
 
 #endif /* !MAIN_HPP_ */
