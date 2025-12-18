@@ -16,6 +16,8 @@
 #include <tuple>
 #include <mutex>
 
+#define MAX_PACKET_SIZE 2048
+
 namespace rtype::engine::network {
 
     class Network {
@@ -27,14 +29,16 @@ namespace rtype::engine::network {
              */
             Network(boost::asio::io_context &io);
 
+            /**
+             * @brief Destroy the Network object
+             * 
+             */
             ~Network() = default;
 
             /**
              * @brief Send raw bytes to a specific IP/port (UDP)
              */
-            void send(const std::vector<uint8_t> &data,
-                      const std::string &ip,
-                      const uint16_t &port);
+            void send(const std::vector<uint8_t> &data, const std::string &ip, const uint16_t &port);
 
             /**
              * @brief Poll the socket and store all received packets in the internal queue (non-blocking)
@@ -58,12 +62,35 @@ namespace rtype::engine::network {
             void bind(uint16_t port);
 
         private:
+            /**
+             * @brief Asio IO context
+             * 
+             */
             boost::asio::io_context &_io;
-            boost::asio::ip::udp::socket socket_;
-            std::array<uint8_t, 2048> buffer_;
 
+            /**
+             * @brief UDP socket
+             * 
+             */
+            boost::asio::ip::udp::socket _socket;
+
+            /**
+             * @brief Bytes buffer
+             * 
+             */
+            std::array<uint8_t, MAX_PACKET_SIZE> _buffer;
+
+            /**
+             * @brief Packets queue
+             * 
+             */
             std::queue<std::tuple<std::vector<uint8_t>, std::string, uint16_t>> _packetQueue;
-            std::mutex _queueMutex; // protège la queue pour multi-thread
+
+            /**
+             * @brief Mutex for multithreading
+             * 
+             */
+            std::mutex _queueMutex;
     };
 
 }
