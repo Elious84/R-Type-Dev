@@ -45,6 +45,11 @@ namespace rtype::engine::network {
             void send(const std::vector<uint8_t> &data, const std::string &ip, const uint16_t &port);
 
             /**
+             * @brief Send raw bytes to a specific IP/port (UDP) without spliting the packet
+             */
+            void raw_send(const std::vector<uint8_t> &data, const std::string &ip, const uint16_t &port);
+
+            /**
              * @brief Poll the socket and store all received packets in the internal queue (non-blocking)
              */
             void pollPackets();
@@ -64,6 +69,14 @@ namespace rtype::engine::network {
              * @param port Port to bind to
              */
             void bind(uint16_t port);
+
+            /**
+             * @brief Split a packet into fragments
+             * 
+             * @param packet Packet to send
+             * @return std::vector<std::vector<uint8_t>> List of fragments
+             */
+            std::vector<std::vector<uint8_t>> split_packet(const std::vector<uint8_t> &packet);
 
         private:
             /**
@@ -117,14 +130,6 @@ namespace rtype::engine::network {
                     return h1 ^ (h2 << 1) ^ (h3 << 2);
                 }
             };
-
-            /**
-             * @brief Split a packet into fragments
-             * 
-             * @param packet Packet to send
-             * @return std::vector<std::vector<uint8_t>> List of fragments
-             */
-            std::vector<std::vector<uint8_t>> split_packet(const std::vector<uint8_t> &packet);
 
             /**
              * @brief Add a fragment and assemble it if needed to get its complete packet

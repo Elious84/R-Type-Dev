@@ -19,9 +19,16 @@ void rtype::engine::network::Network::send(const std::vector<uint8_t> &data, con
     boost::system::error_code ec;
     std::vector<std::vector<uint8_t>> fragments = this->split_packet(data);
 
-    for (const std::vector<uint8_t> &packet : fragments) {
-        this->_socket.send_to(boost::asio::buffer(packet), dest, 0, ec);
+    for (const std::vector<uint8_t> &fragment : fragments) {
+        this->_socket.send_to(boost::asio::buffer(fragment), dest, 0, ec);
     }
+}
+
+void rtype::engine::network::Network::raw_send(const std::vector<uint8_t> &data, const std::string &ip, const uint16_t &port) {
+    boost::asio::ip::udp::endpoint dest(boost::asio::ip::address::from_string(ip), port);
+    boost::system::error_code ec;
+
+    this->_socket.send_to(boost::asio::buffer(data), dest, 0, ec);
 }
 
 void rtype::engine::network::Network::pollPackets() {

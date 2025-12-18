@@ -118,8 +118,12 @@ void rtype::engine::network::Server::run() {
 }
 
 void rtype::engine::network::Server::broadcast(const std::vector<uint8_t> &buffer) {
+    std::vector<std::vector<uint8_t>> fragments = this->_network.split_packet(buffer);
+
     for (const client_info &client : this->_clients) {
-        this->_network.send(buffer, client.ip_address, client.port);
+        for (const std::vector<uint8_t> &fragment : fragments) {
+            this->_network.raw_send(fragment, client.ip_address, client.port);
+        }
     }
 }
 
