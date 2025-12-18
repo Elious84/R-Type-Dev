@@ -155,10 +155,9 @@ void rtype::engine::network::Server::kickAllClients(const Reason &reason) {
     kick_packet_t kickPacket;
     kickPacket.reason = reason;
     std::vector<uint8_t> buffer = this->_serialization.serialize<rtype::engine::network::kick_packet_t>(kickPacket);
+
     this->broadcast(buffer);
-
     std::cout << "[SERVER] Kicked all clients - Reason: " << reasonsMap.at(reason) << std::endl;
-
     this->_clients.clear();
 }
 

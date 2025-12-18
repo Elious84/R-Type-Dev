@@ -45,6 +45,48 @@ namespace rtype::engine::network {
             rtype::engine::network::OpCode get_opcode(const std::vector<uint8_t> &buffer) const;
 
             /**
+             * @brief Utility function to append a new element to a bytes buffer
+             * 
+             * @tparam T Type of the new element
+             * @param buffer Bytes buffer
+             * @param value The new element
+             */
+            template <typename T>
+            void net_buffer_append(std::vector<uint8_t> &buffer, const T &value) const {
+                uint8_t bytes[sizeof(T)];
+
+                std::memcpy(bytes, &value, sizeof(T));
+
+                for (size_t i = 0; i < sizeof(T); i++) {
+                    buffer.push_back(bytes[i]);
+                }
+            };
+
+            /**
+             * @brief Utility function to read a new type from a bytes buffer
+             * 
+             * @tparam T Type of the element to read
+             * @param buffer Bytes buffer
+             * @param i Index
+             * @return T Element read
+             */
+            template <typename T>
+            std::optional<T> net_buffer_read(const std::vector<uint8_t> &buffer, size_t &i) const {
+                T value;
+                size_t buffer_size = buffer.size();
+
+                if (i + sizeof(T) > buffer_size) {
+                    i = buffer_size;
+                    std::cerr << "reading is out of buffer's range" << std::endl;
+                    return std::nullopt;
+                }
+
+                std::memcpy(&value, &buffer[i], sizeof(T));
+                i += sizeof(T);
+                return value;
+            };
+
+            /**
              * @brief Serialization method
              * 
              * @tparam T Type of the packet to serialize
@@ -168,8 +210,10 @@ namespace rtype::engine::network {
              * @param registry Game engine registry object
              * @param buffer Bytes buffer
              * @param i Index iterator
+             * @return true Everything went well
+             * @return false Something went wrong
              */
-            void update_entity_components(
+            bool update_entity_components(
                 const size_t &entity_id,
                 const uint16_t &data_size,
                 Registry &registry,
@@ -185,56 +229,16 @@ namespace rtype::engine::network {
              * @param registry Game engine registry object
              * @param buffer Bytes buffer
              * @param i Index iterator
+             * @return true Everything went well
+             * @return false Something went wrong
              */
-            void update_component(
+            bool update_component(
                 const size_t &entity_id,
                 const rtype::engine::network::Component &component_id,
                 Registry &registry,
                 const std::vector<uint8_t> &buffer,
                 size_t &i
             ) const;
-
-            /**
-             * @brief Utility function to append a new element to a bytes buffer
-             * 
-             * @tparam T Type of the new element
-             * @param buffer Bytes buffer
-             * @param value The new element
-             */
-            template <typename T>
-            void net_buffer_append(std::vector<uint8_t> &buffer, const T &value) const {
-                uint8_t bytes[sizeof(T)];
-
-                std::memcpy(bytes, &value, sizeof(T));
-
-                for (size_t i = 0; i < sizeof(T); i++) {
-                    buffer.push_back(bytes[i]);
-                }
-            };
-
-            /**
-             * @brief Utility function to read a new type from a bytes buffer
-             * 
-             * @tparam T Type of the element to read
-             * @param buffer Bytes buffer
-             * @param i Index
-             * @return T Element read
-             */
-            template <typename T>
-            std::optional<T> net_buffer_read(const std::vector<uint8_t> &buffer, size_t &i) const {
-                T value;
-                size_t buffer_size = buffer.size();
-
-                if (i + sizeof(T) > buffer_size) {
-                    i = buffer_size;
-                    std::cerr << "reading is out of buffer's range" << std::endl;
-                    return std::nullopt;
-                }
-
-                std::memcpy(&value, &buffer[i], sizeof(T));
-                i += sizeof(T);
-                return value;
-            }
 
             static const std::unordered_map<
                 rtype::engine::network::Component,

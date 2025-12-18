@@ -203,7 +203,9 @@ void rtype::engine::network::Serialization::deserialize_world_update_buffer(Regi
             return;
         }
 
-        this->update_entity_components(*entity_id, *entity_data_size, registry, buffer, i);
+        if (!this->update_entity_components(*entity_id, *entity_data_size, registry, buffer, i)) {
+            return;
+        }
     }
 }
 
@@ -249,7 +251,7 @@ void rtype::engine::network::Serialization::deserialize_entity_update_buffer(Reg
     this->update_entity_components(*entity_id, *data_size, registry, buffer, i);
 }
 
-void rtype::engine::network::Serialization::update_entity_components(
+bool rtype::engine::network::Serialization::update_entity_components(
     const size_t &entity_id,
     const uint16_t &data_size,
     Registry &registry,
@@ -263,14 +265,17 @@ void rtype::engine::network::Serialization::update_entity_components(
         std::optional<rtype::engine::network::Component> component_id = net_buffer_read<rtype::engine::network::Component>(buffer, i);
 
         if (!component_id) {
-            return;
+            return false;
         }
 
-        this->update_component(entity_id, *component_id, registry, buffer, i);
+        if (!this->update_component(entity_id, *component_id, registry, buffer, i)) {
+            return false;
+        }
     }
+    return true;
 }
 
-void rtype::engine::network::Serialization::update_component(
+bool rtype::engine::network::Serialization::update_component(
     const size_t &entity_id,
     const rtype::engine::network::Component &component_id,
     Registry &registry,
@@ -280,9 +285,10 @@ void rtype::engine::network::Serialization::update_component(
     // Component not found.
     if (this->_updateFunctionsMap.find(component_id) == this->_updateFunctionsMap.end()) {
         std::cerr << __func__ << ": unknown component (received: " << static_cast<int>(component_id) << ")" << std::endl;
-        return;
+        return false;
     }
 
     // Call the update function of the component.
     this->_updateFunctionsMap.at(component_id)(*this, registry, buffer, entity_id, i);
+    return true;
 }
