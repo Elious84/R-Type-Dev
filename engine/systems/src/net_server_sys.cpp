@@ -8,10 +8,9 @@
 #include "net_server_sys.hpp"
 
 void rtype::engine::system::server_system(rtype::engine::Registry &,
-    rtype::engine::network::Server &server,
-    containers::hybrid_array<COMPONENT::position> &poss,
-    containers::hybrid_array<COMPONENT::drawable> &draws
-) {
+    rtype::engine::network::Server &server
+)
+{
     server.run();
-    server.sendWorldUpdate(poss, draws);
+    server.sendWorldUpdate(true);
 }

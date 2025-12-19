@@ -240,13 +240,9 @@ void rtype::engine::GameEngine::registerSystems()
         // Server system.
         this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(
             SYS_TYPE::NETWORK,
-            [this](const float &,
-                rtype::engine::Registry &registry,
-                containers::hybrid_array<COMPONENT::position> &poss,
-                containers::hybrid_array<COMPONENT::drawable> &draws
-            ) -> void
+            [this](const float &, rtype::engine::Registry &registry, ...)
             {
-                rtype::engine::system::server_system(registry, this->_server, poss, draws);
+                rtype::engine::system::server_system(registry, this->_server);
             }
         );
     }

@@ -17,9 +17,7 @@
 
 namespace rtype::engine::system {
     void server_system(rtype::engine::Registry &registry,
-        rtype::engine::network::Server &server,
-        containers::hybrid_array<COMPONENT::position> &poss,
-        containers::hybrid_array<COMPONENT::drawable> &draws
+        rtype::engine::network::Server &server
     );
 }
 

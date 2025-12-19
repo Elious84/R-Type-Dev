@@ -15,7 +15,7 @@ rtype::engine::network::Network::Network(boost::asio::io_context &io) :
 }
 
 void rtype::engine::network::Network::send(const std::vector<uint8_t> &data, const std::string &ip, const uint16_t &port) {
-    boost::asio::ip::udp::endpoint dest(boost::asio::ip::address::from_string(ip), port);
+    boost::asio::ip::udp::endpoint dest(boost::asio::ip::make_address(ip), port);
     boost::system::error_code ec;
     std::vector<std::vector<uint8_t>> fragments = this->split_packet(data);
 

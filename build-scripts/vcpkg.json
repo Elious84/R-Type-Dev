@@ -2,7 +2,7 @@
   "name": "r-type-dev",
   "version": "1.0.0",
   "dependencies": [
-    "asio",
+    "boost-asio",
     "raylib",
     "lua",
     "stb",
