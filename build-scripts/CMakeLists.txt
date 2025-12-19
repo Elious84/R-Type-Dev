@@ -24,7 +24,7 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 
 # Find packages
-find_package(boost_asio CONFIG REQUIRED)
+find_package(asio CONFIG REQUIRED)
 find_package(raylib CONFIG REQUIRED)
 find_package(Lua REQUIRED)
 find_package(Stb REQUIRED)
