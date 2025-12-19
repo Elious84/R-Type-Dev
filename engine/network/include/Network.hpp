@@ -8,12 +8,6 @@
 #ifndef NETWORK_HPP_
 #define NETWORK_HPP_
 
-#ifdef _WIN32
-#define WIN32_LEAN_AND_MEAN
-#define NOGDI
-#define NOUSER
-#endif
-
 #include <boost/asio.hpp>
 #include <vector>
 #include <cstdint>

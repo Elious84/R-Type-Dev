@@ -21,7 +21,7 @@ namespace rtype::engine::network {
                        const uint16_t &port)
     {
         boost::asio::ip::udp::endpoint dest{
-            boost::asio::ip::make_address(ip), port
+            boost::asio::ip::address::from_string(ip), port
         };
 
         boost::system::error_code ec;

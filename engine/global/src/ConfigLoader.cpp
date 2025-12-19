@@ -62,7 +62,7 @@ void rtype::engine::ConfigLoader::loadEntitiesConfigDir(const std::string &confi
     }
     for (const auto &entry : std::filesystem::directory_iterator(configDirPath)) {
         if (std::filesystem::is_regular_file(entry.path())) {
-            this->loadEntitiesConfig(entry.path().string());
+            this->loadEntitiesConfig(entry.path());
         }
     }
 }
