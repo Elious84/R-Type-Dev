@@ -252,12 +252,6 @@ void rtype::engine::GameEngine::spawnEntities()
 {
     // A client must not load the game. It must receive the entities from the server.
     if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) {
-        // Manually add an entity to test client input sending:
-        // Entity e = this->_registry.spawnEntity();
-        // this->_registry.addComponent(e, COMPONENT::controllable{});
-        // this->_registry.addComponent(e, COMPONENT::position{100.0, 100.0});
-        // this->_registry.addComponent(e, COMPONENT::velocity{0.0, 0.0});
-        // this->_registry.addComponent(e, COMPONENT::collision{});
         return;
     }
 

@@ -121,8 +121,12 @@ void rtype::engine::network::Server::run() {
 }
 
 void rtype::engine::network::Server::broadcast(const std::vector<uint8_t> &buffer) {
+    std::vector<std::vector<uint8_t>> fragments = this->_network.split_packet(buffer);
+
     for (const client_info &client : this->_clients) {
-        this->_network.send(buffer, client.ip_address, client.port);
+        for (const std::vector<uint8_t> &fragment : fragments) {
+            this->_network.raw_send(fragment, client.ip_address, client.port);
+        }
     }
 }
 
@@ -158,10 +162,9 @@ void rtype::engine::network::Server::kickAllClients(const Reason &reason) {
     kick_packet_t kickPacket;
     kickPacket.reason = reason;
     std::vector<uint8_t> buffer = this->_serialization.serialize<rtype::engine::network::kick_packet_t>(kickPacket);
+
     this->broadcast(buffer);
-
     std::cout << "[SERVER] Kicked all clients - Reason: " << reasonsMap.at(reason) << std::endl;
-
     this->_clients.clear();
 }
 
@@ -230,13 +233,13 @@ void  rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
     for (auto &&[entityId, pos, draw] : rtype::IndexedZipper(posStor.components, drawStor.components)) {
         compsBuffer.clear();
         if (this->handleCompVersion<COMPONENT::position>(posStor.versions, entityId, versionCheck)) {
-            compsBuffer += this->_serialization.serialize_entity_component(rtype::engine::network::Component::POSITION, pos.x, pos.y);
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::POSITION, pos.x, pos.y);
         }
         if (this->handleCompVersion<COMPONENT::drawable>(drawStor.versions, entityId, versionCheck)) {
-            compsBuffer += this->_serialization.serialize_entity_component(rtype::engine::network::Component::DRAWABLE, draw.color, draw.height, draw.width);
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::DRAWABLE, draw.color, draw.height, draw.width);
         }
         if (!compsBuffer.empty())
-            worldUpdateBuffer += this->_serialization.serialize_entity_update_data(entityId, compsBuffer);
+            worldUpdateBuffer += this->_serialization.serialize_entity(entityId, compsBuffer);
     }
     if (!worldUpdateBuffer.empty()) {
         worldUpdateBuffer = this->_serialization.serialize_world_update_packet(worldUpdateBuffer);
@@ -246,10 +249,9 @@ void  rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
 
 void rtype::engine::network::Server::sendClientEntityControlled(const client_info &client) {
     size_t affectedEntityId = this->_clientToEntityMap[client.client_id];
-    std::vector<uint8_t> entityUpdateBuffer = this->_serialization.serialize_entity_update_packet(
-        affectedEntityId,
-        rtype::engine::network::Component::CONTROLLABLE
-    );
+    std::vector<uint8_t> controllableBuffer = this->_serialization.serialize_component(rtype::engine::network::Component::CONTROLLABLE);
+    std::vector<uint8_t> entityBuffer = this->_serialization.serialize_entity(affectedEntityId, controllableBuffer);
+    std::vector<uint8_t> entityUpdateBuffer = this->_serialization.serialize_entity_update_packet(entityBuffer);
 
     this->_network.send(entityUpdateBuffer, client.ip_address, client.port);
 }
