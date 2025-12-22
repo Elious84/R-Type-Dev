@@ -20,7 +20,6 @@
 #include "logic_controllable.hpp"
 #include "ConfigLoader.hpp"
 
-#define SCRIPTS_DIR "../scripts/"
 #define FUNC_NAME_N 2
 #define COMPONENT rtype::engine::component
 #define SYS rtype::engine::system
