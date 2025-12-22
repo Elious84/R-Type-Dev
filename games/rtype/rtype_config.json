@@ -1,0 +1,8 @@
+{
+    "name": "rtype",
+    "scripts": "scripts",
+    "entity_config": [
+        "entity_files/player.json",
+        "entity_files/entity_spawner.json"
+    ]
+}

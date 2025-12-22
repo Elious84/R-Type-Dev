@@ -42,7 +42,7 @@ void SYS::Scripts::cacheAndExecuteFunctions(const containers::hybrid_array<COMPO
     sol::protected_function function;
 
     for (const auto &[entityI, script] : rtype::IndexedZipper(scripts)) {
-        scriptFile = this->_lua.load_file(std::string(SCRIPTS_DIR) + script.filePath);
+        scriptFile = this->_lua.load_file(script.filePath);
         scriptFile();
         this->handleUpdateFunction(entityI, delta);
         this->handleInputFunction(ctrlbs, entityI, delta);
