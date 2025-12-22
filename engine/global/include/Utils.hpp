@@ -26,4 +26,11 @@ std::vector<T> &operator+=(std::vector<T> &v1, const std::vector<T> &v2) {
     return v1;
 }
 
+namespace rtype {
+    struct vec2f {
+        float x;
+        float y;
+    };
+}
+
 #endif /* !UTILS_HPP_ */

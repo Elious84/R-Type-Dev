@@ -15,6 +15,7 @@
 #include "sim_proposed_position.hpp"
 #include "sim_collision.hpp"
 #include "Zipper.hpp"
+#include "Utils.hpp"
 
 #define COMPONENT rtype::engine::component
 
@@ -44,9 +45,8 @@ namespace rtype::engine::system {
     * @brief Updates entity positions based on their velocities.
     *
     * This system iterates over all entities that have both a
-    * `position` and a `velocity` component. For each valid entity:
-    *   - The position is incremented by the corresponding velocity
-    *     values, effectively applying movement for the current frame.
+    * `position` and a `velocity` component.
+    * Position is resolved for all entities having a collision component
     *
     * This system assumes a fixed timestep or that the velocity already
     * represents movement per update call.

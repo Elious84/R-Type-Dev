@@ -14,7 +14,10 @@
 #include "sim_mask.hpp"
 #include "sim_rectangular_hitbox.hpp"
 #include "sim_collision.hpp"
+#include "sim_proposed_position.hpp"
 #include "Zipper.hpp"
+#include "Utils.hpp"
+
 #include <algorithm>
 
 #define COMPONENT rtype::engine::component
@@ -23,35 +26,36 @@ namespace rtype {
     namespace engine {
         namespace system {
             /**
-             * @brief Processes collision detection and updates collision components.
+             * @brief Processes collisions between entities in the ECS.
              *
-             * This system iterates over all entities containing a position, hitbox,
-             * layer, mask, and collision component. It checks for rectangular
-             * axis-aligned bounding box (AABB) intersections between entities,
-             * applies layer/mask filtering, and writes collision results into the
-             * corresponding `collision` components.
+             * This system checks for potential collisions between all entities that have
+             * position, proposed_position, hitbox, layer, mask, and collision components.
+             * It computes the time of impact (TOI) for each collision, determines the
+             * collision axis, and updates the collision component for each entity.
              *
-             * The system does not resolve movement; it only detects collisions
-             * and reports which entities have collided.
+             * @param deltaTime The time elapsed since the last frame (currently unused,
+             *                  but can be used for velocity-based collision calculations).
+             * @param registry  Reference to the entity-component registry.
+             * @param poss      Array of current positions for all entities.
+             * @param pPoss     Array of proposed positions for all entities (movement intent).
+             * @param hbs       Array of rectangular hitboxes for all entities.
+             * @param layers    Array of layers for all entities (used for collision filtering).
+             * @param masks     Array of collision masks for all entities (used for filtering).
+             * @param cols      Array of collision components for all entities (stores TOI
+             *                  and collision normals).
              *
-             * @param delataTime Reference to the time between two ticks
-             * @param registry Reference to the ECS registry managing all entities.
-             * @param poss Sparse array of position components for each entity.
-             * @param hbs Sparse array of rectangular hitbox components used for
-             *            collision bounds.
-             * @param layers Hybrid array of layer components used to organize
-             *               entities into collision layers.
-             * @param masks Hybrid array of mask components defining which layers
-             *              each entity can collide with.
-             * @param cols Hybrid array of collision components where detected
-             *             collision results are stored.
+             * @note The collision system uses axis-aligned bounding box (AABB) sweep tests
+             *       and layer/mask filtering. After processing, each entity's collision
+             *       component contains the earliest collision time (toi) and the collision
+             *       normal for the first collision encountered.
              */
             void collision_system(const float &deltaTime,
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<COMPONENT::position> &poss,
-                containers::hybrid_array<COMPONENT::rectangular_hitbox> &hbs,
-                containers::hybrid_array<COMPONENT::layer> &layers,
-                containers::hybrid_array<COMPONENT::mask> &masks,
+                const containers::hybrid_array<COMPONENT::position> &poss,
+                const containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
+                const containers::hybrid_array<COMPONENT::rectangular_hitbox> &hbs,
+                const containers::hybrid_array<COMPONENT::layer> &layers,
+                const containers::hybrid_array<COMPONENT::mask> &masks,
                 containers::hybrid_array<COMPONENT::collision> &cols
             );
         }
