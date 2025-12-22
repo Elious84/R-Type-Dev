@@ -1,0 +1,264 @@
+/*
+** EPITECH PROJECT, 2025
+** R-Type
+** File description:
+** GameEngine
+*/
+
+#include "GameEngine.hpp"
+#include "Serialization.hpp"
+#include "net_data_packets.hpp"
+#include <raylib.h>
+
+rtype::engine::GameEngine::GameEngine(const EngineMode &mode, const std::string &configFilePath, const std::string &serverIP, const unsigned short &port):
+    _registry(),
+    _mode(mode),
+    _configFilePath(configFilePath),
+    _configLoader(this->_registry),
+    _scriptManager(this->_registry, this->_configLoader),
+    _server(this->_registry, port),
+    _client(this->_registry, serverIP, port)
+{
+    // Register components.
+    this->registerComponents();
+
+    // Register systems.
+    this->registerSystems();
+
+    // Spawn entities.
+    this->spawnEntities();
+
+    // Initialize controllable entities pool for server mode
+    if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
+        this->_server.initControllableEntities(this->_registry);
+    }
+}
+
+// void rtype::engine::GameEngine::run()
+// {
+//     if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
+//         this->runServer();
+//     } else {
+//         this->runWindowed();
+//     }
+// }
+
+void rtype::engine::GameEngine::setupEngine(const EngineMode &mode) {
+    switch (mode) {
+        case rtype::engine::GameEngine::EngineMode::SERVER:
+            std::cout << "SERVER: Starting server on port " << this->_server.getPort() << std::endl;
+            break;
+
+        case rtype::engine::GameEngine::EngineMode::CLIENT:
+            std::cout << "CLIENT: Connecting to " << this->_client.getServerIP() << ":" << this->_client.getServerPort() << std::endl;
+            this->_client.connect();
+            break;
+
+        default:
+            break;
+    }
+}
+
+std::string rtype::engine::GameEngine::getWindowName(const EngineMode &mode) const {
+    switch (mode) {
+        case rtype::engine::GameEngine::EngineMode::SERVER:
+            return "R-Type Server";
+
+        case rtype::engine::GameEngine::EngineMode::CLIENT:
+            return "R-Type Client";
+
+        default:
+            return "R-Type Engine";
+    }
+}
+
+void rtype::engine::GameEngine::run() {
+    S_CLOCK2::time_point previousTime = S_CLOCK2::now();
+    S_CLOCK2::time_point currentTime;
+    float frameTime;
+    float timeAccumulator = 0.0f;
+
+    // Print engine mode and connect client if needed.
+    this->setupEngine(this->_mode);
+
+    SetTraceLogLevel(LOG_WARNING);
+    InitWindow(800, 600, this->getWindowName(this->_mode).c_str());
+
+    while (!WindowShouldClose() && !g_shouldStop && !this->_client.shouldClose()) {
+        currentTime = S_CLOCK::now();
+        frameTime = std::chrono::duration<float>(currentTime - previousTime).count();
+        previousTime = currentTime;
+        timeAccumulator += frameTime;
+
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
+
+        while (timeAccumulator >= FIXED_DT) {
+            this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
+            timeAccumulator -= FIXED_DT;
+        }
+
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK, FIXED_DT);
+
+        BeginDrawing();
+        ClearBackground(BLACK);
+
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::RENDERING, FIXED_DT);
+
+        EndDrawing();
+    }
+
+    // Disconnect client before closing
+    if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT && this->_client.isConnected()) {
+        std::cout << "CLIENT: Disconnecting from server..." << std::endl;
+        this->_client.disconnect();
+    }
+
+    // Kick all clients before closing server
+    if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
+        std::cout << "SERVER: Shutting down, kicking all clients..." << std::endl;
+        this->_server.kickAllClients(rtype::engine::network::Reason::SERVER_CLOSED);
+    }
+
+    CloseWindow();
+}
+
+void rtype::engine::GameEngine::runServer()
+{
+    S_CLOCK2::time_point previousTime = S_CLOCK2::now();
+    S_CLOCK2::time_point currentTime;
+    float frameTime;
+    float timeAccumulator = 0.0f;
+
+    while (this->_server.isRunning()) {
+        currentTime = S_CLOCK2::now();
+        frameTime = std::chrono::duration<float>(currentTime - previousTime).count();
+        previousTime = currentTime;
+        timeAccumulator += frameTime;
+
+        // Note: Get clients packets here.
+
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
+
+        while (timeAccumulator >= FIXED_DT) {
+            this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
+            timeAccumulator -= FIXED_DT;
+        }
+
+        // Note: Send clients world state.
+    }
+}
+
+void rtype::engine::GameEngine::runWindowed()
+{
+    S_CLOCK2::time_point previousTime = S_CLOCK2::now();
+    S_CLOCK2::time_point currentTime;
+    float frameTime;
+    float timeAccumulator = 0.0f;
+
+    SetTraceLogLevel(LOG_WARNING);
+    InitWindow(800, 600, (this->_mode == EngineMode::CLIENT ? "R-Type Client" : "R-Type Local"));
+
+    while (!WindowShouldClose()) {
+        currentTime = S_CLOCK2::now();
+        frameTime = std::chrono::duration<float>(currentTime - previousTime).count();
+        previousTime = currentTime;
+        timeAccumulator += frameTime;
+
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
+
+        while (timeAccumulator >= FIXED_DT) {
+            this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
+            timeAccumulator -= FIXED_DT;
+        }
+
+        BeginDrawing();
+        ClearBackground(BLACK);
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::RENDERING, FIXED_DT);
+        EndDrawing();
+    }
+    CloseWindow();
+}
+
+void rtype::engine::GameEngine::registerComponents()
+{
+    this->_registry.registerComponent<COMPONENT::position>();
+    this->_registry.registerComponent<COMPONENT::proposed_position>();
+    this->_registry.registerComponent<COMPONENT::velocity>();
+    this->_registry.registerComponent<COMPONENT::drawable>();
+    this->_registry.registerComponent<COMPONENT::controllable>();
+    this->_registry.registerComponent<COMPONENT::collision>();
+    this->_registry.registerComponent<COMPONENT::layer>();
+    this->_registry.registerComponent<COMPONENT::mask>();
+    this->_registry.registerComponent<COMPONENT::rectangular_hitbox>();
+    this->_registry.registerComponent<COMPONENT::script>();
+    this->_registry.registerComponent<COMPONENT::elapsed_time>();
+    this->_registry.registerComponent<COMPONENT::life_time>();
+    this->_registry.registerComponent<COMPONENT::entity_spawner_cmp>();
+    this->_registry.registerComponent<COMPONENT::health>();
+    this->_registry.registerComponent<COMPONENT::regen>();
+    this->_registry.registerComponent<COMPONENT::decay>();
+}
+
+void rtype::engine::GameEngine::registerSystems()
+{
+    // Client systems.
+    if (this->_mode != rtype::engine::GameEngine::EngineMode::SERVER) {
+        this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
+        this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
+    }
+    if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) {
+        // Client system.
+        this->_registry.addSystem<COMPONENT::controllable>(
+            SYS_TYPE::NETWORK,
+            [this](const float &, rtype::engine::Registry &, containers::hybrid_array<rtype::engine::component::controllable> &ctrls) {
+                rtype::engine::system::client_system(this->_client, ctrls);
+            }
+        );
+    }
+
+    // Server systems.
+    if (this->_mode != rtype::engine::GameEngine::EngineMode::CLIENT) {
+        this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
+        this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
+        this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
+        this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
+        this->_registry.addSystem<COMPONENT::elapsed_time, COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::time);
+        this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
+        this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
+        // Scripts system.
+        this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
+            SYS_TYPE::SIMULATION,
+            [this](const float &, rtype::engine::Registry &,
+                const containers::hybrid_array<COMPONENT::script> &scripts,
+                containers::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void
+            {
+                this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
+            }
+        );
+    }
+    if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
+        // Server system.
+        this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(
+            SYS_TYPE::NETWORK,
+            [this](const float &, rtype::engine::Registry &registry, ...)
+            {
+                rtype::engine::system::server_system(registry, this->_server);
+            }
+        );
+    }
+}
+
+void rtype::engine::GameEngine::spawnEntities()
+{
+    // A client must not load the game. It must receive the entities from the server.
+    if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) {
+        return;
+    }
+
+    // Load config files.
+    try {
+        this->_configLoader.loadConfig(this->_configFilePath);
+    } catch (const std::exception &e) {
+        std::cerr << "Failed to load config: " << e.what() << std::endl;
+    }
+}

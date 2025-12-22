@@ -1,0 +1,35 @@
+{
+    "entities": [
+        {
+            "name": "moving_entity_1",
+            "components": {
+                "position": {"x": 200.0, "y": 200.0},
+                "proposed_position": {"x": 200.0, "y": 200.0},
+                "velocity": {"x": 50.0, "y": 0.0},
+                "drawable": {"width": 40.0, "height": 40.0, "r": 255, "g": 255, "b": 0}
+            }
+        },
+        {
+            "name": "moving_entity_2",
+            "components": {
+                "position": {"x": 200.0, "y": 300.0},
+                "proposed_position": {"x": 200.0, "y": 300.0},
+                "velocity": {"x": 75.0, "y": 0.0},
+                "drawable": {"width": 40.0, "height": 40.0, "r": 255, "g": 255, "b": 0},
+                "elapsed_time": {},
+                "script": { "file": "sinus.lua" }
+            }
+        },
+        {
+            "name": "moving_entity_3",
+            "components": {
+                "position": {"x": 200.0, "y": 400.0},
+                "proposed_position": {"x": 200.0, "y": 400.0},
+                "velocity": {"x": 100.0, "y": 0.0},
+                "drawable": {"width": 40.0, "height": 40.0, "r": 255, "g": 255, "b": 0},
+                "elapsed_time": {},
+                "script": { "file": "sinus2.lua" }
+            }
+        }
+    ]
+}

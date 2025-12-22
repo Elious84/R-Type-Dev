@@ -16,7 +16,7 @@ target_include_directories(r-type_client PRIVATE ${LUA_INCLUDE_DIR} ${Stb_INCLUD
 
 # Platform-specific settings
 if(WIN32)
-    target_link_libraries(r-type_client PRIVATE ws2_32)
+    target_link_libraries(r-type_client PRIVATE ws2_32 winmm)
     # Hide console window in release builds
     if(CMAKE_BUILD_TYPE STREQUAL "Release")
         set_target_properties(r-type_client PROPERTIES WIN32_EXECUTABLE TRUE)

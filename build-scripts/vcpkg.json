@@ -1,0 +1,15 @@
+{
+  "name": "r-type-dev",
+  "version": "1.0.0",
+  "dependencies": [
+    "asio",
+    "raylib",
+    "lua",
+    "stb",
+    "msgpack",
+    "spdlog",
+    "fmt",
+    "gtest",
+    "nlohmann-json"
+  ]
+}

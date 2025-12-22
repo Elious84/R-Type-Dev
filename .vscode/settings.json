@@ -1,0 +1,20 @@
+{
+    "files.associations": {
+        "charconv": "cpp",
+        "optional": "cpp",
+        "format": "cpp",
+        "ratio": "cpp",
+        "system_error": "cpp",
+        "array": "cpp",
+        "functional": "cpp",
+        "tuple": "cpp",
+        "type_traits": "cpp",
+        "utility": "cpp",
+        "any": "cpp",
+        "expected": "cpp",
+        "ranges": "cpp",
+        "*.inc": "cpp",
+        "cmath": "cpp",
+        "complex": "cpp"
+    }
+}

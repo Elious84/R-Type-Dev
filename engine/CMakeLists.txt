@@ -1,0 +1,221 @@
+cmake_minimum_required(VERSION 3.10)
+
+# Binary name
+project(engine)
+
+# Variables
+set(SRC_DIR src)
+set(INCLUDE_DIR include)
+
+set(COMPONENTS_DIR components)
+set(ENTITY_DIR entity)
+set(GLOBAL_DIR global)
+set(REGISTRY_DIR registry)
+set(SPARSE_ARRAY_DIR sparse_array)
+set(SYSTEMS_DIR systems)
+set(NETWORK_DIR network)
+
+include(FetchContent)
+
+FetchContent_Declare(
+    nlohmann_json
+    GIT_REPOSITORY https://github.com/nlohmann/json.git
+    GIT_TAG        v3.12.0
+)
+FetchContent_MakeAvailable(nlohmann_json)
+
+FetchContent_Declare(
+    sol2
+    GIT_REPOSITORY https://github.com/ThePhD/sol2.git
+    GIT_TAG        v3.3.1
+)
+FetchContent_MakeAvailable(sol2)
+
+# Workaround for sol2 compatibility with newer GCC
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 13)
+    target_compile_options(sol2 INTERFACE)
+endif()
+
+find_package(Lua REQUIRED)
+
+# Source files compilation
+add_executable(
+    engine
+    Main.cpp
+    #main_particul_test.cpp
+
+    # Global
+    ${ENTITY_DIR}/${SRC_DIR}/Entity.cpp
+    ${GLOBAL_DIR}/${SRC_DIR}/Exceptions.cpp
+    ${GLOBAL_DIR}/${SRC_DIR}/GameEngine.cpp
+    ${GLOBAL_DIR}/${SRC_DIR}/ConfigLoader.cpp
+    ${GLOBAL_DIR}/${SRC_DIR}/ComponentFactory.cpp
+
+    # Components
+    ${COMPONENTS_DIR}/${SRC_DIR}/graph_drawable.cpp
+    ${COMPONENTS_DIR}/${SRC_DIR}/graph_sprite.cpp
+    ${COMPONENTS_DIR}/${SRC_DIR}/graph_animation.cpp
+    ${COMPONENTS_DIR}/${SRC_DIR}/graph_effects.cpp
+    ${COMPONENTS_DIR}/${SRC_DIR}/graph_ui.cpp
+    ${COMPONENTS_DIR}/${SRC_DIR}/ui_menu.cpp
+
+    # Network
+    ${NETWORK_DIR}/${SRC_DIR}/Client.cpp
+    ${NETWORK_DIR}/${SRC_DIR}/Server.cpp
+    ${NETWORK_DIR}/${SRC_DIR}/Network.cpp
+    ${NETWORK_DIR}/${SRC_DIR}/Serialization.cpp
+    ${NETWORK_DIR}/${SRC_DIR}/Handle_commands_client.cpp
+    ${NETWORK_DIR}/${SRC_DIR}/Handle_commands_server.cpp
+
+    # Systems
+    ${SYSTEMS_DIR}/${SRC_DIR}/utl_scripts_sys.cpp
+
+    ${SYSTEMS_DIR}/${SRC_DIR}/sim_collisions.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/sim_physics.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/sim_life.cpp
+
+    ${SYSTEMS_DIR}/${SRC_DIR}/logic_control.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/logic_time.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/logic_entity_spawner_sys.cpp
+
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_drawable_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_render_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_animation_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_camera_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_effects_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_particle_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_ui_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_layered_render.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/ui_menu_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/ui_input_sys.cpp
+
+    ${SYSTEMS_DIR}/${SRC_DIR}/net_client_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/net_server_sys.cpp
+
+    # Network Systems (commented out - requires ASIO library)
+    # ${SYSTEMS_DIR}/${SRC_DIR}/net_connection_management.cpp
+    # ${SYSTEMS_DIR}/${SRC_DIR}/net_transport.cpp
+    # ${SYSTEMS_DIR}/${SRC_DIR}/net_serialization.cpp
+)
+
+# Target include files (-I)
+target_include_directories(
+    engine PUBLIC
+    ${COMPONENTS_DIR}/${INCLUDE_DIR}
+    ${ENTITY_DIR}/${INCLUDE_DIR}
+    ${GLOBAL_DIR}/${INCLUDE_DIR}
+    ${REGISTRY_DIR}/${INCLUDE_DIR}
+    ${SPARSE_ARRAY_DIR}/${INCLUDE_DIR}
+    ${SYSTEMS_DIR}/${INCLUDE_DIR}
+    ${NETWORK_DIR}/${INCLUDE_DIR}
+    ${LUA_INCLUDE_DIR}
+)
+
+# Libraries used
+target_link_libraries(
+    engine
+    sol2
+    nlohmann_json
+    raylib
+    glfw
+    ${LUA_LIBRARIES}
+)
+
+# Windows-specific libraries for raylib
+if(WIN32)
+    target_link_libraries(engine winmm)
+endif()
+
+# Compiler version
+target_compile_features(
+    engine PUBLIC
+    cxx_std_23
+)
+
+# Compiling flags
+target_compile_options(
+    engine PUBLIC
+    -Wall
+    -Wextra
+    -Werror
+    -g3
+)
+
+# UI Test executable
+add_executable(
+    ui_test
+    main_ui_test.cpp
+
+    # Global
+    ${ENTITY_DIR}/${SRC_DIR}/Entity.cpp
+    ${GLOBAL_DIR}/${SRC_DIR}/Exceptions.cpp
+
+    # Components
+    ${COMPONENTS_DIR}/${SRC_DIR}/ui_menu.cpp
+
+    # Systems
+    ${SYSTEMS_DIR}/${SRC_DIR}/ui_menu_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/ui_input_sys.cpp
+)
+
+target_include_directories(
+    ui_test PUBLIC
+    ${COMPONENTS_DIR}/${INCLUDE_DIR}
+    ${ENTITY_DIR}/${INCLUDE_DIR}
+    ${GLOBAL_DIR}/${INCLUDE_DIR}
+    ${REGISTRY_DIR}/${INCLUDE_DIR}
+    ${SPARSE_ARRAY_DIR}/${INCLUDE_DIR}
+    ${SYSTEMS_DIR}/${INCLUDE_DIR}
+    ${NETWORK_DIR}/${INCLUDE_DIR}
+)
+
+find_package(glfw3 CONFIG REQUIRED)
+
+target_link_libraries(ui_test raylib glfw)
+if(WIN32)
+    target_link_libraries(ui_test winmm)
+endif()
+target_compile_features(ui_test PUBLIC cxx_std_17)
+target_compile_options(ui_test PUBLIC -Wall -Wextra -Werror -g3)
+
+# Audio Test executable
+add_executable(
+    audio_test
+    main_audio_test.cpp
+
+    # Global
+    ${ENTITY_DIR}/${SRC_DIR}/Entity.cpp
+    ${GLOBAL_DIR}/${SRC_DIR}/Exceptions.cpp
+
+    # Components
+    ${COMPONENTS_DIR}/${SRC_DIR}/ui_menu.cpp
+
+    # Systems
+    ${SYSTEMS_DIR}/${SRC_DIR}/aud_audio_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/ui_menu_sys.cpp
+)
+
+target_include_directories(
+    audio_test PUBLIC
+    ${COMPONENTS_DIR}/${INCLUDE_DIR}
+    ${ENTITY_DIR}/${INCLUDE_DIR}
+    ${GLOBAL_DIR}/${INCLUDE_DIR}
+    ${REGISTRY_DIR}/${INCLUDE_DIR}
+    ${SPARSE_ARRAY_DIR}/${INCLUDE_DIR}
+    ${SYSTEMS_DIR}/${INCLUDE_DIR}
+)
+
+target_link_libraries(audio_test raylib glfw)
+if(WIN32)
+    target_link_libraries(audio_test winmm)
+endif()
+target_compile_features(audio_test PUBLIC cxx_std_17)
+target_compile_options(audio_test PUBLIC -Wall -Wextra -Werror -g3)
+
+# Tests
+option(BUILD_ENGINE_TESTS "Build engine tests" ON)
+
+if(BUILD_ENGINE_TESTS)
+    enable_testing()
+    add_subdirectory(test)
+endif()

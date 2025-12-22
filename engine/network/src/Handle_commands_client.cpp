@@ -1,0 +1,79 @@
+/*
+** EPITECH PROJECT, 2025
+** R-Type
+** File description:
+** Handle_commands_client
+*/
+
+#include "Client.hpp"
+#include "net_data_reasons.hpp"
+#include <iostream>
+
+void rtype::engine::network::Client::handleAccept(const std::vector<uint8_t> &buffer) {
+    std::optional<accept_packet_t> packet = this->_serialization.deserialize<rtype::engine::network::accept_packet_t>(buffer);
+
+    if (!packet) {
+        return;
+    }
+
+    this->_id = packet->client_id;
+    this->_isConnected = true;
+
+    std::cout << "ACCEPT: Connected to server with ID: " << static_cast<int>(this->_id) << std::endl;
+}
+
+void rtype::engine::network::Client::handleDeny(const std::vector<uint8_t> &buffer) {
+    std::optional<deny_packet_t> packet = this->_serialization.deserialize<rtype::engine::network::deny_packet_t>(buffer);
+
+    if (!packet) {
+        return;
+    }
+
+    this->_isConnected = false;
+    this->_shouldClose = true;
+
+    std::cout << "DENY: Connection denied by server. Reason: "
+              << reasonsMap.at(packet->reason) << std::endl;
+}
+
+void rtype::engine::network::Client::handleDisconnect(const std::vector<uint8_t> &) {
+    this->_isConnected = false;
+    this->_shouldClose = true;
+
+    std::cout << "DISCONNECT: Disconnected from server" << std::endl;
+}
+
+void rtype::engine::network::Client::handleKick(const std::vector<uint8_t> &buffer) {
+    std::optional<kick_packet_t> packet = this->_serialization.deserialize<rtype::engine::network::kick_packet_t>(buffer);
+
+    if (!packet) {
+        return;
+    }
+
+    this->_isConnected = false;
+    this->_shouldClose = true;
+
+    std::cout << "KICK: Kicked from server. Reason: "
+              << reasonsMap.at(packet->reason) << std::endl;
+}
+
+void rtype::engine::network::Client::handlePing(const std::vector<uint8_t> &) {
+    std::cout << "[CLIENT] Received PING from server, responding..." << std::endl;
+
+    // Respond to server with PING
+    ping_packet_t pingPacket;
+    std::vector<uint8_t> response = this->_serialization.serialize<rtype::engine::network::ping_packet_t>(pingPacket);
+    this->_network.send(response, this->_serverIP, this->_serverPort);
+}
+
+void rtype::engine::network::Client::handleWorldUpdate(const std::vector<uint8_t> &buffer) {
+    std::cout << "[CLIENT] Received WORLD_UPDATE" << std::endl;
+
+    this->_serialization.deserialize_world_update_buffer(this->_registry, buffer);
+}
+
+void rtype::engine::network::Client::handleEntityUpdate(const std::vector<uint8_t> &buffer) {
+    std::cout << "[CLIENT] Received ENTITY_UPDATE" << std::endl;
+
+    this->_serialization.deserialize_entity_update_buffer(this->_registry, buffer);
+}
