@@ -20,8 +20,9 @@ namespace rtype {
                  * @brief to complete
                  *
                  */
-                float x = 0;
-                float y = 0;
+                float x = 0.0;
+                float y = 0.0;
+                float toi = 1.0;
             };
         }
     }

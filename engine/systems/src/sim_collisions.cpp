@@ -8,61 +8,153 @@
 #include "../include/sim_collisions.hpp"
 
 /**
- * @brief Determines if and from witch side the main entity (m) colides with the target entity (t).
+ * @brief Computes the normalized entry and exit times of a moving rectangular hitbox
+ *        against a target hitbox along both x and y axes.
  *
- * Uses AABB collision detection based on center differences and overlap
- * on each axis. Assumes axis-aligned rectangles (no rotation).
- *
- * @param mPos main entity position.
- * @param mHitbox main entity hitbox.
- * @param mCollision main entity collision component.
- * @param tPos target entity position.
- * @param tHitbox target entity hitbox.
+ * @param movement The movement vector of the moving object.
+ * @param mPos Position of the moving object.
+ * @param mHitbox Hitbox of the moving object.
+ * @param tPos Position of the target object.
+ * @param tHitbox Hitbox of the target object.
+ * @param entry Output parameter to store the entry times along x and y.
+ * @param exit Output parameter to store the exit times along x and y.
  */
-static void check_collision(COMPONENT::position &mPos,
-    COMPONENT::rectangular_hitbox &mHitbox,
-    COMPONENT::collision &mCollision,
-    COMPONENT::position &tPos,
-    COMPONENT::rectangular_hitbox &tHitbox
+static void compute_entry_exit(
+    const rtype::vec2f &movement,
+    const COMPONENT::position &mPos,
+    const COMPONENT::rectangular_hitbox &mHitbox,
+    const COMPONENT::position &tPos,
+    const COMPONENT::rectangular_hitbox &tHitbox,
+    rtype::vec2f &entry,
+    rtype::vec2f &exit
 )
 {
-    // Calculate hitbox center
-    float mCenterX = mPos.x + mHitbox.width * 0.5f;
-    float mCenterY = mPos.y + mHitbox.height * 0.5f;
-    float tCenterX = tPos.x + tHitbox.width * 0.5f;
-    float tCenterY = tPos.y + tHitbox.height * 0.5f;
+    rtype::vec2f invEntry;
+    rtype::vec2f invExit;
 
-    // Calculate difference between centers
-    float dx = mCenterX - tCenterX;
-    float dy = mCenterY - tCenterY;
-
-    // Calcuate combined half width of m and t
-    float cHalfWidth  = (mHitbox.width + tHitbox.width) * 0.5f;
-    float cHalfHeight = (mHitbox.height + tHitbox.height) * 0.5f;
-
-    // Calcuate overlap
-    float overlapX = cHalfWidth  - std::abs(dx);
-    float overlapY = cHalfHeight - std::abs(dy);
-
-    // Return if no collision detected
-    if (overlapX <= 0 || overlapY <= 0)
-        return;
-
-    // Check collision side
-    if (overlapX < overlapY) {
-        if (dx > 0)
-            mCollision.x = 10;
-        else
-            mCollision.x = -10;
+    // Handle x axis
+    if (movement.x > 0.0f) {
+        invEntry.x = tPos.x - (mPos.x + mHitbox.width);
+        invExit.x  = (tPos.x + tHitbox.width) - mPos.x;
     } else {
-        if (dy > 0)
-            mCollision.y = -10;
-        else
-            mCollision.y = 10;
+        invEntry.x = (tPos.x + tHitbox.width) - mPos.x;
+        invExit.x  = tPos.x - (mPos.x + mHitbox.width);
+    }
+    // Handle y axis
+    if (movement.y > 0.0f) {
+        invEntry.y = tPos.y - (mPos.y + mHitbox.height);
+        invExit.y  = (tPos.y + tHitbox.height) - mPos.y;
+    } else {
+        invEntry.y = (tPos.y + tHitbox.height) - mPos.y;
+        invExit.y  = tPos.y - (mPos.y + mHitbox.height);
+    }
+    entry = {(movement.x == 0.0f) ? -INFINITY : invEntry.x / movement.x,
+        (movement.y == 0.0f) ? -INFINITY : invEntry.y / movement.y};
+    exit = {(movement.x == 0.0f) ?  INFINITY : invExit.x  / movement.x,
+        (movement.y == 0.0f) ?  INFINITY : invExit.y  / movement.y
+    };
+}
+
+
+/**
+ * @brief Determines if a moving hitbox overlaps a target hitbox at the given entry times.
+ *
+ * @param mPos Position of the moving object.
+ * @param mHitbox Hitbox of the moving object.
+ * @param tPos Position of the target object.
+ * @param tHitbox Hitbox of the target object.
+ * @param entry Normalized entry times along x and y axes.
+ * @return true if there is an overlap, false otherwise.
+ */
+static bool overlap(const COMPONENT::position &mPos,
+    const COMPONENT::rectangular_hitbox &mHitbox,
+    const COMPONENT::position &tPos,
+    const COMPONENT::rectangular_hitbox &tHitbox,
+    const rtype::vec2f &entry
+)
+{
+    bool overlapX = mPos.x < tPos.x + tHitbox.width &&
+        mPos.x + mHitbox.width > tPos.x;
+    bool overlapY = mPos.y < tPos.y + tHitbox.height &&
+        mPos.y + mHitbox.height > tPos.y;
+    bool collideX = entry.x > entry.y;
+
+    if (collideX && !overlapY) // Exit if no overlap in y
+        return false;
+    if (!collideX && !overlapX) // Exit if no overlap in x
+        return false;
+    return true;
+}
+
+/**
+ * @brief Handles sweep-based collision detection and updates collision component.
+ *
+ * @param registry Registry containing components.
+ * @param mId ID of the moving object.
+ * @param mPos Current position of the moving object.
+ * @param mPPos Proposed position of the moving object.
+ * @param mHitbox Hitbox of the moving object.
+ * @param tPos Position of the target object.
+ * @param tHitbox Hitbox of the target object.
+ * @param mCollision Collision component of the moving object to update.
+ */
+static void handle_collisions_sweep(rtype::engine::Registry &registry,
+    const size_t &mId,
+    const COMPONENT::position &mPos,
+    const COMPONENT::proposed_position &mPPos,
+    const COMPONENT::rectangular_hitbox &mHitbox,
+    const COMPONENT::position &tPos,
+    const COMPONENT::rectangular_hitbox &tHitbox,
+    COMPONENT::collision &mCollision
+)
+{
+    rtype::vec2f movement{mPPos.x - mPos.x, mPPos.y - mPos.y};
+    rtype::vec2f entry;
+    rtype::vec2f exit;
+    float entryTime;
+    float exitTime;
+
+    compute_entry_exit(movement, mPos, mHitbox, tPos, tHitbox, entry, exit);
+    entryTime = std::max(entry.x, entry.y);
+    exitTime  = std::min(exit.x,  exit.y);
+    if (entryTime > exitTime || entryTime < 0.0f || entryTime > 1.0f)
+        return;
+    // Check overlap
+    if (!overlap(mPos, mHitbox, tPos, tHitbox, entry))
+        return;
+    // Set collisions
+    if (entryTime < mCollision.toi) {
+        mCollision.toi = entryTime; // Set Time Of Impact (toi)
+        // Set collision direction
+        if (entry.x > entry.y) {
+            registry.updateComponent<COMPONENT::collision>(mId,
+                [movement](COMPONENT::collision &mCollision)
+                {
+                    mCollision.x = (movement.x > 0) ? -1.0f : 1.0f;
+                    mCollision.y = 0.0f;
+                }
+            );
+        } else {
+            registry.updateComponent<COMPONENT::collision>(mId,
+                [movement](COMPONENT::collision &mCollision)
+                {
+                    mCollision.x = 0.0f;
+                    mCollision.y = (movement.y > 0) ? -1.0f : 1.0f;
+                }
+            );
+        }
     }
 }
 
-bool layers_mask_match(COMPONENT::layer &tLayer, COMPONENT::mask &mMask)
+
+/**
+ * @brief Checks if a target layer matches any layer in a mask.
+ *
+ * @param tLayer Target layer containing layer IDs.
+ * @param mMask Mask containing allowed layer IDs.
+ * @return true if at least one layer ID matches, false otherwise.
+ */
+static bool layers_mask_match(const COMPONENT::layer &tLayer, const COMPONENT::mask &mMask)
 {
     for (const unsigned int &tLayerId: tLayer.layerIds)
         if (std::find(mMask.layerIds.begin(), mMask.layerIds.end(), tLayerId) != mMask.layerIds.end())
@@ -71,29 +163,29 @@ bool layers_mask_match(COMPONENT::layer &tLayer, COMPONENT::mask &mMask)
 }
 
 void rtype::engine::system::collision_system(const float &,
-    rtype::engine::Registry &,
-    containers::hybrid_array<COMPONENT::position> &poss,
-    containers::hybrid_array<COMPONENT::rectangular_hitbox> &hbs,
-    containers::hybrid_array<COMPONENT::layer> &layers,
-    containers::hybrid_array<COMPONENT::mask> &masks,
+    rtype::engine::Registry &registry,
+    const containers::hybrid_array<COMPONENT::position> &poss,
+    const containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
+    const containers::hybrid_array<COMPONENT::rectangular_hitbox> &hbs,
+    const containers::hybrid_array<COMPONENT::layer> &layers,
+    const containers::hybrid_array<COMPONENT::mask> &masks,
     containers::hybrid_array<COMPONENT::collision> &cols)
 {
-    for (auto &&tuple : rtype::IndexedZipper(poss, hbs, masks, cols)) {
-        size_t &mI = std::get<0>(tuple);
-        COMPONENT::position &mPos = std::get<1>(tuple);
-        COMPONENT::rectangular_hitbox &mHitbox = std::get<2>(tuple);
-        COMPONENT::mask &mMask = std::get<3>(tuple);
-        COMPONENT::collision &mCol = std::get<4>(tuple);
-
+    for (auto &&[mI, mPos, mPPos, mHitbox, mMask, mCol] : rtype::IndexedZipper(poss, pPoss, hbs, masks, cols)) {
         // Reset main entity collisions
-        mCol.x = 0;
-        mCol.y = 0;
-
+        registry.updateComponent<COMPONENT::collision>(mI,
+            [](COMPONENT::collision &mCol)
+            {
+                mCol.x = 0;
+                mCol.y = 0;
+                mCol.toi = 1;
+            }
+        );
         for (auto &&[tI, tPos, tHitbox, tLayer] : rtype::IndexedZipper(poss, hbs, layers)) {
             // Check if target layer is present in mask
             if (tI != mI && layers_mask_match(tLayer, mMask))
             {
-                check_collision(mPos, mHitbox, mCol, tPos, tHitbox);
+                handle_collisions_sweep(registry, mI, mPos, mPPos, mHitbox, tPos, tHitbox, mCol);
             }
         }
     }
