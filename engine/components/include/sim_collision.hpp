@@ -20,6 +20,7 @@ namespace rtype {
                  * @brief to complete
                  *
                  */
+                size_t entityId;
                 float x = 0.0;
                 float y = 0.0;
                 float toi = 1.0;

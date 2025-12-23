@@ -137,7 +137,7 @@ const std::unordered_map<
         "collision",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &) {
             try {
-                loader._registry.addComponent(entity, COMPONENT::collision{});
+                loader._registry.addComponent(entity, COMPONENT::collision{entity});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for collision");

@@ -24,14 +24,20 @@ SYS::Scripts::Scripts(rtype::engine::Registry &registry, rtype::engine::ConfigLo
 {
     // Libraries available in Lua script.
     this->_lua.open_libraries(sol::lib::base, sol::lib::math);
-
     this->addComponentsUserTypes();
     this->setComponentGetters(registry);
+    this->setLuaFunctions();
+}
 
+void SYS::Scripts::setLuaFunctions()
+{
     this->_lua.set_function("spawn", [&](std::string config) -> void {
         rtype::engine::Entity entity = this->_registry.spawnEntity();
 
         this->_loader.loadComponentsConfig(config, entity);
+    });
+    this->_lua.set_function("kill", [&](size_t entityId) -> void {
+        this->_registry.killEntity(entityId);
     });
 }
 
@@ -185,6 +191,20 @@ void SYS::Scripts::addComponentsUserTypes()
             &SYS::Scripts::DrawableProxy::set_height
         )
     );
+    this->_lua.new_usertype<SYS::Scripts::CollisionProxy>("Collision",
+        "entityId", sol::property(
+            &SYS::Scripts::CollisionProxy::get_entityId
+        ),
+        "x", sol::property(
+            &SYS::Scripts::CollisionProxy::get_x
+        ),
+        "y", sol::property(
+            &SYS::Scripts::CollisionProxy::get_y
+        ),
+        "toi", sol::property(
+            &SYS::Scripts::CollisionProxy::get_toi
+        )
+    );
 }
 
 void SYS::Scripts::setComponentGetters(rtype::engine::Registry &registry)
@@ -193,4 +213,5 @@ void SYS::Scripts::setComponentGetters(rtype::engine::Registry &registry)
     this->bindComponentGetters<COMPONENT::velocity, SYS::Scripts::VelocityProxy>(registry, "velocity");
     this->bindComponentGetters<COMPONENT::elapsed_time, SYS::Scripts::ElapsedTimeProxy>(registry, "elapsed_time");
     this->bindComponentGetters<COMPONENT::drawable, SYS::Scripts::DrawableProxy>(registry, "drawable");
+    this->bindComponentGetters<COMPONENT::collision, SYS::Scripts::CollisionProxy>(registry, "collision");
 }
