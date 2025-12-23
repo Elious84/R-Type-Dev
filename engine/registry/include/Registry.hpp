@@ -77,8 +77,8 @@ namespace rtype::engine {
                         [](rtype::engine::Registry &reg, const rtype::engine::Entity &e) {
                             VersionedStorage<Component> &storage = reg.getStorage<Component>();
 
-                            storage.components.erase(e._id);
-                            storage.versions.erase(e._id);
+                            storage.components.erase(e);
+                            storage.versions.erase(e);
                         };
                 }
                 return std::any_cast<VersionedStorage<Component> &>(this->_componentsArrays[key]).components;
@@ -322,6 +322,17 @@ namespace rtype::engine {
                     pair.second(*this, e);
                 }
                 this->_deadEntities.insert(e._id);
+            }
+
+            /**
+             * @brief Marks an entity as dead and erases all its components.
+             *
+             * @param e Entity to remove.
+             */
+            void killEntity(const size_t e) {
+                for (std::pair<const std::type_index, reg::erase_function> &pair : this->_eraseFunctions) {
+                    pair.second(*this, e);
+                }
             }
 
             uint32_t getGlobalVersion() const {

@@ -12,6 +12,7 @@
 #include "Registry.hpp"
 #include "sim_position.hpp"
 #include "sim_velocity.hpp"
+#include "sim_collision.hpp"
 #include "utl_script.hpp"
 #include "logic_elapsed_time.hpp"
 #include "Exceptions.hpp"
@@ -147,6 +148,45 @@ namespace rtype::engine::system {
                 }
             };
 
+            struct CollisionProxy {
+                size_t entityId;
+                rtype::engine::Registry &registry;
+
+                // void set_x(float v) {
+                //     registry.updateComponent<COMPONENT::collision>(entityId,
+                //         [v](COMPONENT::collision &comp)
+                //         {
+                //             comp.x = v;
+                //         }
+                //     );
+                // }
+
+                // void set_y(float v) {
+                //     registry.updateComponent<COMPONENT::collision>(entityId,
+                //         [v](COMPONENT::collision &comp)
+                //         {
+                //             comp.y = v;
+                //         }
+                //     );
+                // }
+
+                size_t get_entityId() const {
+                    return registry.getComponents<COMPONENT::collision>()[entityId].value().entityId;
+                }
+
+                float get_x() const {
+                    return registry.getComponents<COMPONENT::collision>()[entityId].value().x;
+                }
+
+                float get_y() const {
+                    return registry.getComponents<COMPONENT::collision>()[entityId].value().y;
+                }
+
+                float get_toi() const {
+                    return registry.getComponents<COMPONENT::collision>()[entityId].value().toi;
+                }
+            };
+
         public:
             /**
              * @brief Construct a new Scripts object
@@ -183,6 +223,8 @@ namespace rtype::engine::system {
                 , const size_t &entityI, const float delta);
             void exeInputFunction(sol::protected_function &function, containers::hybrid_array<COMPONENT::controllable> &ctrlbs
                 , const size_t &entityI, const float delta);
+
+            void setLuaFunctions();
 
             /**
              * @brief Load and save all available functions
