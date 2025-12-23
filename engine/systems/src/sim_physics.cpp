@@ -95,6 +95,12 @@ void rtype::engine::system::position_system(const float &,
     containers::hybrid_array<COMPONENT::collision> &cols
 )
 {
+    auto &colEvents = registry.getLetterBox().read<rtype::engine::event::collision>();
+
+    for (const rtype::engine::event::collision &event : colEvents) {
+        std::cout << "collision event: entityId : " << event.senderId << std::endl;
+    }
+
     for (auto &&[entityId, pos, pPos] : rtype::IndexedZipper(poss, pPoss)) {
         std::optional<COMPONENT::collision> colOpt = getCollisions(cols, entityId);
         rtype::vec2f finalPos{pPos.x, pPos.y};

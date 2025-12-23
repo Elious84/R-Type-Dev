@@ -17,6 +17,7 @@
 #include "sim_proposed_position.hpp"
 #include "Zipper.hpp"
 #include "Utils.hpp"
+#include "Events.hpp"
 
 #include <algorithm>
 

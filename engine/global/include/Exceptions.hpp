@@ -68,6 +68,26 @@ namespace rtype {
         };
 
         /**
+         * @brief An exception object related to key exceptions
+         *
+         */
+        class KeyException : public Exception {
+            public:
+                /**
+                 * @brief Construct a new key Exception object
+                 *
+                 * @param exception The description of the exception
+                 */
+                KeyException(const std::string &exception) noexcept;
+
+                /**
+                 * @brief Destroy the key Exception object
+                 *
+                 */
+                ~KeyException() noexcept = default;
+        };
+
+        /**
          * @brief An exception object related to parameters exceptions
          *
          */

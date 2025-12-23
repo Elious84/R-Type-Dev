@@ -19,29 +19,15 @@ rtype::engine::GameEngine::GameEngine(const EngineMode &mode, const std::string 
     _server(this->_registry, port),
     _client(this->_registry, serverIP, port)
 {
-    // Register components.
-    this->registerComponents();
-
-    // Register systems.
-    this->registerSystems();
-
-    // Spawn entities.
-    this->spawnEntities();
-
+    this->registerComponents(); // Register components.
+    this->registerSystems(); // Register systems.
+    this->registerEvents(); // Register events.
+    this->spawnEntities(); // Spawn entities.
     // Initialize controllable entities pool for server mode
     if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
         this->_server.initControllableEntities(this->_registry);
     }
 }
-
-// void rtype::engine::GameEngine::run()
-// {
-//     if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
-//         this->runServer();
-//     } else {
-//         this->runWindowed();
-//     }
-// }
 
 void rtype::engine::GameEngine::setupEngine(const EngineMode &mode) {
     switch (mode) {
@@ -89,6 +75,8 @@ void rtype::engine::GameEngine::run() {
         frameTime = std::chrono::duration<float>(currentTime - previousTime).count();
         previousTime = currentTime;
         timeAccumulator += frameTime;
+
+        this->_registry.getLetterBox().swapBuffers();
 
         this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
 
@@ -143,8 +131,6 @@ void rtype::engine::GameEngine::runServer()
             this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
             timeAccumulator -= FIXED_DT;
         }
-
-        // Note: Send clients world state.
     }
 }
 
@@ -246,6 +232,13 @@ void rtype::engine::GameEngine::registerSystems()
             }
         );
     }
+}
+
+void rtype::engine::GameEngine::registerEvents()
+{
+    rtype::engine::LetterBox &letterBox = this->_registry.getLetterBox();
+
+    letterBox.registerChannel<rtype::engine::event::collision>();
 }
 
 void rtype::engine::GameEngine::spawnEntities()

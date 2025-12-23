@@ -9,6 +9,7 @@
 #define GAMEENGINE_HPP_
 
 #include <raylib.h>
+#include <atomic>
 
 #include "Config.hpp"
 #include "Entity.hpp"
@@ -32,10 +33,11 @@
 
 #include "Server.hpp"
 #include "Client.hpp"
-#include <atomic>
 
 #include "net_client_sys.hpp"
 #include "net_server_sys.hpp"
+
+#include "Events.hpp"
 
 extern std::atomic<bool> g_shouldStop;
 
@@ -95,14 +97,14 @@ namespace rtype {
             private:
                 /**
                  * @brief Start server or connect client according to the mode
-                 * 
+                 *
                  * @param mode Launch mode of the engine
                  */
                 void setupEngine(const EngineMode &mode);
 
                 /**
                  * @brief Determine the window name according to the mode
-                 * 
+                 *
                  * @param mode Launch mode of the engine
                  * @return std::string Window's name
                  */
@@ -110,15 +112,17 @@ namespace rtype {
 
                 /**
                  * @brief Components registering
-                 * 
+                 *
                  */
                 void registerComponents();
 
                 /**
                  * @brief Systems registering
-                 * 
+                 *
                  */
                 void registerSystems();
+
+                void registerEvents();
 
                 /**
                  * @brief Generates the entities and affect them their components
@@ -128,13 +132,13 @@ namespace rtype {
 
                 /**
                  * @brief Run server function
-                 * 
+                 *
                  */
                 void runServer();
 
                 /**
                  * @brief Run client function
-                 * 
+                 *
                  */
                 void runWindowed();
 
