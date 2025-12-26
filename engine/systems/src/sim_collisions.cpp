@@ -124,8 +124,7 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
         return;
     // Set collisions
     if (entryTime < mCollision.toi) {
-        registry.getLetterBox().publish<rtype::engine::event::collision>(rtype::engine::event::collision{mId});
-        std::cout << "publish" << std::endl;
+        registry.getLetterBox().publish<rtype::engine::event::collision>({mId});
         registry.updateComponent<COMPONENT::collision>(mId,
             [entryTime](COMPONENT::collision &mCollision)
             {
@@ -178,6 +177,7 @@ void rtype::engine::system::collision_system(const float &,
     const containers::hybrid_array<COMPONENT::mask> &masks,
     containers::hybrid_array<COMPONENT::collision> &cols)
 {
+    std::cout << "[Collisions] Registry address: " << &registry << std::endl;
     for (auto &&[mI, mPos, mPPos, mHitbox, mMask, mCol] : rtype::IndexedZipper(poss, pPoss, hbs, masks, cols)) {
         // Reset main entity collisions
         registry.updateComponent<COMPONENT::collision>(mI,

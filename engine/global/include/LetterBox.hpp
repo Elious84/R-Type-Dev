@@ -5,6 +5,7 @@
 #include <vector>
 #include <memory>
 #include <typeindex>
+#include "Events.hpp"
 
 #include "Exceptions.hpp"
 
@@ -51,7 +52,7 @@ namespace rtype::engine {
 
             template<typename Event>
             const EventChannel<Event>& getChannel() const {
-                channels_map::iterator it = this->_channels.find(typeid(Event));
+                channels_map::const_iterator it = this->_channels.find(typeid(Event));
 
                 if (it == this->_channels.end())
                     throw rtype::engine::KeyException("Channel not registered");
@@ -74,7 +75,7 @@ namespace rtype::engine {
             }
 
             void swapBuffers() {
-                for (auto& [key, channel] : _channels) {
+                for (auto& [key, channel] : this->_channels) {
                     channel->swapBuffers();
                 }
             }

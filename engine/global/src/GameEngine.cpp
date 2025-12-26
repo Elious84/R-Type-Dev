@@ -71,12 +71,13 @@ void rtype::engine::GameEngine::run() {
     InitWindow(800, 600, this->getWindowName(this->_mode).c_str());
 
     while (!WindowShouldClose() && !g_shouldStop && !this->_client.shouldClose()) {
+
+        this->_registry.getLetterBox().swapBuffers();
+
         currentTime = S_CLOCK::now();
         frameTime = std::chrono::duration<float>(currentTime - previousTime).count();
         previousTime = currentTime;
         timeAccumulator += frameTime;
-
-        this->_registry.getLetterBox().swapBuffers();
 
         this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
 
@@ -93,6 +94,12 @@ void rtype::engine::GameEngine::run() {
         this->_registry.runSystems(rtype::engine::GameEngine::systemType::RENDERING, FIXED_DT);
 
         EndDrawing();
+
+        const auto& collisions = this->_registry.getLetterBox().read<rtype::engine::event::collision>();
+
+        for (const auto& ev : collisions) {
+            std::cout << "col: " << ev.senderId << std::endl;
+        }
     }
 
     // Disconnect client before closing
@@ -205,9 +212,9 @@ void rtype::engine::GameEngine::registerSystems()
     // Server systems.
     if (this->_mode != rtype::engine::GameEngine::EngineMode::CLIENT) {
         this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
-        this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
         this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
         this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
+        this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
         this->_registry.addSystem<COMPONENT::elapsed_time, COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::time);
         this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
         this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
