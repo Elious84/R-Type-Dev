@@ -24,6 +24,7 @@
 #include "Zipper.hpp"
 #include "net_data_components.hpp"
 #include "Utils.hpp"
+#include "utl_script.hpp"
 
 #define MAX_CLIENTS 4
 #define SECONDE_PING 20
@@ -243,6 +244,27 @@ namespace rtype::engine::network {
 
         private:
             /**
+             * @brief Serialize a drawable entity's components (position and drawable)
+             *
+             * @param compsBuffer Buffer to append the serialized components
+             * @param versionCheck Version check bool
+             * @param entityId ID of the entity
+             * @param pos Position component
+             * @param draw Drawable component
+             */
+            void serializeDrawableEntity(std::vector<uint8_t> &compsBuffer, bool versionCheck, size_t entityId, rtype::engine::component::position &pos, rtype::engine::component::drawable &draw);
+
+            /**
+             * @brief Serialize an entity's script component
+             *
+             * @param compsBuffer Buffer to append the serialized components
+             * @param versionCheck Version check bool
+             * @param entityId ID of the entity
+             * @param script Script component
+             */
+            void serializeEntityScript(std::vector<uint8_t> &compsBuffer, bool versionCheck, size_t entityId, rtype::engine::component::script &script);
+
+            /**
              * @brief Get the client from its IP and port
              *
              * @param clientIP Client's IP
@@ -419,6 +441,11 @@ namespace rtype::engine::network {
              */
             std::unordered_map<std::type_index, containers::hybrid_array<uint32_t>> _componentsVersions;
 
+            /**
+             * @brief Indicates if the entities' scripts file path have been sent
+             *
+             */
+            bool _scriptsSent;
     };
 }
 

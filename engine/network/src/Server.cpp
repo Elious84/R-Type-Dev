@@ -17,7 +17,8 @@ rtype::engine::network::Server::Server(Registry &registry, const uint16_t &port,
     _network(_io_context),
     _serialization(),
     _lastPingSentTime(std::chrono::steady_clock::now()),
-    _componentsVersions()
+    _componentsVersions(),
+    _scriptsSent(false)
 {
     for (uint64_t i = maxClients; i >= 1; i--) {
         this->_freeClientsIds.push(i);
@@ -92,7 +93,7 @@ void rtype::engine::network::Server::handleCommand(const std::vector<uint8_t> &b
             this->handlePing(clientIP, clientPort);
             break;
         case OpCode::INPUT:
-            this->handleInput(buffer, clientIP, clientPort);
+            // this->handleInput(buffer, clientIP, clientPort);
             break;
         default:
             std::cerr << "Invalid command. Opcode received: " << static_cast<int>(opcode) << std::endl;
@@ -224,21 +225,44 @@ std::optional<rtype::engine::network::client_info> rtype::engine::network::Serve
     return std::nullopt;
 }
 
+void rtype::engine::network::Server::serializeDrawableEntity(std::vector<uint8_t> &compsBuffer, bool versionCheck, size_t entityId, rtype::engine::component::position &pos, rtype::engine::component::drawable &draw) {
+    rtype::engine::Registry::VersionedStorage<COMPONENT::position> &posStor = this->_registry.getStorage<COMPONENT::position>();
+    rtype::engine::Registry::VersionedStorage<COMPONENT::drawable> &drawStor = this->_registry.getStorage<COMPONENT::drawable>();
+
+    if (this->handleCompVersion<COMPONENT::position>(posStor.versions, entityId, versionCheck)) {
+        compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::POSITION, pos.x, pos.y);
+    }
+    if (this->handleCompVersion<COMPONENT::drawable>(drawStor.versions, entityId, versionCheck)) {
+        compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::DRAWABLE, draw.color, draw.height, draw.width);
+    }
+}
+
+void rtype::engine::network::Server::serializeEntityScript(std::vector<uint8_t> &compsBuffer, bool versionCheck, size_t entityId, rtype::engine::component::script &script) {
+    rtype::engine::Registry::VersionedStorage<COMPONENT::script> &scriptStor = this->_registry.getStorage<COMPONENT::script>();
+
+    if (this->handleCompVersion<COMPONENT::script>(scriptStor.versions, entityId, versionCheck)) {
+        for (const char &c : script.filePath) {
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::SCRIPT, c);
+        }
+    }
+}
+
 void rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
     std::vector<uint8_t> worldUpdateBuffer;
     rtype::engine::Registry::VersionedStorage<COMPONENT::position> &posStor = this->_registry.getStorage<COMPONENT::position>();
     rtype::engine::Registry::VersionedStorage<COMPONENT::drawable> &drawStor = this->_registry.getStorage<COMPONENT::drawable>();
+    rtype::engine::Registry::VersionedStorage<COMPONENT::script> &scriptStor = this->_registry.getStorage<COMPONENT::script>();
 
-    for (auto &&[entityId, pos, draw] : rtype::IndexedOrZipper(posStor.components, drawStor.components)) {
+    for (auto &&[entityId, pos, draw, script] : rtype::IndexedOrZipper(posStor.components, drawStor.components, scriptStor.components)) {
         std::vector<uint8_t> compsBuffer;
 
+        // Serialize drawable entities.
         if (pos.has_value() && draw.has_value()) {
-            if (this->handleCompVersion<COMPONENT::position>(posStor.versions, entityId, versionCheck)) {
-                compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::POSITION, pos->x, pos->y);
-            }
-            if (this->handleCompVersion<COMPONENT::drawable>(drawStor.versions, entityId, versionCheck)) {
-                compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::DRAWABLE, draw->color, draw->height, draw->width);
-            }
+            this->serializeDrawableEntity(compsBuffer, versionCheck, entityId, *pos, *draw);
+        }
+        // Serialize entity's script only if it has not already been sent.
+        if (script.has_value() && !this->_scriptsSent) {
+            this->serializeEntityScript(compsBuffer, versionCheck, entityId, *script);
         }
         if (!compsBuffer.empty()) {
             worldUpdateBuffer += this->_serialization.serialize_entity(entityId, compsBuffer);
@@ -248,6 +272,7 @@ void rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
         worldUpdateBuffer = this->_serialization.serialize_world_update_packet(worldUpdateBuffer);
         this->broadcast(worldUpdateBuffer);
     }
+    this->_scriptsSent = true;
 }
 
 void rtype::engine::network::Server::sendClientEntityControlled(const client_info &client) {

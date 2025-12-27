@@ -19,7 +19,8 @@ namespace rtype::engine::network {
         NULL_COMPONENT,
         POSITION,
         DRAWABLE,
-        CONTROLLABLE
+        CONTROLLABLE,
+        SCRIPT
     };
 }
 

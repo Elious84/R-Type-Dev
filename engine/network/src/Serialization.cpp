@@ -81,6 +81,28 @@ const std::unordered_map<
             }
         }
     },
+    {
+        rtype::engine::network::Component::SCRIPT,
+        [](
+            const Serialization &ser,
+            Registry &registry,
+            const std::vector<uint8_t> &buffer,
+            const size_t &entity_id,
+            size_t &i
+        ) {
+            std::optional<char> file_path_character = ser.net_buffer_read<char>(buffer, i);
+
+            if (!file_path_character) {
+                return;
+            }
+
+            if (!registry.getComponents<rtype::engine::component::script>()[entity_id].has_value()) {
+                registry.addComponent(entity_id, rtype::engine::component::script{std::string(&(*file_path_character))});
+            } else {
+                registry.getComponents<rtype::engine::component::script>()[entity_id].value().filePath += *file_path_character;
+            }
+        }
+    },
 };
 
 rtype::engine::network::OpCode rtype::engine::network::Serialization::get_opcode(const std::vector<uint8_t> &buffer) const {

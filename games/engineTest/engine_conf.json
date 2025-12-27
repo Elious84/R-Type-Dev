@@ -3,7 +3,6 @@
     "scripts": "scripts",
     "entity_config": [
         "entity_files/player.json",
-        "entity_files/moving_entities.json",
         "entity_files/static_entities.json"
     ]
 }

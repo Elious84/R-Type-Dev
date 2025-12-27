@@ -101,6 +101,7 @@ void SYS::Scripts::exeInputFunction(sol::protected_function &function, container
 
     std::queue<uint16_t> &inputQueue = ctrl.value().inputs;
 
+    std::cout << "DEBUG: executing input function with input: " << inputQueue.front() << std::endl;
     if (inputQueue.empty()) {
         result = function(0, entityI, delta);
         if (!result.valid()) {

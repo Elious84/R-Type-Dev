@@ -20,6 +20,7 @@
 #include <optional>
 #include "Utils.hpp"
 #include "logic_controllable.hpp"
+#include "utl_script.hpp"
 
 namespace rtype::engine::network {
     class Serialization {

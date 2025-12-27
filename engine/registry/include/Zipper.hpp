@@ -607,164 +607,17 @@ private:
 };
 
     template <class... Containers>
-    class OrZipper;
-
-    /**
-     * @brief OrZipper iterator - iterates if AT LEAST ONE container has a value
-     */
-    template <class... Containers>
-    class or_zipper_iterator {
-        template <class Container>
-        using iterator_t = decltype(std::declval<Container&>().begin());
-
-        template <class Container>
-        using it_reference_t = typename iterator_t<Container>::reference;
-
-    public:
-        using value_type = std::tuple<it_reference_t<Containers>...>;
-        using reference = value_type;
-        using pointer = void;
-        using difference_type = std::ptrdiff_t;
-        using iterator_category = std::input_iterator_tag;
-        using iterator_tuple = std::tuple<iterator_t<Containers>...>;
-
-        friend class rtype::OrZipper<Containers...>;
-
-    private:
-        or_zipper_iterator(iterator_tuple const& it_tuple, iterator_tuple const& end_tuple, size_t max)
-            : _current(it_tuple), _end(end_tuple), _max(max), _idx(0) {
-            if (any_at_end(_seq) || _max == 0) {
-                _idx = _max;
-                return;
-            }
-            // Skip positions where ALL components are missing.
-            if (!any_set(_seq)) {
-                ++(*this);
-            }
-        }
-
-        or_zipper_iterator(iterator_tuple const& it_tuple, iterator_tuple const& end_tuple, size_t max, bool)
-            : _current(it_tuple), _end(end_tuple), _max(max), _idx(max) {}
-
-    public:
-        or_zipper_iterator(or_zipper_iterator const& z) = default;
-
-        or_zipper_iterator& operator++() {
-            incr_all(_seq);
-            return *this;
-        }
-
-        or_zipper_iterator operator++(int) {
-            or_zipper_iterator tmp = *this;
-            ++(*this);
-            return tmp;
-        }
-
-        // Return optionals tuple.
-        value_type operator*() {
-            if (_idx >= _max || any_at_end(_seq)) {
-                throw std::runtime_error("Attempted to dereference end iterator");
-            }
-            return to_value(_seq);
-        }
-
-        value_type operator->() {
-            return to_value(_seq);
-        }
-
-        friend bool operator==(or_zipper_iterator const& lhs, or_zipper_iterator const& rhs) {
-            return lhs._idx == rhs._idx;
-        }
-
-        friend bool operator!=(or_zipper_iterator const& lhs, or_zipper_iterator const& rhs) {
-            return !(lhs == rhs);
-        }
-
-    private:
-        template <size_t... Is>
-        void incr_all(std::index_sequence<Is...>) {
-            ++_idx;
-            (++std::get<Is>(_current), ...);
-
-            if (any_at_end(_seq)) {
-                _idx = _max;
-                return;
-            }
-
-            // Skip while no component is present.
-            while (_idx < _max && !any_set(_seq)) {
-                ++_idx;
-                (++std::get<Is>(_current), ...);
-                if (any_at_end(_seq)) {
-                    _idx = _max;
-                    return;
-                }
-            }
-        }
-
-        template <size_t... Is>
-        bool any_at_end(std::index_sequence<Is...>) {
-            return ((std::get<Is>(_current) == std::get<Is>(_end)) || ...);
-        }
-
-        /**
-         * @brief Check if at least one component is present
-         */
-        template <size_t... Is>
-        bool any_set(std::index_sequence<Is...>) {
-            return ((std::get<Is>(_current) != std::get<Is>(_end) && std::get<Is>(_current)->has_value()) || ...);
-        }
-
-        template <size_t... Is>
-        value_type to_value(std::index_sequence<Is...>) {
-            return std::forward_as_tuple(*std::get<Is>(_current)...);
-        }
-
-    private:
-        iterator_tuple _current;
-        iterator_tuple _end;
-        size_t _max;
-        size_t _idx;
-        static constexpr std::index_sequence_for<Containers...> _seq{};
-    };
-
-    /**
-     * @brief OrZipper - Iteration with OR logic
-     */
-    template <class... Containers>
-    class OrZipper {
-    public:
-        using iterator = or_zipper_iterator<Containers...>;
-        using iterator_tuple = typename iterator::iterator_tuple;
-
-        OrZipper(Containers&... cs)
-            : _begin(std::make_tuple(cs.begin()...)),
-            _end(_compute_end(cs...)),
-            _size(_compute_size(cs...)) {}
-
-        iterator begin() { return iterator(_begin, _end, _size); }
-        iterator end() { return iterator(_end, _end, _size, true); }
-
-    private:
-        static size_t _compute_size(Containers&... containers) {
-            return std::max({containers.size()...});
-        }
-
-        static iterator_tuple _compute_end(Containers&... containers) {
-            return std::make_tuple(containers.end()...);
-        }
-
-        iterator_tuple _begin;
-        iterator_tuple _end;
-        size_t _size;
-    };
-
-    template <class... Containers>
     class IndexedOrZipper;
 
     /**
-     * @brief Indexed OrZipper iterator - iterates with index if AT LEAST ONE container has a value
+     * @brief Helper to return a static empty optional reference when iterator is exhausted
      */
+    template <typename T>
+    constexpr std::optional<T>& get_empty_opt() {
+        static std::optional<T> empty = std::nullopt;
+        return empty;
+    }
+
     template <class... Containers>
     class indexed_or_zipper_iterator {
         template <class Container>
@@ -773,8 +626,20 @@ private:
         template <class Container>
         using it_reference_t = typename iterator_t<Container>::reference;
 
+        template <typename T>
+        struct extract_opt_type;
+
+        template <typename T>
+        struct extract_opt_type<std::optional<T>&> {
+            using type = T;
+        };
+
+        template <typename T>
+        struct extract_opt_type<std::optional<T>> {
+            using type = T;
+        };
+
     public:
-        // Tuple : [Index, RefContainer1, RefContainer2...]
         using value_type = std::tuple<size_t, it_reference_t<Containers>...>;
         using reference = value_type;
         using pointer = void;
@@ -787,10 +652,11 @@ private:
     private:
         indexed_or_zipper_iterator(iterator_tuple const& it_tuple, iterator_tuple const& end_tuple, size_t max)
             : _current(it_tuple), _end(end_tuple), _max(max), _idx(0) {
-            if (any_at_end(_seq) || _max == 0) {
+            if (all_at_end(_seq) || _max == 0) {
                 _idx = _max;
                 return;
             }
+            // Avance au premier élément valide (si l'index 0 est vide partout)
             if (!any_set(_seq)) {
                 ++(*this);
             }
@@ -814,7 +680,7 @@ private:
         }
 
         value_type operator*() {
-            if (_idx >= _max || any_at_end(_seq)) {
+            if (_idx >= _max || all_at_end(_seq)) {
                 throw std::runtime_error("Attempted to dereference end iterator");
             }
             return to_value(_seq);
@@ -836,17 +702,17 @@ private:
         template <size_t... Is>
         void incr_all(std::index_sequence<Is...>) {
             ++_idx;
-            (++std::get<Is>(_current), ...);
+            (void)((std::get<Is>(_current) != std::get<Is>(_end) ? ++std::get<Is>(_current) : std::get<Is>(_current)), ...);
 
-            if (any_at_end(_seq)) {
+            if (all_at_end(_seq)) {
                 _idx = _max;
                 return;
             }
-
             while (_idx < _max && !any_set(_seq)) {
                 ++_idx;
-                (++std::get<Is>(_current), ...);
-                if (any_at_end(_seq)) {
+                (void)((std::get<Is>(_current) != std::get<Is>(_end) ? ++std::get<Is>(_current) : std::get<Is>(_current)), ...);
+                
+                if (all_at_end(_seq)) {
                     _idx = _max;
                     return;
                 }
@@ -854,8 +720,8 @@ private:
         }
 
         template <size_t... Is>
-        bool any_at_end(std::index_sequence<Is...>) {
-            return ((std::get<Is>(_current) == std::get<Is>(_end)) || ...);
+        bool all_at_end(std::index_sequence<Is...>) {
+            return ((std::get<Is>(_current) == std::get<Is>(_end)) && ...);
         }
 
         template <size_t... Is>
@@ -865,8 +731,18 @@ private:
 
         template <size_t... Is>
         value_type to_value(std::index_sequence<Is...>) {
-            // Tuple construction -> index + optionnals
-            return std::forward_as_tuple(_idx, *std::get<Is>(_current)...);
+            return std::forward_as_tuple(_idx, safe_dereference<Is>()...);
+        }
+
+        template <size_t I>
+        it_reference_t<typename std::tuple_element<I, std::tuple<Containers...>>::type> safe_dereference() {
+            if (std::get<I>(_current) == std::get<I>(_end)) {
+                using ContainerType = typename std::tuple_element<I, std::tuple<Containers...>>::type;
+                // On déduit le type T interne de l'optional (ex: Position pour std::optional<Position>&)
+                using InnerType = typename extract_opt_type<it_reference_t<ContainerType>>::type;
+                return get_empty_opt<InnerType>();
+            }
+            return *std::get<I>(_current);
         }
 
     private:
@@ -877,34 +753,31 @@ private:
         static constexpr std::index_sequence_for<Containers...> _seq{};
     };
 
-    /**
-     * @brief IndexedOrZipper container adaptor
-     */
     template <class... Containers>
     class IndexedOrZipper {
-    public:
-        using iterator = indexed_or_zipper_iterator<Containers...>;
-        using iterator_tuple = typename iterator::iterator_tuple;
+        public:
+            using iterator = indexed_or_zipper_iterator<Containers...>;
+            using iterator_tuple = typename iterator::iterator_tuple;
 
-        IndexedOrZipper(Containers&... cs)
-            : _begin(std::make_tuple(cs.begin()...)),
-            _end(_compute_end(cs...)),
-            _size(_compute_size(cs...)) {}
+            IndexedOrZipper(Containers&... cs)
+                : _begin(std::make_tuple(cs.begin()...)),
+                _end(_compute_end(cs...)),
+                _size(_compute_size(cs...)) {}
 
-        iterator begin() { return iterator(_begin, _end, _size); }
-        iterator end() { return iterator(_end, _end, _size, true); }
+            iterator begin() { return iterator(_begin, _end, _size); }
+            iterator end() { return iterator(_end, _end, _size, true); }
 
-    private:
-        static size_t _compute_size(Containers&... containers) {
-            return std::max({containers.size()...});
-        }
+        private:
+            static size_t _compute_size(Containers&... containers) {
+                return std::max({containers.size()...});
+            }
 
-        static iterator_tuple _compute_end(Containers&... containers) {
-            return std::make_tuple(containers.end()...);
-        }
+            static iterator_tuple _compute_end(Containers&... containers) {
+                return std::make_tuple(containers.end()...);
+            }
 
-        iterator_tuple _begin;
-        iterator_tuple _end;
-        size_t _size;
+            iterator_tuple _begin;
+            iterator_tuple _end;
+            size_t _size;
     };
 } // namespace containers
