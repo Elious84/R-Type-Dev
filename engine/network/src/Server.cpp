@@ -224,22 +224,25 @@ std::optional<rtype::engine::network::client_info> rtype::engine::network::Serve
     return std::nullopt;
 }
 
-void  rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
+void rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
     std::vector<uint8_t> worldUpdateBuffer;
     rtype::engine::Registry::VersionedStorage<COMPONENT::position> &posStor = this->_registry.getStorage<COMPONENT::position>();
     rtype::engine::Registry::VersionedStorage<COMPONENT::drawable> &drawStor = this->_registry.getStorage<COMPONENT::drawable>();
-    std::vector<uint8_t> compsBuffer;
 
-    for (auto &&[entityId, pos, draw] : rtype::IndexedZipper(posStor.components, drawStor.components)) {
-        compsBuffer.clear();
-        if (this->handleCompVersion<COMPONENT::position>(posStor.versions, entityId, versionCheck)) {
-            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::POSITION, pos.x, pos.y);
+    for (auto &&[entityId, pos, draw] : rtype::IndexedOrZipper(posStor.components, drawStor.components)) {
+        std::vector<uint8_t> compsBuffer;
+
+        if (pos.has_value() && draw.has_value()) {
+            if (this->handleCompVersion<COMPONENT::position>(posStor.versions, entityId, versionCheck)) {
+                compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::POSITION, pos->x, pos->y);
+            }
+            if (this->handleCompVersion<COMPONENT::drawable>(drawStor.versions, entityId, versionCheck)) {
+                compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::DRAWABLE, draw->color, draw->height, draw->width);
+            }
         }
-        if (this->handleCompVersion<COMPONENT::drawable>(drawStor.versions, entityId, versionCheck)) {
-            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::DRAWABLE, draw.color, draw.height, draw.width);
-        }
-        if (!compsBuffer.empty())
+        if (!compsBuffer.empty()) {
             worldUpdateBuffer += this->_serialization.serialize_entity(entityId, compsBuffer);
+        }
     }
     if (!worldUpdateBuffer.empty()) {
         worldUpdateBuffer = this->_serialization.serialize_world_update_packet(worldUpdateBuffer);
