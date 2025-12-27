@@ -7,11 +7,6 @@
 
 #include "utl_scripts_sys.hpp"
 
-const std::vector<std::string> SYS::Scripts::_functionNames = {
-    "on_update",
-    "input_manager"
-};
-
 SYS::Scripts::ScriptException::ScriptException(const std::string &exception) noexcept :
     Exception(exception)
 {
@@ -19,7 +14,6 @@ SYS::Scripts::ScriptException::ScriptException(const std::string &exception) noe
 
 SYS::Scripts::Scripts(rtype::engine::Registry &registry, rtype::engine::ConfigLoader &loader) :
     _registry(registry),
-    _cached(false),
     _loader(loader)
 {
     // Libraries available in Lua script.
@@ -41,60 +35,36 @@ void SYS::Scripts::setLuaFunctions()
     });
 }
 
-void SYS::Scripts::cacheAndExecuteFunctions(const containers::hybrid_array<COMPONENT::script> &scripts,
-    containers::hybrid_array<COMPONENT::controllable> &ctrlbs, float delta)
-{
-    sol::load_result scriptFile;
-    sol::protected_function function;
-
-    for (const auto &[entityI, script] : rtype::IndexedZipper(scripts)) {
-        scriptFile = this->_lua.load_file(script.filePath);
-        scriptFile();
-        this->handleUpdateFunction(entityI, delta);
-        this->handleInputFunction(ctrlbs, entityI, delta);
-    }
-}
-
-void SYS::Scripts::handleUpdateFunction(const size_t &entityI, const float delta)
-{
-    sol::protected_function function = this->_lua[this->_functionNames[0]];
-    sol::protected_function_result result;
+bool SYS::Scripts::load_function(const std::string &file_path, const std::string &function_name) {
+    sol::protected_function function = this->_lua[function_name];
 
     if (!function.valid() || function.get_type() != sol::type::function)
-        return;
-    // Cache function
-    this->_functionsCache[entityI].insert_at(SYS::Scripts::functionType::UPDATE, function);
-    // Execute function
-    this->exeUpdateFunction(function, entityI, delta);
+        return false;
+    this->_cache[file_path][function_name] = function;
+    return true;
 }
 
-void SYS::Scripts::exeUpdateFunction(sol::protected_function &function, const size_t &entityI, const float delta)
-{
-    sol::protected_function_result result = function(entityI, delta);
+void SYS::Scripts::load_file(const std::string &file_path) {
+    sol::load_result scriptFile = this->_lua.load_file(file_path);
+
+    scriptFile();
+    this->_cache[file_path];
+}
+
+void SYS::Scripts::exec_on_update_function(const sol::protected_function &function, size_t entity_id, float delta) {
+    sol::protected_function_result result = function(entity_id, delta);
 
     if (!result.valid()) {
         sol::error err = result;
+
         throw ScriptException(err.what());
     }
 }
 
-void SYS::Scripts::handleInputFunction(containers::hybrid_array<COMPONENT::controllable> &ctrlbs, const size_t &entityI, const float delta)
-{
-    sol::protected_function function = this->_lua[this->_functionNames[1]];
-
-    if (!function.valid() || function.get_type() != sol::type::function)
-        return;
-    // Cache function
-    this->_functionsCache[entityI].insert_at(SYS::Scripts::functionType::INPUT, function);
-    // Execute function
-    this->exeInputFunction(function, ctrlbs, entityI, delta);
-}
-
-void SYS::Scripts::exeInputFunction(sol::protected_function &function, containers::hybrid_array<COMPONENT::controllable> &ctrlbs,
-    const size_t &entityI, const float delta)
-{
+void SYS::Scripts::exec_input_manager_function(const sol::protected_function &function, size_t entity_id,
+    float delta, containers::hybrid_array<COMPONENT::controllable> &ctrlbs) {
     sol::protected_function_result result;
-    std::optional<COMPONENT::controllable> &ctrl = ctrlbs[entityI];
+    std::optional<COMPONENT::controllable> &ctrl = ctrlbs[entity_id];
 
     if (!ctrl.has_value())
         return;
@@ -103,14 +73,14 @@ void SYS::Scripts::exeInputFunction(sol::protected_function &function, container
 
     std::cout << "DEBUG: executing input function with input: " << inputQueue.front() << std::endl;
     if (inputQueue.empty()) {
-        result = function(0, entityI, delta);
+        result = function(0, entity_id, delta);
         if (!result.valid()) {
             sol::error err = result;
             throw ScriptException(err.what());
         }
     }
     while (!inputQueue.empty()) {
-        result = function(inputQueue.front(), entityI, delta);
+        result = function(inputQueue.front(), entity_id, delta);
         inputQueue.pop();
         if (!result.valid()) {
             sol::error err = result;
@@ -119,13 +89,15 @@ void SYS::Scripts::exeInputFunction(sol::protected_function &function, container
     }
 }
 
-void SYS::Scripts::executeFunction(const sol::protected_function &function, const size_t entityIndex, const float delta) const
-{
-    sol::protected_function_result result = function(entityIndex, delta);
+void SYS::Scripts::exec_functions(const rtype::engine::component::script &script, size_t entity_id, float delta,
+    containers::hybrid_array<COMPONENT::controllable> &ctrlbs) {
+    std::unordered_map<std::string, sol::protected_function> file_functions = this->_cache[script.filePath];
 
-    if (!result.valid()) {
-        sol::error err = result;
-        throw ScriptException(err.what());
+    if (file_functions.find("on_update") != file_functions.end()) {
+        this->exec_on_update_function(file_functions["on_update"], entity_id, delta);
+    }
+    if (file_functions.find("input_manager") != file_functions.end()) {
+        this->exec_input_manager_function(file_functions["input_manager"], entity_id, delta, ctrlbs);
     }
 }
 
@@ -133,25 +105,16 @@ void SYS::Scripts::scripts_system(float delta,
     const containers::hybrid_array<COMPONENT::script> &scripts,
     containers::hybrid_array<COMPONENT::controllable> &ctrlbs)
 {
-    std::optional<sol::protected_function> func;
+    std::optional<sol::protected_function> function;
 
-    if (!this->_cached) {
-        // Cache and execute functions if not done
-        this->cacheAndExecuteFunctions(scripts, ctrlbs, delta);
-        this->_cached = true;
-        return;
-    }
-    for (auto &[entityI, funcArray] : this->_functionsCache) {
-        if (funcArray.size() > SYS::Scripts::functionType::UPDATE) {
-            func = funcArray[SYS::Scripts::functionType::UPDATE];
-            if (func != std::nullopt)
-                this->exeUpdateFunction(func.value(), entityI, delta);
+    for (auto &&[entity_id, script] : rtype::IndexedZipper(scripts)) {
+        // If the file has not been cached, cache it.
+        if (this->_cache.find(script.filePath) == this->_cache.end()) {
+            this->load_file(script.filePath);
+            this->load_function(script.filePath, "on_update");
+            this->load_function(script.filePath, "input_manager");
         }
-        if (funcArray.size() > SYS::Scripts::functionType::INPUT) {
-            func = funcArray[SYS::Scripts::functionType::INPUT];
-            if (func != std::nullopt)
-                this->exeInputFunction(func.value(), ctrlbs, entityI, delta);
-        }
+        this->exec_functions(script, entity_id, delta, ctrlbs);
     }
 }
 

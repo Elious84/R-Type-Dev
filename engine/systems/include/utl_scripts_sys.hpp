@@ -217,32 +217,11 @@ namespace rtype::engine::system {
                 INPUT
             };
 
-            void handleUpdateFunction(const size_t &entityI, const float delta);
-            void exeUpdateFunction(sol::protected_function &function, const size_t &entityI, const float delta);
-            void handleInputFunction(containers::hybrid_array<COMPONENT::controllable> &ctrlbs
-                , const size_t &entityI, const float delta);
-            void exeInputFunction(sol::protected_function &function, containers::hybrid_array<COMPONENT::controllable> &ctrlbs
-                , const size_t &entityI, const float delta);
-
+            /**
+             * @brief Set the API functions usable in the Lua file
+             *
+             */
             void setLuaFunctions();
-
-            /**
-             * @brief Load and save all available functions
-             *
-             * @param scripts The hybrid array of scripts components
-             * @param delta The elapsed time between two ticks
-             */
-            void cacheAndExecuteFunctions(const containers::hybrid_array<COMPONENT::script> &scripts,
-                containers::hybrid_array<COMPONENT::controllable> &ctrlbs, float delta);
-
-            /**
-             * @brief Execute function
-             *
-             * @param function Lua function
-             * @param entityIndex Index of the entity who owns the lua
-             * @param delta The elapsed time between two ticks
-             */
-            void executeFunction(const sol::protected_function &function, const size_t entityIndex, const float delta) const;
 
             /**
              * @brief Sets all component getters
@@ -302,6 +281,52 @@ namespace rtype::engine::system {
 
         private:
             /**
+             * @brief Load a Lua function
+             * 
+             * @param function_name Function name to load
+             * @return std::optional<sol::protected_function> The loaded function
+             */
+            bool load_function(const std::string &file_path, const std::string &function_name);
+
+            /**
+             * @brief Load a Lua file
+             *
+             * @param file_path Path of the Lua file
+             */
+            void load_file(const std::string &file_path);
+
+            /**
+             * @brief Exec on_update Lua function
+             * 
+             * @param function Function to exec
+             * @param entity_id ID of the entity
+             * @param delta Delta time
+             */
+            void exec_on_update_function(const sol::protected_function &function, size_t entity_id, float delta);
+
+            /**
+             * @brief Exec input_manager Lua function
+             * 
+             * @param function Function to exec
+             * @param entity_id ID of the entity
+             * @param delta Delta time
+             * @param ctrlbs Controllable components array
+             */
+            void exec_input_manager_function(const sol::protected_function &function, size_t entity_id,
+                float delta, containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
+
+            /**
+             * @brief Exec Lua functions
+             * 
+             * @param script Script component of the current entity
+             * @param entity_id ID of the entity
+             * @param delta Delta time
+             * @param ctrlbs Controllable components array
+             */
+            void exec_functions(const rtype::engine::component::script &script, size_t entity_id, float delta,
+                containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
+
+            /**
              * @brief The registry object
              *
              */
@@ -314,28 +339,16 @@ namespace rtype::engine::system {
             sol::state _lua;
 
             /**
-             * @brief Specifies if all the scripts functions have been cached
+             * @brief Cache storing a map of function from their name from their source file
              *
              */
-            bool _cached;
-
-            /**
-             * @brief Cache for all functions
-             *
-             */
-            std::unordered_map<size_t, rtype::engine::sparse_array<sol::protected_function>> _functionsCache;
+            std::unordered_map<std::string, std::unordered_map<std::string, sol::protected_function>> _cache;
 
             /**
              * @brief Reference to config loader
              *
              */
             rtype::engine::ConfigLoader &_loader;
-
-            /**
-             * @brief Names of all handled functions
-             *
-             */
-            static const std::vector<std::string> _functionNames;
     };
 }
 
