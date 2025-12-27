@@ -97,7 +97,7 @@ const std::unordered_map<
             }
 
             if (!registry.getComponents<rtype::engine::component::script>()[entity_id].has_value()) {
-                registry.addComponent(entity_id, rtype::engine::component::script{std::string(&(*file_path_character))});
+                registry.addComponent(entity_id, rtype::engine::component::script{std::string(1, *file_path_character)});
             } else {
                 registry.getComponents<rtype::engine::component::script>()[entity_id].value().filePath += *file_path_character;
             }

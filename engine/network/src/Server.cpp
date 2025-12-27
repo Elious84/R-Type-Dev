@@ -17,8 +17,7 @@ rtype::engine::network::Server::Server(Registry &registry, const uint16_t &port,
     _network(_io_context),
     _serialization(),
     _lastPingSentTime(std::chrono::steady_clock::now()),
-    _componentsVersions(),
-    _scriptsSent(false)
+    _componentsVersions()
 {
     for (uint64_t i = maxClients; i >= 1; i--) {
         this->_freeClientsIds.push(i);
@@ -261,7 +260,7 @@ void rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
             this->serializeDrawableEntity(compsBuffer, versionCheck, entityId, *pos, *draw);
         }
         // Serialize entity's script only if it has not already been sent.
-        if (script.has_value() && !this->_scriptsSent) {
+        if (script.has_value()) {
             this->serializeEntityScript(compsBuffer, versionCheck, entityId, *script);
         }
         if (!compsBuffer.empty()) {
@@ -272,7 +271,6 @@ void rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
         worldUpdateBuffer = this->_serialization.serialize_world_update_packet(worldUpdateBuffer);
         this->broadcast(worldUpdateBuffer);
     }
-    this->_scriptsSent = true;
 }
 
 void rtype::engine::network::Server::sendClientEntityControlled(const client_info &client) {

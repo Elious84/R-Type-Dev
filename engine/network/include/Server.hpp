@@ -440,12 +440,6 @@ namespace rtype::engine::network {
              * and determine whether updates need to be sent to clients.
              */
             std::unordered_map<std::type_index, containers::hybrid_array<uint32_t>> _componentsVersions;
-
-            /**
-             * @brief Indicates if the entities' scripts file path have been sent
-             *
-             */
-            bool _scriptsSent;
     };
 }
 
