@@ -193,7 +193,7 @@ namespace rtype::engine::system {
              *
              * @param registry The registry object
              */
-            Scripts(rtype::engine::Registry &registry, rtype::engine::ConfigLoader &loader);
+            Scripts(rtype::engine::Registry &registry, bool can_act_on_registry, rtype::engine::ConfigLoader &loader);
 
             /**
              * @brief Destroy the Scripts object
@@ -331,6 +331,12 @@ namespace rtype::engine::system {
              *
              */
             Registry &_registry;
+
+            /**
+             * @brief Defines if the scripts can create and/or destroy entities
+             *
+             */
+            bool _can_act_on_registry;
 
             /**
              * @brief Lua config object

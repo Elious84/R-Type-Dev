@@ -12,8 +12,9 @@ SYS::Scripts::ScriptException::ScriptException(const std::string &exception) noe
 {
 }
 
-SYS::Scripts::Scripts(rtype::engine::Registry &registry, rtype::engine::ConfigLoader &loader) :
+SYS::Scripts::Scripts(rtype::engine::Registry &registry, bool can_act_on_registry, rtype::engine::ConfigLoader &loader) :
     _registry(registry),
+    _can_act_on_registry(can_act_on_registry),
     _loader(loader)
 {
     // Libraries available in Lua script.
@@ -26,11 +27,19 @@ SYS::Scripts::Scripts(rtype::engine::Registry &registry, rtype::engine::ConfigLo
 void SYS::Scripts::setLuaFunctions()
 {
     this->_lua.set_function("spawn", [&](std::string config) -> void {
+        if (!this->_can_act_on_registry) {
+            return;
+        }
+
         rtype::engine::Entity entity = this->_registry.spawnEntity();
 
         this->_loader.loadComponentsConfig(config, entity);
     });
     this->_lua.set_function("kill", [&](size_t entityId) -> void {
+        if (!this->_can_act_on_registry) {
+            return;
+        }
+
         this->_registry.killEntity(entityId);
     });
 }
