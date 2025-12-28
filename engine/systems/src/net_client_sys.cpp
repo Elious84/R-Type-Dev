@@ -27,7 +27,6 @@ void rtype::engine::system::client_system(rtype::engine::network::Client &client
             rtype::engine::network::input_packet_t packet;
 
             packet.input = ctrl_cpy.front();
-            std::cout << "DEBUG: input -> " << ctrl_cpy.front() << std::endl;
             ctrl_cpy.pop();
             client.sendServer(ser.serialize<rtype::engine::network::input_packet_t>(packet));
         }

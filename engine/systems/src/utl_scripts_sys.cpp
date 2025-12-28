@@ -71,7 +71,6 @@ void SYS::Scripts::exec_input_manager_function(const sol::protected_function &fu
 
     std::queue<uint16_t> &inputQueue = ctrl.value().inputs;
 
-    std::cout << "DEBUG: executing input function with input: " << inputQueue.front() << std::endl;
     if (inputQueue.empty()) {
         result = function(0, entity_id, delta);
         if (!result.valid()) {

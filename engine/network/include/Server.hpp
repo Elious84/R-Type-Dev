@@ -25,6 +25,10 @@
 #include "net_data_components.hpp"
 #include "Utils.hpp"
 #include "utl_script.hpp"
+#include "sim_rectangular_hitbox.hpp"
+#include "sim_layer.hpp"
+#include "sim_mask.hpp"
+#include "sim_collision.hpp"
 
 #define MAX_CLIENTS 4
 #define SECONDE_PING 20
@@ -243,27 +247,6 @@ namespace rtype::engine::network {
             void sendClientEntityControlled(const client_info &client);
 
         private:
-            /**
-             * @brief Serialize a drawable entity's components (position and drawable)
-             *
-             * @param compsBuffer Buffer to append the serialized components
-             * @param versionCheck Version check bool
-             * @param entityId ID of the entity
-             * @param pos Position component
-             * @param draw Drawable component
-             */
-            void serializeDrawableEntity(std::vector<uint8_t> &compsBuffer, bool versionCheck, size_t entityId, rtype::engine::component::position &pos, rtype::engine::component::drawable &draw);
-
-            /**
-             * @brief Serialize an entity's script component
-             *
-             * @param compsBuffer Buffer to append the serialized components
-             * @param versionCheck Version check bool
-             * @param entityId ID of the entity
-             * @param script Script component
-             */
-            void serializeEntityScript(std::vector<uint8_t> &compsBuffer, bool versionCheck, size_t entityId, rtype::engine::component::script &script);
-
             /**
              * @brief Get the client from its IP and port
              *

@@ -224,49 +224,70 @@ std::optional<rtype::engine::network::client_info> rtype::engine::network::Serve
     return std::nullopt;
 }
 
-void rtype::engine::network::Server::serializeDrawableEntity(std::vector<uint8_t> &compsBuffer, bool versionCheck, size_t entityId, rtype::engine::component::position &pos, rtype::engine::component::drawable &draw) {
-    rtype::engine::Registry::VersionedStorage<COMPONENT::position> &posStor = this->_registry.getStorage<COMPONENT::position>();
-    rtype::engine::Registry::VersionedStorage<COMPONENT::drawable> &drawStor = this->_registry.getStorage<COMPONENT::drawable>();
-
-    if (this->handleCompVersion<COMPONENT::position>(posStor.versions, entityId, versionCheck)) {
-        compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::POSITION, pos.x, pos.y);
-    }
-    if (this->handleCompVersion<COMPONENT::drawable>(drawStor.versions, entityId, versionCheck)) {
-        compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::DRAWABLE, draw.color, draw.height, draw.width);
-    }
-}
-
-void rtype::engine::network::Server::serializeEntityScript(std::vector<uint8_t> &compsBuffer, bool versionCheck, size_t entityId, rtype::engine::component::script &script) {
-    rtype::engine::Registry::VersionedStorage<COMPONENT::script> &scriptStor = this->_registry.getStorage<COMPONENT::script>();
-
-    if (this->handleCompVersion<COMPONENT::script>(scriptStor.versions, entityId, versionCheck)) {
-        for (const char &c : script.filePath) {
-            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::SCRIPT, c);
-        }
-    }
-}
-
 void rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
     std::vector<uint8_t> worldUpdateBuffer;
     rtype::engine::Registry::VersionedStorage<COMPONENT::position> &posStor = this->_registry.getStorage<COMPONENT::position>();
+    rtype::engine::Registry::VersionedStorage<COMPONENT::proposed_position> &pPosStor = this->_registry.getStorage<COMPONENT::proposed_position>();
+    rtype::engine::Registry::VersionedStorage<COMPONENT::velocity> &velStor = this->_registry.getStorage<COMPONENT::velocity>();
     rtype::engine::Registry::VersionedStorage<COMPONENT::drawable> &drawStor = this->_registry.getStorage<COMPONENT::drawable>();
     rtype::engine::Registry::VersionedStorage<COMPONENT::script> &scriptStor = this->_registry.getStorage<COMPONENT::script>();
+    rtype::engine::Registry::VersionedStorage<COMPONENT::rectangular_hitbox> &rectHitboxStor = this->_registry.getStorage<COMPONENT::rectangular_hitbox>();
+    rtype::engine::Registry::VersionedStorage<COMPONENT::layer> &layerStor = this->_registry.getStorage<COMPONENT::layer>();
+    rtype::engine::Registry::VersionedStorage<COMPONENT::mask> &maskStor = this->_registry.getStorage<COMPONENT::mask>();
+    rtype::engine::Registry::VersionedStorage<COMPONENT::collision> &collisionStor = this->_registry.getStorage<COMPONENT::collision>();
 
-    for (auto &&[entityId, pos, draw, script] : rtype::IndexedOrZipper(posStor.components, drawStor.components, scriptStor.components)) {
+    for (auto &&[entityId, pos, pPos, vel, draw, script, rectHitbox, layers, masks, collisions] : rtype::IndexedOrZipper(
+        posStor.components,
+        pPosStor.components,
+        velStor.components,
+        drawStor.components,
+        scriptStor.components,
+        rectHitboxStor.components,
+        layerStor.components,
+        maskStor.components,
+        collisionStor.components
+    )) {
         std::vector<uint8_t> compsBuffer;
 
-        // Serialize drawable entities.
-        if (pos.has_value() && draw.has_value()) {
-            this->serializeDrawableEntity(compsBuffer, versionCheck, entityId, *pos, *draw);
+        if (pos.has_value() && this->handleCompVersion<COMPONENT::position>(posStor.versions, entityId, versionCheck)) {
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::POSITION, pos->x, pos->y);
         }
-        // Serialize entity's script only if it has not already been sent.
-        if (script.has_value()) {
-            this->serializeEntityScript(compsBuffer, versionCheck, entityId, *script);
+        if (pPos.has_value() && this->handleCompVersion<COMPONENT::proposed_position>(pPosStor.versions, entityId, versionCheck)) {
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::PROPOSED_POSITION, pPos->x, pPos->y);
         }
+        if (vel.has_value() && this->handleCompVersion<COMPONENT::velocity>(velStor.versions, entityId, versionCheck)) {
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::VELOCITY, vel->x, vel->y);
+        }
+        if (draw.has_value() && this->handleCompVersion<COMPONENT::drawable>(drawStor.versions, entityId, versionCheck)) {
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::DRAWABLE, draw->color, draw->height, draw->width);
+        }
+        if (script.has_value() && this->handleCompVersion<COMPONENT::script>(scriptStor.versions, entityId, versionCheck)) {
+            for (const char &c : script->filePath) {
+                compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::SCRIPT, c);
+            }
+        }
+        if (rectHitbox.has_value() && this->handleCompVersion<COMPONENT::rectangular_hitbox>(rectHitboxStor.versions, entityId, versionCheck)) {
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::RECTANGULAR_HITBOX, rectHitbox->width, rectHitbox->height);
+        }
+        if (layers.has_value() && this->handleCompVersion<COMPONENT::layer>(layerStor.versions, entityId, versionCheck)) {
+            for (const unsigned int &i : layers->layerIds) {
+                compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::LAYER, i);
+            }
+        }
+        if (masks.has_value() && this->handleCompVersion<COMPONENT::mask>(maskStor.versions, entityId, versionCheck)) {
+            for (const unsigned int &i : masks->layerIds) {
+                compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::MASK, i);
+            }
+        }
+        if (collisions.has_value() && this->handleCompVersion<COMPONENT::collision>(collisionStor.versions, entityId, versionCheck)) {
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::COLLISION, collisions->entityId, collisions->x, collisions->y, collisions->toi);
+        }
+        // Serialize buffer only if not empty.
         if (!compsBuffer.empty()) {
             worldUpdateBuffer += this->_serialization.serialize_entity(entityId, compsBuffer);
         }
     }
+    // Serialize and broadcast buffer only if not empty.
     if (!worldUpdateBuffer.empty()) {
         worldUpdateBuffer = this->_serialization.serialize_world_update_packet(worldUpdateBuffer);
         this->broadcast(worldUpdateBuffer);

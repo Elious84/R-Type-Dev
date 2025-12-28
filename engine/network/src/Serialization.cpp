@@ -42,6 +42,54 @@ const std::unordered_map<
         }
     },
     {
+        rtype::engine::network::Component::PROPOSED_POSITION,
+        [](
+            const Serialization &ser,
+            Registry &registry,
+            const std::vector<uint8_t> &buffer,
+            const size_t &entity_id,
+            size_t &i
+        ) {
+            std::optional<float> x = ser.net_buffer_read<float>(buffer, i);
+            std::optional<float> y = ser.net_buffer_read<float>(buffer, i);
+
+            if (!x || !y) {
+                return;
+            }
+
+            if (!registry.getComponents<rtype::engine::component::proposed_position>()[entity_id].has_value()) {
+                registry.addComponent(entity_id, rtype::engine::component::proposed_position{*x, *y});
+            } else {
+                registry.getComponents<rtype::engine::component::proposed_position>()[entity_id].value().x = *x;
+                registry.getComponents<rtype::engine::component::proposed_position>()[entity_id].value().y = *y;
+            }
+        }
+    },
+    {
+        rtype::engine::network::Component::VELOCITY,
+        [](
+            const Serialization &ser,
+            Registry &registry,
+            const std::vector<uint8_t> &buffer,
+            const size_t &entity_id,
+            size_t &i
+        ) {
+            std::optional<float> x = ser.net_buffer_read<float>(buffer, i);
+            std::optional<float> y = ser.net_buffer_read<float>(buffer, i);
+
+            if (!x || !y) {
+                return;
+            }
+
+            if (!registry.getComponents<rtype::engine::component::velocity>()[entity_id].has_value()) {
+                registry.addComponent(entity_id, rtype::engine::component::velocity{*x, *y});
+            } else {
+                registry.getComponents<rtype::engine::component::velocity>()[entity_id].value().x = *x;
+                registry.getComponents<rtype::engine::component::velocity>()[entity_id].value().y = *y;
+            }
+        }
+    },
+    {
         rtype::engine::network::Component::DRAWABLE,
         [](
             const Serialization &ser,
@@ -103,6 +151,102 @@ const std::unordered_map<
             }
         }
     },
+    {
+        rtype::engine::network::Component::RECTANGULAR_HITBOX,
+        [](
+            const Serialization &ser,
+            Registry &registry,
+            const std::vector<uint8_t> &buffer,
+            const size_t &entity_id,
+            size_t &i
+        ) {
+            std::optional<unsigned int> width = ser.net_buffer_read<unsigned int>(buffer, i);
+            std::optional<unsigned int> height = ser.net_buffer_read<unsigned int>(buffer, i);
+
+            if (!width || !height) {
+                return;
+            }
+
+            if (!registry.getComponents<rtype::engine::component::rectangular_hitbox>()[entity_id].has_value()) {
+                registry.addComponent(entity_id, rtype::engine::component::rectangular_hitbox{*height, *width});
+            } else {
+                registry.getComponents<rtype::engine::component::rectangular_hitbox>()[entity_id].value().height = *height;
+                registry.getComponents<rtype::engine::component::rectangular_hitbox>()[entity_id].value().width = *width;
+            }
+        }
+    },
+    {
+        rtype::engine::network::Component::LAYER,
+        [](
+            const Serialization &ser,
+            Registry &registry,
+            const std::vector<uint8_t> &buffer,
+            const size_t &entity_id,
+            size_t &i
+        ) {
+            std::optional<unsigned int> id = ser.net_buffer_read<unsigned int>(buffer, i);
+
+            if (!id) {
+                return;
+            }
+
+            if (!registry.getComponents<rtype::engine::component::layer>()[entity_id].has_value()) {
+                registry.addComponent(entity_id, rtype::engine::component::layer{std::list<unsigned int>{*id}});
+            } else {
+                registry.getComponents<rtype::engine::component::layer>()[entity_id].value().layerIds.push_back(*id);
+            }
+        }
+    },
+    {
+        rtype::engine::network::Component::MASK,
+        [](
+            const Serialization &ser,
+            Registry &registry,
+            const std::vector<uint8_t> &buffer,
+            const size_t &entity_id,
+            size_t &i
+        ) {
+            std::optional<unsigned int> id = ser.net_buffer_read<unsigned int>(buffer, i);
+
+            if (!id) {
+                return;
+            }
+
+            if (!registry.getComponents<rtype::engine::component::mask>()[entity_id].has_value()) {
+                registry.addComponent(entity_id, rtype::engine::component::mask{std::list<unsigned int>{*id}});
+            } else {
+                registry.getComponents<rtype::engine::component::mask>()[entity_id].value().layerIds.push_back(*id);
+            }
+        }
+    },
+    {
+        rtype::engine::network::Component::COLLISION,
+        [](
+            const Serialization &ser,
+            Registry &registry,
+            const std::vector<uint8_t> &buffer,
+            const size_t &entity_id,
+            size_t &i
+        ) {
+            std::optional<size_t> e_id = ser.net_buffer_read<size_t>(buffer, i);
+            std::optional<float> x = ser.net_buffer_read<float>(buffer, i);
+            std::optional<float> y = ser.net_buffer_read<float>(buffer, i);
+            std::optional<float> toi = ser.net_buffer_read<float>(buffer, i);
+
+            if (!e_id || !x || !y || !toi) {
+                return;
+            }
+
+            if (!registry.getComponents<rtype::engine::component::collision>()[entity_id].has_value()) {
+                registry.addComponent(entity_id, rtype::engine::component::collision{*e_id, *x, *y, *toi});
+            } else {
+                registry.getComponents<rtype::engine::component::collision>()[entity_id].value().entityId = *e_id;
+                registry.getComponents<rtype::engine::component::collision>()[entity_id].value().x = *x;
+                registry.getComponents<rtype::engine::component::collision>()[entity_id].value().y = *y;
+                registry.getComponents<rtype::engine::component::collision>()[entity_id].value().toi = *toi;
+            }
+        }
+    }
 };
 
 rtype::engine::network::OpCode rtype::engine::network::Serialization::get_opcode(const std::vector<uint8_t> &buffer) const {
