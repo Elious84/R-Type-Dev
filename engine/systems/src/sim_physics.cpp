@@ -100,9 +100,6 @@ void rtype::engine::system::position_system(const float &,
     for (const auto& ev : collisions) {
         std::cout << "col ph: " << ev.senderId << std::endl;
     }
-    std::cout << "[Physics] Registry address: " << &registry << std::endl;
-
-
     for (auto &&[entityId, pos, pPos] : rtype::IndexedZipper(poss, pPoss)) {
         std::optional<COMPONENT::collision> colOpt = getCollisions(cols, entityId);
         rtype::vec2f finalPos{pPos.x, pPos.y};

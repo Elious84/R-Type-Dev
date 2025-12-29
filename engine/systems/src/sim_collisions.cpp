@@ -55,7 +55,6 @@ static void compute_entry_exit(
     };
 }
 
-
 /**
  * @brief Determines if a moving hitbox overlaps a target hitbox at the given entry times.
  *
@@ -152,7 +151,6 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
     }
 }
 
-
 /**
  * @brief Checks if a target layer matches any layer in a mask.
  *
@@ -177,7 +175,6 @@ void rtype::engine::system::collision_system(const float &,
     const containers::hybrid_array<COMPONENT::mask> &masks,
     containers::hybrid_array<COMPONENT::collision> &cols)
 {
-    std::cout << "[Collisions] Registry address: " << &registry << std::endl;
     for (auto &&[mI, mPos, mPPos, mHitbox, mMask, mCol] : rtype::IndexedZipper(poss, pPoss, hbs, masks, cols)) {
         // Reset main entity collisions
         registry.updateComponent<COMPONENT::collision>(mI,
