@@ -8,7 +8,7 @@
 #include "net_client_sys.hpp"
 
 void rtype::engine::system::client_system(rtype::engine::network::Client &client,
-    containers::hybrid_array<rtype::engine::component::controllable> &ctrls
+    const containers::hybrid_array<rtype::engine::component::controllable> &ctrls
 ) {
     client.run();
 
@@ -20,14 +20,13 @@ void rtype::engine::system::client_system(rtype::engine::network::Client &client
     rtype::engine::network::Serialization ser;
 
     for (auto &&tuple : rtype::Zipper(ctrls)) {
-        rtype::engine::component::controllable &ctrl = std::get<0>(tuple);
-        std::queue<uint16_t> ctrl_cpy = ctrl.inputs;
+        rtype::engine::component::controllable ctrl = std::get<0>(tuple);
 
-        while (!ctrl_cpy.empty()) {
+        while (!ctrl.inputs.empty()) {
             rtype::engine::network::input_packet_t packet;
 
-            packet.input = ctrl_cpy.front();
-            ctrl_cpy.pop();
+            packet.input = ctrl.inputs.front();
+            ctrl.inputs.pop();
             client.sendServer(ser.serialize<rtype::engine::network::input_packet_t>(packet));
         }
     }

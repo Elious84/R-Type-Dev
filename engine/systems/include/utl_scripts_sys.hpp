@@ -209,7 +209,7 @@ namespace rtype::engine::system {
              */
             void scripts_system(float delta,
                 const containers::hybrid_array<COMPONENT::script> &scripts,
-                containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
+                const containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
 
         private:
             enum functionType {
@@ -313,7 +313,7 @@ namespace rtype::engine::system {
              * @param ctrlbs Controllable components array
              */
             void exec_input_manager_function(const sol::protected_function &function, size_t entity_id,
-                float delta, containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
+                float delta, const containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
 
             /**
              * @brief Exec Lua functions
@@ -324,7 +324,7 @@ namespace rtype::engine::system {
              * @param ctrlbs Controllable components array
              */
             void exec_functions(const rtype::engine::component::script &script, size_t entity_id, float delta,
-                containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
+                const containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
 
             /**
              * @brief The registry object

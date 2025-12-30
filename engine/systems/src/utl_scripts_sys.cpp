@@ -71,14 +71,14 @@ void SYS::Scripts::exec_on_update_function(const sol::protected_function &functi
 }
 
 void SYS::Scripts::exec_input_manager_function(const sol::protected_function &function, size_t entity_id,
-    float delta, containers::hybrid_array<COMPONENT::controllable> &ctrlbs) {
+    float delta, const containers::hybrid_array<COMPONENT::controllable> &ctrlbs) {
     sol::protected_function_result result;
-    std::optional<COMPONENT::controllable> &ctrl = ctrlbs[entity_id];
+    const std::optional<COMPONENT::controllable> &ctrl = ctrlbs[entity_id];
 
     if (!ctrl.has_value())
         return;
 
-    std::queue<uint16_t> &inputQueue = ctrl.value().inputs;
+    std::queue<uint16_t> inputQueue = ctrl.value().inputs;
 
     if (inputQueue.empty()) {
         result = function(0, entity_id, delta);
@@ -98,7 +98,7 @@ void SYS::Scripts::exec_input_manager_function(const sol::protected_function &fu
 }
 
 void SYS::Scripts::exec_functions(const rtype::engine::component::script &script, size_t entity_id, float delta,
-    containers::hybrid_array<COMPONENT::controllable> &ctrlbs) {
+    const containers::hybrid_array<COMPONENT::controllable> &ctrlbs) {
     std::unordered_map<std::string, sol::protected_function> file_functions = this->_cache[script.filePath];
 
     if (file_functions.find("on_update") != file_functions.end()) {
@@ -111,7 +111,7 @@ void SYS::Scripts::exec_functions(const rtype::engine::component::script &script
 
 void SYS::Scripts::scripts_system(float delta,
     const containers::hybrid_array<COMPONENT::script> &scripts,
-    containers::hybrid_array<COMPONENT::controllable> &ctrlbs)
+    const containers::hybrid_array<COMPONENT::controllable> &ctrlbs)
 {
     std::optional<sol::protected_function> function;
 
