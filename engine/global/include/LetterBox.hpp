@@ -21,6 +21,10 @@ namespace rtype::engine {
         std::vector<Event> read;
 
         void swapBuffers() override {
+            if (!write.empty() || !read.empty()) {
+            std::cout << "swapBuffers(): write=" << write.size()
+              << " read=" << read.size() << std::endl;
+            }
             std::swap(read, write);
             write.clear();
         }

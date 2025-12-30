@@ -278,7 +278,21 @@ namespace rtype::engine {
              * @note Systems registered under other types will not be executed.
              */
             void runSystems(const unsigned int &type, const float &deltaTime) {
+                const auto& collisions = this->getLetterBox().read<rtype::engine::event::collision>();
+
+                if (!collisions.empty() && type == 2) {
+                    std::cout << "executing systems: " << type << std::endl;
+                    for (const auto& ev : collisions) {
+                        std::cout << "col REG: " << ev.senderId << std::endl;
+                    }
+                }
                 for (std::function<void (const float &, rtype::engine::Registry &)> &system : this->_systems[type]) {
+                    if (type == 2) {
+                        const auto& collisions2 = this->getLetterBox().read<rtype::engine::event::collision>();
+                        for (const auto& ev : collisions2) {
+                            std::cout << "col REG call: " << ev.senderId << std::endl;
+                        }
+                    }
                     system(deltaTime, *this);
                 }
             }

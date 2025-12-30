@@ -41,7 +41,7 @@ void SYS::Scripts::setLuaFunctions()
     });
     // this->_lua.set_function("read_events", [this](EVENT_T type, sol::this_state ts) -> sol::table {
     //     sol::state_view lua(ts);
-    //     const rtype::engine::LetterBox &letterBox = this->_registry.getLetterBox();
+    //     rtype::engine::LetterBox &letterBox = this->_registry.getLetterBox();
 
     //     switch (type) {
     //         case EVENT_T::Collision:
@@ -53,7 +53,13 @@ void SYS::Scripts::setLuaFunctions()
 
     this->_lua.set_function("read_events", [this](EVENT_T type, sol::this_state ts) -> sol::object {
         sol::state_view lua(ts);
-        const rtype::engine::LetterBox &letterBox = this->_registry.getLetterBox();
+        rtype::engine::LetterBox &letterBox = this->_registry.getLetterBox();
+
+        const auto& collisions = this->_registry.getLetterBox().read<rtype::engine::event::collision>();
+
+        for (const auto& ev : collisions) {
+            std::cout << "col SCRIPT: " << ev.senderId << std::endl;
+        }
 
         switch (type) {
             case EVENT_T::Collision:

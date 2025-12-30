@@ -72,6 +72,7 @@ void rtype::engine::GameEngine::run() {
 
     while (!WindowShouldClose() && !g_shouldStop && !this->_client.shouldClose()) {
 
+        this->_registry.getLetterBox().publish<rtype::engine::event::collision>({2});
         this->_registry.getLetterBox().swapBuffers();
 
         currentTime = S_CLOCK::now();
@@ -157,16 +158,16 @@ void rtype::engine::GameEngine::runWindowed()
         previousTime = currentTime;
         timeAccumulator += frameTime;
 
-        this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
+        this->_registry.runSystems(SYS_TYPE::LOGIC, FIXED_DT);
 
         while (timeAccumulator >= FIXED_DT) {
-            this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
+            this->_registry.runSystems(SYS_TYPE::SIMULATION, FIXED_DT);
             timeAccumulator -= FIXED_DT;
         }
 
         BeginDrawing();
         ClearBackground(BLACK);
-        this->_registry.runSystems(rtype::engine::GameEngine::systemType::RENDERING, FIXED_DT);
+        this->_registry.runSystems(SYS_TYPE::RENDERING, FIXED_DT);
         EndDrawing();
     }
     CloseWindow();
@@ -196,7 +197,7 @@ void rtype::engine::GameEngine::registerSystems()
 {
     // Client systems.
     if (this->_mode != rtype::engine::GameEngine::EngineMode::SERVER) {
-        this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
+        this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::LOGIC, SYSTEM::control_system);
         this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
     }
     if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) {
