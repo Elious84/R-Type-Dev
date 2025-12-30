@@ -42,7 +42,10 @@ namespace rtype::engine::system {
                     registry.updateComponent<COMPONENT::velocity>(entityId,
                         [v](COMPONENT::velocity &comp)
                         {
+                            if (comp.x == v)
+                                return false;
                             comp.x = v;
+                            return true;
                         }
                     );
                 }
@@ -51,7 +54,10 @@ namespace rtype::engine::system {
                     registry.updateComponent<COMPONENT::velocity>(entityId,
                         [v](COMPONENT::velocity &comp)
                         {
+                            if (comp.y == v)
+                                return false;
                             comp.y = v;
+                            return true;
                         }
                     );
                 }
@@ -77,7 +83,10 @@ namespace rtype::engine::system {
                     registry.updateComponent<COMPONENT::position>(entityId,
                         [v](COMPONENT::position &comp)
                         {
+                            if (comp.x == v)
+                                return false;
                             comp.x = v;
+                            return true;
                         }
                     );
                 }
@@ -86,7 +95,10 @@ namespace rtype::engine::system {
                     registry.updateComponent<COMPONENT::position>(entityId,
                         [v](COMPONENT::position &comp)
                         {
+                            if (comp.y == v)
+                                return false;
                             comp.y = v;
+                            return true;
                         }
                     );
                 }
@@ -112,7 +124,10 @@ namespace rtype::engine::system {
                     registry.updateComponent<COMPONENT::drawable>(entityId,
                         [v](COMPONENT::drawable &comp)
                         {
+                            if (comp.height == v)
+                                return false;
                             comp.height = v;
+                            return true;
                         }
                     );
                 }
@@ -121,7 +136,10 @@ namespace rtype::engine::system {
                     registry.updateComponent<COMPONENT::drawable>(entityId,
                         [v](COMPONENT::drawable &comp)
                         {
+                            if (comp.width == v)
+                                return false;
                             comp.width = v;
+                            return true;
                         }
                     );
                 }
@@ -151,24 +169,6 @@ namespace rtype::engine::system {
             struct CollisionProxy {
                 size_t entityId;
                 rtype::engine::Registry &registry;
-
-                // void set_x(float v) {
-                //     registry.updateComponent<COMPONENT::collision>(entityId,
-                //         [v](COMPONENT::collision &comp)
-                //         {
-                //             comp.x = v;
-                //         }
-                //     );
-                // }
-
-                // void set_y(float v) {
-                //     registry.updateComponent<COMPONENT::collision>(entityId,
-                //         [v](COMPONENT::collision &comp)
-                //         {
-                //             comp.y = v;
-                //         }
-                //     );
-                // }
 
                 size_t get_entityId() const {
                     return registry.getComponents<COMPONENT::collision>()[entityId].value().entityId;
