@@ -31,7 +31,8 @@
 #include "sim_collision.hpp"
 
 #define MAX_CLIENTS 4
-#define SECONDE_PING 20
+#define PING_INTERVAL_SEC 20
+#define INACTIVITY_TIMEOUT_SEC 120
 #define COMPONENT rtype::engine::component
 
 namespace rtype::engine::network {
@@ -167,9 +168,14 @@ namespace rtype::engine::network {
             void handleKick(const uint64_t &clientID, const Reason &reason);
 
             /**
-             * @brief Send PING to all clients and check for inactive clients
+             * @brief Send PING to all clients
              */
-            void sendPingAndCheckInactive();
+            void sendPing();
+
+            /**
+             * @brief Kick inactive clients
+             */
+            void kickInactiveClients();
 
             /**
              * @brief Kick all connected clients with a specified reason

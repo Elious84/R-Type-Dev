@@ -116,8 +116,11 @@ void rtype::engine::network::Server::run() {
         this->handleCommand(buffer, clientIP, clientPort);
     }
 
-    // Send PING every 30 seconds and check for inactive clients
-    this->sendPingAndCheckInactive();
+    // Send PING every PING_INTERVAL_SEC seconds.
+    this->sendPing();
+
+    // Kick clients that did not send PING packet in the last INACTIVITY_TIMEOUT_SEC seconds.
+    this->kickInactiveClients();
 }
 
 void rtype::engine::network::Server::broadcast(const std::vector<uint8_t> &buffer) {
@@ -130,30 +133,29 @@ void rtype::engine::network::Server::broadcast(const std::vector<uint8_t> &buffe
     }
 }
 
-void rtype::engine::network::Server::sendPingAndCheckInactive() {
+void rtype::engine::network::Server::sendPing() {
     std::chrono::steady_clock::time_point currentTime = std::chrono::steady_clock::now();
     long timeSinceLastPing = std::chrono::duration_cast<std::chrono::seconds>(currentTime - this->_lastPingSentTime).count();
 
-    // Send PING every SECONDE_PING seconds
-    if (timeSinceLastPing >= SECONDE_PING) {
-        std::cout << "[SERVER] Sending PING to all clients" << std::endl;
+    // Send PING every PING_INTERVAL_SEC seconds
+    if (timeSinceLastPing >= PING_INTERVAL_SEC) {
         ping_packet_t pingPacket;
         std::vector<uint8_t> buffer = this->_serialization.serialize<rtype::engine::network::ping_packet_t>(pingPacket);
+
+        std::cout << "[SERVER] Sending PING to all clients" << std::endl;
         this->broadcast(buffer);
         this->_lastPingSentTime = currentTime;
+    }
+}
 
-        // Check for inactive clients (no response for more than SECONDE_PING seconds)
-        std::vector<uint64_t> clientsToKick;
-        for (const client_info &client : this->_clients) {
-            long timeSinceLastResponse = std::chrono::duration_cast<std::chrono::seconds>(currentTime - client.last_ping_response).count();
-            if (timeSinceLastResponse > SECONDE_PING) {
-                clientsToKick.push_back(client.client_id);
-            }
-        }
+void rtype::engine::network::Server::kickInactiveClients() {
+    std::chrono::steady_clock::time_point currentTime = std::chrono::steady_clock::now();
 
-        // Kick inactive clients
-        for (const uint64_t &clientID : clientsToKick) {
-            this->handleKick(clientID, rtype::engine::network::Reason::INACTIVE);
+    for (const client_info &client : this->_clients) {
+        long timeSinceLastResponse = std::chrono::duration_cast<std::chrono::seconds>(currentTime - client.last_ping_response).count();
+
+        if (timeSinceLastResponse >= INACTIVITY_TIMEOUT_SEC) {
+            this->handleKick(client.client_id, rtype::engine::network::Reason::INACTIVE);
         }
     }
 }
@@ -262,6 +264,7 @@ void rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
             compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::DRAWABLE, draw->color, draw->height, draw->width);
         }
         if (script.has_value() && this->handleCompVersion<COMPONENT::script>(scriptStor.versions, entityId, versionCheck)) {
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::SCRIPT, '\0');
             for (const char &c : script->filePath) {
                 compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::SCRIPT, c);
             }
