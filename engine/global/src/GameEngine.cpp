@@ -204,6 +204,7 @@ void rtype::engine::GameEngine::registerClientSystems() {
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
+    this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
     // Scripts system.
     this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
@@ -229,7 +230,8 @@ void rtype::engine::GameEngine::registerServerSystems() {
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
-    this->_registry.addSystem<COMPONENT::elapsed_time, COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::time);
+    this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
+    this->_registry.addSystem<COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::life_time);
     this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
     this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
     // Scripts system.
@@ -257,7 +259,8 @@ void rtype::engine::GameEngine::registerLocalSystems() {
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
-    this->_registry.addSystem<COMPONENT::elapsed_time, COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::time);
+    this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
+    this->_registry.addSystem<COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::life_time);
     this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
     this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
     // Scripts system.

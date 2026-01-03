@@ -21,7 +21,8 @@
 #include "sim_collisions.hpp"
 #include "sim_life.hpp"
 
-#include "logic_time.hpp"
+#include "logic_elapsed_time_sys.hpp"
+#include "logic_life_time_sys.hpp"
 #include "logic_entity_spawner_sys.hpp"
 #include "logic_control.hpp"
 
