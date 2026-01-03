@@ -27,6 +27,7 @@
 #include "sim_layer.hpp"
 #include "sim_mask.hpp"
 #include "sim_collision.hpp"
+#include "logic_elapsed_time.hpp"
 
 namespace rtype::engine::network {
     class Serialization {

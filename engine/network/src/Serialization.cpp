@@ -253,6 +253,20 @@ const std::unordered_map<
                 registry.getComponents<rtype::engine::component::collision>()[entity_id].value().toi = *toi;
             }
         }
+    },
+    {
+        rtype::engine::network::Component::ELAPSED_TIME,
+        [](
+            const Serialization &,
+            Registry &registry,
+            const std::vector<uint8_t> &,
+            const size_t &entity_id,
+            size_t &
+        ) {
+            if (!registry.getComponents<rtype::engine::component::elapsed_time>()[entity_id].has_value()) {
+                registry.addComponent(entity_id, rtype::engine::component::elapsed_time{});
+            }
+        }
     }
 };
 

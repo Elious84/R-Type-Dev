@@ -237,8 +237,9 @@ void rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
     rtype::engine::Registry::VersionedStorage<COMPONENT::layer> &layerStor = this->_registry.getStorage<COMPONENT::layer>();
     rtype::engine::Registry::VersionedStorage<COMPONENT::mask> &maskStor = this->_registry.getStorage<COMPONENT::mask>();
     rtype::engine::Registry::VersionedStorage<COMPONENT::collision> &collisionStor = this->_registry.getStorage<COMPONENT::collision>();
+    rtype::engine::Registry::VersionedStorage<COMPONENT::elapsed_time> &eTimeStor = this->_registry.getStorage<COMPONENT::elapsed_time>();
 
-    for (auto &&[entityId, pos, pPos, vel, draw, script, rectHitbox, layers, masks, collisions] : rtype::IndexedOrZipper(
+    for (auto &&[entityId, pos, pPos, vel, draw, script, rectHitbox, layers, masks, collisions, eTime] : rtype::IndexedOrZipper(
         posStor.components,
         pPosStor.components,
         velStor.components,
@@ -247,7 +248,8 @@ void rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
         rectHitboxStor.components,
         layerStor.components,
         maskStor.components,
-        collisionStor.components
+        collisionStor.components,
+        eTimeStor.components
     )) {
         std::vector<uint8_t> compsBuffer;
 
@@ -284,6 +286,9 @@ void rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
         }
         if (collisions.has_value() && this->handleCompVersion<COMPONENT::collision>(collisionStor.versions, entityId, versionCheck)) {
             compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::COLLISION, collisions->entityId, collisions->x, collisions->y, collisions->toi);
+        }
+        if (eTime.has_value() && this->handleCompVersion<COMPONENT::elapsed_time>(eTimeStor.versions, entityId, versionCheck)) {
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::ELAPSED_TIME);
         }
         // Serialize buffer only if not empty.
         if (!compsBuffer.empty()) {

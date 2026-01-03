@@ -26,7 +26,8 @@ namespace rtype::engine::network {
         RECTANGULAR_HITBOX,
         LAYER,
         MASK,
-        COLLISION
+        COLLISION,
+        ELAPSED_TIME
     };
 }
 
