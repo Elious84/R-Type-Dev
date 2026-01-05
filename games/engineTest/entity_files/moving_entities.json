@@ -17,7 +17,7 @@
                 "velocity": {"x": 75.0, "y": 0.0},
                 "drawable": {"width": 40.0, "height": 40.0, "r": 255, "g": 255, "b": 0},
                 "elapsed_time": {},
-                "script": { "file": "sinus.lua" }
+                "script": {"file": "sinus.lua"}
             }
         },
         {
@@ -28,7 +28,7 @@
                 "velocity": {"x": 100.0, "y": 0.0},
                 "drawable": {"width": 40.0, "height": 40.0, "r": 255, "g": 255, "b": 0},
                 "elapsed_time": {},
-                "script": { "file": "sinus2.lua" }
+                "script": {"file": "sinus2.lua"}
             }
         }
     ]

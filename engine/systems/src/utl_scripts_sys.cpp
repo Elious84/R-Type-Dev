@@ -8,21 +8,18 @@
 #include "utl_scripts_sys.hpp"
 #include <spdlog/spdlog.h>
 
-const std::vector<std::string> SYS::Scripts::_functionNames = {
-    "on_update",
-    "input_manager"
-};
-
 SYS::Scripts::ScriptException::ScriptException(const std::string &exception) noexcept :
     Exception(exception)
 {
 }
 
-SYS::Scripts::Scripts(rtype::engine::Registry &registry, rtype::engine::ConfigLoader &loader) :
+SYS::Scripts::Scripts(rtype::engine::Registry &registry, bool can_act_on_registry, rtype::engine::ConfigLoader &loader) :
     _registry(registry),
     _loader(loader),
     _frameCounter(0),
     _lastCleanupFrame(0)
+    _can_act_on_registry(can_act_on_registry),
+    _loader(loader)
 {
     // Libraries available in Lua script.
     this->_lua.open_libraries(sol::lib::base, sol::lib::math);
@@ -124,6 +121,10 @@ void SYS::Scripts::setLuaFunctions()
         return entity.getId();
     });
     this->_lua.set_function("kill", [&](size_t entityId) -> void {
+        if (!this->_can_act_on_registry) {
+            return;
+        }
+
         this->_registry.killEntity(entityId);
     });
 }
@@ -135,24 +136,19 @@ void SYS::Scripts::handleUpdateFunction(const size_t &entityI, const float delta
     sol::protected_function function = env[this->_functionNames[0]];
     sol::protected_function_result result;
 
-    if (!function.valid() || function.get_type() != sol::type::function)
-        return;
-    // Cache function
-    this->_functionsCache[entityI].insert_at(SYS::Scripts::functionType::UPDATE, function);
-    // Execute function
-    this->exeUpdateFunction(function, entityI, delta);
-}
+    env.set_on(target);
 
-void SYS::Scripts::exeUpdateFunction(sol::protected_function &function, const size_t &entityI, const float delta)
-{
-    sol::protected_function_result result = function(entityI, delta);
+    sol::protected_function_result result = target();
 
     if (!result.valid()) {
         sol::error err = result;
         spdlog::warn("Script error for entity {} in on_update: {}", entityI, err.what());
         // Disable script to prevent repeated errors
         this->_disabledScripts.insert(entityI);
+
+        throw ScriptException(err.what());
     }
+    this->_cache[file_path] = {env, {}};
 }
 
 void SYS::Scripts::handleInputFunction(containers::hybrid_array<COMPONENT::controllable> &ctrlbs, const size_t &entityI, const float delta)
@@ -161,27 +157,25 @@ void SYS::Scripts::handleInputFunction(containers::hybrid_array<COMPONENT::contr
     sol::environment& env = this->_environments[entityI];
     sol::protected_function function = env[this->_functionNames[1]];
 
-    if (!function.valid() || function.get_type() != sol::type::function)
-        return;
-    // Cache function
-    this->_functionsCache[entityI].insert_at(SYS::Scripts::functionType::INPUT, function);
-    // Execute function
-    this->exeInputFunction(function, ctrlbs, entityI, delta);
+    if (!result.valid()) {
+        sol::error err = result;
+
+        throw ScriptException(err.what());
+    }
 }
 
-void SYS::Scripts::exeInputFunction(sol::protected_function &function, containers::hybrid_array<COMPONENT::controllable> &ctrlbs,
-    const size_t &entityI, const float delta)
-{
+void SYS::Scripts::exec_input_manager_function(const sol::protected_function &function, size_t entity_id,
+    float delta, const containers::hybrid_array<COMPONENT::controllable> &ctrlbs) {
     sol::protected_function_result result;
-    std::optional<COMPONENT::controllable> &ctrl = ctrlbs[entityI];
+    const std::optional<COMPONENT::controllable> &ctrl = ctrlbs[entity_id];
 
     if (!ctrl.has_value())
         return;
 
-    std::queue<uint16_t> &inputQueue = ctrl.value().inputs;
+    std::queue<uint16_t> inputQueue = ctrl.value().inputs;
 
     if (inputQueue.empty()) {
-        result = function(0, entityI, delta);
+        result = function(0, entity_id, delta);
         if (!result.valid()) {
             sol::error err = result;
             spdlog::warn("Script error for entity {} in input_manager: {}", entityI, err.what());
@@ -189,7 +183,7 @@ void SYS::Scripts::exeInputFunction(sol::protected_function &function, container
         }
     }
     while (!inputQueue.empty()) {
-        result = function(inputQueue.front(), entityI, delta);
+        result = function(inputQueue.front(), entity_id, delta);
         inputQueue.pop();
         if (!result.valid()) {
             sol::error err = result;
@@ -200,19 +194,21 @@ void SYS::Scripts::exeInputFunction(sol::protected_function &function, container
     }
 }
 
-void SYS::Scripts::executeFunction(const sol::protected_function &function, const size_t entityIndex, const float delta) const
-{
-    sol::protected_function_result result = function(entityIndex, delta);
+void SYS::Scripts::exec_functions(const std::string &file_path, size_t entity_id, float delta,
+    const containers::hybrid_array<COMPONENT::controllable> &ctrlbs) {
+    std::unordered_map<std::string, sol::protected_function> &file_functions = this->_cache[file_path]._functions;
 
-    if (!result.valid()) {
-        sol::error err = result;
-        throw ScriptException(err.what());
+    if (file_functions.find("on_update") != file_functions.end()) {
+        this->exec_on_update_function(file_functions["on_update"], entity_id, delta);
+    }
+    if (file_functions.find("input_manager") != file_functions.end()) {
+        this->exec_input_manager_function(file_functions["input_manager"], entity_id, delta, ctrlbs);
     }
 }
 
 void SYS::Scripts::scripts_system(float delta,
     const containers::hybrid_array<COMPONENT::script> &scripts,
-    containers::hybrid_array<COMPONENT::controllable> &ctrlbs)
+    const containers::hybrid_array<COMPONENT::controllable> &ctrlbs)
 {
     std::optional<sol::protected_function> func;
     sol::load_result scriptFile;
@@ -281,6 +277,7 @@ void SYS::Scripts::scripts_system(float delta,
             if (func != std::nullopt)
                 this->exeInputFunction(func.value(), ctrlbs, entityI, delta);
         }
+        this->exec_functions(script.filePath, entity_id, delta, ctrlbs);
     }
 }
 

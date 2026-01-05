@@ -16,9 +16,8 @@
 #define COMPONENT rtype::engine::component
 
 namespace rtype::engine::system {
-    void server_system(rtype::engine::Registry &registry,
-        rtype::engine::network::Server &server
-    );
+    void server_system(rtype::engine::network::Server &server,
+        containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
 }
 
 #endif /* !NET_SERVER_SYS_HPP_ */
