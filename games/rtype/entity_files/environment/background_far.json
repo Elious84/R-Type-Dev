@@ -1,0 +1,31 @@
+{
+    "entities": [
+        {
+            "name": "BackgroundFar",
+            "components": {
+                "position": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "proposed_position": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "velocity": {
+                    "x": -20.0,
+                    "y": 0.0
+                },
+                "drawable": {
+                    "width": 800.0,
+                    "height": 600.0,
+                    "r": 10,
+                    "g": 10,
+                    "b": 30
+                },
+                "script": {
+                    "file": "environment/scroll.lua"
+                }
+            }
+        }
+    ]
+}

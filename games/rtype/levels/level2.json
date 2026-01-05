@@ -1,0 +1,33 @@
+{
+    "level": {
+        "name": "Level 2 - Space Station Defense",
+        "description": "Defend against waves near the space station",
+        "difficulty": 2,
+        "waves": [
+            {
+                "name": "Wave 1",
+                "entities": [
+                    "entity_files/spawners/wave1_spawner.json",
+                    "entity_files/spawners/wave2_spawner.json"
+                ],
+                "duration": 40,
+                "completion_condition": "enemies_defeated"
+            },
+            {
+                "name": "Wave 2 - Boss",
+                "entities": [
+                    "entity_files/spawners/wave3_boss_spawner.json"
+                ],
+                "duration": 120,
+                "completion_condition": "boss_defeated"
+            }
+        ],
+        "background": [
+            "entity_files/environment/background_far.json",
+            "entity_files/environment/background_mid.json",
+            "entity_files/environment/background_near.json"
+        ],
+        "powerup_drop_rate": 0.4,
+        "music": "assets/music/level2.ogg"
+    }
+}

@@ -3,100 +3,33 @@
 ** R-Type
 ** File description:
 ** Sprite Components Implementation
+**
+** ECS ARCHITECTURE NOTES:
+** =======================
+** This file is now nearly empty because sprite components are pure data.
+** All resource loading/unloading is handled by ResourceManager.
+**
+** The old implementation had:
+** - Constructor loading textures (bad - side effects in data)
+** - Destructor unloading textures (bad - RAII in components)
+** - Move semantics complexity (bad - adds cognitive overhead)
+**
+** Now all that complexity lives in ResourceManager where it belongs.
+** Components are just data - no behavior, no side effects.
 */
 
 #include "graph_sprite.hpp"
+
+// No implementation needed - all constructors are now inline in header
+// and components are trivially copyable pure data structs.
 
 namespace rtype {
     namespace engine {
         namespace component {
 
-            // ========== sprite implementation ==========
-
-            sprite::sprite(const std::string& texturePath) {
-                texture = LoadTexture(texturePath.c_str());
-                if (texture.id != 0) {
-                    loaded = true;
-                    source = {0, 0, (float)texture.width, (float)texture.height};
-                }
-            }
-
-            sprite::sprite(const std::string& texturePath, Rectangle srcRect) {
-                texture = LoadTexture(texturePath.c_str());
-                if (texture.id != 0) {
-                    loaded = true;
-                    source = srcRect;
-                }
-            }
-
-            sprite::~sprite() {
-                if (loaded && texture.id != 0) {
-                    UnloadTexture(texture);
-                }
-            }
-
-            sprite::sprite(sprite&& other) noexcept
-                : texture(other.texture), source(other.source),
-                  tint(other.tint), loaded(other.loaded) {
-                other.loaded = false;
-                other.texture.id = 0;
-            }
-
-            sprite& sprite::operator=(sprite&& other) noexcept {
-                if (this != &other) {
-                    if (loaded && texture.id != 0) {
-                        UnloadTexture(texture);
-                    }
-                    texture = other.texture;
-                    source = other.source;
-                    tint = other.tint;
-                    loaded = other.loaded;
-                    other.loaded = false;
-                    other.texture.id = 0;
-                }
-                return *this;
-            }
-
-            // ========== tiled_sprite implementation ==========
-
-            tiled_sprite::tiled_sprite(const std::string& texturePath, Vector2 repeat)
-                : repeatCount(repeat) {
-                texture = LoadTexture(texturePath.c_str());
-                if (texture.id != 0) {
-                    loaded = true;
-                    tileSize = {(float)texture.width, (float)texture.height};
-                }
-            }
-
-            tiled_sprite::~tiled_sprite() {
-                if (loaded && texture.id != 0) {
-                    UnloadTexture(texture);
-                }
-            }
-
-            tiled_sprite::tiled_sprite(tiled_sprite&& other) noexcept
-                : texture(other.texture), tileSize(other.tileSize),
-                  repeatCount(other.repeatCount), tint(other.tint),
-                  loaded(other.loaded) {
-                other.loaded = false;
-                other.texture.id = 0;
-            }
-
-            tiled_sprite& tiled_sprite::operator=(tiled_sprite&& other) noexcept {
-                if (this != &other) {
-                    if (loaded && texture.id != 0) {
-                        UnloadTexture(texture);
-                    }
-                    texture = other.texture;
-                    tileSize = other.tileSize;
-                    repeatCount = other.repeatCount;
-                    tint = other.tint;
-                    loaded = other.loaded;
-                    other.loaded = false;
-                    other.texture.id = 0;
-                }
-                return *this;
-            }
+            // sprite, tiled_sprite, alpha, flip, visible, render_layer
+            // are all pure data structs with inline constructors.
+            // No implementation needed here.
 
         } // namespace component
     } // namespace engine

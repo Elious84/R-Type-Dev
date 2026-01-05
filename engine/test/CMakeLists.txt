@@ -16,6 +16,7 @@ add_executable(
     graphic/test_ui.cpp
     graphic/test_shape.cpp
     graphic/test_text.cpp
+    graphic/test_resource_manager.cpp
 
     # Include component implementations
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/src/graph_sprite.cpp
