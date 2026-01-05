@@ -21,7 +21,8 @@
 #include "sim_collisions.hpp"
 #include "sim_life.hpp"
 
-#include "logic_time.hpp"
+#include "logic_elapsed_time_sys.hpp"
+#include "logic_life_time_sys.hpp"
 #include "logic_entity_spawner_sys.hpp"
 #include "logic_control.hpp"
 
@@ -119,6 +120,24 @@ namespace rtype {
                  * 
                  */
                 void registerSystems();
+
+                /**
+                 * @brief Register systems if engine launched in client mode
+                 *
+                 */
+                void registerClientSystems();
+
+                /**
+                 * @brief Register systems if engine launched in server mode
+                 *
+                 */
+                void registerServerSystems();
+
+                /**
+                 * @brief Register systems if engine launched in local mode
+                 * 
+                 */
+                void registerLocalSystems();
 
                 /**
                  * @brief Generates the entities and affect them their components

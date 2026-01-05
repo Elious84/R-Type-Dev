@@ -116,8 +116,11 @@ void rtype::engine::network::Server::run() {
         this->handleCommand(buffer, clientIP, clientPort);
     }
 
-    // Send PING every 30 seconds and check for inactive clients
-    this->sendPingAndCheckInactive();
+    // Send PING every PING_INTERVAL_SEC seconds.
+    this->sendPing();
+
+    // Kick clients that did not send PING packet in the last INACTIVITY_TIMEOUT_SEC seconds.
+    this->kickInactiveClients();
 }
 
 void rtype::engine::network::Server::broadcast(const std::vector<uint8_t> &buffer) {
@@ -130,30 +133,29 @@ void rtype::engine::network::Server::broadcast(const std::vector<uint8_t> &buffe
     }
 }
 
-void rtype::engine::network::Server::sendPingAndCheckInactive() {
+void rtype::engine::network::Server::sendPing() {
     std::chrono::steady_clock::time_point currentTime = std::chrono::steady_clock::now();
     long timeSinceLastPing = std::chrono::duration_cast<std::chrono::seconds>(currentTime - this->_lastPingSentTime).count();
 
-    // Send PING every SECONDE_PING seconds
-    if (timeSinceLastPing >= SECONDE_PING) {
-        std::cout << "[SERVER] Sending PING to all clients" << std::endl;
+    // Send PING every PING_INTERVAL_SEC seconds
+    if (timeSinceLastPing >= PING_INTERVAL_SEC) {
         ping_packet_t pingPacket;
         std::vector<uint8_t> buffer = this->_serialization.serialize<rtype::engine::network::ping_packet_t>(pingPacket);
+
+        std::cout << "[SERVER] Sending PING to all clients" << std::endl;
         this->broadcast(buffer);
         this->_lastPingSentTime = currentTime;
+    }
+}
 
-        // Check for inactive clients (no response for more than SECONDE_PING seconds)
-        std::vector<uint64_t> clientsToKick;
-        for (const client_info &client : this->_clients) {
-            long timeSinceLastResponse = std::chrono::duration_cast<std::chrono::seconds>(currentTime - client.last_ping_response).count();
-            if (timeSinceLastResponse > SECONDE_PING) {
-                clientsToKick.push_back(client.client_id);
-            }
-        }
+void rtype::engine::network::Server::kickInactiveClients() {
+    std::chrono::steady_clock::time_point currentTime = std::chrono::steady_clock::now();
 
-        // Kick inactive clients
-        for (const uint64_t &clientID : clientsToKick) {
-            this->handleKick(clientID, rtype::engine::network::Reason::INACTIVE);
+    for (const client_info &client : this->_clients) {
+        long timeSinceLastResponse = std::chrono::duration_cast<std::chrono::seconds>(currentTime - client.last_ping_response).count();
+
+        if (timeSinceLastResponse >= INACTIVITY_TIMEOUT_SEC) {
+            this->handleKick(client.client_id, rtype::engine::network::Reason::INACTIVE);
         }
     }
 }
@@ -224,23 +226,76 @@ std::optional<rtype::engine::network::client_info> rtype::engine::network::Serve
     return std::nullopt;
 }
 
-void  rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
+void rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
     std::vector<uint8_t> worldUpdateBuffer;
     rtype::engine::Registry::VersionedStorage<COMPONENT::position> &posStor = this->_registry.getStorage<COMPONENT::position>();
+    rtype::engine::Registry::VersionedStorage<COMPONENT::proposed_position> &pPosStor = this->_registry.getStorage<COMPONENT::proposed_position>();
+    rtype::engine::Registry::VersionedStorage<COMPONENT::velocity> &velStor = this->_registry.getStorage<COMPONENT::velocity>();
     rtype::engine::Registry::VersionedStorage<COMPONENT::drawable> &drawStor = this->_registry.getStorage<COMPONENT::drawable>();
-    std::vector<uint8_t> compsBuffer;
+    rtype::engine::Registry::VersionedStorage<COMPONENT::script> &scriptStor = this->_registry.getStorage<COMPONENT::script>();
+    rtype::engine::Registry::VersionedStorage<COMPONENT::rectangular_hitbox> &rectHitboxStor = this->_registry.getStorage<COMPONENT::rectangular_hitbox>();
+    rtype::engine::Registry::VersionedStorage<COMPONENT::layer> &layerStor = this->_registry.getStorage<COMPONENT::layer>();
+    rtype::engine::Registry::VersionedStorage<COMPONENT::mask> &maskStor = this->_registry.getStorage<COMPONENT::mask>();
+    rtype::engine::Registry::VersionedStorage<COMPONENT::collision> &collisionStor = this->_registry.getStorage<COMPONENT::collision>();
+    rtype::engine::Registry::VersionedStorage<COMPONENT::elapsed_time> &eTimeStor = this->_registry.getStorage<COMPONENT::elapsed_time>();
 
-    for (auto &&[entityId, pos, draw] : rtype::IndexedZipper(posStor.components, drawStor.components)) {
-        compsBuffer.clear();
-        if (this->handleCompVersion<COMPONENT::position>(posStor.versions, entityId, versionCheck)) {
-            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::POSITION, pos.x, pos.y);
+    for (auto &&[entityId, pos, pPos, vel, draw, script, rectHitbox, layers, masks, collisions, eTime] : rtype::IndexedOrZipper(
+        posStor.components,
+        pPosStor.components,
+        velStor.components,
+        drawStor.components,
+        scriptStor.components,
+        rectHitboxStor.components,
+        layerStor.components,
+        maskStor.components,
+        collisionStor.components,
+        eTimeStor.components
+    )) {
+        std::vector<uint8_t> compsBuffer;
+
+        if (pos.has_value() && this->handleCompVersion<COMPONENT::position>(posStor.versions, entityId, versionCheck)) {
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::POSITION, pos->x, pos->y);
         }
-        if (this->handleCompVersion<COMPONENT::drawable>(drawStor.versions, entityId, versionCheck)) {
-            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::DRAWABLE, draw.color, draw.height, draw.width);
+        if (pPos.has_value() && this->handleCompVersion<COMPONENT::proposed_position>(pPosStor.versions, entityId, versionCheck)) {
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::PROPOSED_POSITION, pPos->x, pPos->y);
         }
-        if (!compsBuffer.empty())
+        if (vel.has_value() && this->handleCompVersion<COMPONENT::velocity>(velStor.versions, entityId, versionCheck)) {
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::VELOCITY, vel->x, vel->y);
+        }
+        if (draw.has_value() && this->handleCompVersion<COMPONENT::drawable>(drawStor.versions, entityId, versionCheck)) {
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::DRAWABLE, draw->color, draw->height, draw->width);
+        }
+        if (script.has_value() && this->handleCompVersion<COMPONENT::script>(scriptStor.versions, entityId, versionCheck)) {
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::SCRIPT, '\0');
+            for (const char &c : script->filePath) {
+                compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::SCRIPT, c);
+            }
+        }
+        if (rectHitbox.has_value() && this->handleCompVersion<COMPONENT::rectangular_hitbox>(rectHitboxStor.versions, entityId, versionCheck)) {
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::RECTANGULAR_HITBOX, rectHitbox->width, rectHitbox->height);
+        }
+        if (layers.has_value() && this->handleCompVersion<COMPONENT::layer>(layerStor.versions, entityId, versionCheck)) {
+            for (const unsigned int &i : layers->layerIds) {
+                compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::LAYER, i);
+            }
+        }
+        if (masks.has_value() && this->handleCompVersion<COMPONENT::mask>(maskStor.versions, entityId, versionCheck)) {
+            for (const unsigned int &i : masks->layerIds) {
+                compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::MASK, i);
+            }
+        }
+        if (collisions.has_value() && this->handleCompVersion<COMPONENT::collision>(collisionStor.versions, entityId, versionCheck)) {
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::COLLISION, collisions->entityId, collisions->x, collisions->y, collisions->toi);
+        }
+        if (eTime.has_value() && this->handleCompVersion<COMPONENT::elapsed_time>(eTimeStor.versions, entityId, versionCheck)) {
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::ELAPSED_TIME);
+        }
+        // Serialize buffer only if not empty.
+        if (!compsBuffer.empty()) {
             worldUpdateBuffer += this->_serialization.serialize_entity(entityId, compsBuffer);
+        }
     }
+    // Serialize and broadcast buffer only if not empty.
     if (!worldUpdateBuffer.empty()) {
         worldUpdateBuffer = this->_serialization.serialize_world_update_packet(worldUpdateBuffer);
         this->broadcast(worldUpdateBuffer);

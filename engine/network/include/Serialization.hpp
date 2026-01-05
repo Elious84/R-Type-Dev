@@ -15,11 +15,19 @@
 #include <cstring>
 #include "Registry.hpp"
 #include "sim_position.hpp"
+#include "sim_proposed_position.hpp"
+#include "sim_velocity.hpp"
 #include "graph_drawable.hpp"
 #include <unordered_map>
 #include <optional>
 #include "Utils.hpp"
 #include "logic_controllable.hpp"
+#include "utl_script.hpp"
+#include "sim_rectangular_hitbox.hpp"
+#include "sim_layer.hpp"
+#include "sim_mask.hpp"
+#include "sim_collision.hpp"
+#include "logic_elapsed_time.hpp"
 
 namespace rtype::engine::network {
     class Serialization {

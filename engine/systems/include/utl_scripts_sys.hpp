@@ -193,7 +193,7 @@ namespace rtype::engine::system {
              *
              * @param registry The registry object
              */
-            Scripts(rtype::engine::Registry &registry, rtype::engine::ConfigLoader &loader);
+            Scripts(rtype::engine::Registry &registry, bool can_act_on_registry, rtype::engine::ConfigLoader &loader);
 
             /**
              * @brief Destroy the Scripts object
@@ -209,7 +209,7 @@ namespace rtype::engine::system {
              */
             void scripts_system(float delta,
                 const containers::hybrid_array<COMPONENT::script> &scripts,
-                containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
+                const containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
 
         private:
             enum functionType {
@@ -282,9 +282,11 @@ namespace rtype::engine::system {
         private:
             /**
              * @brief Load a Lua function
-             * 
+             *
+             * @param file_path Path of the Lua file
              * @param function_name Function name to load
-             * @return std::optional<sol::protected_function> The loaded function
+             * @return true Function successfully loaded
+             * @return false Error when loading function
              */
             bool load_function(const std::string &file_path, const std::string &function_name);
 
@@ -313,18 +315,18 @@ namespace rtype::engine::system {
              * @param ctrlbs Controllable components array
              */
             void exec_input_manager_function(const sol::protected_function &function, size_t entity_id,
-                float delta, containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
+                float delta, const containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
 
             /**
              * @brief Exec Lua functions
              * 
-             * @param script Script component of the current entity
+             * @param file_path File path of the entity's script component
              * @param entity_id ID of the entity
              * @param delta Delta time
              * @param ctrlbs Controllable components array
              */
-            void exec_functions(const rtype::engine::component::script &script, size_t entity_id, float delta,
-                containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
+            void exec_functions(const std::string &file_path, size_t entity_id, float delta,
+                const containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
 
             /**
              * @brief The registry object
@@ -333,22 +335,46 @@ namespace rtype::engine::system {
             Registry &_registry;
 
             /**
+             * @brief Defines if the scripts can create and/or destroy entities
+             *
+             */
+            bool _can_act_on_registry;
+
+            /**
              * @brief Lua config object
              *
              */
             sol::state _lua;
 
             /**
-             * @brief Cache storing a map of function from their name from their source file
-             *
-             */
-            std::unordered_map<std::string, std::unordered_map<std::string, sol::protected_function>> _cache;
-
-            /**
              * @brief Reference to config loader
              *
              */
             rtype::engine::ConfigLoader &_loader;
+
+            /**
+             * @brief Script cache structure storing script env and functions
+             *
+             */
+            struct ScriptCache {
+                /**
+                 * @brief Lua env
+                 *
+                 */
+                sol::environment _env;
+
+                /**
+                 * @brief Map of Lua functions
+                 *
+                 */
+                std::unordered_map<std::string, sol::protected_function> _functions;
+            };
+
+            /**
+             * @brief Cache storing a map of Lua file infos from a file name
+             *
+             */
+            std::unordered_map<std::string, ScriptCache> _cache;
     };
 }
 

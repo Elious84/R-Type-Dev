@@ -12,8 +12,9 @@ SYS::Scripts::ScriptException::ScriptException(const std::string &exception) noe
 {
 }
 
-SYS::Scripts::Scripts(rtype::engine::Registry &registry, rtype::engine::ConfigLoader &loader) :
+SYS::Scripts::Scripts(rtype::engine::Registry &registry, bool can_act_on_registry, rtype::engine::ConfigLoader &loader) :
     _registry(registry),
+    _can_act_on_registry(can_act_on_registry),
     _loader(loader)
 {
     // Libraries available in Lua script.
@@ -26,29 +27,49 @@ SYS::Scripts::Scripts(rtype::engine::Registry &registry, rtype::engine::ConfigLo
 void SYS::Scripts::setLuaFunctions()
 {
     this->_lua.set_function("spawn", [&](std::string config) -> void {
+        if (!this->_can_act_on_registry) {
+            return;
+        }
+
         rtype::engine::Entity entity = this->_registry.spawnEntity();
 
         this->_loader.loadComponentsConfig(config, entity);
     });
     this->_lua.set_function("kill", [&](size_t entityId) -> void {
+        if (!this->_can_act_on_registry) {
+            return;
+        }
+
         this->_registry.killEntity(entityId);
     });
 }
 
 bool SYS::Scripts::load_function(const std::string &file_path, const std::string &function_name) {
-    sol::protected_function function = this->_lua[function_name];
+    rtype::engine::system::Scripts::ScriptCache &script_cache = this->_cache[file_path];
+    sol::protected_function function = script_cache._env[function_name];
 
-    if (!function.valid() || function.get_type() != sol::type::function)
+    if (!function.valid() || function.get_type() != sol::type::function) {
         return false;
-    this->_cache[file_path][function_name] = function;
+    }
+    this->_cache[file_path]._functions[function_name] = function;
     return true;
 }
 
 void SYS::Scripts::load_file(const std::string &file_path) {
-    sol::load_result scriptFile = this->_lua.load_file(file_path);
+    sol::environment env(this->_lua, sol::create, this->_lua.globals());
+    sol::load_result script_file = this->_lua.load_file(file_path);
+    sol::protected_function target = script_file;
 
-    scriptFile();
-    this->_cache[file_path];
+    env.set_on(target);
+
+    sol::protected_function_result result = target();
+
+    if (!result.valid()) {
+        sol::error err = result;
+
+        throw ScriptException(err.what());
+    }
+    this->_cache[file_path] = {env, {}};
 }
 
 void SYS::Scripts::exec_on_update_function(const sol::protected_function &function, size_t entity_id, float delta) {
@@ -62,14 +83,14 @@ void SYS::Scripts::exec_on_update_function(const sol::protected_function &functi
 }
 
 void SYS::Scripts::exec_input_manager_function(const sol::protected_function &function, size_t entity_id,
-    float delta, containers::hybrid_array<COMPONENT::controllable> &ctrlbs) {
+    float delta, const containers::hybrid_array<COMPONENT::controllable> &ctrlbs) {
     sol::protected_function_result result;
-    std::optional<COMPONENT::controllable> &ctrl = ctrlbs[entity_id];
+    const std::optional<COMPONENT::controllable> &ctrl = ctrlbs[entity_id];
 
     if (!ctrl.has_value())
         return;
 
-    std::queue<uint16_t> &inputQueue = ctrl.value().inputs;
+    std::queue<uint16_t> inputQueue = ctrl.value().inputs;
 
     if (inputQueue.empty()) {
         result = function(0, entity_id, delta);
@@ -88,9 +109,9 @@ void SYS::Scripts::exec_input_manager_function(const sol::protected_function &fu
     }
 }
 
-void SYS::Scripts::exec_functions(const rtype::engine::component::script &script, size_t entity_id, float delta,
-    containers::hybrid_array<COMPONENT::controllable> &ctrlbs) {
-    std::unordered_map<std::string, sol::protected_function> file_functions = this->_cache[script.filePath];
+void SYS::Scripts::exec_functions(const std::string &file_path, size_t entity_id, float delta,
+    const containers::hybrid_array<COMPONENT::controllable> &ctrlbs) {
+    std::unordered_map<std::string, sol::protected_function> &file_functions = this->_cache[file_path]._functions;
 
     if (file_functions.find("on_update") != file_functions.end()) {
         this->exec_on_update_function(file_functions["on_update"], entity_id, delta);
@@ -102,7 +123,7 @@ void SYS::Scripts::exec_functions(const rtype::engine::component::script &script
 
 void SYS::Scripts::scripts_system(float delta,
     const containers::hybrid_array<COMPONENT::script> &scripts,
-    containers::hybrid_array<COMPONENT::controllable> &ctrlbs)
+    const containers::hybrid_array<COMPONENT::controllable> &ctrlbs)
 {
     std::optional<sol::protected_function> function;
 
@@ -113,7 +134,7 @@ void SYS::Scripts::scripts_system(float delta,
             this->load_function(script.filePath, "on_update");
             this->load_function(script.filePath, "input_manager");
         }
-        this->exec_functions(script, entity_id, delta, ctrlbs);
+        this->exec_functions(script.filePath, entity_id, delta, ctrlbs);
     }
 }
 
