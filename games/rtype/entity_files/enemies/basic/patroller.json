@@ -1,0 +1,47 @@
+{
+    "entities": [
+        {
+            "name": "EnemyPatroller",
+            "components": {
+                "position": {
+                    "x": 800.0,
+                    "y": 300.0
+                },
+                "proposed_position": {
+                    "x": 800.0,
+                    "y": 300.0
+                },
+                "velocity": {
+                    "x": -100.0,
+                    "y": 0.0
+                },
+                "health": {
+                    "points": 20,
+                    "maxPoints": 20
+                },
+                "drawable": {
+                    "width": 35.0,
+                    "height": 35.0,
+                    "r": 255,
+                    "g": 50,
+                    "b": 50
+                },
+                "collision": {},
+                "rectangular_hitbox": {
+                    "width": 35,
+                    "height": 35
+                },
+                "layer": {
+                    "ids": [2]
+                },
+                "mask": {
+                    "ids": [1]
+                },
+                "script": {
+                    "file": "enemies/patroller.lua"
+                },
+                "elapsed_time": {}
+            }
+        }
+    ]
+}
