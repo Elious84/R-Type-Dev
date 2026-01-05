@@ -27,7 +27,7 @@ FetchContent_MakeAvailable(nlohmann_json)
 FetchContent_Declare(
     sol2
     GIT_REPOSITORY https://github.com/ThePhD/sol2.git
-    GIT_TAG        develop
+    GIT_TAG        v3.3.1
 )
 FetchContent_MakeAvailable(sol2)
 
@@ -50,7 +50,6 @@ add_executable(
     ${GLOBAL_DIR}/${SRC_DIR}/GameEngine.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/ConfigLoader.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/ComponentFactory.cpp
-    ${GLOBAL_DIR}/${SRC_DIR}/ResourceManager.cpp
 
     # Components
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_drawable.cpp
@@ -131,7 +130,7 @@ endif()
 # Compiler version
 target_compile_features(
     engine PUBLIC
-    cxx_std_20
+    cxx_std_23
 )
 
 # Compiling flags

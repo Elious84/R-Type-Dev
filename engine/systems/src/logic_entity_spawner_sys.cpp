@@ -23,7 +23,7 @@ static void spawn_entities(const float &deltaTime,
     for (auto &&[spawner] : rtype::Zipper(spawners)) {
         spawner.chrono += deltaTime;
         if (spawner.spawnInterval > spawner.chrono)
-            continue;  // Fixed: continue to check other spawners, not return
+            return;
         for (unsigned int i = 0; i < spawner.amount; i++)
             spawn_entity(registry, spawner.entityComponents, configLoader);
         spawner.chrono = 0;

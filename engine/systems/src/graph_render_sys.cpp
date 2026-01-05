@@ -3,23 +3,9 @@
 ** R-Type
 ** File description:
 ** Rendering Systems Implementation
-**
-** ECS ARCHITECTURE NOTES:
-** =======================
-** Render systems now fetch textures from ResourceManager using handles.
-** This demonstrates the data-oriented approach:
-** - Components contain handles (data)
-** - Systems fetch resources and perform logic
-** - ResourceManager owns GPU resources
-**
-** Benefits:
-** 1. Systems don't care about resource loading
-** 2. Multiple entities can share the same texture
-** 3. Resources can be hot-reloaded by updating ResourceManager
 */
 
 #include "graph_render_sys.hpp"
-#include "ResourceManager.hpp"
 #include "Zipper.hpp"
 
 namespace rtype {
@@ -31,16 +17,8 @@ namespace rtype {
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::sprite>& sprites
             ) {
-                // Get resource manager reference once per frame (cache-friendly)
-                auto& rm = resource::ResourceManager::instance();
-
                 for (auto&& [transform, sprite] : rtype::Zipper(transforms, sprites)) {
-                    // Skip invalid sprites
-                    if (!sprite.isValid()) continue;
-
-                    // Fetch texture from resource manager
-                    const Texture2D* tex = rm.getTexture(sprite.textureHandle);
-                    if (!tex) continue;
+                    if (!sprite.loaded) continue;
 
                     // Calculate destination rectangle
                     Rectangle dest = {
@@ -52,7 +30,7 @@ namespace rtype {
 
                     // Draw the sprite
                     DrawTexturePro(
-                        *tex,
+                        sprite.texture,
                         sprite.source,
                         dest,
                         transform.origin,
@@ -67,13 +45,8 @@ namespace rtype {
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::animated_sprite>& animations
             ) {
-                auto& rm = resource::ResourceManager::instance();
-
                 for (auto&& [transform, anim] : rtype::Zipper(transforms, animations)) {
-                    if (!anim.isValid()) continue;
-
-                    const Texture2D* tex = rm.getTexture(anim.textureHandle);
-                    if (!tex) continue;
+                    if (!anim.loaded) continue;
 
                     // Calculate frame position in sprite sheet
                     int frameX = (anim.currentFrameIndex % anim.framesPerRow);
@@ -96,7 +69,7 @@ namespace rtype {
 
                     // Draw the current animation frame
                     DrawTexturePro(
-                        *tex,
+                        anim.texture,
                         source,
                         dest,
                         transform.origin,
@@ -123,6 +96,7 @@ namespace rtype {
                                 shape.size.y * transform.scale.y
                             };
                             if (shape.filled) {
+                                // Use DrawRectanglePro for rotation support
                                 DrawRectanglePro(rect, transform.origin, transform.rotation, shape.color);
                             } else {
                                 if (transform.rotation == 0.0f) {
@@ -170,28 +144,15 @@ namespace rtype {
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::text_renderer>& texts
             ) {
-                auto& rm = resource::ResourceManager::instance();
-
                 for (auto&& [transform, text] : rtype::Zipper(transforms, texts)) {
                     if (text.text.empty()) continue;
 
-                    // Get font - use default if no custom font specified
-                    const Font* font = nullptr;
-                    if (text.fontHandle.isValid()) {
-                        font = rm.getFont(text.fontHandle);
-                    }
-                    if (!font) {
-                        // Fall back to default font
-                        font = rm.getFont(rm.getDefaultFont());
-                    }
-                    if (!font) continue;
-
                     // Draw text with font
                     DrawTextEx(
-                        *font,
+                        text.font,
                         text.text.c_str(),
                         transform.position,
-                        static_cast<float>(text.fontSize) * transform.scale.x,
+                        text.fontSize * transform.scale.x,
                         text.spacing,
                         text.color
                     );
@@ -203,17 +164,12 @@ namespace rtype {
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::tiled_sprite>& tiledSprites
             ) {
-                auto& rm = resource::ResourceManager::instance();
-
                 for (auto&& [transform, tiled] : rtype::Zipper(transforms, tiledSprites)) {
-                    if (!tiled.isValid()) continue;
-
-                    const Texture2D* tex = rm.getTexture(tiled.textureHandle);
-                    if (!tex) continue;
+                    if (!tiled.loaded) continue;
 
                     // Draw tiled texture
-                    for (int y = 0; y < static_cast<int>(tiled.repeatCount.y); y++) {
-                        for (int x = 0; x < static_cast<int>(tiled.repeatCount.x); x++) {
+                    for (int y = 0; y < tiled.repeatCount.y; y++) {
+                        for (int x = 0; x < tiled.repeatCount.x; x++) {
                             Vector2 pos = {
                                 transform.position.x + (x * tiled.tileSize.x * transform.scale.x),
                                 transform.position.y + (y * tiled.tileSize.y * transform.scale.y)
@@ -227,7 +183,7 @@ namespace rtype {
 
                             Rectangle source = {0, 0, tiled.tileSize.x, tiled.tileSize.y};
 
-                            DrawTexturePro(*tex, source, dest,
+                            DrawTexturePro(tiled.texture, source, dest,
                                          transform.origin, transform.rotation, tiled.tint);
                         }
                     }
