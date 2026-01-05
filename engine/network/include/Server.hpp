@@ -37,6 +37,13 @@
 #define COMPONENT rtype::engine::component
 
 namespace rtype::engine::network {
+    /**
+     * @brief Game state enum
+     */
+    enum class GameState : uint8_t {
+        LOBBY,
+        GAME_ACTIVE
+    };
     struct client_info {
         /**
          * @brief Client ID
@@ -57,6 +64,11 @@ namespace rtype::engine::network {
          * @brief Last ping response time
          */
         std::chrono::steady_clock::time_point last_ping_response;
+
+        /**
+         * @brief Is client ready in lobby
+         */
+        bool is_ready = false;
     };
 
     /**
@@ -108,6 +120,14 @@ namespace rtype::engine::network {
              * @return uint16_t Port
              */
             uint16_t getPort() const;
+
+            /**
+             * @brief Check if the game is active (not in lobby)
+             *
+             * @return true Game is active
+             * @return false Game is in lobby
+             */
+            bool isGameActive() const;
 
             /**
              * @brief Get if the server is running
@@ -245,6 +265,37 @@ namespace rtype::engine::network {
              * @param clientPort Port of the client
              */
             void handlePing(const std::string &clientIP, const uint16_t &clientPort);
+
+            /**
+             * @brief Handle JOIN_LOBBY opcode
+             *
+             * @param clientIP IP address of the client
+             * @param clientPort Port of the client
+             */
+            void handleJoinLobby(const std::string &clientIP, const uint16_t &clientPort);
+
+            /**
+             * @brief Handle READY opcode
+             *
+             * @param clientIP IP address of the client
+             * @param clientPort Port of the client
+             */
+            void handleReady(const std::string &clientIP, const uint16_t &clientPort);
+
+            /**
+             * @brief Broadcast current lobby state to all clients
+             */
+            void broadcastLobbyState();
+
+            /**
+             * @brief Check if all clients are ready and start game if so
+             */
+            void checkAndStartGame();
+
+            /**
+             * @brief Start the game - assign entities and transition to GAME_ACTIVE
+             */
+            void startGame();
 
             /**
              * @brief Send to clients which entity they have control on
@@ -430,6 +481,13 @@ namespace rtype::engine::network {
              * and determine whether updates need to be sent to clients.
              */
             std::unordered_map<std::type_index, containers::hybrid_array<uint32_t>> _componentsVersions;
+
+            /**
+             * @brief Lobby or game active state
+             *
+             */
+            GameState _gameState;
+
     };
 }
 

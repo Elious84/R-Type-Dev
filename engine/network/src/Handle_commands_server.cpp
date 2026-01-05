@@ -65,6 +65,12 @@ void rtype::engine::network::Server::handleDisconnect(const std::string &clientI
             this->releaseControllableEntity(client.client_id);
 
             this->removeClient(client.client_id);
+
+            // If in lobby, broadcast updated state
+            if (this->_gameState == GameState::LOBBY) {
+                this->broadcastLobbyState();
+            }
+
             break;
         }
     }
@@ -87,6 +93,12 @@ void rtype::engine::network::Server::handleKick(const uint64_t &clientID, const 
             this->releaseControllableEntity(clientID);
 
             this->removeClient(clientID);
+
+            // If in lobby, broadcast updated state
+            if (this->_gameState == GameState::LOBBY) {
+                this->broadcastLobbyState();
+            }
+
             break;
         }
     }
@@ -104,6 +116,11 @@ void rtype::engine::network::Server::handlePing(const std::string &clientIP, con
 }
 
 void rtype::engine::network::Server::handleInput(const std::vector<uint8_t> &buffer, const std::string &clientIP, const uint16_t &clientPort) {
+    // Ignore inputs during lobby
+    if (this->_gameState == GameState::LOBBY) {
+        return;
+    }
+
     std::optional<client_info> client = this->getClient(clientIP, clientPort);
 
     if (!client) {
@@ -123,4 +140,152 @@ void rtype::engine::network::Server::handleInput(const std::vector<uint8_t> &buf
     size_t entity_id = this->_clientToEntityMap[client->client_id];
 
     this->_registry.getComponents<rtype::engine::component::controllable>()[entity_id]->inputs.push(packet->input);
+}
+
+void rtype::engine::network::Server::handleJoinLobby(const std::string &clientIP, const uint16_t &clientPort) {
+    // Only allow joins in LOBBY state
+    if (this->_gameState != GameState::LOBBY) {
+        deny_lobby_packet_t denyPacket;
+        denyPacket.reason = rtype::engine::network::Reason::UNSPECIFIED;
+        std::vector<uint8_t> response = this->_serialization.serialize<rtype::engine::network::deny_lobby_packet_t>(denyPacket);
+        this->_network.send(response, clientIP, clientPort);
+
+        std::cout << "[SERVER] Lobby join denied: " << clientIP << ":" << clientPort
+                  << " (Reason: Game already in progress)" << std::endl;
+        return;
+    }
+
+    // Try to add client
+    bool success = this->addClient(clientIP, clientPort);
+
+    if (success) {
+        // Get the client ID that was just assigned
+        uint64_t clientID = this->_clients.back().client_id;
+
+        // Send ACCEPT_LOBBY with client ID
+        accept_lobby_packet_t acceptPacket;
+        acceptPacket.client_id = clientID;
+        std::vector<uint8_t> response = this->_serialization.serialize<rtype::engine::network::accept_lobby_packet_t>(acceptPacket);
+        this->_network.send(response, clientIP, clientPort);
+
+        std::cout << "[SERVER] Client joined lobby: " << clientIP << ":" << clientPort
+                  << " (ID: " << static_cast<int>(clientID) << ")" << std::endl;
+
+        // Broadcast updated lobby state to all clients
+        this->broadcastLobbyState();
+    } else {
+        // Server is full
+        deny_lobby_packet_t denyPacket;
+        denyPacket.reason = rtype::engine::network::Reason::FULL;
+        std::vector<uint8_t> response = this->_serialization.serialize<rtype::engine::network::deny_lobby_packet_t>(denyPacket);
+        this->_network.send(response, clientIP, clientPort);
+
+        std::cout << "[SERVER] Lobby join denied: " << clientIP << ":" << clientPort
+                  << " (Reason: " << reasonsMap.at(denyPacket.reason) << ")" << std::endl;
+    }
+}
+
+void rtype::engine::network::Server::handleReady(const std::string &clientIP, const uint16_t &clientPort) {
+    // Only allow ready changes in LOBBY state
+    if (this->_gameState != GameState::LOBBY) {
+        std::cerr << "[SERVER] Received READY from client in non-lobby state" << std::endl;
+        return;
+    }
+
+    // Find the client and toggle ready state
+    for (client_info &client : this->_clients) {
+        if (client.ip_address == clientIP && client.port == clientPort) {
+            client.is_ready = !client.is_ready;  // Toggle ready state
+
+            std::cout << "[SERVER] Client " << clientIP << ":" << clientPort
+                      << " (ID: " << client.client_id << ") is now "
+                      << (client.is_ready ? "READY" : "NOT READY") << std::endl;
+
+            // Broadcast updated lobby state
+            this->broadcastLobbyState();
+
+            // Check if all clients are ready
+            this->checkAndStartGame();
+            return;
+        }
+    }
+
+    std::cerr << "[SERVER] Received READY from unknown client: " << clientIP << ":" << clientPort << std::endl;
+}
+
+void rtype::engine::network::Server::broadcastLobbyState() {
+    lobby_state_packet_t lobbyPacket;
+
+    // Build player list from current clients
+    for (const client_info &client : this->_clients) {
+        player_t player;
+        player.client_id = client.client_id;
+        player.is_ready = client.is_ready;
+        lobbyPacket.players.push_back(player);
+    }
+
+    // Serialize and broadcast
+    std::vector<uint8_t> buffer = this->_serialization.serialize_lobby_state_packet(lobbyPacket);
+    this->broadcast(buffer);
+
+    std::cout << "[SERVER] Broadcasting lobby state: " << lobbyPacket.players.size()
+              << " players" << std::endl;
+}
+
+void rtype::engine::network::Server::checkAndStartGame() {
+    // Need at least 1 client
+    if (this->_clients.empty()) {
+        return;
+    }
+
+    // Check if all clients are ready
+    for (const client_info &client : this->_clients) {
+        if (!client.is_ready) {
+            std::cout << "[SERVER] Waiting for client " << client.client_id << " to be ready" << std::endl;
+            return;  // Not all ready
+        }
+    }
+
+    // All clients are ready - start the game!
+    std::cout << "[SERVER] All clients ready! Starting game..." << std::endl;
+    this->startGame();
+}
+
+void rtype::engine::network::Server::startGame() {
+    // Transition state
+    this->_gameState = GameState::GAME_ACTIVE;
+
+    std::cout << "[SERVER] Game state: LOBBY -> GAME_ACTIVE" << std::endl;
+
+    // Assign controllable entities to all clients
+    std::vector<uint64_t> clientsToKick;
+    for (const client_info &client : this->_clients) {
+        bool entityAssigned = this->assignControllableEntity(client.client_id);
+
+        if (!entityAssigned) {
+            // No more entities available - mark for kick
+            std::cerr << "[SERVER] Failed to assign entity to client " << client.client_id << std::endl;
+            clientsToKick.push_back(client.client_id);
+        } else {
+            // Send entity control notification
+            this->sendClientEntityControlled(client);
+        }
+    }
+
+    // Kick clients that couldn't get entities
+    for (const uint64_t &clientID : clientsToKick) {
+        this->handleKick(clientID, rtype::engine::network::Reason::NO_MORE_ENTITY_CONTROLLABLE);
+    }
+
+    // Broadcast START_GAME to all remaining clients
+    start_game_packet_t startPacket;
+    std::vector<uint8_t> buffer = this->_serialization.serialize<rtype::engine::network::start_game_packet_t>(startPacket);
+    this->broadcast(buffer);
+
+    std::cout << "[SERVER] START_GAME broadcast sent" << std::endl;
+
+    // Send initial world state
+    this->sendWorldUpdate(false);
+
+    std::cout << "[SERVER] Game started with " << this->_clients.size() << " players" << std::endl;
 }

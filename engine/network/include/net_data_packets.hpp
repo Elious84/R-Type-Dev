@@ -84,6 +84,7 @@ namespace rtype::engine::network {
      */
     struct accept_lobby_packet_t {
         uint8_t opcode = ACCEPT_LOBBY;
+        uint8_t client_id = 0;
     };
 
     /**

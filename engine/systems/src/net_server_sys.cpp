@@ -14,5 +14,9 @@ void rtype::engine::system::server_system(rtype::engine::network::Server &server
         ctrl.inputs = std::queue<uint16_t>();
     }
     server.run();
-    server.sendWorldUpdate(true);
+
+    // Only send world updates when game is active (not in lobby)
+    if (server.isGameActive()) {
+        server.sendWorldUpdate(true);
+    }
 }

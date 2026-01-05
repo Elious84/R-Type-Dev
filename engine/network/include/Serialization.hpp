@@ -13,6 +13,7 @@
 #include "net_data_packets.hpp"
 #include "Exceptions.hpp"
 #include <cstring>
+#include <boost/asio/buffer.hpp>
 #include "Registry.hpp"
 #include "sim_position.hpp"
 #include "sim_proposed_position.hpp"
@@ -61,13 +62,10 @@ namespace rtype::engine::network {
              */
             template <typename T>
             void net_buffer_append(std::vector<uint8_t> &buffer, const T &value) const {
-                uint8_t bytes[sizeof(T)];
-
-                std::memcpy(bytes, &value, sizeof(T));
-
-                for (size_t i = 0; i < sizeof(T); i++) {
-                    buffer.push_back(bytes[i]);
-                }
+                boost::asio::const_buffer source_buf(&value, sizeof(T));
+                const uint8_t* data = boost::asio::buffer_cast<const uint8_t*>(source_buf);
+                size_t size = boost::asio::buffer_size(source_buf);
+                buffer.insert(buffer.end(), data, data + size);
             };
 
             /**
@@ -89,7 +87,10 @@ namespace rtype::engine::network {
                     return std::nullopt;
                 }
 
-                std::memcpy(&value, &buffer[i], sizeof(T));
+                boost::asio::const_buffer source_buf(&buffer[i], sizeof(T));
+                boost::asio::mutable_buffer dest_buf(&value, sizeof(T));
+                boost::asio::buffer_copy(dest_buf, source_buf);
+
                 i += sizeof(T);
                 return value;
             };
@@ -106,7 +107,10 @@ namespace rtype::engine::network {
                 size_t packet_size = sizeof(packet);
                 std::vector<uint8_t> buffer(packet_size);
 
-                std::memcpy(buffer.data(), &packet, packet_size);
+                boost::asio::const_buffer source_buf(&packet, packet_size);
+                boost::asio::mutable_buffer dest_buf(buffer.data(), packet_size);
+                boost::asio::buffer_copy(dest_buf, source_buf);
+
                 return buffer;
             }
 
@@ -128,7 +132,10 @@ namespace rtype::engine::network {
 
                 T packet;
 
-                std::memcpy(&packet, buffer.data(), packet_size);
+                boost::asio::const_buffer source_buf(buffer.data(), packet_size);
+                boost::asio::mutable_buffer dest_buf(&packet, packet_size);
+                boost::asio::buffer_copy(dest_buf, source_buf);
+
                 return packet;
             }
 

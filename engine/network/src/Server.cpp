@@ -17,7 +17,8 @@ rtype::engine::network::Server::Server(Registry &registry, const uint16_t &port,
     _network(_io_context),
     _serialization(),
     _lastPingSentTime(std::chrono::steady_clock::now()),
-    _componentsVersions()
+    _componentsVersions(),
+    _gameState(GameState::LOBBY)
 {
     for (uint64_t i = maxClients; i >= 1; i--) {
         this->_freeClientsIds.push(i);
@@ -62,6 +63,10 @@ bool rtype::engine::network::Server::isRunning() const {
     return this->_isRunning;
 }
 
+bool rtype::engine::network::Server::isGameActive() const {
+    return this->_gameState == GameState::GAME_ACTIVE;
+}
+
 uint64_t rtype::engine::network::Server::getMaxClients() const {
     return this->_maxClients;
 }
@@ -90,6 +95,12 @@ void rtype::engine::network::Server::handleCommand(const std::vector<uint8_t> &b
             break;
         case OpCode::PING:
             this->handlePing(clientIP, clientPort);
+            break;
+        case OpCode::JOIN_LOBBY:
+            this->handleJoinLobby(clientIP, clientPort);
+            break;
+        case OpCode::READY:
+            this->handleReady(clientIP, clientPort);
             break;
         case OpCode::INPUT:
             this->handleInput(buffer, clientIP, clientPort);

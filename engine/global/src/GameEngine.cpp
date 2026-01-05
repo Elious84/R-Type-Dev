@@ -50,8 +50,8 @@ void rtype::engine::GameEngine::setupEngine(const EngineMode &mode) {
             break;
 
         case rtype::engine::GameEngine::EngineMode::CLIENT:
-            std::cout << "CLIENT: Connecting to " << this->_client.getServerIP() << ":" << this->_client.getServerPort() << std::endl;
-            this->_client.connect();
+            std::cout << "CLIENT: Joining lobby at " << this->_client.getServerIP() << ":" << this->_client.getServerPort() << std::endl;
+            this->_client.joinLobby();
             break;
 
         default:
@@ -88,13 +88,33 @@ void rtype::engine::GameEngine::run() {
         currentTime = S_CLOCK::now();
         frameTime = std::chrono::duration<float>(currentTime - previousTime).count();
         previousTime = currentTime;
-        timeAccumulator += frameTime;
 
-        this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
+        // Handle SPACE key to toggle ready in lobby (client only)
+        if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT &&
+            this->_client.isInLobby() &&
+            IsKeyPressed(KEY_SPACE)) {
+            this->_client.toggleReady();
+        }
 
-        while (timeAccumulator >= FIXED_DT) {
-            this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
-            timeAccumulator -= FIXED_DT;
+        // Only run game logic and simulation when game is active
+        // For server: check if game is active (not in lobby)
+        // For client: always run (client doesn't have game state control)
+        bool shouldRunGameSystems = (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) ||
+                                    (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER && this->_server.isGameActive());
+
+        if (shouldRunGameSystems) {
+            // Only accumulate time when game systems are running
+            timeAccumulator += frameTime;
+
+            this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
+
+            while (timeAccumulator >= FIXED_DT) {
+                this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
+                timeAccumulator -= FIXED_DT;
+            }
+        } else {
+            // Reset time accumulator when game is paused (lobby)
+            timeAccumulator = 0.0f;
         }
 
         this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK, FIXED_DT);
@@ -102,7 +122,47 @@ void rtype::engine::GameEngine::run() {
         BeginDrawing();
         ClearBackground(BLACK);
 
-        this->_registry.runSystems(rtype::engine::GameEngine::systemType::RENDERING, FIXED_DT);
+        // Render lobby UI if client is in lobby
+        if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT && this->_client.isInLobby()) {
+            // Lobby title
+            DrawText("LOBBY - Press SPACE to toggle READY", 200, 50, 30, WHITE);
+
+            const auto& players = this->_client.getLobbyPlayers();
+            int x = 200;
+            int y = 150;
+            int spacing = 150;
+
+            for (const auto& player : players) {
+                // Player colors based on ID (matching player.json colors)
+                Color playerColor = WHITE;
+                switch (player.client_id) {
+                    case 1: playerColor = GREEN; break;   // Player 1: green
+                    case 2: playerColor = RED; break;     // Player 2: red
+                    case 3: playerColor = BLUE; break;    // Player 3: blue
+                    case 4: playerColor = YELLOW; break;  // Player 4: yellow
+                }
+
+                // Draw player square
+                DrawRectangle(x, y, 50, 50, playerColor);
+                DrawRectangleLines(x, y, 50, 50, WHITE);
+
+                // Draw player ID
+                std::string idText = "P" + std::to_string(player.client_id);
+                DrawText(idText.c_str(), x + 15, y + 15, 20, BLACK);
+
+                // Draw ready status
+                const char* statusText = player.is_ready ? "READY" : "NOT READY";
+                Color statusColor = player.is_ready ? GREEN : RED;
+                DrawText(statusText, x - 10, y + 60, 20, statusColor);
+
+                x += spacing;
+            }
+
+            DrawText("Waiting for all players to be ready...", 180, 400, 20, GRAY);
+        } else {
+            // Normal game rendering
+            this->_registry.runSystems(rtype::engine::GameEngine::systemType::RENDERING, FIXED_DT);
+        }
 
         EndDrawing();
     }

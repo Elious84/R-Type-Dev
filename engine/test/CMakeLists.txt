@@ -53,6 +53,39 @@ if(NOT CMAKE_CROSSCOMPILING)
     gtest_discover_tests(test_graphics_components)
 endif()
 
+# Network serialization tests
+add_executable(
+    test_network_serialization
+    network/test_serialization.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/../network/src/Serialization.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/../global/src/Exceptions.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/src/graph_drawable.cpp
+)
+
+target_include_directories(test_network_serialization PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../network/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../entity/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../global/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../registry/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../sparse_array/include
+)
+
+find_package(Boost REQUIRED COMPONENTS system)
+
+target_link_libraries(test_network_serialization
+    GTest::gtest
+    GTest::gtest_main
+    Boost::system
+    raylib
+)
+
+target_compile_features(test_network_serialization PRIVATE cxx_std_20)
+
+if(NOT CMAKE_CROSSCOMPILING)
+    gtest_discover_tests(test_network_serialization)
+endif()
+
 # System tests
 # add_executable(test_graphics_systems
 #     graphic/test_render_systems.cpp
