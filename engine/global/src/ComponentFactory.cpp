@@ -2,24 +2,10 @@
 ** EPITECH PROJECT, 2025
 ** R-Type
 ** File description:
-** ConfigLoader - Component Factory
-**
-** ECS ARCHITECTURE NOTES:
-** =======================
-** The factory now uses ResourceManager for loading graphics resources.
-** When a sprite or animated_sprite is created from JSON, we:
-** 1. Load the texture via ResourceManager (returns a handle)
-** 2. Store the handle in the component
-** 3. The actual texture stays in ResourceManager
-**
-** This means:
-** - Textures are shared across entities using the same image
-** - Components are pure data (just handles + metadata)
-** - Resource cleanup is handled by ResourceManager
+** ConfigLoader
 */
 
 #include "ConfigLoader.hpp"
-#include "ResourceManager.hpp"
 #include "logic_entity_spawner_cmp.hpp"
 #include "net_data_inputs.hpp"
 
@@ -126,153 +112,6 @@ const std::unordered_map<
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for drawable");
-            }
-        }
-    },
-    // ############################# GRAPHICS ################################
-    // Sprite component - NEW: Uses ResourceManager
-    {
-        "sprite",
-        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
-            if (!object.contains("path")) {
-                throw ParameterException("the sprite component must have a path field");
-            }
-
-            try {
-                std::string path = object["path"].get<std::string>();
-
-                // Load texture via ResourceManager
-                // Note: path should be a full relative path from the engine working directory
-                auto& rm = resource::ResourceManager::instance();
-                resource::TextureHandle handle = rm.loadTexture(path);
-
-                if (!handle.isValid()) {
-                    throw ParameterException("Failed to load texture: " + path);
-                }
-
-                // Get texture dimensions for source rectangle
-                auto [width, height] = rm.getTextureSize(handle);
-
-                // Default source is full texture, can be overridden
-                Rectangle source = {
-                    object.value("sourceX", 0.0f),
-                    object.value("sourceY", 0.0f),
-                    object.value("sourceWidth", static_cast<float>(width)),
-                    object.value("sourceHeight", static_cast<float>(height))
-                };
-
-                // Parse optional tint color
-                Color tint = {
-                    static_cast<unsigned char>(object.value("r", 255)),
-                    static_cast<unsigned char>(object.value("g", 255)),
-                    static_cast<unsigned char>(object.value("b", 255)),
-                    static_cast<unsigned char>(object.value("a", 255))
-                };
-
-                loader._registry.addComponent(entity, COMPONENT::sprite{handle, source, tint});
-
-            } catch (const nlohmann::json::exception &) {
-                throw TypeException("one or many fields are not of the required type for sprite");
-            }
-        }
-    },
-    // Tiled Sprite component - NEW: Uses ResourceManager
-    {
-        "tiled_sprite",
-        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
-            if (!object.contains("path")) {
-                throw ParameterException("the tiled_sprite component must have a path field");
-            }
-
-            try {
-                std::string path = object["path"].get<std::string>();
-
-                auto& rm = resource::ResourceManager::instance();
-                resource::TextureHandle handle = rm.loadTexture(path);
-
-                if (!handle.isValid()) {
-                    throw ParameterException("Failed to load texture: " + path);
-                }
-
-                auto [width, height] = rm.getTextureSize(handle);
-
-                Vector2 tileSize = {
-                    object.value("tileWidth", static_cast<float>(width)),
-                    object.value("tileHeight", static_cast<float>(height))
-                };
-
-                Vector2 repeatCount = {
-                    object.value("repeatX", 1.0f),
-                    object.value("repeatY", 1.0f)
-                };
-
-                COMPONENT::tiled_sprite tiled{handle, tileSize, repeatCount};
-
-                // Optional tint
-                if (object.contains("r")) {
-                    tiled.tint = {
-                        static_cast<unsigned char>(object.value("r", 255)),
-                        static_cast<unsigned char>(object.value("g", 255)),
-                        static_cast<unsigned char>(object.value("b", 255)),
-                        static_cast<unsigned char>(object.value("a", 255))
-                    };
-                }
-
-                loader._registry.addComponent(entity, std::move(tiled));
-
-            } catch (const nlohmann::json::exception &) {
-                throw TypeException("one or many fields are not of the required type for tiled_sprite");
-            }
-        }
-    },
-    // Animated Sprite component - NEW: Uses ResourceManager
-    {
-        "animated_sprite",
-        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
-            if (!object.contains("path") || !object.contains("frameWidth") ||
-                !object.contains("frameHeight") || !object.contains("frameCount")) {
-                throw ParameterException("the animated_sprite component must have path, frameWidth, frameHeight, and frameCount fields");
-            }
-
-            try {
-                std::string path = object["path"].get<std::string>();
-
-                auto& rm = resource::ResourceManager::instance();
-                resource::TextureHandle handle = rm.loadTexture(path);
-
-                if (!handle.isValid()) {
-                    throw ParameterException("Failed to load texture: " + path);
-                }
-
-                int frameWidth = object["frameWidth"].get<int>();
-                int frameHeight = object["frameHeight"].get<int>();
-                int frameCount = object["frameCount"].get<int>();
-
-                // Calculate frames per row from texture width
-                auto [texWidth, texHeight] = rm.getTextureSize(handle);
-                int framesPerRow = object.value("framesPerRow", texWidth / frameWidth);
-
-                float fps = object.value("fps", 10.0f);
-
-                COMPONENT::animated_sprite anim{handle, frameWidth, frameHeight, frameCount, framesPerRow, fps};
-
-                // Optional settings
-                anim.loop = object.value("loop", true);
-                anim.playing = object.value("playing", true);
-
-                if (object.contains("r")) {
-                    anim.tint = {
-                        static_cast<unsigned char>(object.value("r", 255)),
-                        static_cast<unsigned char>(object.value("g", 255)),
-                        static_cast<unsigned char>(object.value("b", 255)),
-                        static_cast<unsigned char>(object.value("a", 255))
-                    };
-                }
-
-                loader._registry.addComponent(entity, std::move(anim));
-
-            } catch (const nlohmann::json::exception &) {
-                throw TypeException("one or many fields are not of the required type for animated_sprite");
             }
         }
     },
@@ -534,16 +373,7 @@ const std::unordered_map<
                     static_cast<unsigned char>(object.value("a", 255))
                 };
 
-                // Optionally load custom font
-                resource::FontHandle fontHandle{};
-                if (object.contains("font")) {
-                    std::string fontPath = object["font"].get<std::string>();
-                    auto& rm = resource::ResourceManager::instance();
-                    fontHandle = rm.loadFont(fontPath, fontSize);
-                }
-
-                COMPONENT::text_renderer textComp{text, fontHandle, fontSize, color};
-                loader._registry.addComponent(entity, std::move(textComp));
+                loader._registry.addComponent(entity, COMPONENT::text_renderer{text, fontSize, color});
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for text_renderer");
@@ -619,7 +449,7 @@ const std::unordered_map<
     {
         "ui_button",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
-            if (!object.contains("x") || !object.contains("y") ||
+            if (!object.contains("x") || !object.contains("y") || 
                 !object.contains("width") || !object.contains("height")) {
                 throw ParameterException("the ui_button component must have x, y, width, and height fields");
             }
@@ -673,7 +503,7 @@ const std::unordered_map<
     {
         "ui_slider",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
-            if (!object.contains("x") || !object.contains("y") ||
+            if (!object.contains("x") || !object.contains("y") || 
                 !object.contains("width") || !object.contains("height")) {
                 throw ParameterException("the ui_slider component must have x, y, width, and height fields");
             }
@@ -700,7 +530,7 @@ const std::unordered_map<
     {
         "ui_panel",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
-            if (!object.contains("x") || !object.contains("y") ||
+            if (!object.contains("x") || !object.contains("y") || 
                 !object.contains("width") || !object.contains("height")) {
                 throw ParameterException("the ui_panel component must have x, y, width, and height fields");
             }

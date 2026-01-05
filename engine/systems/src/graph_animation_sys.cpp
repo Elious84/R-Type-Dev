@@ -3,16 +3,6 @@
 ** R-Type
 ** File description:
 ** Animation Systems Implementation
-**
-** ECS ARCHITECTURE NOTES:
-** =======================
-** Animation systems operate on component data without touching resources.
-** The animated_sprite component stores animation STATE (current frame, timer).
-** The actual texture is in ResourceManager - we don't need it for animation logic.
-**
-** This is pure data-oriented design:
-** - animation_system only updates timing/frame data
-** - Rendering system (separately) fetches texture and draws
 */
 
 #include "graph_animation_sys.hpp"
@@ -29,8 +19,7 @@ namespace rtype {
                 float deltaTime = GetFrameTime();
 
                 for (auto&& anim : animations) {
-                    // Check if animation exists and is valid
-                    if (!anim || !anim->playing || !anim->isValid()) continue;
+                    if (!anim || !anim->playing || !anim->loaded) continue;
 
                     anim->timer += deltaTime;
 

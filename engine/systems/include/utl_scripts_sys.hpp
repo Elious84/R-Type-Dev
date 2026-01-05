@@ -63,19 +63,11 @@ namespace rtype::engine::system {
                 }
 
                 float get_x() const {
-                    auto& comps = registry.getComponents<COMPONENT::velocity>();
-                    if (entityId >= comps.size() || !comps[entityId].has_value()) {
-                        return 0.0f;
-                    }
-                    return comps[entityId].value().x;
+                    return registry.getComponents<COMPONENT::velocity>()[entityId].value().x;
                 }
 
                 float get_y() const {
-                    auto& comps = registry.getComponents<COMPONENT::velocity>();
-                    if (entityId >= comps.size() || !comps[entityId].has_value()) {
-                        return 0.0f;
-                    }
-                    return comps[entityId].value().y;
+                    return registry.getComponents<COMPONENT::velocity>()[entityId].value().y;
                 }
             };
 
@@ -112,19 +104,11 @@ namespace rtype::engine::system {
                 }
 
                 float get_x() const {
-                    auto& comps = registry.getComponents<COMPONENT::position>();
-                    if (entityId >= comps.size() || !comps[entityId].has_value()) {
-                        return 0.0f;
-                    }
-                    return comps[entityId].value().x;
+                    return registry.getComponents<COMPONENT::position>()[entityId].value().x;
                 }
 
                 float get_y() const {
-                    auto& comps = registry.getComponents<COMPONENT::position>();
-                    if (entityId >= comps.size() || !comps[entityId].has_value()) {
-                        return 0.0f;
-                    }
-                    return comps[entityId].value().y;
+                    return registry.getComponents<COMPONENT::position>()[entityId].value().y;
                 }
             };
 
@@ -161,19 +145,11 @@ namespace rtype::engine::system {
                 }
 
                 float get_height() const {
-                    auto& comps = registry.getComponents<COMPONENT::drawable>();
-                    if (entityId >= comps.size() || !comps[entityId].has_value()) {
-                        return 0.0f;
-                    }
-                    return comps[entityId].value().height;
+                    return registry.getComponents<COMPONENT::drawable>()[entityId].value().height;
                 }
 
                 float get_width() const {
-                    auto& comps = registry.getComponents<COMPONENT::drawable>();
-                    if (entityId >= comps.size() || !comps[entityId].has_value()) {
-                        return 0.0f;
-                    }
-                    return comps[entityId].value().width;
+                    return registry.getComponents<COMPONENT::drawable>()[entityId].value().width;
                 }
             };
 
@@ -186,11 +162,7 @@ namespace rtype::engine::system {
                 rtype::engine::Registry &registry;
 
                 float get_now() const {
-                    auto& comps = registry.getComponents<COMPONENT::elapsed_time>();
-                    if (entityId >= comps.size() || !comps[entityId].has_value()) {
-                        return 0.0f;
-                    }
-                    return comps[entityId].value().now;
+                    return registry.getComponents<COMPONENT::elapsed_time>()[entityId].value().now;
                 }
             };
 
@@ -199,35 +171,19 @@ namespace rtype::engine::system {
                 rtype::engine::Registry &registry;
 
                 size_t get_entityId() const {
-                    auto& comps = registry.getComponents<COMPONENT::collision>();
-                    if (entityId >= comps.size() || !comps[entityId].has_value()) {
-                        return 0;
-                    }
-                    return comps[entityId].value().entityId;
+                    return registry.getComponents<COMPONENT::collision>()[entityId].value().entityId;
                 }
 
                 float get_x() const {
-                    auto& comps = registry.getComponents<COMPONENT::collision>();
-                    if (entityId >= comps.size() || !comps[entityId].has_value()) {
-                        return 0.0f;
-                    }
-                    return comps[entityId].value().x;
+                    return registry.getComponents<COMPONENT::collision>()[entityId].value().x;
                 }
 
                 float get_y() const {
-                    auto& comps = registry.getComponents<COMPONENT::collision>();
-                    if (entityId >= comps.size() || !comps[entityId].has_value()) {
-                        return 0.0f;
-                    }
-                    return comps[entityId].value().y;
+                    return registry.getComponents<COMPONENT::collision>()[entityId].value().y;
                 }
 
                 float get_toi() const {
-                    auto& comps = registry.getComponents<COMPONENT::collision>();
-                    if (entityId >= comps.size() || !comps[entityId].has_value()) {
-                        return 0.0f;
-                    }
-                    return comps[entityId].value().toi;
+                    return registry.getComponents<COMPONENT::collision>()[entityId].value().toi;
                 }
             };
 
@@ -260,31 +216,6 @@ namespace rtype::engine::system {
                 UPDATE,
                 INPUT
             };
-
-            void handleUpdateFunction(const size_t &entityI, const float delta);
-            void exeUpdateFunction(sol::protected_function &function, const size_t &entityI, const float delta);
-            void handleInputFunction(containers::hybrid_array<COMPONENT::controllable> &ctrlbs
-                , const size_t &entityI, const float delta);
-            void exeInputFunction(sol::protected_function &function, containers::hybrid_array<COMPONENT::controllable> &ctrlbs
-                , const size_t &entityI, const float delta);
-
-            void setLuaFunctions();
-
-            /**
-             * @brief Escape a string for JSON format
-             *
-             * @param str The string to escape
-             * @return std::string The escaped string
-             */
-            std::string escapeJsonString(const std::string& str);
-
-            /**
-             * @brief Convert Lua table to JSON string
-             *
-             * @param table The Lua table to convert
-             * @return std::string The JSON representation
-             */
-            std::string luaTableToJson(const sol::table& table);
 
             /**
              * @brief Set the API functions usable in the Lua file
@@ -403,41 +334,6 @@ namespace rtype::engine::system {
              */
             Registry &_registry;
 
-            /**
-             * @brief Cache for all functions
-             *
-             */
-            std::unordered_map<size_t, rtype::engine::sparse_array<sol::protected_function>> _functionsCache;
-
-            /**
-             * @brief Per-entity Lua environments for script isolation
-             *
-             */
-            std::unordered_map<size_t, sol::environment> _environments;
-
-            /**
-             * @brief Cache of compiled scripts by file path (avoids re-parsing)
-             *
-             */
-            std::unordered_map<std::string, sol::load_result> _compiledScripts;
-
-            /**
-             * @brief Set of entity IDs with disabled scripts (due to errors)
-             *
-             */
-            std::unordered_set<size_t> _disabledScripts;
-
-            /**
-             * @brief Frame counter for batched operations
-             *
-             */
-            size_t _frameCounter;
-
-            /**
-             * @brief Last frame when cleanup was performed
-             *
-             */
-            size_t _lastCleanupFrame;
             /**
              * @brief Defines if the scripts can create and/or destroy entities
              *
