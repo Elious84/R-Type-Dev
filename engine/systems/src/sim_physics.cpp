@@ -125,6 +125,9 @@ void rtype::engine::system::movement_system(const float &deltaTime,
 )
 {
     for (auto &&[entityId,pos, ppos, vel] : rtype::IndexedZipper(poss, pPoss, vels)) {
+        if (vel.x == 0.0 && vel.y == 0.0) {
+            continue;
+        }
         registry.updateComponent<COMPONENT::proposed_position>(entityId,
             [deltaTime, &vel](COMPONENT::proposed_position &ppos)
             {

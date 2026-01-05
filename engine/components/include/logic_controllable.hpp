@@ -2,11 +2,11 @@
 ** EPITECH PROJECT, 2025
 ** bootstrap
 ** File description:
-** Controllable
+** logic_controllable
 */
 
-#ifndef CONTROLLABLE_HPP_
-#define CONTROLLABLE_HPP_
+#ifndef LOGIC_CONTROLLABLE_HPP_
+#define LOGIC_CONTROLLABLE_HPP_
 
 #include <queue>
 #include <cstdint>
@@ -25,4 +25,4 @@ namespace rtype::engine::component {
     };
 }
 
-#endif /* !CONTROLLABLE_HPP_ */
+#endif /* !LOGIC_CONTROLLABLE_HPP_ */

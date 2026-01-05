@@ -16,7 +16,7 @@
 
 namespace rtype::engine::system {
     void client_system(rtype::engine::network::Client &client,
-        containers::hybrid_array<rtype::engine::component::controllable> &ctrls
+        const containers::hybrid_array<rtype::engine::component::controllable> &ctrls
     );
 }
 

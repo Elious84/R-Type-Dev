@@ -24,9 +24,16 @@
 #include "Zipper.hpp"
 #include "net_data_components.hpp"
 #include "Utils.hpp"
+#include "utl_script.hpp"
+#include "sim_rectangular_hitbox.hpp"
+#include "sim_layer.hpp"
+#include "sim_mask.hpp"
+#include "sim_collision.hpp"
+#include "logic_elapsed_time_sys.hpp"
 
 #define MAX_CLIENTS 4
-#define SECONDE_PING 20
+#define PING_INTERVAL_SEC 20
+#define INACTIVITY_TIMEOUT_SEC 120
 #define COMPONENT rtype::engine::component
 
 namespace rtype::engine::network {
@@ -182,9 +189,14 @@ namespace rtype::engine::network {
             void handleKick(const uint64_t &clientID, const Reason &reason);
 
             /**
-             * @brief Send PING to all clients and check for inactive clients
+             * @brief Send PING to all clients
              */
-            void sendPingAndCheckInactive();
+            void sendPing();
+
+            /**
+             * @brief Kick inactive clients
+             */
+            void kickInactiveClients();
 
             /**
              * @brief Kick all connected clients with a specified reason
@@ -469,11 +481,6 @@ namespace rtype::engine::network {
              * and determine whether updates need to be sent to clients.
              */
             std::unordered_map<std::type_index, containers::hybrid_array<uint32_t>> _componentsVersions;
-
-            /**
-             * @brief Current game state (LOBBY or GAME_ACTIVE)
-             */
-            GameState _gameState;
 
     };
 }
