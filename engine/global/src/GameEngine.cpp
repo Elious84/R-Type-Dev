@@ -88,7 +88,6 @@ void rtype::engine::GameEngine::run() {
         currentTime = S_CLOCK::now();
         frameTime = std::chrono::duration<float>(currentTime - previousTime).count();
         previousTime = currentTime;
-        timeAccumulator += frameTime;
 
         // Handle SPACE key to toggle ready in lobby (client only)
         if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT &&
@@ -97,11 +96,25 @@ void rtype::engine::GameEngine::run() {
             this->_client.toggleReady();
         }
 
-        this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
+        // Only run game logic and simulation when game is active
+        // For server: check if game is active (not in lobby)
+        // For client: always run (client doesn't have game state control)
+        bool shouldRunGameSystems = (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) ||
+                                    (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER && this->_server.isGameActive());
 
-        while (timeAccumulator >= FIXED_DT) {
-            this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
-            timeAccumulator -= FIXED_DT;
+        if (shouldRunGameSystems) {
+            // Only accumulate time when game systems are running
+            timeAccumulator += frameTime;
+
+            this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
+
+            while (timeAccumulator >= FIXED_DT) {
+                this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
+                timeAccumulator -= FIXED_DT;
+            }
+        } else {
+            // Reset time accumulator when game is paused (lobby)
+            timeAccumulator = 0.0f;
         }
 
         this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK, FIXED_DT);
