@@ -27,6 +27,28 @@ case $BUILD_TARGET in
         echo "Building ${BUILD_TARGET} for ${PLATFORM}..."
         docker build -f build-scripts/Dockerfile --target "${BINARIES_TARGET}" --output "build/docker-output/${PLATFORM}" \
             --build-arg BUILD_TYPE="${BUILD_TYPE}" .
+        
+        # Create proper directory structure for assets
+        echo "Setting up asset paths..."
+        if [ -d "build/docker-output/${PLATFORM}/assets" ] && [ -d "build/docker-output/${PLATFORM}/bin" ]; then
+            # Create a parent directory structure that matches the expected paths
+            mkdir -p "build/docker-output/${PLATFORM}/run"
+            mv "build/docker-output/${PLATFORM}/bin" "build/docker-output/${PLATFORM}/run/"
+            mv "build/docker-output/${PLATFORM}/assets" "build/docker-output/${PLATFORM}/run/"
+            
+            # Create convenience scripts
+            for executable in "build/docker-output/${PLATFORM}/run/bin"/*; do
+                if [ -f "$executable" ] && [ -x "$executable" ]; then
+                    exe_name=$(basename "$executable")
+                    cat > "build/docker-output/${PLATFORM}/run_${exe_name}.sh" << EOF
+#!/bin/bash
+cd "\$(dirname "\$0")/run"
+./bin/${exe_name} "\$@"
+EOF
+                    chmod +x "build/docker-output/${PLATFORM}/run_${exe_name}.sh"
+                fi
+            done
+        fi
         ;;
     
     *)
@@ -44,8 +66,12 @@ esac
 echo ""
 echo "=== Build Complete! ==="
 echo ""
-echo "Executables are in: build/docker-output/${PLATFORM}/bin/"
+echo "Executables are in: build/docker-output/${PLATFORM}/run/bin/"
+echo "Convenience scripts are in: build/docker-output/${PLATFORM}/"
 echo ""
 echo "Available binaries:"
-ls -1 "build/docker-output/${PLATFORM}/bin/" 2>/dev/null || echo "  (none found)"
+ls -1 "build/docker-output/${PLATFORM}/run/bin/" 2>/dev/null || echo "  (none found)"
+echo ""
+echo "Available run scripts:"
+ls -1 "build/docker-output/${PLATFORM}"/run_*.sh 2>/dev/null || echo "  (none found)"
 echo ""

@@ -15,7 +15,7 @@ rtype::engine::GameEngine::GameEngine(const EngineMode &mode, const std::string 
     _mode(mode),
     _configFilePath(configFilePath),
     _configLoader(this->_registry),
-    _scriptManager(this->_registry, this->_configLoader),
+    // _scriptManager(this->_registry, this->_configLoader),
     _server(this->_registry, port),
     _client(this->_registry, serverIP, port)
 {
@@ -232,7 +232,9 @@ void rtype::engine::GameEngine::registerSystems()
                 const containers::hybrid_array<COMPONENT::script> &scripts,
                 containers::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void
             {
-                this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
+                (void)scripts;
+                (void)ctrlbs;
+                // this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
             }
         );
     }

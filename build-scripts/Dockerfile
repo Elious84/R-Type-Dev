@@ -1,4 +1,5 @@
 # Multi-stage Dockerfile for R-Type project
+# Builds unified engine executable (server and client merged)
 # Supports both Linux and Windows containers
 
 # Stage 1: Base image with vcpkg and dependencies
@@ -126,74 +127,41 @@ FROM builder-linux AS builder
 # Stage 3.5a: Export Linux binaries (for docker build --output)
 FROM scratch AS binaries-linux
 COPY --from=builder-linux /workspace/build/bin /bin
+COPY --from=builder-linux /workspace/engine/assets /assets
 
 # Stage 3.5b: Export Windows binaries (for docker build --output)
 FROM scratch AS binaries-windows
 COPY --from=builder-windows /workspace/build/bin /bin
+COPY --from=builder-windows /workspace/engine/assets /assets
 
 # Stage 3.5: Default binaries export (Linux)
 FROM binaries-linux AS binaries
 
-# Stage 4: Server runtime
-FROM ubuntu:24.04 AS server
+# Stage 4: Runtime (unified server/client)
+FROM ubuntu:24.04 AS runtime
 
-# Install runtime dependencies only
+# Install runtime dependencies
 RUN apt-get update && apt-get install -y \
     libstdc++6 \
+    libgl1 \
+    libglu1-mesa \
+    libopenal1 \
+    libx11-6 \
+    libxcursor1 \
+    libxinerama1 \
+    libxrandr2 \
+    libxi6 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-# Copy server binary from builder
-COPY --from=builder /workspace/build/bin/r-type_server .
+# Copy unified engine binary from builder
+COPY --from=builder /workspace/build/bin/engine .
+
+# Copy assets directory
+COPY --from=builder /workspace/engine/assets ./assets
 
 # Expose default server port (adjust as needed)
 EXPOSE 8080
-
-CMD ["./r-type_server"]
-
-# Stage 5: Client runtime (for testing/headless scenarios)
-FROM ubuntu:24.04 AS client
-
-# Install runtime dependencies
-RUN apt-get update && apt-get install -y \
-    libstdc++6 \
-    libgl1 \
-    libglu1-mesa \
-    libopenal1 \
-    libx11-6 \
-    libxcursor1 \
-    libxinerama1 \
-    libxrandr2 \
-    libxi6 \
-    && rm -rf /var/lib/apt/lists/*
-
-WORKDIR /app
-
-# Copy client binary from builder
-COPY --from=builder /workspace/build/bin/r-type_client .
-
-CMD ["./r-type_client"]
-
-# Stage 6: Engine runtime (for testing engine components)
-FROM ubuntu:24.04 AS engine
-
-# Install runtime dependencies
-RUN apt-get update && apt-get install -y \
-    libstdc++6 \
-    libgl1 \
-    libglu1-mesa \
-    libopenal1 \
-    libx11-6 \
-    libxcursor1 \
-    libxinerama1 \
-    libxrandr2 \
-    libxi6 \
-    && rm -rf /var/lib/apt/lists/*
-
-WORKDIR /app
-
-# Copy engine binary from builder
-COPY --from=builder /workspace/build/bin/engine .
 
 CMD ["./engine"]

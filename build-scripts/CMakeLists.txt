@@ -26,7 +26,7 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 # Find packages
 find_package(asio CONFIG REQUIRED)
 find_package(raylib CONFIG REQUIRED)
-find_package(Lua REQUIRED)
+# find_package(Lua REQUIRED)
 find_package(Stb REQUIRED)
 find_package(spdlog CONFIG REQUIRED)
 find_package(fmt CONFIG REQUIRED)
@@ -36,8 +36,6 @@ find_package(msgpack-cxx CONFIG REQUIRED)
 option(BUILD_TESTING "Build tests" OFF)
 
 # Add subdirectories
-add_subdirectory(server)
-add_subdirectory(client)
 add_subdirectory(engine)
 
 # Tests

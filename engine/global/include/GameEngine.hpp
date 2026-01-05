@@ -25,7 +25,7 @@
 #include "logic_entity_spawner_sys.hpp"
 #include "logic_control.hpp"
 
-#include "utl_scripts_sys.hpp"
+// #include "utl_scripts_sys.hpp"
 
 #include "graph_drawable.hpp"
 #include "graph_drawable_sys.hpp"
@@ -162,7 +162,7 @@ namespace rtype {
                  * @brief Script Manager object
                  *
                  */
-                rtype::engine::system::Scripts _scriptManager;
+                // rtype::engine::system::Scripts _scriptManager;
 
                 /**
                  * @brief Server objet

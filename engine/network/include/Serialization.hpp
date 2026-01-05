@@ -60,7 +60,7 @@ namespace rtype::engine::network {
                 for (size_t i = 0; i < sizeof(T); i++) {
                     buffer.push_back(bytes[i]);
                 }
-            };
+            }
 
             /**
              * @brief Utility function to read a new type from a bytes buffer
@@ -84,7 +84,7 @@ namespace rtype::engine::network {
                 std::memcpy(&value, &buffer[i], sizeof(T));
                 i += sizeof(T);
                 return value;
-            };
+            }
 
             /**
              * @brief Serialization method
@@ -157,7 +157,7 @@ namespace rtype::engine::network {
                 buffer.push_back(component_id);
                 (net_buffer_append(buffer, data), ...);
                 return buffer;
-            };
+            }
 
             /**
              * @brief Serialize an entity and its datas
