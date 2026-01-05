@@ -482,6 +482,12 @@ namespace rtype::engine::network {
              */
             std::unordered_map<std::type_index, containers::hybrid_array<uint32_t>> _componentsVersions;
 
+            /**
+             * @brief Lobby or game active state
+             *
+             */
+            GameState _gameState;
+
     };
 }
 
