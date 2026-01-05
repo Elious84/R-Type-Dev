@@ -12,5 +12,9 @@ void rtype::engine::system::server_system(rtype::engine::Registry &,
 )
 {
     server.run();
-    server.sendWorldUpdate(true);
+
+    // Only send world updates when game is active (not in lobby)
+    if (server.isGameActive()) {
+        server.sendWorldUpdate(true);
+    }
 }

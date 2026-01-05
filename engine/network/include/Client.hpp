@@ -86,10 +86,43 @@ namespace rtype::engine::network {
 
             /**
              * @brief Send a buffer to the server
-             * 
+             *
              * @param buffer Buffer
              */
             void sendServer(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Join the lobby
+             */
+            void joinLobby();
+
+            /**
+             * @brief Toggle ready state in lobby
+             */
+            void toggleReady();
+
+            /**
+             * @brief Get if client is in lobby
+             *
+             * @return true In lobby
+             * @return false Not in lobby
+             */
+            bool isInLobby() const;
+
+            /**
+             * @brief Get if client is ready
+             *
+             * @return true Ready
+             * @return false Not ready
+             */
+            bool isReady() const;
+
+            /**
+             * @brief Get current lobby players
+             *
+             * @return const std::vector<player_t>& Lobby players
+             */
+            const std::vector<player_t>& getLobbyPlayers() const;
 
         private:
             /**
@@ -126,6 +159,34 @@ namespace rtype::engine::network {
              * @param buffer Buffer received
              */
             void handlePing(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Handle ACCEPT_LOBBY opcode
+             *
+             * @param buffer Buffer received
+             */
+            void handleAcceptLobby(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Handle DENY_LOBBY opcode
+             *
+             * @param buffer Buffer received
+             */
+            void handleDenyLobby(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Handle LOBBY_STATE opcode
+             *
+             * @param buffer Buffer received
+             */
+            void handleLobbyState(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Handle START_GAME opcode
+             *
+             * @param buffer Buffer received
+             */
+            void handleStartGame(const std::vector<uint8_t> &buffer);
 
         private:
             /**
@@ -195,6 +256,24 @@ namespace rtype::engine::network {
              *
              */
             Serialization _serialization;
+
+            /**
+             * @brief Is client in lobby
+             *
+             */
+            bool _inLobby;
+
+            /**
+             * @brief Is client ready in lobby
+             *
+             */
+            bool _isReady;
+
+            /**
+             * @brief Current lobby state (list of players)
+             *
+             */
+            std::vector<player_t> _lobbyPlayers;
     };
 }
 
