@@ -14,6 +14,7 @@
 #include "net_data_opcodes.hpp"
 #include "Network.hpp"
 #include "Serialization.hpp"
+#include "Zipper.hpp"
 
 namespace rtype::engine::network {
     class Client {
@@ -91,6 +92,13 @@ namespace rtype::engine::network {
              */
             void sendServer(const std::vector<uint8_t> &buffer);
 
+            /**
+             * @brief Get the last input ID
+             *
+             * @return size_t& Input ID
+             */
+            size_t &getLastinputID();
+
         private:
             /**
              * @brief Handle ACCEPT opcode
@@ -141,6 +149,13 @@ namespace rtype::engine::network {
              * @param buffer Buffer received
              */
             void handleEntityUpdate(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Handle reconciliation (only in network mode)
+             *
+             * @param buffer Buffer received
+             */
+            void handleReconciliation(const std::vector<uint8_t> &buffer);
 
             /**
              * @brief Registry object
@@ -195,6 +210,12 @@ namespace rtype::engine::network {
              *
              */
             Serialization _serialization;
+
+            /**
+             * @brief Last input ID treated by the server
+             *
+             */
+            size_t _last_input_id;
     };
 }
 

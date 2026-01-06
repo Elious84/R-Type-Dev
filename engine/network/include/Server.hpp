@@ -9,6 +9,7 @@
 #define SERVER_HPP_
 
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 #include <queue>
@@ -57,6 +58,12 @@ namespace rtype::engine::network {
          * @brief Last ping response time
          */
         std::chrono::steady_clock::time_point last_ping_response;
+
+        /**
+         * @brief Last computed input ID
+         *
+         */
+        size_t last_input_id = 0;
     };
 
     /**
@@ -221,6 +228,36 @@ namespace rtype::engine::network {
              */
             void sendWorldUpdate(bool versionCheck);
 
+            /**
+             * @brief Send to specific client the last input ID received
+             *
+             */
+            void sendLastInputIDReceived();
+
+            /**
+             * @brief Get the client to entity map
+             * 
+             * @return const std::unordered_map<uint64_t, size_t>& Client to entity map
+             */
+            const std::unordered_map<uint64_t, size_t> &getClientToEntityMap() const;
+
+            /**
+             * @brief Get the client from its IP and port
+             *
+             * @param clientIP Client's IP
+             * @param clientPort Client's port
+             * @return std::optional<std::reference_wrapper<client_info>> Client infos
+             */
+            std::optional<std::reference_wrapper<client_info>> getClient(const std::string &clientIP, const uint16_t &clientPort);
+
+            /**
+             * @brief Get the client from its ID
+             *
+             * @param clientID Client's ID
+             * @return std::optional<std::reference_wrapper<client_info>> Client infos
+             */
+            std::optional<std::reference_wrapper<client_info>> getClient(uint64_t clientID);
+
         private:
             /**
              * @brief Handle CONNECT opcode
@@ -254,15 +291,6 @@ namespace rtype::engine::network {
             void sendClientEntityControlled(const client_info &client);
 
         private:
-            /**
-             * @brief Get the client from its IP and port
-             *
-             * @param clientIP Client's IP
-             * @param clientPort Client's port
-             * @return std::optional<client_info> Client infos
-             */
-            std::optional<client_info> getClient(const std::string &clientIP, const uint16_t &clientPort);
-
             /**
              * @brief Inputs handling function
              *

@@ -77,3 +77,15 @@ void rtype::engine::network::Client::handleEntityUpdate(const std::vector<uint8_
 
     this->_serialization.deserialize_entity_update_buffer(this->_registry, buffer);
 }
+
+void rtype::engine::network::Client::handleReconciliation(const std::vector<uint8_t> &buffer)
+{
+    std::optional<rtype::engine::network::input_packet_t> packet =
+        this->_serialization.deserialize<rtype::engine::network::input_packet_t>(buffer);
+
+    if (!packet) {
+        return;
+    }
+    std::cout << "[CLIENT] Received INPUT (" << packet->input_id << ")" << std::endl;
+    this->_last_input_id = packet->input_id;
+}
