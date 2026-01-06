@@ -10,6 +10,8 @@ ENV DEBIAN_FRONTEND=noninteractive
 ENV VCPKG_FORCE_SYSTEM_BINARIES=1
 
 # Install system dependencies
+# Note: libasound2-dev is required for raylib audio support (ALSA)
+# libpulse-dev provides PulseAudio support as an alternative audio backend
 RUN apt-get update && apt-get install -y \
     build-essential \
     cmake \
@@ -24,6 +26,8 @@ RUN apt-get update && apt-get install -y \
     libgl1-mesa-dev \
     libglu1-mesa-dev \
     libopenal-dev \
+    libasound2-dev \
+    libpulse-dev \
     libx11-dev \
     libxcursor-dev \
     libxinerama-dev \
@@ -141,11 +145,14 @@ FROM binaries-linux AS binaries
 FROM ubuntu:24.04 AS runtime
 
 # Install runtime dependencies
+# Note: libasound2 and libpulse0 are required for raylib audio playback
 RUN apt-get update && apt-get install -y \
     libstdc++6 \
     libgl1 \
     libglu1-mesa \
     libopenal1 \
+    libasound2 \
+    libpulse0 \
     libx11-6 \
     libxcursor1 \
     libxinerama1 \
