@@ -1,0 +1,46 @@
+# Git
+.git
+.gitignore
+.github
+
+# Build directories - CRITICAL: must exclude to avoid CMakeCache conflicts
+build/
+engine/build/
+cmake-build-*/
+out/
+bin/
+lib/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Documentation
+*.md
+docs/
+!README.md
+
+# Test files
+test.txt
+TODO.md
+
+# OS
+.DS_Store
+Thumbs.db
+
+# vcpkg (will be installed in container)
+vcpkg/
+vcpkg_installed/
+
+# Scripts (not needed in container)
+install.sh
+*.bat
+
+# Docker output (avoid recursive copy)
+docker-output/
+
+# Notes and misc
+note/

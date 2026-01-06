@@ -9,6 +9,11 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 if(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static-libgcc -static-libstdc++ -static")
     set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -static-libgcc -static-libstdc++ -static")
+    # Prevent Windows GDI Rectangle conflict with raylib Rectangle
+    # Set Windows version to Windows 10 for ASIO compatibility
+    add_compile_definitions(NOGDI NOUSER _WIN32_WINNT=0x0A00)
+    # Link Windows socket libraries for ASIO
+    link_libraries(ws2_32 wsock32 mswsock)
 endif()
 
 # Compiler warnings
