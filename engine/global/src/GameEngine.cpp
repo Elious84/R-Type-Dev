@@ -15,8 +15,7 @@ rtype::engine::GameEngine::GameEngine(const EngineMode &mode, const std::string 
     _mode(mode),
     _configFilePath(configFilePath),
     _configLoader(this->_registry),
-    // _scriptManager(this->_registry, this->_configLoader),
-    _scriptManager(this->_registry, this->_mode != rtype::engine::GameEngine::EngineMode::CLIENT, this->_configLoader),
+    // _scriptManager(this->_registry, this->_mode != rtype::engine::GameEngine::EngineMode::CLIENT, this->_configLoader),
     _server(this->_registry, port),
     _client(this->_registry, serverIP, port)
 {
@@ -267,15 +266,15 @@ void rtype::engine::GameEngine::registerClientSystems() {
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
     this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
-    // Scripts system.
-    this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
-        SYS_TYPE::SIMULATION,
-        [this](const float &, rtype::engine::Registry &,
-            const containers::hybrid_array<COMPONENT::script> &scripts,
-            const containers::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void {
-            this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
-        }
-    );
+    // Scripts system (disabled - requires Lua/sol2).
+    // this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
+    //     SYS_TYPE::SIMULATION,
+    //     [this](const float &, rtype::engine::Registry &,
+    //         const containers::hybrid_array<COMPONENT::script> &scripts,
+    //         const containers::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void {
+    //         this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
+    //     }
+    // );
     // Client system.
     this->_registry.addSystem<COMPONENT::controllable>(
         SYS_TYPE::NETWORK,
@@ -295,15 +294,15 @@ void rtype::engine::GameEngine::registerServerSystems() {
     this->_registry.addSystem<COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::life_time);
     this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
     this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
-    // Scripts system.
-    this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
-        SYS_TYPE::SIMULATION,
-        [this](const float &, rtype::engine::Registry &,
-            const containers::hybrid_array<COMPONENT::script> &scripts,
-            containers::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void {
-            this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
-        }
-    );
+    // Scripts system (disabled - requires Lua/sol2).
+    // this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
+    //     SYS_TYPE::SIMULATION,
+    //     [this](const float &, rtype::engine::Registry &,
+    //         const containers::hybrid_array<COMPONENT::script> &scripts,
+    //         containers::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void {
+    //         this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
+    //     }
+    // );
     // Server system.
     this->_registry.addSystem<COMPONENT::controllable>(
         SYS_TYPE::NETWORK,
@@ -324,16 +323,16 @@ void rtype::engine::GameEngine::registerLocalSystems() {
     this->_registry.addSystem<COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::life_time);
     this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
     this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
-    // Scripts system.
-    this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
-        SYS_TYPE::SIMULATION,
-        [this](const float &, rtype::engine::Registry &,
-            const containers::hybrid_array<COMPONENT::script> &scripts,
-            containers::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void
-        {
-            this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
-        }
-    );
+    // Scripts system (disabled - requires Lua/sol2).
+    // this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
+    //     SYS_TYPE::SIMULATION,
+    //     [this](const float &, rtype::engine::Registry &,
+    //         const containers::hybrid_array<COMPONENT::script> &scripts,
+    //         containers::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void
+    //     {
+    //         this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
+    //     }
+    // );
 }
 
 void rtype::engine::GameEngine::registerSystems() {
