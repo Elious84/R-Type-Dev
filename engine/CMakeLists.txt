@@ -24,19 +24,7 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(nlohmann_json)
 
-FetchContent_Declare(
-    sol2
-    GIT_REPOSITORY https://github.com/ThePhD/sol2.git
-    GIT_TAG        v3.3.1
-)
-FetchContent_MakeAvailable(sol2)
-
-# Workaround for sol2 compatibility with newer GCC
-if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 13)
-    target_compile_options(sol2 INTERFACE)
-endif()
-
-find_package(Lua REQUIRED)
+find_package(asio CONFIG REQUIRED)
 
 # Source files compilation
 add_executable(
@@ -68,7 +56,7 @@ add_executable(
     ${NETWORK_DIR}/${SRC_DIR}/Handle_commands_server.cpp
 
     # Systems
-    ${SYSTEMS_DIR}/${SRC_DIR}/utl_scripts_sys.cpp
+    # ${SYSTEMS_DIR}/${SRC_DIR}/utl_scripts_sys.cpp
 
     ${SYSTEMS_DIR}/${SRC_DIR}/sim_collisions.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/sim_physics.cpp
@@ -109,17 +97,15 @@ target_include_directories(
     ${SPARSE_ARRAY_DIR}/${INCLUDE_DIR}
     ${SYSTEMS_DIR}/${INCLUDE_DIR}
     ${NETWORK_DIR}/${INCLUDE_DIR}
-    ${LUA_INCLUDE_DIR}
 )
 
 # Libraries used
 target_link_libraries(
     engine
-    sol2
+    asio::asio
     nlohmann_json
     raylib
     glfw
-    ${LUA_LIBRARIES}
 )
 
 # Windows-specific libraries for raylib

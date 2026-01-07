@@ -251,22 +251,22 @@ int main() {
     
     // Create some test sound entities
     auto clickSound = registry.spawnEntity();
-    registry.addComponent(clickSound, COMPONENT::audio_source{"../assets/sounds/click.wav", 0.8f});
+    registry.addComponent(clickSound, COMPONENT::audio_source{"assets/sounds/click.wav", 0.8f});
     registry.addComponent(clickSound, COMPONENT::audio_category{COMPONENT::audio_category::Category::SFX});
     
     auto explosionSound = registry.spawnEntity();
-    registry.addComponent(explosionSound, COMPONENT::audio_source{"../assets/sounds/explosion.wav", 0.8f});
+    registry.addComponent(explosionSound, COMPONENT::audio_source{"assets/sounds/explosion.wav", 0.8f});
     registry.addComponent(explosionSound, COMPONENT::audio_category{COMPONENT::audio_category::Category::SFX});
     
     auto laserSound = registry.spawnEntity();
-    registry.addComponent(laserSound, COMPONENT::audio_source{"../assets/sounds/laser.wav", 0.8f});
+    registry.addComponent(laserSound, COMPONENT::audio_source{"assets/sounds/laser.wav", 0.8f});
     registry.addComponent(laserSound, COMPONENT::audio_category{COMPONENT::audio_category::Category::SFX});
     
     auto themeMusic = registry.spawnEntity();
-    registry.addComponent(themeMusic, COMPONENT::music_stream{"../assets/music/theme.ogg", 0.7f, true});
+    registry.addComponent(themeMusic, COMPONENT::music_stream{"assets/music/theme.ogg", 0.7f, true});
     
     auto battleMusic = registry.spawnEntity();
-    registry.addComponent(battleMusic, COMPONENT::music_stream{"../assets/music/battle.ogg", 0.7f, true});
+    registry.addComponent(battleMusic, COMPONENT::music_stream{"assets/music/battle.ogg", 0.7f, true});
 
     // ========== AUDIO MIXING SECTION UI ==========
     // Create mixer sliders

@@ -9,6 +9,11 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 if(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static-libgcc -static-libstdc++ -static")
     set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -static-libgcc -static-libstdc++ -static")
+    # Prevent Windows GDI Rectangle conflict with raylib Rectangle
+    # Set Windows version to Windows 10 for ASIO compatibility
+    add_compile_definitions(NOGDI NOUSER _WIN32_WINNT=0x0A00)
+    # Link Windows socket libraries for ASIO
+    link_libraries(ws2_32 wsock32 mswsock)
 endif()
 
 # Compiler warnings
@@ -26,7 +31,7 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 # Find packages
 find_package(asio CONFIG REQUIRED)
 find_package(raylib CONFIG REQUIRED)
-find_package(Lua REQUIRED)
+# find_package(Lua REQUIRED)
 find_package(Stb REQUIRED)
 find_package(spdlog CONFIG REQUIRED)
 find_package(fmt CONFIG REQUIRED)
@@ -36,8 +41,6 @@ find_package(msgpack-cxx CONFIG REQUIRED)
 option(BUILD_TESTING "Build tests" OFF)
 
 # Add subdirectories
-add_subdirectory(server)
-add_subdirectory(client)
 add_subdirectory(engine)
 
 # Tests

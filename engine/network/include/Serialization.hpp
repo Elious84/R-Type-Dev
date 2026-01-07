@@ -93,7 +93,7 @@ namespace rtype::engine::network {
 
                 i += sizeof(T);
                 return value;
-            };
+            }
 
             /**
              * @brief Serialization method
@@ -172,7 +172,7 @@ namespace rtype::engine::network {
                 buffer.push_back(component_id);
                 (net_buffer_append(buffer, data), ...);
                 return buffer;
-            };
+            }
 
             /**
              * @brief Serialize an entity and its datas
