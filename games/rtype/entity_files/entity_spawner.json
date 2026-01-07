@@ -1,0 +1,23 @@
+{
+    "entities": [
+        {
+            "name": "spawner",
+            "components": {
+                "position": {"x": 500.0, "y": 500.0},
+                "drawable": {"width": 40.0, "height": 40.0, "r": 0, "g": 0, "b": 0},
+                "entity_spawner": {
+                    "amount": 1,
+                    "spawnInterval": 2,
+                    "entityComponents": {
+                        "position": {"x": 800.0, "y": 300.0},
+                        "proposed_position": {"x": 800.0, "y": 300.0},
+                        "velocity": {"x": -75.0, "y": 0.0},
+                        "drawable": {"width": 70.0, "height": 70.0, "r": 255, "g": 0, "b": 0},
+                        "layer": {"ids": [2]},
+                        "rectangular_hitbox": {"width": 70, "height": 70}
+                    }
+                }
+            }
+        }
+    ]
+}

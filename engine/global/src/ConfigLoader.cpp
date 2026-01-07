@@ -13,12 +13,14 @@ rtype::engine::ConfigLoader::ConfigFileException::ConfigFileException(const std:
 }
 
 rtype::engine::ConfigLoader::ConfigLoader(Registry &registry) :
-    _registry(registry)
+    _registry(registry),
+    _scriptDir("./")
 {
 }
 
 rtype::engine::ConfigLoader::ConfigLoader(const rtype::engine::ConfigLoader &v) :
-    _registry(v._registry)
+    _registry(v._registry),
+    _scriptDir(v._scriptDir)
 {
 }
 
@@ -37,10 +39,23 @@ void rtype::engine::ConfigLoader::loadConfig(const std::string &configFilePath)
     }
     std::cout << "CONFIGLOADER: loading configuration file '" << configFilePath << "'" << std::endl;
     data = nlohmann::json::parse(file);
+    if (data.contains("scripts"))
+        this->loadScriptConfig(data, dirPath);
     this->loadEntitiesConfigs(data, dirPath);
 }
 
-void rtype::engine::ConfigLoader::loadEntitiesConfigs(nlohmann::json &config, const std::string &dir) {
+void rtype::engine::ConfigLoader::loadScriptConfig(nlohmann::json &config, const std::string &dirPath)
+{
+    std::string configPath = config["scripts"].get<std::string>();
+    size_t sepIndex = configPath.rfind('/');
+
+    if (sepIndex >= configPath.size()) {
+        configPath += '/';
+    }
+    this->_scriptDir = dirPath + configPath;
+}
+
+void rtype::engine::ConfigLoader::loadEntitiesConfigs(nlohmann::json &config, const std::string &dirPath) {
     std::vector<std::string> paths;
 
     if (!config.contains("entity_config")) {
@@ -49,9 +64,9 @@ void rtype::engine::ConfigLoader::loadEntitiesConfigs(nlohmann::json &config, co
     paths = config["entity_config"].get<std::vector<std::string>>();
     for (const std::string &entityConfFile : paths) {
         if (this->getFileName(entityConfFile) == "*")
-            this->loadEntitiesConfigDir(dir + this->getDirPath(entityConfFile));
+            this->loadEntitiesConfigDir(dirPath + this->getDirPath(entityConfFile));
         else
-            this->loadEntitiesConfig(dir + entityConfFile);
+            this->loadEntitiesConfig(dirPath + entityConfFile);
     }
 }
 
@@ -99,7 +114,7 @@ void rtype::engine::ConfigLoader::spawnEntity(const nlohmann::json &entityConfig
             continue;
         }
         // Call the entity add function of the component
-        this->_factory.at(component.key())(this->_registry, newEntity, component.value());
+        this->_factory.at(component.key())(*this, newEntity, component.value());
     }
 }
 
@@ -112,7 +127,7 @@ void rtype::engine::ConfigLoader::loadComponentsConfig(const std::string &config
             continue;
         }
         // Call the entity add function of the component
-        this->_factory.at(component.key())(this->_registry, entity, component.value());
+        this->_factory.at(component.key())(*this, entity, component.value());
     }
 }
 

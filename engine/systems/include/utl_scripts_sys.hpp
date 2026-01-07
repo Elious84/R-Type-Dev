@@ -12,6 +12,7 @@
 #include "Registry.hpp"
 #include "sim_position.hpp"
 #include "sim_velocity.hpp"
+#include "sim_collision.hpp"
 #include "utl_script.hpp"
 #include "logic_elapsed_time.hpp"
 #include "Exceptions.hpp"
@@ -20,7 +21,6 @@
 #include "logic_controllable.hpp"
 #include "ConfigLoader.hpp"
 
-#define SCRIPTS_DIR "../scripts/"
 #define FUNC_NAME_N 2
 #define COMPONENT rtype::engine::component
 #define SYS rtype::engine::system
@@ -42,7 +42,10 @@ namespace rtype::engine::system {
                     registry.updateComponent<COMPONENT::velocity>(entityId,
                         [v](COMPONENT::velocity &comp)
                         {
+                            if (comp.x == v)
+                                return false;
                             comp.x = v;
+                            return true;
                         }
                     );
                 }
@@ -51,7 +54,10 @@ namespace rtype::engine::system {
                     registry.updateComponent<COMPONENT::velocity>(entityId,
                         [v](COMPONENT::velocity &comp)
                         {
+                            if (comp.y == v)
+                                return false;
                             comp.y = v;
+                            return true;
                         }
                     );
                 }
@@ -77,7 +83,10 @@ namespace rtype::engine::system {
                     registry.updateComponent<COMPONENT::position>(entityId,
                         [v](COMPONENT::position &comp)
                         {
+                            if (comp.x == v)
+                                return false;
                             comp.x = v;
+                            return true;
                         }
                     );
                 }
@@ -86,7 +95,10 @@ namespace rtype::engine::system {
                     registry.updateComponent<COMPONENT::position>(entityId,
                         [v](COMPONENT::position &comp)
                         {
+                            if (comp.y == v)
+                                return false;
                             comp.y = v;
+                            return true;
                         }
                     );
                 }
@@ -112,7 +124,10 @@ namespace rtype::engine::system {
                     registry.updateComponent<COMPONENT::drawable>(entityId,
                         [v](COMPONENT::drawable &comp)
                         {
+                            if (comp.height == v)
+                                return false;
                             comp.height = v;
+                            return true;
                         }
                     );
                 }
@@ -121,7 +136,10 @@ namespace rtype::engine::system {
                     registry.updateComponent<COMPONENT::drawable>(entityId,
                         [v](COMPONENT::drawable &comp)
                         {
+                            if (comp.width == v)
+                                return false;
                             comp.width = v;
+                            return true;
                         }
                     );
                 }
@@ -148,13 +166,34 @@ namespace rtype::engine::system {
                 }
             };
 
+            struct CollisionProxy {
+                size_t entityId;
+                rtype::engine::Registry &registry;
+
+                size_t get_entityId() const {
+                    return registry.getComponents<COMPONENT::collision>()[entityId].value().entityId;
+                }
+
+                float get_x() const {
+                    return registry.getComponents<COMPONENT::collision>()[entityId].value().x;
+                }
+
+                float get_y() const {
+                    return registry.getComponents<COMPONENT::collision>()[entityId].value().y;
+                }
+
+                float get_toi() const {
+                    return registry.getComponents<COMPONENT::collision>()[entityId].value().toi;
+                }
+            };
+
         public:
             /**
              * @brief Construct a new Scripts object
              *
              * @param registry The registry object
              */
-            Scripts(rtype::engine::Registry &registry, rtype::engine::ConfigLoader &loader);
+            Scripts(rtype::engine::Registry &registry, bool can_act_on_registry, rtype::engine::ConfigLoader &loader);
 
             /**
              * @brief Destroy the Scripts object
@@ -170,7 +209,7 @@ namespace rtype::engine::system {
              */
             void scripts_system(float delta,
                 const containers::hybrid_array<COMPONENT::script> &scripts,
-                containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
+                const containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
 
         private:
             enum functionType {
@@ -178,30 +217,11 @@ namespace rtype::engine::system {
                 INPUT
             };
 
-            void handleUpdateFunction(const size_t &entityI, const float delta);
-            void exeUpdateFunction(sol::protected_function &function, const size_t &entityI, const float delta);
-            void handleInputFunction(containers::hybrid_array<COMPONENT::controllable> &ctrlbs
-                , const size_t &entityI, const float delta);
-            void exeInputFunction(sol::protected_function &function, containers::hybrid_array<COMPONENT::controllable> &ctrlbs
-                , const size_t &entityI, const float delta);
-
             /**
-             * @brief Load and save all available functions
+             * @brief Set the API functions usable in the Lua file
              *
-             * @param scripts The hybrid array of scripts components
-             * @param delta The elapsed time between two ticks
              */
-            void cacheAndExecuteFunctions(const containers::hybrid_array<COMPONENT::script> &scripts,
-                containers::hybrid_array<COMPONENT::controllable> &ctrlbs, float delta);
-
-            /**
-             * @brief Execute function
-             *
-             * @param function Lua function
-             * @param entityIndex Index of the entity who owns the lua
-             * @param delta The elapsed time between two ticks
-             */
-            void executeFunction(const sol::protected_function &function, const size_t entityIndex, const float delta) const;
+            void setLuaFunctions();
 
             /**
              * @brief Sets all component getters
@@ -261,10 +281,64 @@ namespace rtype::engine::system {
 
         private:
             /**
+             * @brief Load a Lua function
+             *
+             * @param file_path Path of the Lua file
+             * @param function_name Function name to load
+             * @return true Function successfully loaded
+             * @return false Error when loading function
+             */
+            bool load_function(const std::string &file_path, const std::string &function_name);
+
+            /**
+             * @brief Load a Lua file
+             *
+             * @param file_path Path of the Lua file
+             */
+            void load_file(const std::string &file_path);
+
+            /**
+             * @brief Exec on_update Lua function
+             * 
+             * @param function Function to exec
+             * @param entity_id ID of the entity
+             * @param delta Delta time
+             */
+            void exec_on_update_function(const sol::protected_function &function, size_t entity_id, float delta);
+
+            /**
+             * @brief Exec input_manager Lua function
+             * 
+             * @param function Function to exec
+             * @param entity_id ID of the entity
+             * @param delta Delta time
+             * @param ctrlbs Controllable components array
+             */
+            void exec_input_manager_function(const sol::protected_function &function, size_t entity_id,
+                float delta, const containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
+
+            /**
+             * @brief Exec Lua functions
+             * 
+             * @param file_path File path of the entity's script component
+             * @param entity_id ID of the entity
+             * @param delta Delta time
+             * @param ctrlbs Controllable components array
+             */
+            void exec_functions(const std::string &file_path, size_t entity_id, float delta,
+                const containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
+
+            /**
              * @brief The registry object
              *
              */
             Registry &_registry;
+
+            /**
+             * @brief Defines if the scripts can create and/or destroy entities
+             *
+             */
+            bool _can_act_on_registry;
 
             /**
              * @brief Lua config object
@@ -273,28 +347,34 @@ namespace rtype::engine::system {
             sol::state _lua;
 
             /**
-             * @brief Specifies if all the scripts functions have been cached
-             *
-             */
-            bool _cached;
-
-            /**
-             * @brief Cache for all functions
-             *
-             */
-            std::unordered_map<size_t, rtype::engine::sparse_array<sol::protected_function>> _functionsCache;
-
-            /**
              * @brief Reference to config loader
              *
              */
             rtype::engine::ConfigLoader &_loader;
 
             /**
-             * @brief Names of all handled functions
+             * @brief Script cache structure storing script env and functions
              *
              */
-            static const std::vector<std::string> _functionNames;
+            struct ScriptCache {
+                /**
+                 * @brief Lua env
+                 *
+                 */
+                sol::environment _env;
+
+                /**
+                 * @brief Map of Lua functions
+                 *
+                 */
+                std::unordered_map<std::string, sol::protected_function> _functions;
+            };
+
+            /**
+             * @brief Cache storing a map of Lua file infos from a file name
+             *
+             */
+            std::unordered_map<std::string, ScriptCache> _cache;
     };
 }
 

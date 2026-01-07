@@ -18,8 +18,16 @@ namespace rtype::engine::network {
     enum Component : uint8_t {
         NULL_COMPONENT,
         POSITION,
+        PROPOSED_POSITION,
+        VELOCITY,
         DRAWABLE,
-        CONTROLLABLE
+        CONTROLLABLE,
+        SCRIPT,
+        RECTANGULAR_HITBOX,
+        LAYER,
+        MASK,
+        COLLISION,
+        ELAPSED_TIME
     };
 }
 

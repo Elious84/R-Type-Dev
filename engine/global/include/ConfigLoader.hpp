@@ -47,7 +47,7 @@ namespace rtype {
                  * @brief unordered map storing each component type and a function to register it and add it to an entiy
                  *
                  */
-                static const std::unordered_map<std::string, std::function<void (Registry &, const Entity &, const nlohmann::json &)>> _factory;
+                static const std::unordered_map<std::string, std::function<void (ConfigLoader &, const Entity &, const nlohmann::json &)>> _factory;
 
                 /**
                  * @brief Construct a new Config Loader object
@@ -152,7 +152,9 @@ namespace rtype {
                  *
                  * @param file Input file stream.
                  */
-                void loadEntitiesConfigs(nlohmann::json &config, const std::string &dir);
+                void loadEntitiesConfigs(nlohmann::json &config, const std::string &dirPath);
+
+                void loadScriptConfig(nlohmann::json &config, const std::string &dirPath);
 
                 /**
                  * @brief Return the path of the directory containing filePath.
@@ -168,11 +170,18 @@ namespace rtype {
                  */
                 const std::string getFileName(const std::string &filePath);
 
+            private:
                 /**
                  * @brief Registry object
                  *
                  */
                 Registry &_registry;
+
+                /**
+                 * @brief Path to script directory
+                 *
+                 */
+                std::string _scriptDir;
         };
     }
 }

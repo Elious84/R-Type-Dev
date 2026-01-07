@@ -63,7 +63,8 @@ add_executable(
     ${SYSTEMS_DIR}/${SRC_DIR}/sim_life.cpp
 
     ${SYSTEMS_DIR}/${SRC_DIR}/logic_control.cpp
-    ${SYSTEMS_DIR}/${SRC_DIR}/logic_time.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/logic_elapsed_time_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/logic_life_time_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/logic_entity_spawner_sys.cpp
 
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_drawable_sys.cpp

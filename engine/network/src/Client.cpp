@@ -15,7 +15,10 @@ rtype::engine::network::Client::Client(Registry &registry, const std::string &se
     _isConnected(false),
     _shouldClose(false),
     _io_context(),
-    _network(_io_context)
+    _network(_io_context),
+    _inLobby(false),
+    _isReady(false),
+    _lobbyPlayers()
 {
 }
 
@@ -67,6 +70,18 @@ void rtype::engine::network::Client::handleCommand(const std::vector<uint8_t> &b
         case OpCode::DENY:
             this->handleDeny(buffer);
             break;
+        case OpCode::ACCEPT_LOBBY:
+            this->handleAcceptLobby(buffer);
+            break;
+        case OpCode::DENY_LOBBY:
+            this->handleDenyLobby(buffer);
+            break;
+        case OpCode::LOBBY_STATE:
+            this->handleLobbyState(buffer);
+            break;
+        case OpCode::START_GAME:
+            this->handleStartGame(buffer);
+            break;
         case OpCode::DISCONNECT:
             this->handleDisconnect(buffer);
             break;
@@ -102,4 +117,37 @@ void rtype::engine::network::Client::run() {
 
 void rtype::engine::network::Client::sendServer(const std::vector<uint8_t> &buffer) {
     this->_network.send(buffer, this->_serverIP, this->_serverPort);
+}
+
+void rtype::engine::network::Client::joinLobby() {
+    join_lobby_packet_t packet;
+    std::vector<uint8_t> buffer = this->_serialization.serialize<rtype::engine::network::join_lobby_packet_t>(packet);
+
+    this->_network.send(buffer, this->_serverIP, this->_serverPort);
+    std::cout << "[CLIENT] Sent JOIN_LOBBY request" << std::endl;
+}
+
+void rtype::engine::network::Client::toggleReady() {
+    if (!this->_inLobby) {
+        std::cerr << "[CLIENT] Cannot toggle ready - not in lobby" << std::endl;
+        return;
+    }
+
+    ready_packet_t packet;
+    std::vector<uint8_t> buffer = this->_serialization.serialize<rtype::engine::network::ready_packet_t>(packet);
+
+    this->_network.send(buffer, this->_serverIP, this->_serverPort);
+    std::cout << "[CLIENT] Sent READY toggle" << std::endl;
+}
+
+bool rtype::engine::network::Client::isInLobby() const {
+    return this->_inLobby;
+}
+
+bool rtype::engine::network::Client::isReady() const {
+    return this->_isReady;
+}
+
+const std::vector<rtype::engine::network::player_t>& rtype::engine::network::Client::getLobbyPlayers() const {
+    return this->_lobbyPlayers;
 }

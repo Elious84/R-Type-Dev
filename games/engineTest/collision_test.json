@@ -1,5 +1,6 @@
 {
     "name": "collision_test",
+    "scripts": "scripts",
     "entity_config": [
         "entity_files/collision_test.json",
         "entity_files/player.json"
