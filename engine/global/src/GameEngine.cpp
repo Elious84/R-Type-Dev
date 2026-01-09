@@ -150,17 +150,17 @@ void rtype::engine::GameEngine::registerClientSystems() {
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
     this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
+    this->_registry.addSystem<>(
+        SYS_TYPE::NETWORK_RECV,
+        [this](const float &, rtype::engine::Registry &) -> void {
+            rtype::engine::system::run_client_system(this->_client);
+        }
+    );
     this->_registry.addSystem<COMPONENT::controllable>(
         SYS_TYPE::NETWORK_RECV,
         [this](const float &, rtype::engine::Registry &,
             containers::hybrid_array<rtype::engine::component::controllable> &ctrls) -> void {
             rtype::engine::system::delete_old_client_inputs_system(this->_client, ctrls);
-        }
-    );
-    this->_registry.addSystem<>(
-        SYS_TYPE::NETWORK_RECV,
-        [this](const float &, rtype::engine::Registry &) -> void {
-            rtype::engine::system::run_client_system(this->_client);
         }
     );
     this->_registry.addSystem<COMPONENT::controllable>(
