@@ -33,7 +33,13 @@ RUN apt-get update && apt-get install -y \
     libxinerama-dev \
     libxrandr-dev \
     libxi-dev \
+    libreadline-dev \
+    wget \
+    liblua5.4-dev \
     && rm -rf /var/lib/apt/lists/*
+
+ENV LUA_INCLUDE_DIR=/usr/include/lua5.4 \
+    LUA_LIBRARIES=/usr/lib/x86_64-linux-gnu/liblua5.4.a
 
 # Install vcpkg
 WORKDIR /opt
@@ -56,7 +62,7 @@ COPY build-scripts/vcpkg.json .
 RUN vcpkg install --triplet=x64-linux
 
 # Install sol2 manually (header-only library)
-RUN git clone --depth 1 --branch v3.3.0 https://github.com/ThePhD/sol2.git /opt/sol2 && \
+RUN git clone --depth 1 --branch v3.3.1 https://github.com/ThePhD/sol2.git /opt/sol2 && \
     mkdir -p /opt/vcpkg/installed/x64-linux/include && \
     cp -r /opt/sol2/include/sol /opt/vcpkg/installed/x64-linux/include/
 
@@ -145,13 +151,14 @@ FROM binaries-linux AS binaries
 FROM ubuntu:24.04 AS runtime
 
 # Install runtime dependencies
-# Note: libasound2 and libpulse0 are required for raylib audio playback
+# Note: libasound2t64 and libpulse0 are required for raylib audio playback
+# In Ubuntu 24.04, libasound2 is provided by libasound2t64
 RUN apt-get update && apt-get install -y \
     libstdc++6 \
     libgl1 \
     libglu1-mesa \
     libopenal1 \
-    libasound2 \
+    libasound2t64 \
     libpulse0 \
     libx11-6 \
     libxcursor1 \

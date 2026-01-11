@@ -65,14 +65,19 @@ namespace rtype {
              * @brief Auto-scrolls background entities
              *
              * Updates background positions for scrolling effect.
+             * Stops scrolling when reaching the end of the image.
              *
+             * @param deltaTime Time elapsed since last frame
              * @param registry Reference to the ECS registry
              * @param transforms Sparse array of transform components
+             * @param sprites Sparse array of sprite components
              * @param scrollingBgs Sparse array of scrolling background components
              */
             void scrolling_background_system(
+                const float &deltaTime,
                 rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                containers::hybrid_array<rtype::engine::component::sprite>& sprites,
                 containers::hybrid_array<rtype::engine::component::scrolling_background>& scrollingBgs
             );
 
