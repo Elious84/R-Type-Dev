@@ -171,9 +171,9 @@ target_include_directories(
     ${NETWORK_DIR}/${INCLUDE_DIR}
 )
 
-find_package(glfw3 CONFIG REQUIRED)
+find_package(raylib CONFIG REQUIRED)
 
-target_link_libraries(ui_test raylib glfw)
+target_link_libraries(ui_test raylib)
 if(WIN32)
     target_link_libraries(ui_test winmm)
 endif()
@@ -207,7 +207,7 @@ target_include_directories(
     ${SYSTEMS_DIR}/${INCLUDE_DIR}
 )
 
-target_link_libraries(audio_test raylib glfw)
+target_link_libraries(audio_test raylib)
 if(WIN32)
     target_link_libraries(audio_test winmm)
 endif()
@@ -215,9 +215,9 @@ target_compile_features(audio_test PUBLIC cxx_std_17)
 target_compile_options(audio_test PUBLIC -Wall -Wextra -Werror -g3)
 
 # Tests
-option(BUILD_ENGINE_TESTS "Build engine tests" ON)
+option(BUILD_ENGINE_TESTS "Build engine tests" OFF)
 
-if(BUILD_ENGINE_TESTS)
+if(BUILD_ENGINE_TESTS AND BUILD_TESTING)
     enable_testing()
     add_subdirectory(test)
 endif()

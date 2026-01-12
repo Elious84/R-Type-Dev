@@ -1,20 +1,18 @@
 #!/bin/bash
 
-# Docker build script for R-Type project
-# Builds executables for Linux and Windows
+# Docker build script for R-Type Engine
+# Builds engine executable for Linux
 
 set -e
 
-echo "=== R-Type Docker Build Script ==="
+echo "=== R-Type Engine Docker Build Script ==="
 echo ""
 
 # Parse arguments
-BUILD_TARGET="${1:-all}"
-PLATFORM="${2:-linux}"
-BUILD_TYPE="${3:-Release}"
+BUILD_TYPE="${1:-Release}"
 
 # Create output directory
-mkdir -p "build/docker-output/${PLATFORM}"
+mkdir -p "build/docker-output"
 
 # Build engine (only target available)
 case $BUILD_TARGET in
@@ -88,3 +86,12 @@ else
     ls -la "build/docker-output/${PLATFORM}/" 2>/dev/null || echo "  (directory not found)"
 fi
 echo ""
+
+# Show file info
+if [ -f "build/docker-output/engine" ]; then
+    echo "File info:"
+    ls -lh "build/docker-output/engine"
+    echo ""
+    echo "File type:"
+    file "build/docker-output/engine"
+fi

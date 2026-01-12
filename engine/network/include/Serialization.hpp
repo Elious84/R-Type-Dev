@@ -13,7 +13,7 @@
 #include "net_data_packets.hpp"
 #include "Exceptions.hpp"
 #include <cstring>
-#include <boost/asio/buffer.hpp>
+#include <asio/buffer.hpp>
 #include "Registry.hpp"
 #include "sim_position.hpp"
 #include "sim_proposed_position.hpp"
@@ -87,9 +87,9 @@ namespace rtype::engine::network {
                     return std::nullopt;
                 }
 
-                boost::asio::const_buffer source_buf(&buffer[i], sizeof(T));
-                boost::asio::mutable_buffer dest_buf(&value, sizeof(T));
-                boost::asio::buffer_copy(dest_buf, source_buf);
+                asio::const_buffer source_buf(&buffer[i], sizeof(T));
+                asio::mutable_buffer dest_buf(&value, sizeof(T));
+                asio::buffer_copy(dest_buf, source_buf);
 
                 i += sizeof(T);
                 return value;
@@ -107,9 +107,9 @@ namespace rtype::engine::network {
                 size_t packet_size = sizeof(packet);
                 std::vector<uint8_t> buffer(packet_size);
 
-                boost::asio::const_buffer source_buf(&packet, packet_size);
-                boost::asio::mutable_buffer dest_buf(buffer.data(), packet_size);
-                boost::asio::buffer_copy(dest_buf, source_buf);
+                asio::const_buffer source_buf(&packet, packet_size);
+                asio::mutable_buffer dest_buf(buffer.data(), packet_size);
+                asio::buffer_copy(dest_buf, source_buf);
 
                 return buffer;
             }
@@ -132,9 +132,9 @@ namespace rtype::engine::network {
 
                 T packet;
 
-                boost::asio::const_buffer source_buf(buffer.data(), packet_size);
-                boost::asio::mutable_buffer dest_buf(&packet, packet_size);
-                boost::asio::buffer_copy(dest_buf, source_buf);
+                asio::const_buffer source_buf(buffer.data(), packet_size);
+                asio::mutable_buffer dest_buf(&packet, packet_size);
+                asio::buffer_copy(dest_buf, source_buf);
 
                 return packet;
             }
