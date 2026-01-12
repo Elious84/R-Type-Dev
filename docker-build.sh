@@ -29,8 +29,40 @@ case $BUILD_TARGET in
         echo "Building engine instead..."
         docker build -f build-scripts/Dockerfile --target engine-binary --output "build/docker-output/${PLATFORM}" \
             --build-arg BUILD_TYPE="${BUILD_TYPE}" .
+
+        # Create proper directory structure for assets
+        echo "Setting up asset paths..."
+        if [ -d "build/docker-output/${PLATFORM}/assets" ] && [ -d "build/docker-output/${PLATFORM}/bin" ]; then
+            # Create a parent directory structure that matches the expected paths
+            rm -rf "build/docker-output/${PLATFORM}/run"
+            mkdir -p "build/docker-output/${PLATFORM}/run"
+            mv "build/docker-output/${PLATFORM}/bin" "build/docker-output/${PLATFORM}/run/"
+            mv "build/docker-output/${PLATFORM}/assets" "build/docker-output/${PLATFORM}/run/"
+
+            # Create convenience scripts and copy executables to repo root bin directory
+            mkdir -p "./bin/${PLATFORM}"
+            for executable in "build/docker-output/${PLATFORM}/run/bin"/*; do
+                if [ -f "$executable" ] && [ -x "$executable" ]; then
+                    exe_name=$(basename "$executable")
+                    cat > "build/docker-output/${PLATFORM}/run_${exe_name}.sh" << EOF
+#!/bin/bash
+cd "\$(dirname "\$0")/run"
+./bin/${exe_name} "\$@"
+EOF
+                    chmod +x "build/docker-output/${PLATFORM}/run_${exe_name}.sh"
+
+                    # Copy executable to repository root bin directory
+                    cp "$executable" "./bin/${PLATFORM}/"
+                fi
+            done
+
+            # Also copy assets to repo root bin directory
+            if [ ! -d "./bin/${PLATFORM}/assets" ]; then
+                cp -r "build/docker-output/${PLATFORM}/run/assets" "./bin/${PLATFORM}/"
+            fi
+        fi
         ;;
-    
+
     *)
         echo "Usage: $0 [engine|all] [linux|windows] [Debug|Release]"
         echo ""

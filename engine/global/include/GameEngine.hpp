@@ -30,6 +30,9 @@
 
 #include "graph_drawable.hpp"
 #include "graph_drawable_sys.hpp"
+#include "graph_comp.hpp"
+#include "graph_render_sys.hpp"
+#include "graph_animation_sys.hpp"
 
 #include "Server.hpp"
 #include "Client.hpp"

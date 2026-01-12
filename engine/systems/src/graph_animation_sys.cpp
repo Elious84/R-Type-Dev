@@ -6,6 +6,7 @@
 */
 
 #include "graph_animation_sys.hpp"
+#include "graph_sprite.hpp"
 #include "Zipper.hpp"
 
 namespace rtype {
@@ -78,22 +79,79 @@ namespace rtype {
             }
 
             void scrolling_background_system(
+                const float &deltaTime,
                 rtype::engine::Registry&,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                containers::hybrid_array<rtype::engine::component::sprite>& sprites,
                 containers::hybrid_array<rtype::engine::component::scrolling_background>& scrollingBgs
             ) {
-                float deltaTime = GetFrameTime();
+                // Get screen width for limit calculation (fallback to 800 if window not ready)
+                float screenWidth = 800.0f;
+                if (IsWindowReady()) {
+                    screenWidth = static_cast<float>(GetScreenWidth());
+                }
 
-                for (auto&& [transform, scrollBg] : rtype::Zipper(transforms, scrollingBgs)) {
+                for (auto&& [transform, sprite, scrollBg] : rtype::Zipper(transforms, sprites, scrollingBgs)) {
                     if (!scrollBg.autoScroll) continue;
+
+                    // Load texture if needed to get dimensions
+                    if (!sprite.loaded) {
+                        if (!sprite.loadTexture()) continue;
+                    }
+
+                    float textureWidth = static_cast<float>(sprite.texture.width);
+                    float scaleX = (transform.scale.x > 0.0f) ? transform.scale.x : 1.0f;
+                    
+                    // Calculate maximum scroll offset: stop when right edge of image reaches screen edge
+                    // Visible width in texture coordinates = screenWidth / scaleX
+                    // Max offset = textureWidth - visibleWidth
+                    float visibleTextureWidth = screenWidth / scaleX;
+                    float maxOffsetX = textureWidth - visibleTextureWidth;
+                    
+                    // Clamp maxOffsetX to 0 if texture is smaller than visible area
+                    if (maxOffsetX < 0.0f) {
+                        maxOffsetX = 0.0f;
+                    }
 
                     // Update scroll offset
                     scrollBg.currentOffset.x += scrollBg.scrollSpeed.x * deltaTime;
                     scrollBg.currentOffset.y += scrollBg.scrollSpeed.y * deltaTime;
 
-                    // Apply to transform
-                    transform.position.x += scrollBg.scrollSpeed.x * deltaTime;
-                    transform.position.y += scrollBg.scrollSpeed.y * deltaTime;
+                    // Stop scrolling when reaching the end (clamp offset)
+                    if (scrollBg.scrollSpeed.x > 0.0f) {
+                        // Scrolling right: stop when offset reaches max
+                        if (scrollBg.currentOffset.x >= maxOffsetX) {
+                            scrollBg.currentOffset.x = maxOffsetX;
+                            scrollBg.autoScroll = false; // Stop auto-scrolling
+                        }
+                    } else if (scrollBg.scrollSpeed.x < 0.0f) {
+                        // Scrolling left: stop when offset reaches 0
+                        if (scrollBg.currentOffset.x <= 0.0f) {
+                            scrollBg.currentOffset.x = 0.0f;
+                            scrollBg.autoScroll = false; // Stop auto-scrolling
+                        }
+                    }
+
+                    // Clamp Y offset similarly if needed (for vertical scrolling)
+                    float textureHeight = static_cast<float>(sprite.texture.height);
+                    float screenHeight = 600.0f;
+                    if (IsWindowReady()) {
+                        screenHeight = static_cast<float>(GetScreenHeight());
+                    }
+                    float scaleY = (transform.scale.y > 0.0f) ? transform.scale.y : 1.0f;
+                    float visibleTextureHeight = screenHeight / scaleY;
+                    float maxOffsetY = textureHeight - visibleTextureHeight;
+                    if (maxOffsetY < 0.0f) maxOffsetY = 0.0f;
+                    
+                    if (scrollBg.scrollSpeed.y > 0.0f) {
+                        if (scrollBg.currentOffset.y >= maxOffsetY) {
+                            scrollBg.currentOffset.y = maxOffsetY;
+                        }
+                    } else if (scrollBg.scrollSpeed.y < 0.0f) {
+                        if (scrollBg.currentOffset.y <= 0.0f) {
+                            scrollBg.currentOffset.y = 0.0f;
+                        }
+                    }
                 }
             }
 

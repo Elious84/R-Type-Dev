@@ -444,7 +444,7 @@ namespace rtype::engine::network {
              * @brief IO context for network operations
              *
              */
-            boost::asio::io_context _io_context;
+            asio::io_context _io_context;
 
             /**
              * @brief Network instance for sending/receiving data

@@ -9,6 +9,8 @@ ENV DEBIAN_FRONTEND=noninteractive
 ENV VCPKG_FORCE_SYSTEM_BINARIES=1
 
 # Install system dependencies for building
+# Note: libasound2-dev is required for raylib audio support (ALSA)
+# libpulse-dev provides PulseAudio support as an alternative audio backend
 RUN apt-get update && apt-get install -y \
     build-essential \
     cmake \
@@ -23,12 +25,20 @@ RUN apt-get update && apt-get install -y \
     libgl1-mesa-dev \
     libglu1-mesa-dev \
     libopenal-dev \
+    libasound2-dev \
+    libpulse-dev \
     libx11-dev \
     libxcursor-dev \
     libxinerama-dev \
     libxrandr-dev \
     libxi-dev \
+    libreadline-dev \
+    wget \
+    liblua5.4-dev \
     && rm -rf /var/lib/apt/lists/*
+
+ENV LUA_INCLUDE_DIR=/usr/include/lua5.4 \
+    LUA_LIBRARIES=/usr/lib/x86_64-linux-gnu/liblua5.4.a
 
 # Install vcpkg
 WORKDIR /opt

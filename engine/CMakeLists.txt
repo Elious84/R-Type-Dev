@@ -30,12 +30,10 @@ FetchContent_Declare(
     GIT_TAG        v3.3.1
 )
 FetchContent_MakeAvailable(sol2)
-
 # Workaround for sol2 compatibility with newer GCC
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 13)
     target_compile_options(sol2 INTERFACE)
 endif()
-
 find_package(Lua REQUIRED)
 find_package(Boost REQUIRED COMPONENTS system)
 
@@ -117,6 +115,7 @@ target_include_directories(
 target_link_libraries(
     engine
     sol2
+    asio::asio
     nlohmann_json
     raylib
     glfw
