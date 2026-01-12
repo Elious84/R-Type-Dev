@@ -42,7 +42,9 @@ option(BUILD_TESTING "Build tests" OFF)
 option(BUILD_ENGINE_ONLY "Build only the engine executable" OFF)
 
 # Add subdirectories
-add_subdirectory(engine)
+# engine is at the parent directory level relative to build-scripts
+# When using out-of-tree source, must specify binary directory explicitly
+add_subdirectory(${CMAKE_SOURCE_DIR}/../engine ${CMAKE_BINARY_DIR}/engine)
 
 # Tests
 if(BUILD_TESTING)
