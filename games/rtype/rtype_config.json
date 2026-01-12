@@ -3,7 +3,8 @@
     "scripts": "scripts",
     "entity_config": [
         "entity_files/background_level1.json",
+        "entity_files/walls_level1.json",
         "entity_files/player.json"
-        
+
     ]
 }
