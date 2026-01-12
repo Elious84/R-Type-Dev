@@ -62,11 +62,9 @@ namespace rtype::engine::network {
              */
             template <typename T>
             void net_buffer_append(std::vector<uint8_t> &buffer, const T &value) const {
-                boost::asio::const_buffer source_buf(&value, sizeof(T));
-                const uint8_t* data = boost::asio::buffer_cast<const uint8_t*>(source_buf);
-                size_t size = boost::asio::buffer_size(source_buf);
-                buffer.insert(buffer.end(), data, data + size);
-            };
+                const uint8_t* data = reinterpret_cast<const uint8_t*>(&value);
+                buffer.insert(buffer.end(), data, data + sizeof(T));
+            }
 
             /**
              * @brief Utility function to read a new type from a bytes buffer
@@ -93,7 +91,7 @@ namespace rtype::engine::network {
 
                 i += sizeof(T);
                 return value;
-            };
+            }
 
             /**
              * @brief Serialization method
@@ -172,7 +170,7 @@ namespace rtype::engine::network {
                 buffer.push_back(component_id);
                 (net_buffer_append(buffer, data), ...);
                 return buffer;
-            };
+            }
 
             /**
              * @brief Serialize an entity and its datas

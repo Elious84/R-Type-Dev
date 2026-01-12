@@ -37,6 +37,7 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_G
 endif()
 
 find_package(Lua REQUIRED)
+find_package(Boost REQUIRED COMPONENTS system)
 
 # Source files compilation
 add_executable(
@@ -120,6 +121,7 @@ target_link_libraries(
     raylib
     glfw
     ${LUA_LIBRARIES}
+    Boost::system
 )
 
 # Windows-specific libraries for raylib
