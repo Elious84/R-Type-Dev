@@ -8,7 +8,7 @@
 #ifndef NETWORK_HPP_
 #define NETWORK_HPP_
 
-#include <boost/asio.hpp>
+#include <asio.hpp>
 #include <vector>
 #include <cstdint>
 #include <string>
@@ -31,7 +31,7 @@ namespace rtype::engine::network {
              *
              * @param io_context Boost.Asio IO context
              */
-            Network(boost::asio::io_context &io);
+            Network(asio::io_context &io);
 
             /**
              * @brief Destroy the Network object
@@ -151,13 +151,13 @@ namespace rtype::engine::network {
              * @brief Asio IO context
              * 
              */
-            boost::asio::io_context &_io;
+            asio::io_context &_io;
 
             /**
              * @brief UDP socket
              * 
              */
-            boost::asio::ip::udp::socket _socket;
+            asio::ip::udp::socket _socket;
 
             /**
              * @brief Bytes buffer

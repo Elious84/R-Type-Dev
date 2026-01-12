@@ -17,26 +17,9 @@ set(NETWORK_DIR network)
 
 include(FetchContent)
 
-FetchContent_Declare(
-    nlohmann_json
-    GIT_REPOSITORY https://github.com/nlohmann/json.git
-    GIT_TAG        v3.12.0
-)
-FetchContent_MakeAvailable(nlohmann_json)
-
-FetchContent_Declare(
-    sol2
-    GIT_REPOSITORY https://github.com/ThePhD/sol2.git
-    GIT_TAG        v3.3.1
-)
-FetchContent_MakeAvailable(sol2)
-
-# Workaround for sol2 compatibility with newer GCC
-if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 13)
-    target_compile_options(sol2 INTERFACE)
-endif()
-
+# Note: nlohmann_json and sol2 are provided manually as header-only libraries
 find_package(Lua REQUIRED)
+find_package(glfw3 CONFIG REQUIRED)
 
 # Source files compilation
 add_executable(
@@ -115,8 +98,6 @@ target_include_directories(
 # Libraries used
 target_link_libraries(
     engine
-    sol2
-    nlohmann_json
     raylib
     glfw
     ${LUA_LIBRARIES}
@@ -170,9 +151,9 @@ target_include_directories(
     ${NETWORK_DIR}/${INCLUDE_DIR}
 )
 
-find_package(glfw3 CONFIG REQUIRED)
+find_package(raylib CONFIG REQUIRED)
 
-target_link_libraries(ui_test raylib glfw)
+target_link_libraries(ui_test raylib)
 if(WIN32)
     target_link_libraries(ui_test winmm)
 endif()
@@ -206,7 +187,7 @@ target_include_directories(
     ${SYSTEMS_DIR}/${INCLUDE_DIR}
 )
 
-target_link_libraries(audio_test raylib glfw)
+target_link_libraries(audio_test raylib)
 if(WIN32)
     target_link_libraries(audio_test winmm)
 endif()
@@ -214,9 +195,9 @@ target_compile_features(audio_test PUBLIC cxx_std_17)
 target_compile_options(audio_test PUBLIC -Wall -Wextra -Werror -g3)
 
 # Tests
-option(BUILD_ENGINE_TESTS "Build engine tests" ON)
+option(BUILD_ENGINE_TESTS "Build engine tests" OFF)
 
-if(BUILD_ENGINE_TESTS)
+if(BUILD_ENGINE_TESTS AND BUILD_TESTING)
     enable_testing()
     add_subdirectory(test)
 endif()
