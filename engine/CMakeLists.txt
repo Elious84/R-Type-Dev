@@ -118,10 +118,30 @@ target_link_libraries(
     asio::asio
     nlohmann_json
     raylib
-    glfw
     ${LUA_LIBRARIES}
     Boost::system
 )
+
+# Link GLFW explicitly (required by raylib)
+# GLFW is installed by vcpkg as glfw3, find it in vcpkg_installed directory
+find_library(GLFW3_LIBRARY
+    NAMES glfw3 glfw
+    PATHS 
+        ${CMAKE_BINARY_DIR}/vcpkg_installed/x64-linux/lib
+        ${CMAKE_SOURCE_DIR}/../build/vcpkg_installed/x64-linux/lib
+    NO_DEFAULT_PATH
+)
+if(GLFW3_LIBRARY)
+    target_link_libraries(engine ${GLFW3_LIBRARY})
+else()
+    # Try without NO_DEFAULT_PATH as fallback
+    find_library(GLFW3_LIBRARY NAMES glfw3 glfw)
+    if(GLFW3_LIBRARY)
+        target_link_libraries(engine ${GLFW3_LIBRARY})
+    else()
+        message(WARNING "GLFW library not found, raylib may not work correctly")
+    endif()
+endif()
 
 # Windows-specific libraries for raylib
 if(WIN32)

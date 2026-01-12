@@ -9,7 +9,9 @@ echo "=== R-Type Engine Docker Build Script ==="
 echo ""
 
 # Parse arguments
-BUILD_TYPE="${1:-Release}"
+BUILD_TARGET="${1:-engine}"
+PLATFORM="${2:-linux}"
+BUILD_TYPE="${3:-Release}"
 
 # Create output directory
 mkdir -p "build/docker-output"
