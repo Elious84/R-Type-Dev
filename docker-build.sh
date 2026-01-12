@@ -16,16 +16,18 @@ BUILD_TYPE="${3:-Release}"
 # Create output directory
 mkdir -p "build/docker-output/${PLATFORM}"
 
-# Determine the target stage based on platform
-BINARIES_TARGET="binaries-linux"
-if [ "$PLATFORM" = "windows" ]; then
-    BINARIES_TARGET="binaries-windows"
-fi
-
+# Build engine (only target available)
 case $BUILD_TARGET in
-    server|client|engine|all)
-        echo "Building ${BUILD_TARGET} for ${PLATFORM}..."
-        docker build --network=host -f build-scripts/Dockerfile --target "${BINARIES_TARGET}" --output "build/docker-output/${PLATFORM}" \
+    engine|all)
+        echo "Building engine for ${PLATFORM}..."
+        docker build -f build-scripts/Dockerfile --target engine-binary --output "build/docker-output/${PLATFORM}" \
+            --build-arg BUILD_TYPE="${BUILD_TYPE}" .
+        ;;
+    
+    server|client)
+        echo "Warning: ${BUILD_TARGET} is not available. Only 'engine' target is supported."
+        echo "Building engine instead..."
+        docker build -f build-scripts/Dockerfile --target engine-binary --output "build/docker-output/${PLATFORM}" \
             --build-arg BUILD_TYPE="${BUILD_TYPE}" .
 
         # Create proper directory structure for assets
@@ -62,13 +64,12 @@ EOF
         ;;
 
     *)
-        echo "Usage: $0 [server|client|engine|all] [linux|windows] [Debug|Release]"
+        echo "Usage: $0 [engine|all] [linux|windows] [Debug|Release]"
         echo ""
         echo "Examples:"
-        echo "  $0                    # Build everything for Linux (Release)"
-        echo "  $0 server linux       # Build server for Linux"
-        echo "  $0 all linux          # Build all for Linux"
-        echo "  $0 all linux Debug    # Build all for Linux in Debug mode"
+        echo "  $0                    # Build engine for Linux (Release)"
+        echo "  $0 engine linux       # Build engine for Linux"
+        echo "  $0 engine linux Debug # Build engine for Linux in Debug mode"
         exit 1
         ;;
 esac
@@ -76,13 +77,14 @@ esac
 echo ""
 echo "=== Build Complete! ==="
 echo ""
-echo "Executables copied to: ./bin/${PLATFORM}/"
-echo "Also available in: build/docker-output/${PLATFORM}/run/bin/"
-echo "Convenience scripts are in: build/docker-output/${PLATFORM}/"
+echo "Engine executable is in: build/docker-output/${PLATFORM}/bin/engine"
 echo ""
-echo "Available binaries:"
-ls -1 "./bin/${PLATFORM}/"* 2>/dev/null | grep -v assets || echo "  (none found)"
-echo ""
-echo "Available run scripts:"
-ls -1 "build/docker-output/${PLATFORM}"/run_*.sh 2>/dev/null || echo "  (none found)"
+if [ -f "build/docker-output/${PLATFORM}/bin/engine" ]; then
+    echo "Engine binary found!"
+    ls -lh "build/docker-output/${PLATFORM}/bin/engine"
+else
+    echo "Warning: Engine binary not found at expected location"
+    echo "Checking build output directory:"
+    ls -la "build/docker-output/${PLATFORM}/" 2>/dev/null || echo "  (directory not found)"
+fi
 echo ""

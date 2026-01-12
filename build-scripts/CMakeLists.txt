@@ -39,6 +39,7 @@ find_package(msgpack-cxx CONFIG REQUIRED)
 
 # Build options
 option(BUILD_TESTING "Build tests" OFF)
+option(BUILD_ENGINE_ONLY "Build only the engine executable" OFF)
 
 # Add subdirectories
 add_subdirectory(engine)
