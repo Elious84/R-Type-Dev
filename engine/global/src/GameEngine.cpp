@@ -85,7 +85,8 @@ void rtype::engine::GameEngine::run() {
     SetTraceLogLevel(LOG_WARNING);
     InitWindow(800, 600, this->getWindowName(this->_mode).c_str());
 
-    while (!WindowShouldClose() && !g_shouldStop && !this->_client.shouldClose()) {
+    bool shouldCheckClientClose = (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT);
+    while (!WindowShouldClose() && !g_shouldStop && (!shouldCheckClientClose || !this->_client.shouldClose())) {
         currentTime = S_CLOCK::now();
         frameTime = std::chrono::duration<float>(currentTime - previousTime).count();
         previousTime = currentTime;
@@ -100,7 +101,9 @@ void rtype::engine::GameEngine::run() {
         // Only run game logic and simulation when game is active
         // For server: check if game is active (not in lobby)
         // For client: always run (client doesn't have game state control)
-        bool shouldRunGameSystems = (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) ||
+        // For NONE (standalone): always run (no lobby, no restrictions)
+        bool shouldRunGameSystems = (this->_mode == rtype::engine::GameEngine::EngineMode::NONE) ||
+                                    (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) ||
                                     (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER && this->_server.isGameActive());
 
         if (shouldRunGameSystems) {
@@ -118,7 +121,10 @@ void rtype::engine::GameEngine::run() {
             timeAccumulator = 0.0f;
         }
 
-        this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK, FIXED_DT);
+        // Only run network systems if not in standalone mode (NONE)
+        if (this->_mode != rtype::engine::GameEngine::EngineMode::NONE) {
+            this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK, FIXED_DT);
+        }
 
         BeginDrawing();
         ClearBackground(BLACK);
