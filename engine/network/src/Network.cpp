@@ -7,38 +7,38 @@
 
 #include "Network.hpp"
 
-rtype::engine::network::Network::Network(boost::asio::io_context &io) :
+rtype::engine::network::Network::Network(asio::io_context &io) :
     _io(io),
-    _socket(io, boost::asio::ip::udp::endpoint(boost::asio::ip::udp::v4(), 0)),
+    _socket(io, asio::ip::udp::endpoint(asio::ip::udp::v4(), 0)),
     _packet_id(1) {
     this->_socket.non_blocking(true);
 }
 
 void rtype::engine::network::Network::send(const std::vector<uint8_t> &data, const std::string &ip, const uint16_t &port) {
-    boost::asio::ip::udp::endpoint dest(boost::asio::ip::make_address(ip), port);
-    boost::system::error_code ec;
+    asio::ip::udp::endpoint dest(asio::ip::make_address(ip), port);
+    asio::error_code ec;
     std::vector<std::vector<uint8_t>> fragments = this->split_packet(data);
 
     for (const std::vector<uint8_t> &fragment : fragments) {
-        this->_socket.send_to(boost::asio::buffer(fragment), dest, 0, ec);
+        this->_socket.send_to(asio::buffer(fragment), dest, 0, ec);
     }
 }
 
 void rtype::engine::network::Network::raw_send(const std::vector<uint8_t> &data, const std::string &ip, const uint16_t &port) {
-    boost::asio::ip::udp::endpoint dest(boost::asio::ip::address::from_string(ip), port);
-    boost::system::error_code ec;
+    asio::ip::udp::endpoint dest(asio::ip::address::from_string(ip), port);
+    asio::error_code ec;
 
-    this->_socket.send_to(boost::asio::buffer(data), dest, 0, ec);
+    this->_socket.send_to(asio::buffer(data), dest, 0, ec);
 }
 
 void rtype::engine::network::Network::pollPackets() {
     while (true) {
-        boost::asio::ip::udp::endpoint sender;
-        boost::system::error_code ec;
+        asio::ip::udp::endpoint sender;
+        asio::error_code ec;
 
-        size_t size = this->_socket.receive_from(boost::asio::buffer(this->_buffer), sender, 0, ec);
+        size_t size = this->_socket.receive_from(asio::buffer(this->_buffer), sender, 0, ec);
 
-        if (ec == boost::asio::error::would_block || size == 0)
+        if (ec == asio::error::would_block || size == 0)
             break;
 
         std::vector<uint8_t> data(this->_buffer.begin(), this->_buffer.begin() + size);
@@ -66,10 +66,10 @@ std::vector<uint8_t> rtype::engine::network::Network::receive(std::string &outIP
 }
 
 void rtype::engine::network::Network::bind(uint16_t port) {
-    boost::asio::ip::udp::endpoint endpoint(boost::asio::ip::udp::v4(), port);
+    asio::ip::udp::endpoint endpoint(asio::ip::udp::v4(), port);
 
     this->_socket.close();
-    this->_socket.open(boost::asio::ip::udp::v4());
+    this->_socket.open(asio::ip::udp::v4());
     this->_socket.bind(endpoint);
     this->_socket.non_blocking(true);
 }

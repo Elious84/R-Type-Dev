@@ -1,15 +1,24 @@
 {
   "name": "r-type-dev",
   "version": "1.0.0",
+  "builtin-baseline": "af752f21c9d79ba3df9cb0250ce2233933f58486",
   "dependencies": [
     "asio",
     "raylib",
-    "lua",
+    {
+      "name": "lua",
+      "version>=": "5.4.8"
+    },
     "stb",
     "msgpack",
     "spdlog",
     "fmt",
-    "gtest",
-    "nlohmann-json"
+    "gtest"
+  ],
+  "overrides": [
+    {
+      "name": "lua",
+      "version": "5.4.8"
+    }
   ]
 }

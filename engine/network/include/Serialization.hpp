@@ -13,7 +13,7 @@
 #include "net_data_packets.hpp"
 #include "Exceptions.hpp"
 #include <cstring>
-#include <boost/asio/buffer.hpp>
+#include <asio/buffer.hpp>
 #include "Registry.hpp"
 #include "sim_position.hpp"
 #include "sim_proposed_position.hpp"
@@ -62,11 +62,11 @@ namespace rtype::engine::network {
              */
             template <typename T>
             void net_buffer_append(std::vector<uint8_t> &buffer, const T &value) const {
-                boost::asio::const_buffer source_buf(&value, sizeof(T));
-                const uint8_t* data = boost::asio::buffer_cast<const uint8_t*>(source_buf);
-                size_t size = boost::asio::buffer_size(source_buf);
+                asio::const_buffer source_buf(&value, sizeof(T));
+                const uint8_t* data = asio::buffer_cast<const uint8_t*>(source_buf);
+                size_t size = asio::buffer_size(source_buf);
                 buffer.insert(buffer.end(), data, data + size);
-            };
+            }
 
             /**
              * @brief Utility function to read a new type from a bytes buffer
@@ -87,13 +87,13 @@ namespace rtype::engine::network {
                     return std::nullopt;
                 }
 
-                boost::asio::const_buffer source_buf(&buffer[i], sizeof(T));
-                boost::asio::mutable_buffer dest_buf(&value, sizeof(T));
-                boost::asio::buffer_copy(dest_buf, source_buf);
+                asio::const_buffer source_buf(&buffer[i], sizeof(T));
+                asio::mutable_buffer dest_buf(&value, sizeof(T));
+                asio::buffer_copy(dest_buf, source_buf);
 
                 i += sizeof(T);
                 return value;
-            };
+            }
 
             /**
              * @brief Serialization method
@@ -107,9 +107,9 @@ namespace rtype::engine::network {
                 size_t packet_size = sizeof(packet);
                 std::vector<uint8_t> buffer(packet_size);
 
-                boost::asio::const_buffer source_buf(&packet, packet_size);
-                boost::asio::mutable_buffer dest_buf(buffer.data(), packet_size);
-                boost::asio::buffer_copy(dest_buf, source_buf);
+                asio::const_buffer source_buf(&packet, packet_size);
+                asio::mutable_buffer dest_buf(buffer.data(), packet_size);
+                asio::buffer_copy(dest_buf, source_buf);
 
                 return buffer;
             }
@@ -132,9 +132,9 @@ namespace rtype::engine::network {
 
                 T packet;
 
-                boost::asio::const_buffer source_buf(buffer.data(), packet_size);
-                boost::asio::mutable_buffer dest_buf(&packet, packet_size);
-                boost::asio::buffer_copy(dest_buf, source_buf);
+                asio::const_buffer source_buf(buffer.data(), packet_size);
+                asio::mutable_buffer dest_buf(&packet, packet_size);
+                asio::buffer_copy(dest_buf, source_buf);
 
                 return packet;
             }
@@ -172,7 +172,7 @@ namespace rtype::engine::network {
                 buffer.push_back(component_id);
                 (net_buffer_append(buffer, data), ...);
                 return buffer;
-            };
+            }
 
             /**
              * @brief Serialize an entity and its datas

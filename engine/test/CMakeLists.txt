@@ -33,13 +33,10 @@ target_include_directories(test_graphics_components PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../systems/include
 )
 
-find_package(glfw3 CONFIG REQUIRED)
-
 target_link_libraries(test_graphics_components
     GTest::gtest
     GTest::gtest_main
     raylib
-    glfw
 )
 
 if(WIN32)
@@ -71,12 +68,12 @@ target_include_directories(test_network_serialization PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../sparse_array/include
 )
 
-find_package(Boost REQUIRED COMPONENTS system)
+find_package(asio CONFIG REQUIRED)
 
 target_link_libraries(test_network_serialization
     GTest::gtest
     GTest::gtest_main
-    Boost::system
+    asio::asio
     raylib
 )
 

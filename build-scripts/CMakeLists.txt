@@ -34,11 +34,17 @@ find_package(msgpack-cxx CONFIG REQUIRED)
 
 # Build options
 option(BUILD_TESTING "Build tests" OFF)
+option(BUILD_ENGINE_ONLY "Build only the engine executable" OFF)
 
-# Add subdirectories
-add_subdirectory(server)
-add_subdirectory(client)
-add_subdirectory(engine)
+# Add subdirectories based on build options
+if(BUILD_ENGINE_ONLY)
+    # Only build the engine
+    add_subdirectory(../engine engine)
+else()
+    # Build all components (only client and engine exist)
+    add_subdirectory(../client client)
+    add_subdirectory(../engine engine)
+endif()
 
 # Tests
 if(BUILD_TESTING)
