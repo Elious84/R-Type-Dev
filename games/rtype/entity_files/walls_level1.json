@@ -3,12 +3,17 @@
         {
             "name": "Wall_1",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 0.0,
-                    "y": 0.0,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 0.0
+                },
+                "proposed_position": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 9593.75,
@@ -24,18 +29,22 @@
         {
             "name": "Wall_2",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 3459.375,
-                    "y": 25.0,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 25.0
+                },
+                "proposed_position": {
+                    "x": 3459.375,
+                    "y": 25.0
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 262.5,
                     "height": 212.5
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -46,18 +55,22 @@
         {
             "name": "Wall_3",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 4171.875,
-                    "y": 25.0,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 25.0
+                },
+                "proposed_position": {
+                    "x": 4171.875,
+                    "y": 25.0
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 300.0,
                     "height": 46.875
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -68,18 +81,22 @@
         {
             "name": "Wall_4",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 5821.875,
-                    "y": 25.0,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 25.0
+                },
+                "proposed_position": {
+                    "x": 5821.875,
+                    "y": 25.0
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 150.0,
                     "height": 46.875
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -90,18 +107,22 @@
         {
             "name": "Wall_5",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 6571.875,
-                    "y": 25.0,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 25.0
+                },
+                "proposed_position": {
+                    "x": 6571.875,
+                    "y": 25.0
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 150.0,
                     "height": 96.875
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -112,18 +133,22 @@
         {
             "name": "Wall_6",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 6871.875,
-                    "y": 25.0,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 25.0
+                },
+                "proposed_position": {
+                    "x": 6871.875,
+                    "y": 25.0
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 450.0,
                     "height": 212.5
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -134,18 +159,22 @@
         {
             "name": "Wall_7",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 7621.875,
-                    "y": 25.0,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 25.0
+                },
+                "proposed_position": {
+                    "x": 7621.875,
+                    "y": 25.0
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 150.0,
                     "height": 46.875
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -156,18 +185,22 @@
         {
             "name": "Wall_8",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 8371.875,
-                    "y": 25.0,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 25.0
+                },
+                "proposed_position": {
+                    "x": 8371.875,
+                    "y": 25.0
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 300.0,
                     "height": 46.875
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -178,18 +211,22 @@
         {
             "name": "Wall_9",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 4321.875,
-                    "y": 71.875,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 71.875
+                },
+                "proposed_position": {
+                    "x": 4321.875,
+                    "y": 71.875
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 150.0,
                     "height": 50.0
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -200,18 +237,22 @@
         {
             "name": "Wall_10",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 8521.875,
-                    "y": 71.875,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 71.875
+                },
+                "proposed_position": {
+                    "x": 8521.875,
+                    "y": 71.875
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 150.0,
                     "height": 50.0
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -222,18 +263,22 @@
         {
             "name": "Wall_11",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 3459.375,
-                    "y": 362.5,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 362.5
+                },
+                "proposed_position": {
+                    "x": 3459.375,
+                    "y": 362.5
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 262.5,
                     "height": 212.5
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -244,18 +289,22 @@
         {
             "name": "Wall_12",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 6871.875,
-                    "y": 362.5,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 362.5
+                },
+                "proposed_position": {
+                    "x": 6871.875,
+                    "y": 362.5
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 446.875,
                     "height": 212.5
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -266,18 +315,22 @@
         {
             "name": "Wall_13",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 571.875,
-                    "y": 478.125,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 478.125
+                },
+                "proposed_position": {
+                    "x": 571.875,
+                    "y": 478.125
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 150.0,
                     "height": 50.0
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -288,18 +341,22 @@
         {
             "name": "Wall_14",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 1921.875,
-                    "y": 478.125,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 478.125
+                },
+                "proposed_position": {
+                    "x": 1921.875,
+                    "y": 478.125
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 150.0,
                     "height": 93.75
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -310,18 +367,22 @@
         {
             "name": "Wall_15",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 4321.875,
-                    "y": 478.125,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 478.125
+                },
+                "proposed_position": {
+                    "x": 4321.875,
+                    "y": 478.125
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 150.0,
                     "height": 50.0
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -332,18 +393,22 @@
         {
             "name": "Wall_16",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 5821.875,
-                    "y": 478.125,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 478.125
+                },
+                "proposed_position": {
+                    "x": 5821.875,
+                    "y": 478.125
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 150.0,
                     "height": 96.875
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -354,18 +419,22 @@
         {
             "name": "Wall_17",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 6571.875,
-                    "y": 478.125,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 478.125
+                },
+                "proposed_position": {
+                    "x": 6571.875,
+                    "y": 478.125
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 150.0,
                     "height": 46.875
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -376,18 +445,22 @@
         {
             "name": "Wall_18",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 8521.875,
-                    "y": 478.125,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 478.125
+                },
+                "proposed_position": {
+                    "x": 8521.875,
+                    "y": 478.125
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 150.0,
                     "height": 50.0
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -398,18 +471,22 @@
         {
             "name": "Wall_19",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 6421.875,
-                    "y": 525.0,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 525.0
+                },
+                "proposed_position": {
+                    "x": 6421.875,
+                    "y": 525.0
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 300.0,
                     "height": 50.0
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -420,18 +497,22 @@
         {
             "name": "Wall_20",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 571.875,
-                    "y": 528.125,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 528.125
+                },
+                "proposed_position": {
+                    "x": 571.875,
+                    "y": 528.125
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 300.0,
                     "height": 43.75
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -442,18 +523,22 @@
         {
             "name": "Wall_21",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 1621.875,
-                    "y": 528.125,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 528.125
+                },
+                "proposed_position": {
+                    "x": 1621.875,
+                    "y": 528.125
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 150.0,
                     "height": 43.75
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -464,18 +549,22 @@
         {
             "name": "Wall_22",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 3121.875,
-                    "y": 528.125,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 528.125
+                },
+                "proposed_position": {
+                    "x": 3121.875,
+                    "y": 528.125
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 150.0,
                     "height": 46.875
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -486,18 +575,22 @@
         {
             "name": "Wall_23",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 4171.875,
-                    "y": 528.125,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 528.125
+                },
+                "proposed_position": {
+                    "x": 4171.875,
+                    "y": 528.125
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 300.0,
                     "height": 46.875
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -508,18 +601,22 @@
         {
             "name": "Wall_24",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 7621.875,
-                    "y": 528.125,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 528.125
+                },
+                "proposed_position": {
+                    "x": 7621.875,
+                    "y": 528.125
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 150.0,
                     "height": 46.875
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -530,18 +627,22 @@
         {
             "name": "Wall_25",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 8371.875,
-                    "y": 528.125,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 528.125
+                },
+                "proposed_position": {
+                    "x": 8371.875,
+                    "y": 528.125
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 300.0,
                     "height": 46.875
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -552,18 +653,22 @@
         {
             "name": "Wall_26",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 5071.875,
-                    "y": 565.625,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 565.625
+                },
+                "proposed_position": {
+                    "x": 5071.875,
+                    "y": 565.625
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 146.875,
                     "height": 9.375
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
@@ -574,18 +679,22 @@
         {
             "name": "Wall_27",
             "components": {
-                "transform2d": {
+                "position": {
                     "x": 0.0,
-                    "y": 575.0,
-                    "rotation": 0.0,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0
+                    "y": 575.0
+                },
+                "proposed_position": {
+                    "x": 0.0,
+                    "y": 575.0
+                },
+                "velocity": {
+                    "x": -156.25,
+                    "y": 0.0
                 },
                 "rectangular_hitbox": {
                     "width": 9593.75,
                     "height": 25.0
                 },
-                "collision": {},
                 "layer": {
                     "ids": [
                         2
