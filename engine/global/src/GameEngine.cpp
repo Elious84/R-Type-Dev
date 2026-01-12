@@ -9,6 +9,7 @@
 #include "Serialization.hpp"
 #include "net_data_packets.hpp"
 #include <raylib.h>
+#include <filesystem>
 
 rtype::engine::GameEngine::GameEngine(const EngineMode &mode, const std::string &configFilePath, const std::string &serverIP, const unsigned short &port):
     _registry(),
@@ -257,16 +258,27 @@ void rtype::engine::GameEngine::registerComponents()
     this->_registry.registerComponent<COMPONENT::health>();
     this->_registry.registerComponent<COMPONENT::regen>();
     this->_registry.registerComponent<COMPONENT::decay>();
+    
+    // Graphics components for sprites and backgrounds
+    this->_registry.registerComponent<COMPONENT::transform2d>();
+    this->_registry.registerComponent<COMPONENT::sprite>();
+    this->_registry.registerComponent<COMPONENT::scrolling_background>();
 }
 
 void rtype::engine::GameEngine::registerClientSystems() {
     this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
+    
+    // Scrolling background system (updates scroll offset)
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::SIMULATION, SYSTEM::scrolling_background_system);
+    
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
     this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
+    
+    // Rendering systems (background first, then other entities)
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
-    // Scripts system.
     this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
         SYS_TYPE::SIMULATION,
         [this](const float &, rtype::engine::Registry &,
@@ -275,7 +287,6 @@ void rtype::engine::GameEngine::registerClientSystems() {
             this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
         }
     );
-    // Client system.
     this->_registry.addSystem<COMPONENT::controllable>(
         SYS_TYPE::NETWORK,
         [this](const float &, rtype::engine::Registry &,
@@ -286,7 +297,13 @@ void rtype::engine::GameEngine::registerClientSystems() {
 }
 
 void rtype::engine::GameEngine::registerServerSystems() {
+    // Scrolling background system (updates scroll offset)
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::SIMULATION, SYSTEM::scrolling_background_system);
+    
+    // Rendering systems (background first, then other entities)
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
+    
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
@@ -294,7 +311,7 @@ void rtype::engine::GameEngine::registerServerSystems() {
     this->_registry.addSystem<COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::life_time);
     this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
     this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
-    // Scripts system.
+    // Scripts system
     this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
         SYS_TYPE::SIMULATION,
         [this](const float &, rtype::engine::Registry &,
@@ -315,7 +332,14 @@ void rtype::engine::GameEngine::registerServerSystems() {
 
 void rtype::engine::GameEngine::registerLocalSystems() {
     this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
+    
+    // Scrolling background system (updates scroll offset)
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::SIMULATION, SYSTEM::scrolling_background_system);
+    
+    // Rendering systems (background first, then other entities)
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
+    
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
@@ -323,7 +347,7 @@ void rtype::engine::GameEngine::registerLocalSystems() {
     this->_registry.addSystem<COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::life_time);
     this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
     this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
-    // Scripts system.
+    // Scripts system
     this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
         SYS_TYPE::SIMULATION,
         [this](const float &, rtype::engine::Registry &,
@@ -353,12 +377,22 @@ void rtype::engine::GameEngine::registerSystems() {
 
 void rtype::engine::GameEngine::spawnEntities()
 {
-    // A client must not load the game. It must receive the entities from the server.
     if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) {
+        // Client loads only visual-only entities like backgrounds (not synchronized via network)
+        // These entities have transform2d, sprite, scrolling_background components
+        try {
+            std::filesystem::path configPath(this->_configFilePath);
+            std::filesystem::path configDir = configPath.parent_path();
+            std::string backgroundPath = (configDir / "entity_files" / "background_level1.json").string();
+            // Load only the background entity file
+            this->_configLoader.loadEntitiesConfig(backgroundPath);
+        } catch (const std::exception &e) {
+            std::cerr << "Failed to load background entities: " << e.what() << std::endl;
+        }
         return;
     }
 
-    // Load config files.
+    // Server/Local mode: Load all config files.
     try {
         this->_configLoader.loadConfig(this->_configFilePath);
     } catch (const std::exception &e) {

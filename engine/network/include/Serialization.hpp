@@ -62,9 +62,9 @@ namespace rtype::engine::network {
              */
             template <typename T>
             void net_buffer_append(std::vector<uint8_t> &buffer, const T &value) const {
-                asio::const_buffer source_buf(&value, sizeof(T));
-                const uint8_t* data = asio::buffer_cast<const uint8_t*>(source_buf);
-                size_t size = asio::buffer_size(source_buf);
+                boost::asio::const_buffer source_buf(&value, sizeof(T));
+                const uint8_t* data = static_cast<const uint8_t*>(source_buf.data());
+                size_t size = source_buf.size();
                 buffer.insert(buffer.end(), data, data + size);
             }
 

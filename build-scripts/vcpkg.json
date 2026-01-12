@@ -4,6 +4,7 @@
   "builtin-baseline": "af752f21c9d79ba3df9cb0250ce2233933f58486",
   "dependencies": [
     "asio",
+    "boost-asio",
     "raylib",
     {
       "name": "lua",

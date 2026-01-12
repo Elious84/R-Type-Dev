@@ -29,7 +29,7 @@ namespace rtype::engine::network {
             /**
              * @brief Construct a new Network object
              *
-             * @param io_context Boost.Asio IO context
+             * @param io_context ASIO IO context
              */
             Network(asio::io_context &io);
 

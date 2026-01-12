@@ -9,6 +9,8 @@ ENV DEBIAN_FRONTEND=noninteractive
 ENV VCPKG_FORCE_SYSTEM_BINARIES=1
 
 # Install system dependencies for building
+# Note: libasound2-dev is required for raylib audio support (ALSA)
+# libpulse-dev provides PulseAudio support as an alternative audio backend
 RUN apt-get update && apt-get install -y \
     build-essential \
     cmake \
@@ -23,12 +25,20 @@ RUN apt-get update && apt-get install -y \
     libgl1-mesa-dev \
     libglu1-mesa-dev \
     libopenal-dev \
+    libasound2-dev \
+    libpulse-dev \
     libx11-dev \
     libxcursor-dev \
     libxinerama-dev \
     libxrandr-dev \
     libxi-dev \
+    libreadline-dev \
+    wget \
+    liblua5.4-dev \
     && rm -rf /var/lib/apt/lists/*
+
+ENV LUA_INCLUDE_DIR=/usr/include/lua5.4 \
+    LUA_LIBRARIES=/usr/lib/x86_64-linux-gnu/liblua5.4.a
 
 # Install vcpkg
 WORKDIR /opt
@@ -68,6 +78,7 @@ RUN cmake -B build -S build-scripts \
     -DCMAKE_TOOLCHAIN_FILE=${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake \
     -DCMAKE_BUILD_TYPE=${BUILD_TYPE} \
     -DBUILD_TESTING=OFF \
+    -DBUILD_ENGINE_TESTS=OFF \
     -DBUILD_ENGINE_ONLY=ON \
     -G Ninja \
     && cp -r /opt/sol2/include/sol /workspace/build/vcpkg_installed/x64-linux/include/ \
@@ -75,5 +86,6 @@ RUN cmake -B build -S build-scripts \
     && cmake --build build --config ${BUILD_TYPE} --target engine
 
 # Stage 4: Export engine binary (for docker build --output)
+# This stage exports the engine binary to be copied to the host
 FROM scratch AS engine-binary
-COPY --from=builder /workspace/build/bin/engine /engine
+COPY --from=builder /workspace/build/bin/engine /bin/engine
