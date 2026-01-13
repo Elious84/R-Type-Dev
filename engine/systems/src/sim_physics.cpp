@@ -95,11 +95,6 @@ void rtype::engine::system::position_system(const float &,
     containers::hybrid_array<COMPONENT::collision> &cols
 )
 {
-    const auto& collisions = registry.getLetterBox().read<rtype::engine::event::collision>();
-
-    for (const auto& ev : collisions) {
-        std::cout << "col PS: " << ev.senderId << std::endl;
-    }
     for (auto &&[entityId, pos, pPos] : rtype::IndexedZipper(poss, pPoss)) {
         std::optional<COMPONENT::collision> colOpt = getCollisions(cols, entityId);
         rtype::vec2f finalPos{pPos.x, pPos.y};
@@ -126,12 +121,6 @@ void rtype::engine::system::movement_system(const float &deltaTime,
     containers::hybrid_array<COMPONENT::velocity> &vels
 )
 {
-    // std::cout << "mov" << std::endl;
-    const auto& collisions2 = registry.getLetterBox().read<rtype::engine::event::collision>();
-    for (const auto& ev : collisions2) {
-        std::cout << "col MS: " << ev.senderId << std::endl;
-    }
-
     for (auto &&[entityId,pos, ppos, vel] : rtype::IndexedZipper(poss, pPoss, vels)) {
         registry.updateComponent<COMPONENT::proposed_position>(entityId,
             [deltaTime, &vel](COMPONENT::proposed_position &ppos)

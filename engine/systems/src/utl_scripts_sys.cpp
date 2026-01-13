@@ -68,10 +68,6 @@ void SYS::Scripts::setLuaFunctions()
                 return sol::make_object(lua, lua.create_table()); // empty table
         }
     });
-
-
-                    // return sol::make_object(lua, std::cref(letterBox.read<rtype::engine::event::collision>()));
-
 }
 
 void SYS::Scripts::cacheAndExecuteFunctions(const containers::hybrid_array<COMPONENT::script> &scripts,

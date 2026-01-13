@@ -82,10 +82,10 @@ void rtype::engine::GameEngine::run() {
 
         this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
 
-        while (timeAccumulator >= FIXED_DT) {
-            this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
-            timeAccumulator -= FIXED_DT;
-        }
+        // while (timeAccumulator >= FIXED_DT) {
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
+        timeAccumulator -= FIXED_DT;
+        // }
 
         this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK, FIXED_DT);
 
@@ -96,11 +96,11 @@ void rtype::engine::GameEngine::run() {
 
         EndDrawing();
 
-        const auto& collisions = this->_registry.getLetterBox().read<rtype::engine::event::collision>();
+        // const auto& collisions = this->_registry.getLetterBox().read<rtype::engine::event::collision>();
 
-        for (const auto& ev : collisions) {
-            std::cout << "col: " << ev.senderId << std::endl;
-        }
+        // for (const auto& ev : collisions) {
+        //     std::cout << "col: " << ev.senderId << std::endl;
+        // }
     }
 
     // Disconnect client before closing

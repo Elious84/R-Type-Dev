@@ -16,12 +16,6 @@ namespace rtype {
                 containers::hybrid_array<rtype::engine::component::life_time> &lTimes
             )
             {
-                const auto& collisions = registry.getLetterBox().read<rtype::engine::event::collision>();
-
-                for (const auto& ev : collisions) {
-                    std::cout << "col ph: " << ev.senderId << std::endl;
-                }
-
                 for (auto &&[eTime] : rtype::Zipper(eTimes))
                     eTime.now += deltaTime;
                 for (auto &&[i, lTime] : rtype::IndexedZipper(lTimes)) {
