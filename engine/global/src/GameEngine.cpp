@@ -43,8 +43,7 @@ void rtype::engine::GameEngine::setupEngine(const EngineMode &mode) {
 
         case rtype::engine::GameEngine::EngineMode::CLIENT:
             std::cout << "CLIENT: Connecting to " << this->_client.getServerIP() << ":" << this->_client.getServerPort() << std::endl;
-            // TODO: Re-enable lobby functionality
-            // this->_client.joinLobby();
+            this->_client.connect();
             break;
 
         default:
