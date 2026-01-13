@@ -122,14 +122,20 @@ void rtype::engine::GameEngine::run() {
                 timeAccumulator -= FIXED_DT;
             }
         } else {
+            // In lobby: only run network systems
+            if (this->_mode != rtype::engine::GameEngine::EngineMode::NONE) {
+                this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_RECV, FIXED_DT);
+                if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT && this->_client.shouldClose()) {
+                    goto end_of_loop;
+                }
+                this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_SEND, FIXED_DT);
+            }
+
             // Reset time accumulator when game is paused (lobby)
             timeAccumulator = 0.0f;
-
-            // Still need to run network systems in lobby for client
-            if (this->_mode != rtype::engine::GameEngine::EngineMode::NONE) {
-                this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK, FIXED_DT);
-            }
         }
+
+        end_of_loop:
 
         BeginDrawing();
         ClearBackground(BLACK);
@@ -267,15 +273,6 @@ void rtype::engine::GameEngine::registerClientSystems() {
             rtype::engine::system::send_client_inputs_system(this->_client, ctrls);
         }
     );
-
-    // Legacy NETWORK phase for lobby communication
-    this->_registry.addSystem<COMPONENT::controllable>(
-        SYS_TYPE::NETWORK,
-        [this](const float &, rtype::engine::Registry &,
-            const containers::hybrid_array<rtype::engine::component::controllable> &ctrls) -> void {
-            rtype::engine::system::client_system(this->_client, ctrls);
-        }
-    );
 }
 
 void rtype::engine::GameEngine::registerServerSystems() {
@@ -324,15 +321,6 @@ void rtype::engine::GameEngine::registerServerSystems() {
         SYS_TYPE::NETWORK_SEND,
         [this](const float &, rtype::engine::Registry &) -> void {
             rtype::engine::system::send_world_snapshot_system(this->_server);
-        }
-    );
-
-    // Legacy NETWORK phase for lobby communication
-    this->_registry.addSystem<COMPONENT::controllable>(
-        SYS_TYPE::NETWORK,
-        [this](const float &, rtype::engine::Registry &,
-            containers::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void {
-            rtype::engine::system::server_system(this->_server, ctrlbs);
         }
     );
 }

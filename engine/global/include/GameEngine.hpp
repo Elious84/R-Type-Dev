@@ -46,9 +46,6 @@
 #include "net_world_snapshot_sending_sys.hpp"
 #include "clear_input_queues_sys.hpp"
 
-#include "net_client_sys.hpp"
-#include "net_server_sys.hpp"
-
 extern std::atomic<bool> g_shouldStop;
 
 #define COMPONENT rtype::engine::component
@@ -69,7 +66,6 @@ namespace rtype {
                     LOGIC,
                     SIMULATION,
                     RENDERING,
-                    NETWORK,
                     NETWORK_RECV,
                     NETWORK_SEND
                 };

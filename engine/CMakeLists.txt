@@ -110,8 +110,6 @@ add_executable(
     ${SYSTEMS_DIR}/${SRC_DIR}/ui_menu_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/ui_input_sys.cpp
 
-    ${SYSTEMS_DIR}/${SRC_DIR}/net_client_sys.cpp
-    ${SYSTEMS_DIR}/${SRC_DIR}/net_server_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/net_client_running_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/net_delete_old_client_inputs_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/net_send_client_inputs_sys.cpp
