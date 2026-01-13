@@ -11,7 +11,7 @@
                 "collision": {},
                 "rectangular_hitbox": {"width": 50, "height": 50},
                 "layer": {"ids": [1]},
-                "mask": {"ids": [2]},
+                "mask": {"ids": [2, 0]},
                 "script": {"file" : "player.lua"}
             }
         }

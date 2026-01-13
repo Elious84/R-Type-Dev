@@ -20,44 +20,10 @@ namespace rtype::engine::component {
      */
     struct controllable {
         /**
-         * @brief Input structure storing an input and the packet ID
+         * @brief Inputs
          *
          */
-        struct input {
-            size_t input_id = 0;
-            uint16_t input = 0;
-        };
-
-        /**
-         * @brief Inputs done by the user
-         *
-         */
-        std::deque<input> inputs;
-
-        /**
-         * @brief Inputs to be sent to the server (only in network mode)
-         *
-         */
-        std::queue<input> inputs_to_send;
-
-        /**
-         * @brief Inputs to be replayed for reconciliation (only in network mode)
-         *
-         */
-        std::deque<input> inputs_to_replay;
-
-        /**
-         * @brief ID of the next input
-         *
-         */
-        size_t input_id = 1;
-
-        /**
-         * @brief Get next input ID and increment it
-         *
-         * @return size_t Input ID
-         */
-        size_t generate_input_id();
+        std::queue<uint16_t> inputs = std::queue<uint16_t>();
     };
 }
 

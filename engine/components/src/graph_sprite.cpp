@@ -13,46 +13,77 @@ namespace rtype {
 
             // ========== sprite implementation ==========
 
-            sprite::sprite(const std::string& texturePath) {
-                texture = LoadTexture(texturePath.c_str());
-                if (texture.id != 0) {
-                    loaded = true;
-                    source = {0, 0, (float)texture.width, (float)texture.height};
-                }
+            sprite::sprite(const std::string& texturePath) 
+                : texturePath(texturePath), hasSourceRect(false) {
+                // Don't load texture in constructor - load lazily when window is ready
+                loaded = false;
+                texture.id = 0;
+                source = {0, 0, 0, 0};
+                initialSourceRect = {0, 0, 0, 0};
             }
 
-            sprite::sprite(const std::string& texturePath, Rectangle srcRect) {
+            sprite::sprite(const std::string& texturePath, Rectangle srcRect)
+                : texturePath(texturePath), hasSourceRect(true), initialSourceRect(srcRect) {
+                // Don't load texture in constructor - load lazily when window is ready
+                loaded = false;
+                texture.id = 0;
+                source = srcRect;
+            }
+
+            bool sprite::loadTexture() {
+                // Only load if not already loaded, window is ready, and path is valid
+                if (loaded || !IsWindowReady() || texturePath.empty()) {
+                    return loaded;
+                }
+
                 texture = LoadTexture(texturePath.c_str());
                 if (texture.id != 0) {
                     loaded = true;
-                    source = srcRect;
+                    if (hasSourceRect) {
+                        source = initialSourceRect;
+                    } else {
+                        source = {0, 0, (float)texture.width, (float)texture.height};
+                    }
+                    return true;
                 }
+                return false;
             }
 
             sprite::~sprite() {
-                if (loaded && texture.id != 0) {
+                // Only unload texture if window is still initialized (Raylib requires this)
+                if (loaded && texture.id != 0 && IsWindowReady()) {
                     UnloadTexture(texture);
                 }
             }
 
             sprite::sprite(sprite&& other) noexcept
                 : texture(other.texture), source(other.source),
-                  tint(other.tint), loaded(other.loaded) {
+                  tint(other.tint), loaded(other.loaded),
+                  texturePath(std::move(other.texturePath)),
+                  hasSourceRect(other.hasSourceRect),
+                  initialSourceRect(other.initialSourceRect) {
                 other.loaded = false;
                 other.texture.id = 0;
+                other.texturePath.clear();
+                other.hasSourceRect = false;
             }
 
             sprite& sprite::operator=(sprite&& other) noexcept {
                 if (this != &other) {
-                    if (loaded && texture.id != 0) {
+                    if (loaded && texture.id != 0 && IsWindowReady()) {
                         UnloadTexture(texture);
                     }
                     texture = other.texture;
                     source = other.source;
                     tint = other.tint;
                     loaded = other.loaded;
+                    texturePath = std::move(other.texturePath);
+                    hasSourceRect = other.hasSourceRect;
+                    initialSourceRect = other.initialSourceRect;
                     other.loaded = false;
                     other.texture.id = 0;
+                    other.texturePath.clear();
+                    other.hasSourceRect = false;
                 }
                 return *this;
             }
@@ -69,7 +100,8 @@ namespace rtype {
             }
 
             tiled_sprite::~tiled_sprite() {
-                if (loaded && texture.id != 0) {
+                // Only unload texture if window is still initialized (Raylib requires this)
+                if (loaded && texture.id != 0 && IsWindowReady()) {
                     UnloadTexture(texture);
                 }
             }
@@ -84,7 +116,7 @@ namespace rtype {
 
             tiled_sprite& tiled_sprite::operator=(tiled_sprite&& other) noexcept {
                 if (this != &other) {
-                    if (loaded && texture.id != 0) {
+                    if (loaded && texture.id != 0 && IsWindowReady()) {
                         UnloadTexture(texture);
                     }
                     texture = other.texture;

@@ -87,14 +87,14 @@ static bool overlap(const COMPONENT::position &mPos,
 }
 
 /**
- * @brief Handles sweep-based collision detection and updates collision component.
+ * @brief Handles collision detection and pushes player when wall collides.
  *
  * @param registry Registry containing components.
- * @param mId ID of the moving object.
+ * @param mId ID of the moving object (player).
  * @param mPos Current position of the moving object.
  * @param mPPos Proposed position of the moving object.
  * @param mHitbox Hitbox of the moving object.
- * @param tPos Position of the target object.
+ * @param tPPos Proposed position of the target (wall).
  * @param tHitbox Hitbox of the target object.
  * @param mCollision Collision component of the moving object to update.
  */
@@ -103,7 +103,7 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
     const COMPONENT::position &mPos,
     const COMPONENT::proposed_position &mPPos,
     const COMPONENT::rectangular_hitbox &mHitbox,
-    const COMPONENT::position &tPos,
+    const COMPONENT::proposed_position &tPPos,
     const COMPONENT::rectangular_hitbox &tHitbox,
     COMPONENT::collision &mCollision
 )
@@ -114,13 +114,85 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
     float entryTime;
     float exitTime;
 
-    compute_entry_exit(movement, mPos, mHitbox, tPos, tHitbox, entry, exit);
+    // Check for AABB overlap: wall's proposed position vs player's current position
+    // This handles walls moving into stationary players
+    bool overlapX = mPos.x < tPPos.x + tHitbox.width && mPos.x + mHitbox.width > tPPos.x;
+    bool overlapY = mPos.y < tPPos.y + tHitbox.height && mPos.y + mHitbox.height > tPPos.y;
+
+    if (overlapX && overlapY) {
+        // There's an overlap - push the player out of the wall
+        // Calculate penetration depths from each side
+        float leftPen = (tPPos.x + tHitbox.width) - mPos.x;    // wall's right edge to player's left
+        float rightPen = (mPos.x + mHitbox.width) - tPPos.x;   // player's right edge to wall's left
+        float topPen = (tPPos.y + tHitbox.height) - mPos.y;    // wall's bottom to player's top
+        float bottomPen = (mPos.y + mHitbox.height) - tPPos.y; // player's bottom to wall's top
+
+        float minPenX = std::min(leftPen, rightPen);
+        float minPenY = std::min(topPen, bottomPen);
+
+        // Push player out in the direction of minimum penetration
+        if (minPenX < minPenY) {
+            // Push horizontally
+            float pushX = (leftPen < rightPen) ? leftPen : -rightPen;
+            float newX = mPos.x + pushX;
+            // Update both position and proposed_position to ensure push persists
+            registry.updateComponent<COMPONENT::position>(mId,
+                [newX](COMPONENT::position &pos) {
+                    pos.x = newX;
+                    return true;
+                });
+            registry.updateComponent<COMPONENT::proposed_position>(mId,
+                [newX](COMPONENT::proposed_position &ppos) {
+                    ppos.x = newX;
+                    return true;
+                });
+            registry.updateComponent<COMPONENT::collision>(mId,
+                [leftPen, rightPen](COMPONENT::collision &col) {
+                    col.x = (leftPen < rightPen) ? 1.0f : -1.0f;
+                    col.y = 0.0f;
+                    col.toi = 0.0f;
+                    return true;
+                });
+        } else {
+            // Push vertically
+            float pushY = (topPen < bottomPen) ? topPen : -bottomPen;
+            float newY = mPos.y + pushY;
+            // Update both position and proposed_position to ensure push persists
+            registry.updateComponent<COMPONENT::position>(mId,
+                [newY](COMPONENT::position &pos) {
+                    pos.y = newY;
+                    return true;
+                });
+            registry.updateComponent<COMPONENT::proposed_position>(mId,
+                [newY](COMPONENT::proposed_position &ppos) {
+                    ppos.y = newY;
+                    return true;
+                });
+            registry.updateComponent<COMPONENT::collision>(mId,
+                [topPen, bottomPen](COMPONENT::collision &col) {
+                    col.x = 0.0f;
+                    col.y = (topPen < bottomPen) ? 1.0f : -1.0f;
+                    col.toi = 0.0f;
+                    return true;
+                });
+        }
+        mCollision.toi = 0.0f;
+        return;
+    }
+
+    // Original sweep-based collision for moving player
+    if (movement.x == 0.0f && movement.y == 0.0f)
+        return;
+
+    // Use target's proposed position for sweep check
+    COMPONENT::position targetPos{tPPos.x, tPPos.y};
+    compute_entry_exit(movement, mPos, mHitbox, targetPos, tHitbox, entry, exit);
     entryTime = std::max(entry.x, entry.y);
     exitTime  = std::min(exit.x,  exit.y);
     if (entryTime > exitTime || entryTime < 0.0f || entryTime > 1.0f)
         return;
     // Check overlap
-    if (!overlap(mPos, mHitbox, tPos, tHitbox, entry))
+    if (!overlap(mPos, mHitbox, targetPos, tHitbox, entry))
         return;
     // Set collisions
     if (entryTime < mCollision.toi) {
@@ -186,11 +258,12 @@ void rtype::engine::system::collision_system(const float &,
                 }
             );
         }
-        for (auto &&[tI, tPos, tHitbox, tLayer] : rtype::IndexedZipper(poss, hbs, layers)) {
+        for (auto &&[tI, tPos, tPPos, tHitbox, tLayer] : rtype::IndexedZipper(poss, pPoss, hbs, layers)) {
             // Check if target layer is present in mask
             if (tI != mI && layers_mask_match(tLayer, mMask))
             {
-                handle_collisions_sweep(registry, mI, mPos, mPPos, mHitbox, tPos, tHitbox, mCol);
+                (void)tPos; // Unused, we use proposed position for moving walls
+                handle_collisions_sweep(registry, mI, mPos, mPPos, mHitbox, tPPos, tHitbox, mCol);
             }
         }
     }
