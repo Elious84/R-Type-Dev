@@ -77,7 +77,6 @@ void rtype::engine::GameEngine::run() {
         timeAccumulator += frameTime;
 
         while (timeAccumulator >= FIXED_DT) {
-// this->_registry.getLetterBox().publish<rtype::engine::event::collision>({2});
             this->_registry.getLetterBox().swapBuffers();
             this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_RECV, FIXED_DT);
             if (this->_client.shouldClose()) {
