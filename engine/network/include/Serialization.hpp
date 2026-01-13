@@ -29,6 +29,9 @@
 #include "sim_mask.hpp"
 #include "sim_collision.hpp"
 #include "logic_elapsed_time.hpp"
+#include "graph_transform.hpp"
+#include "graph_sprite.hpp"
+#include "graph_animation.hpp"
 
 namespace rtype::engine::network {
     class Serialization {

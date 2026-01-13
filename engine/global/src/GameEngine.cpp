@@ -387,17 +387,8 @@ void rtype::engine::GameEngine::registerSystems() {
 void rtype::engine::GameEngine::spawnEntities()
 {
     if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) {
-        // Client loads only visual-only entities like backgrounds (not synchronized via network)
-        // These entities have transform2d, sprite, scrolling_background components
-        try {
-            std::filesystem::path configPath(this->_configFilePath);
-            std::filesystem::path configDir = configPath.parent_path();
-            std::string backgroundPath = (configDir / "entity_files" / "background_level1.json").string();
-            // Load only the background entity file
-            this->_configLoader.loadEntitiesConfig(backgroundPath);
-        } catch (const std::exception &e) {
-            std::cerr << "Failed to load background entities: " << e.what() << std::endl;
-        }
+        // Client does not load any entities locally
+        // All entities (including backgrounds) are sent by the server via network
         return;
     }
 
