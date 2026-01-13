@@ -34,12 +34,17 @@
 #include "graph_render_sys.hpp"
 #include "graph_animation_sys.hpp"
 
+#include "net_client_running_sys.hpp"
+#include "net_delete_old_client_inputs_sys.hpp"
+#include "net_send_client_inputs_sys.hpp"
+#include "net_server_running_sys.hpp"
+#include "net_set_server_last_received_input_sys.hpp"
+#include "net_world_snapshot_sending_sys.hpp"
+#include "clear_input_queues_sys.hpp"
+
 #include "Server.hpp"
 #include "Client.hpp"
 #include <atomic>
-
-#include "net_client_sys.hpp"
-#include "net_server_sys.hpp"
 
 extern std::atomic<bool> g_shouldStop;
 
@@ -61,7 +66,8 @@ namespace rtype {
                     LOGIC,
                     SIMULATION,
                     RENDERING,
-                    NETWORK
+                    NETWORK_RECV,
+                    NETWORK_SEND
                 };
 
                 /**

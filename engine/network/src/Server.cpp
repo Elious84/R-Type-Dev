@@ -227,13 +227,23 @@ void rtype::engine::network::Server::releaseControllableEntity(const uint64_t &c
     }
 }
 
-std::optional<rtype::engine::network::client_info> rtype::engine::network::Server::getClient(const std::string &clientIP, const uint16_t &clientPort) {
-    for (const client_info &client : this->_clients) {
+std::optional<std::reference_wrapper<rtype::engine::network::client_info>> rtype::engine::network::Server::getClient(const std::string &clientIP, const uint16_t &clientPort) {
+    for (client_info &client : this->_clients) {
         if (client.ip_address == clientIP && client.port == clientPort) {
-            return client;
+            return std::ref(client);
         }
     }
     std::cerr << "Server: Invalid client (" << clientIP << ":" << clientPort << ")" << std::endl;
+    return std::nullopt;
+}
+
+std::optional<std::reference_wrapper<rtype::engine::network::client_info>> rtype::engine::network::Server::getClient(uint64_t clientID) {
+    for (client_info &client : this->_clients) {
+        if (client.client_id == clientID) {
+            return std::ref(client);
+        }
+    }
+    std::cerr << "Server: Invalid client (ID: " << clientID << ")" << std::endl;
     return std::nullopt;
 }
 
@@ -360,4 +370,26 @@ void rtype::engine::network::Server::sendClientEntityControlled(const client_inf
     std::vector<uint8_t> entityUpdateBuffer = this->_serialization.serialize_entity_update_packet(entityBuffer);
 
     this->_network.send(entityUpdateBuffer, client.ip_address, client.port);
+}
+
+void rtype::engine::network::Server::sendLastInputIDReceived() {
+    for (rtype::engine::network::client_info &client : this->_clients) {
+        if (!client.last_input_id) {
+            continue;
+        }
+
+        rtype::engine::network::input_packet_t packet;
+
+        packet.input_id = client.last_input_id;
+        this->_network.send(
+            this->_serialization.serialize<rtype::engine::network::input_packet_t>(packet),
+            client.ip_address,
+            client.port
+        );
+        client.last_input_id = 0;
+    }
+}
+
+const std::unordered_map<uint64_t, size_t> &rtype::engine::network::Server::getClientToEntityMap() const {
+    return this->_clientToEntityMap;
 }

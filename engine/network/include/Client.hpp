@@ -14,6 +14,7 @@
 #include "net_data_opcodes.hpp"
 #include "Network.hpp"
 #include "Serialization.hpp"
+#include "Zipper.hpp"
 
 namespace rtype::engine::network {
     class Client {
@@ -90,39 +91,6 @@ namespace rtype::engine::network {
              * @param buffer Buffer
              */
             void sendServer(const std::vector<uint8_t> &buffer);
-
-            /**
-             * @brief Join the lobby
-             */
-            void joinLobby();
-
-            /**
-             * @brief Toggle ready state in lobby
-             */
-            void toggleReady();
-
-            /**
-             * @brief Get if client is in lobby
-             *
-             * @return true In lobby
-             * @return false Not in lobby
-             */
-            bool isInLobby() const;
-
-            /**
-             * @brief Get if client is ready
-             *
-             * @return true Ready
-             * @return false Not ready
-             */
-            bool isReady() const;
-
-            /**
-             * @brief Get current lobby players
-             *
-             * @return const std::vector<player_t>& Lobby players
-             */
-            const std::vector<player_t>& getLobbyPlayers() const;
 
         private:
             /**
@@ -204,6 +172,13 @@ namespace rtype::engine::network {
             void handleEntityUpdate(const std::vector<uint8_t> &buffer);
 
             /**
+             * @brief Handle reconciliation (only in network mode)
+             *
+             * @param buffer Buffer received
+             */
+            void handleReconciliation(const std::vector<uint8_t> &buffer);
+
+            /**
              * @brief Registry object
              * 
              */
@@ -256,24 +231,6 @@ namespace rtype::engine::network {
              *
              */
             Serialization _serialization;
-
-            /**
-             * @brief Is client in lobby
-             *
-             */
-            bool _inLobby;
-
-            /**
-             * @brief Is client ready in lobby
-             *
-             */
-            bool _isReady;
-
-            /**
-             * @brief Current lobby state (list of players)
-             *
-             */
-            std::vector<player_t> _lobbyPlayers;
     };
 }
 

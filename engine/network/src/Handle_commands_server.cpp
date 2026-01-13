@@ -116,11 +116,6 @@ void rtype::engine::network::Server::handlePing(const std::string &clientIP, con
 }
 
 void rtype::engine::network::Server::handleInput(const std::vector<uint8_t> &buffer, const std::string &clientIP, const uint16_t &clientPort) {
-    // Ignore inputs during lobby
-    if (this->_gameState == GameState::LOBBY) {
-        return;
-    }
-
     std::optional<client_info> client = this->getClient(clientIP, clientPort);
 
     if (!client) {
@@ -134,12 +129,12 @@ void rtype::engine::network::Server::handleInput(const std::vector<uint8_t> &buf
         return;
     }
 
-    std::cout << "[SERVER] Received INPUT (" << packet->input << ") from client " << clientIP << ":" << clientPort
-              << " (ID: " << client->client_id << ")" << std::endl;
+    std::cout << "[SERVER] Received INPUT " << packet->input << " (ID: " << packet->input_id << ") from client " << clientIP << ":" << clientPort
+              << " (ID: " << client->get().client_id << ")" << std::endl;
 
-    size_t entity_id = this->_clientToEntityMap[client->client_id];
+    size_t entity_id = this->_clientToEntityMap[client->get().client_id];
 
-    this->_registry.getComponents<rtype::engine::component::controllable>()[entity_id]->inputs.push(packet->input);
+    this->_registry.getComponents<rtype::engine::component::controllable>()[entity_id]->inputs.push_back({packet->input_id, packet->input});
 }
 
 void rtype::engine::network::Server::handleJoinLobby(const std::string &clientIP, const uint16_t &clientPort) {

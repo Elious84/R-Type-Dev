@@ -35,15 +35,6 @@ rtype::engine::GameEngine::GameEngine(const EngineMode &mode, const std::string 
     }
 }
 
-// void rtype::engine::GameEngine::run()
-// {
-//     if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
-//         this->runServer();
-//     } else {
-//         this->runWindowed();
-//     }
-// }
-
 void rtype::engine::GameEngine::setupEngine(const EngineMode &mode) {
     switch (mode) {
         case rtype::engine::GameEngine::EngineMode::SERVER:
@@ -90,41 +81,16 @@ void rtype::engine::GameEngine::run() {
         currentTime = S_CLOCK::now();
         frameTime = std::chrono::duration<float>(currentTime - previousTime).count();
         previousTime = currentTime;
+        timeAccumulator += frameTime;
 
-        // Handle SPACE key to toggle ready in lobby (client only)
-        if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT &&
-            this->_client.isInLobby() &&
-            IsKeyPressed(KEY_SPACE)) {
-            this->_client.toggleReady();
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
+
+        while (timeAccumulator >= FIXED_DT) {
+            this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
+            timeAccumulator -= FIXED_DT;
         }
 
-        // Only run game logic and simulation when game is active
-        // For server: check if game is active (not in lobby)
-        // For client: always run (client doesn't have game state control)
-        // For NONE (standalone): always run (no lobby, no restrictions)
-        bool shouldRunGameSystems = (this->_mode == rtype::engine::GameEngine::EngineMode::NONE) ||
-                                    (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) ||
-                                    (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER && this->_server.isGameActive());
-
-        if (shouldRunGameSystems) {
-            // Only accumulate time when game systems are running
-            timeAccumulator += frameTime;
-
-            this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
-
-            while (timeAccumulator >= FIXED_DT) {
-                this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
-                timeAccumulator -= FIXED_DT;
-            }
-        } else {
-            // Reset time accumulator when game is paused (lobby)
-            timeAccumulator = 0.0f;
-        }
-
-        // Only run network systems if not in standalone mode (NONE)
-        if (this->_mode != rtype::engine::GameEngine::EngineMode::NONE) {
-            this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK, FIXED_DT);
-        }
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK, FIXED_DT);
 
         BeginDrawing();
         ClearBackground(BLACK);
@@ -189,63 +155,6 @@ void rtype::engine::GameEngine::run() {
     CloseWindow();
 }
 
-void rtype::engine::GameEngine::runServer()
-{
-    S_CLOCK2::time_point previousTime = S_CLOCK2::now();
-    S_CLOCK2::time_point currentTime;
-    float frameTime;
-    float timeAccumulator = 0.0f;
-
-    while (this->_server.isRunning()) {
-        currentTime = S_CLOCK2::now();
-        frameTime = std::chrono::duration<float>(currentTime - previousTime).count();
-        previousTime = currentTime;
-        timeAccumulator += frameTime;
-
-        // Note: Get clients packets here.
-
-        this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
-
-        while (timeAccumulator >= FIXED_DT) {
-            this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
-            timeAccumulator -= FIXED_DT;
-        }
-
-        // Note: Send clients world state.
-    }
-}
-
-void rtype::engine::GameEngine::runWindowed()
-{
-    S_CLOCK2::time_point previousTime = S_CLOCK2::now();
-    S_CLOCK2::time_point currentTime;
-    float frameTime;
-    float timeAccumulator = 0.0f;
-
-    SetTraceLogLevel(LOG_WARNING);
-    InitWindow(800, 600, (this->_mode == EngineMode::CLIENT ? "R-Type Client" : "R-Type Local"));
-
-    while (!WindowShouldClose()) {
-        currentTime = S_CLOCK2::now();
-        frameTime = std::chrono::duration<float>(currentTime - previousTime).count();
-        previousTime = currentTime;
-        timeAccumulator += frameTime;
-
-        this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
-
-        while (timeAccumulator >= FIXED_DT) {
-            this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
-            timeAccumulator -= FIXED_DT;
-        }
-
-        BeginDrawing();
-        ClearBackground(BLACK);
-        this->_registry.runSystems(rtype::engine::GameEngine::systemType::RENDERING, FIXED_DT);
-        EndDrawing();
-    }
-    CloseWindow();
-}
-
 void rtype::engine::GameEngine::registerComponents()
 {
     this->_registry.registerComponent<COMPONENT::position>();
@@ -273,11 +182,7 @@ void rtype::engine::GameEngine::registerComponents()
 
 void rtype::engine::GameEngine::registerClientSystems() {
     this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
-
-    // Scrolling background system (updates scroll offset)
-    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::SIMULATION, SYSTEM::scrolling_background_system);
-
-    // Physics systems - order matters: movement -> collision -> position
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
@@ -286,6 +191,7 @@ void rtype::engine::GameEngine::registerClientSystems() {
     // Rendering systems (background first, then other entities)
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
+    // Scripts system.
     this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
         SYS_TYPE::SIMULATION,
         [this](const float &, rtype::engine::Registry &,
@@ -294,6 +200,7 @@ void rtype::engine::GameEngine::registerClientSystems() {
             this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
         }
     );
+    // Client system.
     this->_registry.addSystem<COMPONENT::controllable>(
         SYS_TYPE::NETWORK,
         [this](const float &, rtype::engine::Registry &,
@@ -304,14 +211,8 @@ void rtype::engine::GameEngine::registerClientSystems() {
 }
 
 void rtype::engine::GameEngine::registerServerSystems() {
-    // Scrolling background system (updates scroll offset)
-    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::SIMULATION, SYSTEM::scrolling_background_system);
-
-    // Rendering systems (background first, then other entities)
-    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
-
-    // Physics systems - order matters: movement -> collision -> position
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
@@ -319,7 +220,7 @@ void rtype::engine::GameEngine::registerServerSystems() {
     this->_registry.addSystem<COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::life_time);
     this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
     this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
-    // Scripts system
+    // Scripts system.
     this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
         SYS_TYPE::SIMULATION,
         [this](const float &, rtype::engine::Registry &,
@@ -328,35 +229,32 @@ void rtype::engine::GameEngine::registerServerSystems() {
             this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
         }
     );
-    // Server system.
     this->_registry.addSystem<COMPONENT::controllable>(
-        SYS_TYPE::NETWORK,
+        SYS_TYPE::NETWORK_SEND,
         [this](const float &, rtype::engine::Registry &,
-            containers::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void {
-            rtype::engine::system::server_system(this->_server, ctrlbs);
+            containers::hybrid_array<rtype::engine::component::controllable> &ctrls) -> void {
+            rtype::engine::system::set_server_last_received_input(this->_server, ctrls);
+        }
+    );
+    this->_registry.addSystem<>(
+        SYS_TYPE::NETWORK_SEND,
+        [this](const float &, rtype::engine::Registry &) -> void {
+            rtype::engine::system::send_world_snapshot_system(this->_server);
         }
     );
 }
 
 void rtype::engine::GameEngine::registerLocalSystems() {
     this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
-
-    // Scrolling background system (updates scroll offset)
-    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::SIMULATION, SYSTEM::scrolling_background_system);
-
-    // Rendering systems (background first, then other entities)
-    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
-
-    // Physics systems - order matters: movement -> collision -> position
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
     this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
     this->_registry.addSystem<COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::life_time);
     this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
     this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
-    // Scripts system
+    // Scripts system.
     this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
         SYS_TYPE::SIMULATION,
         [this](const float &, rtype::engine::Registry &,
@@ -366,6 +264,14 @@ void rtype::engine::GameEngine::registerLocalSystems() {
             this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
         }
     );
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
+    this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
+    this->_registry.addSystem<COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::life_time);
+    this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
+    this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
 }
 
 void rtype::engine::GameEngine::registerSystems() {

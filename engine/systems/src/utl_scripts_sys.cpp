@@ -90,7 +90,7 @@ void SYS::Scripts::exec_input_manager_function(const sol::protected_function &fu
     if (!ctrl.has_value())
         return;
 
-    std::queue<uint16_t> inputQueue = ctrl.value().inputs;
+    std::deque<rtype::engine::component::controllable::input> inputQueue = ctrl.value().inputs;
 
     if (inputQueue.empty()) {
         result = function(0, entity_id, delta);
@@ -100,8 +100,8 @@ void SYS::Scripts::exec_input_manager_function(const sol::protected_function &fu
         }
     }
     while (!inputQueue.empty()) {
-        result = function(inputQueue.front(), entity_id, delta);
-        inputQueue.pop();
+        result = function(inputQueue.front().input, entity_id, delta);
+        inputQueue.pop_front();
         if (!result.valid()) {
             sol::error err = result;
             throw ScriptException(err.what());
