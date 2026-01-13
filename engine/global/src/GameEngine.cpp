@@ -90,7 +90,8 @@ void rtype::engine::GameEngine::run() {
             timeAccumulator -= FIXED_DT;
         }
 
-        this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK, FIXED_DT);
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_RECV, FIXED_DT);
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_SEND, FIXED_DT);
 
         BeginDrawing();
         ClearBackground(BLACK);
@@ -200,12 +201,26 @@ void rtype::engine::GameEngine::registerClientSystems() {
             this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
         }
     );
-    // Client system.
+    // Client network systems - receive packets from server
+    this->_registry.addSystem<>(
+        SYS_TYPE::NETWORK_RECV,
+        [this](const float &, rtype::engine::Registry &) -> void {
+            rtype::engine::system::run_client_system(this->_client);
+        }
+    );
     this->_registry.addSystem<COMPONENT::controllable>(
-        SYS_TYPE::NETWORK,
+        SYS_TYPE::NETWORK_RECV,
         [this](const float &, rtype::engine::Registry &,
-            const containers::hybrid_array<rtype::engine::component::controllable> &ctrls) -> void {
-            rtype::engine::system::client_system(this->_client, ctrls);
+            containers::hybrid_array<rtype::engine::component::controllable> &ctrls) -> void {
+            rtype::engine::system::delete_old_client_inputs_system(this->_client, ctrls);
+        }
+    );
+    // Client network systems - send packets to server
+    this->_registry.addSystem<COMPONENT::controllable>(
+        SYS_TYPE::NETWORK_SEND,
+        [this](const float &, rtype::engine::Registry &,
+            containers::hybrid_array<rtype::engine::component::controllable> &ctrls) -> void {
+            rtype::engine::system::send_client_inputs_system(this->_client, ctrls);
         }
     );
 }
@@ -229,6 +244,23 @@ void rtype::engine::GameEngine::registerServerSystems() {
             this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
         }
     );
+    // Server network systems - receive packets from clients
+    // First clear old inputs from previous frame
+    this->_registry.addSystem<COMPONENT::controllable>(
+        SYS_TYPE::NETWORK_RECV,
+        [this](const float &, rtype::engine::Registry &,
+            containers::hybrid_array<rtype::engine::component::controllable> &ctrlbs) -> void {
+            rtype::engine::system::clear_input_queues(0.0f, this->_registry, ctrlbs);
+        }
+    );
+    // Then receive new inputs from clients
+    this->_registry.addSystem<>(
+        SYS_TYPE::NETWORK_RECV,
+        [this](const float &, rtype::engine::Registry &) -> void {
+            rtype::engine::system::run_server_system(this->_server);
+        }
+    );
+    // Server network systems - send packets to clients
     this->_registry.addSystem<COMPONENT::controllable>(
         SYS_TYPE::NETWORK_SEND,
         [this](const float &, rtype::engine::Registry &,
