@@ -92,6 +92,13 @@ namespace rtype::engine::network {
              */
             void sendServer(const std::vector<uint8_t> &buffer);
 
+            /**
+             * @brief Get the last input ID
+             *
+             * @return size_t& Last input ID
+             */
+            size_t &getLastinputID();
+
         private:
             /**
              * @brief Handle ACCEPT opcode
@@ -231,6 +238,12 @@ namespace rtype::engine::network {
              *
              */
             Serialization _serialization;
+
+            /**
+             * @brief Last input ID
+             *
+             */
+            size_t _last_input_id;
     };
 }
 

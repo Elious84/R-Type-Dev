@@ -15,7 +15,8 @@ rtype::engine::network::Client::Client(Registry &registry, const std::string &se
     _isConnected(false),
     _shouldClose(false),
     _io_context(),
-    _network(_io_context)
+    _network(_io_context),
+    _last_input_id(0)
 {
 }
 
@@ -117,4 +118,8 @@ void rtype::engine::network::Client::run() {
 
 void rtype::engine::network::Client::sendServer(const std::vector<uint8_t> &buffer) {
     this->_network.send(buffer, this->_serverIP, this->_serverPort);
+}
+
+size_t &rtype::engine::network::Client::getLastinputID() {
+    return this->_last_input_id;
 }
