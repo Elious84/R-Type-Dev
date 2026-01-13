@@ -58,6 +58,7 @@ add_executable(
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_effects.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_ui.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/ui_menu.cpp
+    ${COMPONENTS_DIR}/${SRC_DIR}/logic_controllable.cpp
 
     # Network
     ${NETWORK_DIR}/${SRC_DIR}/Client.cpp
@@ -90,8 +91,14 @@ add_executable(
     ${SYSTEMS_DIR}/${SRC_DIR}/ui_menu_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/ui_input_sys.cpp
 
-    ${SYSTEMS_DIR}/${SRC_DIR}/net_client_sys.cpp
-    ${SYSTEMS_DIR}/${SRC_DIR}/net_server_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/net_client_running_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/net_delete_old_client_inputs_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/net_send_client_inputs_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/net_server_running_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/net_set_server_last_received_input_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/net_world_snapshot_sending_sys.cpp
+
+    ${SYSTEMS_DIR}/${SRC_DIR}/clear_input_queues_sys.cpp
 
     # Network Systems (commented out - requires ASIO library)
     # ${SYSTEMS_DIR}/${SRC_DIR}/net_connection_management.cpp
