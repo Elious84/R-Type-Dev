@@ -71,18 +71,20 @@ static rtype::vec2f handleCollisions(rtype::engine::Registry &registry,
     rtype::vec2f finalPos = resolvePosition(pos, pPos, col);
 
     // Cancel blocked intent
-    if (col.x != 0.0f)
+    if (col.x != 0.0f && pPos.x != finalPos.x)
         registry.updateComponent<COMPONENT::proposed_position>(entityId,
             [finalPos](COMPONENT::proposed_position &pPos)
             {
                 pPos.x = finalPos.x;
+                return true;
             }
         );
-    if (col.y != 0.0f)
+    if (col.y != 0.0f && pPos.y != finalPos.y)
         registry.updateComponent<COMPONENT::proposed_position>(entityId,
             [finalPos](COMPONENT::proposed_position &pPos)
             {
                 pPos.y = finalPos.y;
+                return true;
             }
         );
     return finalPos;
@@ -108,6 +110,7 @@ void rtype::engine::system::position_system(const float &,
                 {
                     pos.x = finalPos.x;
                     pos.y = finalPos.y;
+                    return true;
                 }
             );
         }
@@ -122,11 +125,15 @@ void rtype::engine::system::movement_system(const float &deltaTime,
 )
 {
     for (auto &&[entityId,pos, ppos, vel] : rtype::IndexedZipper(poss, pPoss, vels)) {
+        if (vel.x == 0.0 && vel.y == 0.0) {
+            continue;
+        }
         registry.updateComponent<COMPONENT::proposed_position>(entityId,
             [deltaTime, &vel](COMPONENT::proposed_position &ppos)
             {
                 ppos.x += vel.x * deltaTime;
                 ppos.y += vel.y * deltaTime;
+                return true;
             }
         );
     }

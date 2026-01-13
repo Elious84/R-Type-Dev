@@ -144,6 +144,7 @@ namespace rtype::engine::network {
      */
     struct input_packet_t {
         uint8_t opcode = INPUT;
+        size_t input_id = 0;
         uint16_t input = 0;
     };
 

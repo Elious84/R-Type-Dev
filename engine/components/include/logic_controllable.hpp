@@ -2,14 +2,16 @@
 ** EPITECH PROJECT, 2025
 ** bootstrap
 ** File description:
-** Controllable
+** logic_controllable
 */
 
-#ifndef CONTROLLABLE_HPP_
-#define CONTROLLABLE_HPP_
+#ifndef LOGIC_CONTROLLABLE_HPP_
+#define LOGIC_CONTROLLABLE_HPP_
 
-#include <queue>
 #include <cstdint>
+#include <cstddef>
+#include <deque>
+#include <queue>
 
 namespace rtype::engine::component {
     /**
@@ -18,11 +20,45 @@ namespace rtype::engine::component {
      */
     struct controllable {
         /**
-         * @brief Inputs
+         * @brief Input structure storing an input and the packet ID
          *
          */
-        std::queue<uint16_t> inputs = std::queue<uint16_t>();
+        struct input {
+            size_t input_id = 0;
+            uint16_t input = 0;
+        };
+
+        /**
+         * @brief Inputs done by the user
+         *
+         */
+        std::deque<input> inputs;
+
+        /**
+         * @brief Inputs to be sent to the server (only in network mode)
+         *
+         */
+        std::queue<input> inputs_to_send;
+
+        /**
+         * @brief Inputs to be replayed for reconciliation (only in network mode)
+         *
+         */
+        std::deque<input> inputs_to_replay;
+
+        /**
+         * @brief ID of the next input
+         *
+         */
+        size_t input_id = 1;
+
+        /**
+         * @brief Get next input ID and increment it
+         *
+         * @return size_t Input ID
+         */
+        size_t generate_input_id();
     };
 }
 
-#endif /* !CONTROLLABLE_HPP_ */
+#endif /* !LOGIC_CONTROLLABLE_HPP_ */

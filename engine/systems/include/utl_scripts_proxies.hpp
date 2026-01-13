@@ -33,7 +33,10 @@ namespace rtype::engine::script::proxy {
             registry.updateComponent<COMPONENT::velocity>(entityId,
                 [v](COMPONENT::velocity &comp)
                 {
+                    if (v == comp.x)
+                        return false;
                     comp.x = v;
+                    return true;
                 }
             );
         }
@@ -42,7 +45,10 @@ namespace rtype::engine::script::proxy {
             registry.updateComponent<COMPONENT::velocity>(entityId,
                 [v](COMPONENT::velocity &comp)
                 {
+                    if (v == comp.y)
+                        return false;
                     comp.y = v;
+                    return true;
                 }
             );
         }
@@ -68,7 +74,10 @@ namespace rtype::engine::script::proxy {
             registry.updateComponent<COMPONENT::position>(entityId,
                 [v](COMPONENT::position &comp)
                 {
+                    if (v == comp.x)
+                        return false;
                     comp.x = v;
+                    return true;
                 }
             );
         }
@@ -77,7 +86,10 @@ namespace rtype::engine::script::proxy {
             registry.updateComponent<COMPONENT::position>(entityId,
                 [v](COMPONENT::position &comp)
                 {
+                    if (v == comp.y)
+                        return false;
                     comp.y = v;
+                    return true;
                 }
             );
         }
@@ -103,7 +115,10 @@ namespace rtype::engine::script::proxy {
             registry.updateComponent<COMPONENT::drawable>(entityId,
                 [v](COMPONENT::drawable &comp)
                 {
+                    if (v == comp.height)
+                        return false;
                     comp.height = v;
+                    return true;
                 }
             );
         }
@@ -112,7 +127,10 @@ namespace rtype::engine::script::proxy {
             registry.updateComponent<COMPONENT::drawable>(entityId,
                 [v](COMPONENT::drawable &comp)
                 {
+                    if (v == comp.width)
+                        return false;
                     comp.width = v;
+                    return true;
                 }
             );
         }

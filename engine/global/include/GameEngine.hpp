@@ -22,7 +22,8 @@
 #include "sim_collisions.hpp"
 #include "sim_life.hpp"
 
-#include "logic_time.hpp"
+#include "logic_elapsed_time_sys.hpp"
+#include "logic_life_time_sys.hpp"
 #include "logic_entity_spawner_sys.hpp"
 #include "logic_control.hpp"
 
@@ -31,11 +32,16 @@
 #include "graph_drawable.hpp"
 #include "graph_drawable_sys.hpp"
 
+#include "net_client_running_sys.hpp"
+#include "net_delete_old_client_inputs_sys.hpp"
+#include "net_send_client_inputs_sys.hpp"
+#include "net_server_running_sys.hpp"
+#include "net_set_server_last_received_input_sys.hpp"
+#include "net_world_snapshot_sending_sys.hpp"
+#include "clear_input_queues_sys.hpp"
+
 #include "Server.hpp"
 #include "Client.hpp"
-
-#include "net_client_sys.hpp"
-#include "net_server_sys.hpp"
 
 #include "Events.hpp"
 
@@ -59,7 +65,8 @@ namespace rtype {
                     LOGIC,
                     SIMULATION,
                     RENDERING,
-                    NETWORK
+                    NETWORK_RECV,
+                    NETWORK_SEND
                 };
 
                 /**
@@ -123,6 +130,24 @@ namespace rtype {
                 void registerSystems();
 
                 void registerEvents();
+
+                /**
+                 * @brief Register systems if engine launched in client mode
+                 *
+                 */
+                void registerClientSystems();
+
+                /**
+                 * @brief Register systems if engine launched in server mode
+                 *
+                 */
+                void registerServerSystems();
+
+                /**
+                 * @brief Register systems if engine launched in local mode
+                 * 
+                 */
+                void registerLocalSystems();
 
                 /**
                  * @brief Generates the entities and affect them their components

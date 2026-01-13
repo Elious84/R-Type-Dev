@@ -128,6 +128,7 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
             [entryTime](COMPONENT::collision &mCollision)
             {
                 mCollision.toi = entryTime;
+                return true;
             }
         ); // Set Time Of Impact (toi)
         // Set collision direction
@@ -137,6 +138,7 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
                 {
                     mCollision.x = (movement.x > 0) ? -1.0f : 1.0f;
                     mCollision.y = 0.0f;
+                    return true;
                 }
             );
         } else {
@@ -145,6 +147,7 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
                 {
                     mCollision.x = 0.0f;
                     mCollision.y = (movement.y > 0) ? -1.0f : 1.0f;
+                    return true;
                 }
             );
         }
@@ -177,14 +180,17 @@ void rtype::engine::system::collision_system(const float &,
 {
     for (auto &&[mI, mPos, mPPos, mHitbox, mMask, mCol] : rtype::IndexedZipper(poss, pPoss, hbs, masks, cols)) {
         // Reset main entity collisions
-        registry.updateComponent<COMPONENT::collision>(mI,
-            [](COMPONENT::collision &mCol)
-            {
-                mCol.x = 0;
-                mCol.y = 0;
-                mCol.toi = 1;
-            }
-        );
+        if (mCol.x != 0 || mCol.y != 0 || mCol.toi != 1) {
+            registry.updateComponent<COMPONENT::collision>(mI,
+                [](COMPONENT::collision &mCol)
+                {
+                    mCol.x = 0;
+                    mCol.y = 0;
+                    mCol.toi = 1;
+                    return true;
+                }
+            );
+        }
         for (auto &&[tI, tPos, tHitbox, tLayer] : rtype::IndexedZipper(poss, hbs, layers)) {
             // Check if target layer is present in mask
             if (tI != mI && layers_mask_match(tLayer, mMask))

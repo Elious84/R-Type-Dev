@@ -13,6 +13,7 @@
 #include "Exceptions.hpp"
 #include "LetterBox.hpp"
 #include <map>
+#include <concepts>
 
 namespace rtype::engine {
     /**
@@ -220,30 +221,35 @@ namespace rtype::engine {
             }
 
             /**
-             * @brief Safely updates a component and marks it as modified.
+             * @brief Updates a component and tracks modifications.
              *
-             * Applies a user-provided function to a component instance belonging to
-             * the given entity. If the component exists, its value is modified in-place
-             * and its version number is updated.
+             * Invokes a user-provided function on the entity’s component, if present.
+             * The function must return `true` if it modified the component.
+             * When `true` is returned, the component’s version is incremented.
              *
              * @tparam Component Component type to update.
-             * @tparam Fn Callable type with signature: void(Component&).
+             * @tparam Fn Callable type with signature: bool(Component&).
              * @param entityId Entity owning the component.
              * @param function Function applied to the component.
              *
-             * @note If the entity does not own the component, this function does nothing.
-             * @note This is the preferred way to mutate components, as it guarantees
-             *       correct version tracking.
+             * @return `true` if the component was modified; otherwise `false`.
+             *
+             * @note Does nothing and returns `false` if the entity has no such component.
              */
             template <typename Component, typename Fn>
-            void updateComponent(const size_t &entityId, Fn &&function) {
+            bool updateComponent(const size_t &entityId, Fn &&function) {
                 VersionedStorage<Component> &storage = getStorage<Component>();
                 std::optional<Component> &optComp = storage.components[entityId];
+                bool modified = false;
 
+                static_assert(std::is_invocable_r_v<bool, Fn, Component&>, "Fn must be callable as bool(Component&)");
                 if (optComp.has_value()) {
-                    function(*optComp);
-                    storage.versions[entityId] = this->_globalCompVersion++;
+                    modified = function(*optComp);
+                    if (modified) {
+                        storage.versions[entityId] = this->_globalCompVersion++;
+                    }
                 }
+                return modified;
             }
 
             // ----------------- SYSTEM MANAGEMENT ------------------

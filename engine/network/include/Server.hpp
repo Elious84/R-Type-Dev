@@ -9,6 +9,7 @@
 #define SERVER_HPP_
 
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 #include <queue>
@@ -24,9 +25,16 @@
 #include "Zipper.hpp"
 #include "net_data_components.hpp"
 #include "Utils.hpp"
+#include "utl_script.hpp"
+#include "sim_rectangular_hitbox.hpp"
+#include "sim_layer.hpp"
+#include "sim_mask.hpp"
+#include "sim_collision.hpp"
+#include "logic_elapsed_time_sys.hpp"
 
 #define MAX_CLIENTS 4
-#define SECONDE_PING 20
+#define PING_INTERVAL_SEC 20
+#define INACTIVITY_TIMEOUT_SEC 120
 #define COMPONENT rtype::engine::component
 
 namespace rtype::engine::network {
@@ -50,6 +58,12 @@ namespace rtype::engine::network {
          * @brief Last ping response time
          */
         std::chrono::steady_clock::time_point last_ping_response;
+
+        /**
+         * @brief Last computed input ID
+         *
+         */
+        size_t last_input_id = 0;
     };
 
     /**
@@ -162,9 +176,14 @@ namespace rtype::engine::network {
             void handleKick(const uint64_t &clientID, const Reason &reason);
 
             /**
-             * @brief Send PING to all clients and check for inactive clients
+             * @brief Send PING to all clients
              */
-            void sendPingAndCheckInactive();
+            void sendPing();
+
+            /**
+             * @brief Kick inactive clients
+             */
+            void kickInactiveClients();
 
             /**
              * @brief Kick all connected clients with a specified reason
@@ -209,6 +228,36 @@ namespace rtype::engine::network {
              */
             void sendWorldUpdate(bool versionCheck);
 
+            /**
+             * @brief Send to specific client the last input ID received
+             *
+             */
+            void sendLastInputIDReceived();
+
+            /**
+             * @brief Get the client to entity map
+             * 
+             * @return const std::unordered_map<uint64_t, size_t>& Client to entity map
+             */
+            const std::unordered_map<uint64_t, size_t> &getClientToEntityMap() const;
+
+            /**
+             * @brief Get the client from its IP and port
+             *
+             * @param clientIP Client's IP
+             * @param clientPort Client's port
+             * @return std::optional<std::reference_wrapper<client_info>> Client infos
+             */
+            std::optional<std::reference_wrapper<client_info>> getClient(const std::string &clientIP, const uint16_t &clientPort);
+
+            /**
+             * @brief Get the client from its ID
+             *
+             * @param clientID Client's ID
+             * @return std::optional<std::reference_wrapper<client_info>> Client infos
+             */
+            std::optional<std::reference_wrapper<client_info>> getClient(uint64_t clientID);
+
         private:
             /**
              * @brief Handle CONNECT opcode
@@ -242,15 +291,6 @@ namespace rtype::engine::network {
             void sendClientEntityControlled(const client_info &client);
 
         private:
-            /**
-             * @brief Get the client from its IP and port
-             *
-             * @param clientIP Client's IP
-             * @param clientPort Client's port
-             * @return std::optional<client_info> Client infos
-             */
-            std::optional<client_info> getClient(const std::string &clientIP, const uint16_t &clientPort);
-
             /**
              * @brief Inputs handling function
              *
@@ -418,7 +458,6 @@ namespace rtype::engine::network {
              * and determine whether updates need to be sent to clients.
              */
             std::unordered_map<std::type_index, containers::hybrid_array<uint32_t>> _componentsVersions;
-
     };
 }
 

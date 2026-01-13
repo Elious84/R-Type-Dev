@@ -2,13 +2,13 @@ function on_update(entity_id, delta)
     local collisions = read_events(EventType.Collision)
 
     for _, e in ipairs(collisions) do
-        print(e.entity_id)
+        print(e.senderId)
     end
 end
 
 function input_manager(input, entity_id, delta)
     local vel = get_velocity(entity_id)
-    local  pos = get_position(entity_id)
+    local pos = get_position(entity_id)
     local drawable = get_drawable(entity_id)
     local up = 265
     local down = 264
