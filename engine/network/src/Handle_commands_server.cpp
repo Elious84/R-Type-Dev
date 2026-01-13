@@ -116,7 +116,7 @@ void rtype::engine::network::Server::handlePing(const std::string &clientIP, con
 }
 
 void rtype::engine::network::Server::handleInput(const std::vector<uint8_t> &buffer, const std::string &clientIP, const uint16_t &clientPort) {
-    std::optional<client_info> client = this->getClient(clientIP, clientPort);
+    std::optional<std::reference_wrapper<client_info>> client = this->getClient(clientIP, clientPort);
 
     if (!client) {
         return;

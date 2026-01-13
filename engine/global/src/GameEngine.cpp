@@ -42,8 +42,9 @@ void rtype::engine::GameEngine::setupEngine(const EngineMode &mode) {
             break;
 
         case rtype::engine::GameEngine::EngineMode::CLIENT:
-            std::cout << "CLIENT: Joining lobby at " << this->_client.getServerIP() << ":" << this->_client.getServerPort() << std::endl;
-            this->_client.joinLobby();
+            std::cout << "CLIENT: Connecting to " << this->_client.getServerIP() << ":" << this->_client.getServerPort() << std::endl;
+            // TODO: Re-enable lobby functionality
+            // this->_client.joinLobby();
             break;
 
         default:
@@ -96,6 +97,8 @@ void rtype::engine::GameEngine::run() {
         BeginDrawing();
         ClearBackground(BLACK);
 
+        // TODO: Re-enable lobby UI rendering
+        /*
         // Render lobby UI if client is in lobby
         if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT && this->_client.isInLobby()) {
             // Lobby title
@@ -134,9 +137,10 @@ void rtype::engine::GameEngine::run() {
 
             DrawText("Waiting for all players to be ready...", 180, 400, 20, GRAY);
         } else {
+        */
             // Normal game rendering
             this->_registry.runSystems(rtype::engine::GameEngine::systemType::RENDERING, FIXED_DT);
-        }
+        // }
 
         EndDrawing();
     }

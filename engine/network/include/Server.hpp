@@ -68,6 +68,16 @@ namespace rtype::engine::network {
          * @brief Last ping response time
          */
         std::chrono::steady_clock::time_point last_ping_response;
+
+        /**
+         * @brief Is client ready in lobby
+         */
+        bool is_ready = false;
+
+        /**
+         * @brief Last computed input ID
+         */
+        size_t last_input_id = 0;
     };
 
     /**
