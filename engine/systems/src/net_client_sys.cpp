@@ -25,12 +25,9 @@ void rtype::engine::system::client_system(rtype::engine::network::Client &client
         while (!ctrl.inputs.empty()) {
             rtype::engine::network::input_packet_t packet;
 
-            packet.input = ctrl.inputs.front();
-            // Generate input_id for reconciliation (increment from last received ID)
-            size_t &lastInputID = client.getLastinputID();
-            lastInputID++;
-            packet.input_id = lastInputID;
-            ctrl.inputs.pop();
+            packet.input = ctrl.inputs.front().input;
+            packet.input_id = ctrl.inputs.front().input_id;
+            ctrl.inputs.pop_front();
             client.sendServer(ser.serialize<rtype::engine::network::input_packet_t>(packet));
         }
     }

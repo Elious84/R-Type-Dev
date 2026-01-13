@@ -12,7 +12,7 @@ void rtype::engine::system::server_system(rtype::engine::network::Server &server
     containers::hybrid_array<COMPONENT::controllable> &ctrlbs) {
     // Clear controls among controllable entities.
     for (auto &&[ctrl] : rtype::Zipper(ctrlbs)) {
-        ctrl.inputs = std::queue<uint16_t>();
+        ctrl.inputs = std::deque<COMPONENT::controllable::input>();
     }
     server.run();
 

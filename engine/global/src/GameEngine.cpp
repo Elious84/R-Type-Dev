@@ -101,20 +101,34 @@ void rtype::engine::GameEngine::run() {
             // Only accumulate time when game systems are running
             timeAccumulator += frameTime;
 
-            this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
-
             while (timeAccumulator >= FIXED_DT) {
+                // Run network receive systems first (reconciliation happens here)
+                if (this->_mode != rtype::engine::GameEngine::EngineMode::NONE) {
+                    this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_RECV, FIXED_DT);
+                    if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT && this->_client.shouldClose()) {
+                        break;
+                    }
+                }
+
+                // Run game logic and simulation
+                this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
                 this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
+
+                // Run network send systems last (send inputs and world updates)
+                if (this->_mode != rtype::engine::GameEngine::EngineMode::NONE) {
+                    this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_SEND, FIXED_DT);
+                }
+
                 timeAccumulator -= FIXED_DT;
             }
         } else {
             // Reset time accumulator when game is paused (lobby)
             timeAccumulator = 0.0f;
-        }
 
-        // Only run network systems if not in standalone mode (NONE)
-        if (this->_mode != rtype::engine::GameEngine::EngineMode::NONE) {
-            this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK, FIXED_DT);
+            // Still need to run network systems in lobby for client
+            if (this->_mode != rtype::engine::GameEngine::EngineMode::NONE) {
+                this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK, FIXED_DT);
+            }
         }
 
         BeginDrawing();
@@ -206,20 +220,10 @@ void rtype::engine::GameEngine::registerComponents()
 }
 
 void rtype::engine::GameEngine::registerClientSystems() {
-    this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
+    // LOGIC phase: Capture user inputs
+    this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::LOGIC, SYSTEM::control_system);
 
-    // Scrolling background system (updates scroll offset)
-    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::SIMULATION, SYSTEM::scrolling_background_system);
-
-    // Physics systems - order matters: movement -> collision -> position
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
-    this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
-
-    // Rendering systems (background first, then other entities)
-    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
+    // SIMULATION phase: Game logic and physics
     this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
         SYS_TYPE::SIMULATION,
         [this](const float &, rtype::engine::Registry &,
@@ -228,6 +232,43 @@ void rtype::engine::GameEngine::registerClientSystems() {
             this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
         }
     );
+    // Scrolling background system (updates scroll offset)
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::SIMULATION, SYSTEM::scrolling_background_system);
+    // Physics systems - order matters: movement -> collision -> position
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
+    this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
+
+    // RENDERING phase: Draw everything
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
+
+    // NETWORK_RECV phase: Receive packets and reconciliation
+    this->_registry.addSystem<>(
+        SYS_TYPE::NETWORK_RECV,
+        [this](const float &, rtype::engine::Registry &) -> void {
+            rtype::engine::system::run_client_system(this->_client);
+        }
+    );
+    this->_registry.addSystem<COMPONENT::controllable>(
+        SYS_TYPE::NETWORK_RECV,
+        [this](const float &, rtype::engine::Registry &,
+            containers::hybrid_array<rtype::engine::component::controllable> &ctrls) -> void {
+            rtype::engine::system::delete_old_client_inputs_system(this->_client, ctrls);
+        }
+    );
+
+    // NETWORK_SEND phase: Send inputs to server
+    this->_registry.addSystem<COMPONENT::controllable>(
+        SYS_TYPE::NETWORK_SEND,
+        [this](const float &, rtype::engine::Registry &,
+            containers::hybrid_array<rtype::engine::component::controllable> &ctrls) -> void {
+            rtype::engine::system::send_client_inputs_system(this->_client, ctrls);
+        }
+    );
+
+    // Legacy NETWORK phase for lobby communication
     this->_registry.addSystem<COMPONENT::controllable>(
         SYS_TYPE::NETWORK,
         [this](const float &, rtype::engine::Registry &,
@@ -238,22 +279,7 @@ void rtype::engine::GameEngine::registerClientSystems() {
 }
 
 void rtype::engine::GameEngine::registerServerSystems() {
-    // Scrolling background system (updates scroll offset)
-    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::SIMULATION, SYSTEM::scrolling_background_system);
-
-    // Rendering systems (background first, then other entities)
-    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
-
-    // Physics systems - order matters: movement -> collision -> position
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
-    this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
-    this->_registry.addSystem<COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::life_time);
-    this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
-    this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
-    // Scripts system
+    // SIMULATION phase: Game logic and physics
     this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
         SYS_TYPE::SIMULATION,
         [this](const float &, rtype::engine::Registry &,
@@ -262,7 +288,46 @@ void rtype::engine::GameEngine::registerServerSystems() {
             this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
         }
     );
-    // Server system.
+    // Scrolling background system (updates scroll offset)
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::SIMULATION, SYSTEM::scrolling_background_system);
+    // Physics systems - order matters: movement -> collision -> position
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
+    this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
+    this->_registry.addSystem<COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::life_time);
+    this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
+    this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
+
+    // RENDERING phase: Draw everything
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
+
+    // NETWORK_RECV phase: Clear inputs and receive new ones from clients
+    this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::NETWORK_RECV, SYSTEM::clear_input_queues);
+    this->_registry.addSystem<>(
+        SYS_TYPE::NETWORK_RECV,
+        [this](const float &, rtype::engine::Registry &) -> void {
+            rtype::engine::system::run_server_system(this->_server);
+        }
+    );
+
+    // NETWORK_SEND phase: Send world state and reconciliation info to clients
+    this->_registry.addSystem<COMPONENT::controllable>(
+        SYS_TYPE::NETWORK_SEND,
+        [this](const float &, rtype::engine::Registry &,
+            containers::hybrid_array<rtype::engine::component::controllable> &ctrls) -> void {
+            rtype::engine::system::set_server_last_received_input(this->_server, ctrls);
+        }
+    );
+    this->_registry.addSystem<>(
+        SYS_TYPE::NETWORK_SEND,
+        [this](const float &, rtype::engine::Registry &) -> void {
+            rtype::engine::system::send_world_snapshot_system(this->_server);
+        }
+    );
+
+    // Legacy NETWORK phase for lobby communication
     this->_registry.addSystem<COMPONENT::controllable>(
         SYS_TYPE::NETWORK,
         [this](const float &, rtype::engine::Registry &,
@@ -273,7 +338,8 @@ void rtype::engine::GameEngine::registerServerSystems() {
 }
 
 void rtype::engine::GameEngine::registerLocalSystems() {
-    this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
+    // LOGIC phase: Capture user inputs
+    this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::LOGIC, SYSTEM::control_system);
 
     // Scrolling background system (updates scroll offset)
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::SIMULATION, SYSTEM::scrolling_background_system);

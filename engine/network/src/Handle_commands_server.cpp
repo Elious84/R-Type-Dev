@@ -139,8 +139,8 @@ void rtype::engine::network::Server::handleInput(const std::vector<uint8_t> &buf
 
     size_t entity_id = this->_clientToEntityMap[client->get().client_id];
 
-    this->_registry.getComponents<rtype::engine::component::controllable>()[entity_id]->inputs.push(packet->input);
-    
+    this->_registry.getComponents<rtype::engine::component::controllable>()[entity_id]->inputs.push_back({packet->input_id, packet->input});
+
     // Store last input ID for reconciliation
     if (packet->input_id > 0) {
         client->get().last_input_id = packet->input_id;
