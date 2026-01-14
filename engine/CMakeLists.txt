@@ -103,6 +103,7 @@ add_executable(
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_drawable_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_render_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_animation_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_transform_sync.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_camera_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_effects_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_particle_sys.cpp

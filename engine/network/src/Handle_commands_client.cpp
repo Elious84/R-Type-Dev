@@ -20,6 +20,10 @@ void rtype::engine::network::Client::handleAccept(const std::vector<uint8_t> &bu
     this->_isConnected = true;
 
     std::cout << "ACCEPT: Connected to server with ID: " << static_cast<int>(this->_id) << std::endl;
+
+    // Automatically join lobby after successful connection
+    std::cout << "CLIENT: Auto-joining lobby after connection..." << std::endl;
+    this->joinLobby();
 }
 
 void rtype::engine::network::Client::handleDeny(const std::vector<uint8_t> &buffer) {

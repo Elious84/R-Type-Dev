@@ -33,6 +33,7 @@
 #include "graph_comp.hpp"
 #include "graph_render_sys.hpp"
 #include "graph_animation_sys.hpp"
+#include "graph_transform_sync.hpp"
 
 #include "Server.hpp"
 #include "Client.hpp"

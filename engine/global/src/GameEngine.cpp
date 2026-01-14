@@ -44,8 +44,6 @@ void rtype::engine::GameEngine::setupEngine(const EngineMode &mode) {
         case rtype::engine::GameEngine::EngineMode::CLIENT:
             std::cout << "CLIENT: Connecting to server at " << this->_client.getServerIP() << ":" << this->_client.getServerPort() << std::endl;
             this->_client.connect();
-            std::cout << "CLIENT: Joining lobby..." << std::endl;
-            this->_client.joinLobby();
             break;
 
         default:
@@ -207,10 +205,13 @@ void rtype::engine::GameEngine::registerClientSystems() {
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
+    // Sync position with transform2d for sprite rendering
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::transform2d>(SYS_TYPE::SIMULATION, SYSTEM::sync_transform_position_system);
     this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
 
     // RENDERING phase: Draw everything
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite>(SYS_TYPE::RENDERING, SYSTEM::sprite_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
 
     // NETWORK_RECV phase: Receive packets and reconciliation
@@ -254,6 +255,8 @@ void rtype::engine::GameEngine::registerServerSystems() {
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
+    // Sync position with transform2d for sprite rendering
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::transform2d>(SYS_TYPE::SIMULATION, SYSTEM::sync_transform_position_system);
     this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
     this->_registry.addSystem<COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::life_time);
     this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
@@ -261,6 +264,7 @@ void rtype::engine::GameEngine::registerServerSystems() {
 
     // RENDERING phase: Draw everything
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite>(SYS_TYPE::RENDERING, SYSTEM::sprite_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
 
     // NETWORK_RECV phase: Clear inputs and receive new ones from clients
@@ -294,9 +298,12 @@ void rtype::engine::GameEngine::registerLocalSystems() {
 
     // Scrolling background system (updates scroll offset)
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::SIMULATION, SYSTEM::scrolling_background_system);
+    // Sync position with transform2d for sprite rendering
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::transform2d>(SYS_TYPE::SIMULATION, SYSTEM::sync_transform_position_system);
 
     // Rendering systems (background first, then other entities)
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite>(SYS_TYPE::RENDERING, SYSTEM::sprite_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
 
     // Physics systems - order matters: movement -> collision -> position

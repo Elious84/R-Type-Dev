@@ -584,14 +584,32 @@ const std::unordered_map<
                 std::string path = object["path"].get<std::string>();
                 
                 // Handle optional source rectangle for sprite sheets
+                // Support both formats: sourceRect (x, y, width, height) and srcX/srcY/srcWidth/srcHeight
+                Rectangle sourceRect = {0, 0, 0, 0};
+                bool hasSourceRect = false;
+                
                 if (object.contains("sourceRect")) {
                     const auto& srcRect = object["sourceRect"];
-                    Rectangle sourceRect = {
+                    sourceRect = {
                         srcRect.value("x", 0.0f),
                         srcRect.value("y", 0.0f),
                         srcRect.value("width", 0.0f),
                         srcRect.value("height", 0.0f)
                     };
+                    hasSourceRect = true;
+                } else if (object.contains("srcX") || object.contains("srcY") || 
+                          object.contains("srcWidth") || object.contains("srcHeight")) {
+                    // Support srcX, srcY, srcWidth, srcHeight format
+                    sourceRect = {
+                        object.value("srcX", 0.0f),
+                        object.value("srcY", 0.0f),
+                        object.value("srcWidth", 0.0f),
+                        object.value("srcHeight", 0.0f)
+                    };
+                    hasSourceRect = true;
+                }
+                
+                if (hasSourceRect) {
                     // Use move to avoid copy (sprite is non-copyable)
                     COMPONENT::sprite spriteComp{path, sourceRect};
                     loader._registry.addComponent(entity, std::move(spriteComp));

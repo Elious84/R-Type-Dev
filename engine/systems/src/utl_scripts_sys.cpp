@@ -189,6 +189,22 @@ void SYS::Scripts::addComponentsUserTypes()
             &SYS::Scripts::CollisionProxy::get_toi
         )
     );
+    this->_lua.new_usertype<SYS::Scripts::SpriteProxy>("Sprite",
+        "srcX", sol::property(
+            &SYS::Scripts::SpriteProxy::get_srcX,
+            &SYS::Scripts::SpriteProxy::set_srcX
+        ),
+        "srcY", sol::property(
+            &SYS::Scripts::SpriteProxy::get_srcY,
+            &SYS::Scripts::SpriteProxy::set_srcY
+        ),
+        "srcWidth", sol::property(
+            &SYS::Scripts::SpriteProxy::get_srcWidth
+        ),
+        "srcHeight", sol::property(
+            &SYS::Scripts::SpriteProxy::get_srcHeight
+        )
+    );
 }
 
 void SYS::Scripts::setComponentGetters(rtype::engine::Registry &registry)
@@ -198,4 +214,5 @@ void SYS::Scripts::setComponentGetters(rtype::engine::Registry &registry)
     this->bindComponentGetters<COMPONENT::elapsed_time, SYS::Scripts::ElapsedTimeProxy>(registry, "elapsed_time");
     this->bindComponentGetters<COMPONENT::drawable, SYS::Scripts::DrawableProxy>(registry, "drawable");
     this->bindComponentGetters<COMPONENT::collision, SYS::Scripts::CollisionProxy>(registry, "collision");
+    this->bindComponentGetters<COMPONENT::sprite, SYS::Scripts::SpriteProxy>(registry, "sprite");
 }

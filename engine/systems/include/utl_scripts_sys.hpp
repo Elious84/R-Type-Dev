@@ -20,6 +20,7 @@
 #include "SparseArray.hpp"
 #include "logic_controllable.hpp"
 #include "ConfigLoader.hpp"
+#include "graph_sprite.hpp"
 
 #define FUNC_NAME_N 2
 #define COMPONENT rtype::engine::component
@@ -166,6 +167,10 @@ namespace rtype::engine::system {
                 }
             };
 
+            /**
+             * @brief rtype::engine::component::collision lua proxy
+             *
+             */
             struct CollisionProxy {
                 size_t entityId;
                 rtype::engine::Registry &registry;
@@ -184,6 +189,62 @@ namespace rtype::engine::system {
 
                 float get_toi() const {
                     return registry.getComponents<COMPONENT::collision>()[entityId].value().toi;
+                }
+            };
+
+            /**
+             * @brief rtype::engine::component::sprite lua proxy
+             *
+             */
+            struct SpriteProxy {
+                size_t entityId;
+                rtype::engine::Registry &registry;
+
+                void set_srcX(float v) {
+                    registry.updateComponent<COMPONENT::sprite>(entityId,
+                        [v](COMPONENT::sprite &comp)
+                        {
+                            if (comp.source.x == v)
+                                return false;
+                            comp.source.x = v;
+                            // Preserve width and height when updating x
+                            if (comp.source.width == 0.0f && comp.hasSourceRect) {
+                                comp.source.width = comp.initialSourceRect.width;
+                            }
+                            if (comp.source.height == 0.0f && comp.hasSourceRect) {
+                                comp.source.height = comp.initialSourceRect.height;
+                            }
+                            return true;
+                        }
+                    );
+                }
+
+                void set_srcY(float v) {
+                    registry.updateComponent<COMPONENT::sprite>(entityId,
+                        [v](COMPONENT::sprite &comp)
+                        {
+                            if (comp.source.y == v)
+                                return false;
+                            comp.source.y = v;
+                            return true;
+                        }
+                    );
+                }
+
+                float get_srcX() const {
+                    return registry.getComponents<COMPONENT::sprite>()[entityId].value().source.x;
+                }
+
+                float get_srcY() const {
+                    return registry.getComponents<COMPONENT::sprite>()[entityId].value().source.y;
+                }
+
+                float get_srcWidth() const {
+                    return registry.getComponents<COMPONENT::sprite>()[entityId].value().source.width;
+                }
+
+                float get_srcHeight() const {
+                    return registry.getComponents<COMPONENT::sprite>()[entityId].value().source.height;
                 }
             };
 

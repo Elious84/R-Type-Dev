@@ -22,11 +22,13 @@ namespace rtype {
              *
              * Draws all entities that have both a sprite and transform2d component.
              *
+             * @param deltaTime Time elapsed since last frame (unused for rendering)
              * @param registry Reference to the ECS registry
              * @param transforms Sparse array of transform components
              * @param sprites Sparse array of sprite components
              */
             void sprite_render_system(
+                const float &deltaTime,
                 rtype::engine::Registry&,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::sprite>& sprites
