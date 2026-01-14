@@ -93,37 +93,11 @@ namespace rtype::engine::network {
             void sendServer(const std::vector<uint8_t> &buffer);
 
             /**
-             * @brief Join the lobby
-             */
-            void joinLobby();
-
-            /**
-             * @brief Toggle ready state in lobby
-             */
-            void toggleReady();
-
-            /**
-             * @brief Get if client is in lobby
+             * @brief Get the last input ID
              *
-             * @return true In lobby
-             * @return false Not in lobby
+             * @return size_t& Last input ID
              */
-            bool isInLobby() const;
-
-            /**
-             * @brief Get if client is ready
-             *
-             * @return true Ready
-             * @return false Not ready
-             */
-            bool isReady() const;
-
-            /**
-             * @brief Get current lobby players
-             *
-             * @return const std::vector<player_t>& Lobby players
-             */
-            const std::vector<player_t>& getLobbyPlayers() const;
+            size_t &getLastinputID();
 
             /**
              * @brief Get last input ID received from server
@@ -273,19 +247,7 @@ namespace rtype::engine::network {
             Serialization _serialization;
 
             /**
-             * @brief Is client in lobby
-             *
-             */
-            bool _inLobby;
-
-            /**
-             * @brief Is client ready in lobby
-             *
-             */
-            bool _isReady;
-
-            /**
-             * @brief Current lobby state (list of players)
+             * @brief Last input ID
              *
              */
             std::vector<player_t> _lobbyPlayers;

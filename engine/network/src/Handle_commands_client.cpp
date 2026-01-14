@@ -78,73 +78,36 @@ void rtype::engine::network::Client::handleEntityUpdate(const std::vector<uint8_
     this->_serialization.deserialize_entity_update_buffer(this->_registry, buffer);
 }
 
-void rtype::engine::network::Client::handleAcceptLobby(const std::vector<uint8_t> &buffer) {
-    std::optional<accept_lobby_packet_t> packet = this->_serialization.deserialize<rtype::engine::network::accept_lobby_packet_t>(buffer);
+void rtype::engine::network::Client::handleReconciliation(const std::vector<uint8_t> &buffer)
+{
+    std::optional<rtype::engine::network::input_packet_t> packet =
+        this->_serialization.deserialize<rtype::engine::network::input_packet_t>(buffer);
 
     if (!packet) {
         return;
     }
-
-    this->_id = packet->client_id;
-    this->_inLobby = true;
-    this->_isReady = false;
-
-    std::cout << "[CLIENT] ACCEPT_LOBBY: Successfully joined lobby (ID: " << static_cast<int>(this->_id) << ")" << std::endl;
+    std::cout << "[CLIENT] Received INPUT (" << packet->input_id << ")" << std::endl;
+    this->_last_input_id = packet->input_id;
 }
 
-void rtype::engine::network::Client::handleDenyLobby(const std::vector<uint8_t> &buffer) {
-    std::optional<deny_lobby_packet_t> packet = this->_serialization.deserialize<rtype::engine::network::deny_lobby_packet_t>(buffer);
-
-    if (!packet) {
-        return;
-    }
-
-    this->_inLobby = false;
-    this->_shouldClose = true;
-
-    std::cout << "[CLIENT] DENY_LOBBY: Lobby join denied. Reason: "
-              << reasonsMap.at(packet->reason) << std::endl;
+void rtype::engine::network::Client::handleAcceptLobby(const std::vector<uint8_t> &) {
+    // TODO: Implement lobby functionality
+    std::cout << "[CLIENT] Received ACCEPT_LOBBY (not implemented)" << std::endl;
 }
 
-void rtype::engine::network::Client::handleLobbyState(const std::vector<uint8_t> &buffer) {
-    std::optional<lobby_state_packet_t> packet = this->_serialization.deserialize_lobby_state_buffer(buffer);
-
-    if (!packet) {
-        std::cerr << "[CLIENT] Failed to deserialize LOBBY_STATE packet" << std::endl;
-        return;
-    }
-
-    // Update local lobby state
-    this->_lobbyPlayers = packet->players;
-
-    // Find our ready state
-    for (const player_t &player : packet->players) {
-        if (player.client_id == this->_id) {
-            this->_isReady = player.is_ready;
-            break;
-        }
-    }
-
-    // Log lobby state
-    std::cout << "[CLIENT] LOBBY_STATE: " << packet->players.size() << " players" << std::endl;
-    for (const player_t &player : packet->players) {
-        std::cout << "  - Player " << static_cast<int>(player.client_id)
-                  << ": " << (player.is_ready ? "READY" : "NOT READY") << std::endl;
-    }
+void rtype::engine::network::Client::handleDenyLobby(const std::vector<uint8_t> &) {
+    // TODO: Implement lobby functionality
+    std::cout << "[CLIENT] Received DENY_LOBBY (not implemented)" << std::endl;
 }
 
-void rtype::engine::network::Client::handleStartGame(const std::vector<uint8_t> &buffer) {
-    std::optional<start_game_packet_t> packet = this->_serialization.deserialize<rtype::engine::network::start_game_packet_t>(buffer);
+void rtype::engine::network::Client::handleLobbyState(const std::vector<uint8_t> &) {
+    // TODO: Implement lobby functionality
+    std::cout << "[CLIENT] Received LOBBY_STATE (not implemented)" << std::endl;
+}
 
-    if (!packet) {
-        return;
-    }
-
-    this->_inLobby = false;
-    this->_isReady = false;
-    this->_lobbyPlayers.clear();
-
-    std::cout << "[CLIENT] START_GAME: Game is starting!" << std::endl;
+void rtype::engine::network::Client::handleStartGame(const std::vector<uint8_t> &) {
+    // TODO: Implement lobby functionality
+    std::cout << "[CLIENT] Received START_GAME (not implemented)" << std::endl;
 }
 
 void rtype::engine::network::Client::handleReconciliation(const std::vector<uint8_t> &buffer) {
