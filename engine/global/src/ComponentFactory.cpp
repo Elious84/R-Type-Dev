@@ -9,6 +9,7 @@
 #include "logic_entity_spawner_cmp.hpp"
 #include "net_data_inputs.hpp"
 #include "graph_comp.hpp"
+#include "graph_effects.hpp"
 
 const std::unordered_map<
     std::string,
@@ -450,7 +451,7 @@ const std::unordered_map<
     {
         "ui_button",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
-            if (!object.contains("x") || !object.contains("y") || 
+            if (!object.contains("x") || !object.contains("y") ||
                 !object.contains("width") || !object.contains("height")) {
                 throw ParameterException("the ui_button component must have x, y, width, and height fields");
             }
@@ -504,7 +505,7 @@ const std::unordered_map<
     {
         "ui_slider",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
-            if (!object.contains("x") || !object.contains("y") || 
+            if (!object.contains("x") || !object.contains("y") ||
                 !object.contains("width") || !object.contains("height")) {
                 throw ParameterException("the ui_slider component must have x, y, width, and height fields");
             }
@@ -531,7 +532,7 @@ const std::unordered_map<
     {
         "ui_panel",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
-            if (!object.contains("x") || !object.contains("y") || 
+            if (!object.contains("x") || !object.contains("y") ||
                 !object.contains("width") || !object.contains("height")) {
                 throw ParameterException("the ui_panel component must have x, y, width, and height fields");
             }
@@ -582,12 +583,12 @@ const std::unordered_map<
 
             try {
                 std::string path = object["path"].get<std::string>();
-                
+
                 // Handle optional source rectangle for sprite sheets
                 // Support both formats: sourceRect (x, y, width, height) and srcX/srcY/srcWidth/srcHeight
                 Rectangle sourceRect = {0, 0, 0, 0};
                 bool hasSourceRect = false;
-                
+
                 if (object.contains("sourceRect")) {
                     const auto& srcRect = object["sourceRect"];
                     sourceRect = {
@@ -597,7 +598,7 @@ const std::unordered_map<
                         srcRect.value("height", 0.0f)
                     };
                     hasSourceRect = true;
-                } else if (object.contains("srcX") || object.contains("srcY") || 
+                } else if (object.contains("srcX") || object.contains("srcY") ||
                           object.contains("srcWidth") || object.contains("srcHeight")) {
                     // Support srcX, srcY, srcWidth, srcHeight format
                     sourceRect = {
@@ -608,7 +609,7 @@ const std::unordered_map<
                     };
                     hasSourceRect = true;
                 }
-                
+
                 if (hasSourceRect) {
                     // Use move to avoid copy (sprite is non-copyable)
                     COMPONENT::sprite spriteComp{path, sourceRect};
@@ -641,6 +642,71 @@ const std::unordered_map<
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for scrolling_background");
+            }
+        }
+    },
+    // Particle Emitter component.
+    {
+        "particle_emitter",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            try {
+                COMPONENT::particle_emitter emitter;
+
+                // Velocity settings
+                emitter.velocity = {
+                    object.value("velocityX", 0.0f),
+                    object.value("velocityY", 0.0f)
+                };
+                emitter.velocityVariation = {
+                    object.value("velocityVarX", 100.0f),
+                    object.value("velocityVarY", 100.0f)
+                };
+
+                // Gravity
+                emitter.gravity = {
+                    object.value("gravityX", 0.0f),
+                    object.value("gravityY", 100.0f)
+                };
+
+                // Lifetime settings
+                emitter.lifetime = object.value("lifetime", 1.0f);
+                emitter.lifetimeVariation = object.value("lifetimeVar", 0.2f);
+
+                // Emission settings
+                emitter.emissionRate = object.value("emissionRate", 10.0f);
+                emitter.maxParticles = object.value("maxParticles", 100);
+
+                // Color settings
+                emitter.startColor = {
+                    static_cast<unsigned char>(object.value("startR", 255)),
+                    static_cast<unsigned char>(object.value("startG", 200)),
+                    static_cast<unsigned char>(object.value("startB", 50)),
+                    static_cast<unsigned char>(object.value("startA", 255))
+                };
+                emitter.endColor = {
+                    static_cast<unsigned char>(object.value("endR", 255)),
+                    static_cast<unsigned char>(object.value("endG", 50)),
+                    static_cast<unsigned char>(object.value("endB", 0)),
+                    static_cast<unsigned char>(object.value("endA", 0))
+                };
+
+                // Size settings
+                emitter.startSize = object.value("startSize", 10.0f);
+                emitter.endSize = object.value("endSize", 2.0f);
+
+                // Shape (0=CIRCLE, 1=RECTANGLE, 2=PIXEL, 3=RING, 4=TRIANGLE)
+                int shapeInt = object.value("shape", 0);
+                emitter.shape = static_cast<COMPONENT::ParticleShape>(shapeInt);
+
+                // Behavior flags
+                emitter.active = object.value("active", true);
+                emitter.oneShot = object.value("oneShot", true);
+                emitter.burst = object.value("burst", true);
+
+                loader._registry.addComponent(entity, std::move(emitter));
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for particle_emitter");
             }
         }
     }

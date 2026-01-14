@@ -15,11 +15,11 @@ namespace rtype {
         namespace system {
 
             void particle_system(
+                const float &deltaTime,
                 rtype::engine::Registry&,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::particle_emitter>& emitters
             ) {
-                float deltaTime = GetFrameTime();
 
                 for (auto&& [transform, emitter] : rtype::Zipper(transforms, emitters)) {
                     if (!emitter.active) continue;
@@ -204,6 +204,7 @@ namespace rtype {
             }
 
             void particle_render_system(
+                const float&,
                 rtype::engine::Registry&,
                 containers::hybrid_array<rtype::engine::component::transform2d>&,
                 containers::hybrid_array<rtype::engine::component::particle_emitter>& emitters

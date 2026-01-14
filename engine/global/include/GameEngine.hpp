@@ -35,6 +35,8 @@
 #include "graph_render_sys.hpp"
 #include "graph_animation_sys.hpp"
 #include "graph_transform_sync.hpp"
+#include "graph_effects.hpp"
+#include "graph_particle_sys.hpp"
 
 #include "Server.hpp"
 #include "Client.hpp"
