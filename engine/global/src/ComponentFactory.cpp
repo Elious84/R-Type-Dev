@@ -8,6 +8,7 @@
 #include "ConfigLoader.hpp"
 #include "logic_entity_spawner_cmp.hpp"
 #include "net_data_inputs.hpp"
+#include "graph_comp.hpp"
 
 const std::unordered_map<
     std::string,
@@ -568,6 +569,60 @@ const std::unordered_map<
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for ui_focus");
+            }
+        }
+    },
+    // Sprite component.
+    {
+        "sprite",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            if (!object.contains("path")) {
+                throw ParameterException("the sprite component must have a path field");
+            }
+
+            try {
+                std::string path = object["path"].get<std::string>();
+                
+                // Handle optional source rectangle for sprite sheets
+                if (object.contains("sourceRect")) {
+                    const auto& srcRect = object["sourceRect"];
+                    Rectangle sourceRect = {
+                        srcRect.value("x", 0.0f),
+                        srcRect.value("y", 0.0f),
+                        srcRect.value("width", 0.0f),
+                        srcRect.value("height", 0.0f)
+                    };
+                    // Use move to avoid copy (sprite is non-copyable)
+                    COMPONENT::sprite spriteComp{path, sourceRect};
+                    loader._registry.addComponent(entity, std::move(spriteComp));
+                } else {
+                    // Use move to avoid copy (sprite is non-copyable)
+                    COMPONENT::sprite spriteComp{path};
+                    loader._registry.addComponent(entity, std::move(spriteComp));
+                }
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for sprite");
+            }
+        }
+    },
+    // Scrolling Background component.
+    {
+        "scrolling_background",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            try {
+                Vector2 scrollSpeed = {
+                    object.value("scrollSpeedX", -50.0f),
+                    object.value("scrollSpeedY", 0.0f)
+                };
+                bool autoScroll = object.value("autoScroll", true);
+
+                COMPONENT::scrolling_background scrollBg{scrollSpeed};
+                scrollBg.autoScroll = autoScroll;
+                loader._registry.addComponent(entity, std::move(scrollBg));
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for scrolling_background");
             }
         }
     }

@@ -711,7 +711,6 @@ private:
             while (_idx < _max && !any_set(_seq)) {
                 ++_idx;
                 (void)((std::get<Is>(_current) != std::get<Is>(_end) ? ++std::get<Is>(_current) : std::get<Is>(_current)), ...);
-                
                 if (all_at_end(_seq)) {
                     _idx = _max;
                     return;

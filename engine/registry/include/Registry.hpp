@@ -14,6 +14,8 @@
 #include "LetterBox.hpp"
 #include <map>
 #include <concepts>
+#include <memory>
+#include <any>
 
 namespace rtype::engine {
     /**
@@ -75,16 +77,20 @@ namespace rtype::engine {
                 std::type_index key(typeid(Component));
 
                 if (this->_componentsArrays.find(key) == this->_componentsArrays.end()) {
-                    this->_componentsArrays[key] = VersionedStorage<Component>{};
+                    // Store as shared_ptr to handle non-copyable types like sprite
+                    // shared_ptr is copyable (unlike unique_ptr), which is required by std::any
+                    this->_componentsArrays[key] = std::make_any<std::shared_ptr<VersionedStorage<Component>>>(
+                        std::make_shared<VersionedStorage<Component>>()
+                    );
                     this->_eraseFunctions[key] =
                         [](rtype::engine::Registry &reg, const rtype::engine::Entity &e) {
                             VersionedStorage<Component> &storage = reg.getStorage<Component>();
 
-                            storage.components.erase(e);
-                            storage.versions.erase(e);
+                            storage.components.erase(e._id);
+                            storage.versions.erase(e._id);
                         };
                 }
-                return std::any_cast<VersionedStorage<Component> &>(this->_componentsArrays[key]).components;
+                return std::any_cast<std::shared_ptr<VersionedStorage<Component>> &>(this->_componentsArrays[key])->components;
             }
 
             /**
@@ -92,20 +98,31 @@ namespace rtype::engine {
              *
              * Provides access to the internal VersionedStorage containing both the
              * component array and its associated version data.
+             * Automatically creates the storage if it doesn't exist (for non-copyable components).
              *
              * @tparam Component Component type to retrieve.
              * @return Reference to the component's VersionedStorage.
-             *
-             * @throws rtype::engine::IndexException If the component type is not registered.
              */
             template <typename Component>
             VersionedStorage<Component> &getStorage() {
                 std::type_index key(typeid(Component));
-                std::unordered_map<std::type_index, std::any>::iterator it = this->_componentsArrays.find(key);
+                auto it = this->_componentsArrays.find(key);
 
-                if (it == this->_componentsArrays.end())
-                    throw rtype::engine::IndexException("invalid key");
-                return std::any_cast<VersionedStorage<Component> &>(it->second);
+                if (it == this->_componentsArrays.end()) {
+                    // Store as shared_ptr to handle non-copyable types like sprite
+                    // shared_ptr is copyable (unlike unique_ptr), which is required by std::any
+                    this->_componentsArrays[key] = std::make_any<std::shared_ptr<VersionedStorage<Component>>>(
+                        std::make_shared<VersionedStorage<Component>>()
+                    );
+                    this->_eraseFunctions[key] =
+                        [](rtype::engine::Registry &reg, const rtype::engine::Entity &e) {
+                            VersionedStorage<Component> &storage = reg.getStorage<Component>();
+                            storage.components.erase(e._id);
+                            storage.versions.erase(e._id);
+                        };
+                    return *std::any_cast<std::shared_ptr<VersionedStorage<Component>> &>(this->_componentsArrays[key]);
+                }
+                return *std::any_cast<std::shared_ptr<VersionedStorage<Component>> &>(it->second);
             }
 
             /**
@@ -122,11 +139,14 @@ namespace rtype::engine {
             template <typename Component>
             const VersionedStorage<Component> &getStorage() const {
                 std::type_index key(typeid(Component));
-                std::unordered_map<std::type_index, std::any>::iterator it = this->_componentsArrays.find(key);
+                std::unordered_map<std::type_index, std::any>::const_iterator it = this->_componentsArrays.find(key);
 
                 if (it == this->_componentsArrays.end())
                     throw rtype::engine::IndexException("invalid key");
-                return std::any_cast<VersionedStorage<Component> &>(it->second);
+                // std::any stores non-const types, so we need to const_cast for the cast
+                // This is safe because we're only returning a const reference and not modifying the object
+                auto& ptr = std::any_cast<std::shared_ptr<VersionedStorage<Component>> &>(const_cast<std::any&>(it->second));
+                return *ptr;
             }
 
             /**
@@ -184,6 +204,7 @@ namespace rtype::engine {
             template <typename Component>
             typename containers::hybrid_array<Component>::reference_type
             addComponent(const rtype::engine::Entity &to, Component &&c) {
+                // getStorage will create the storage automatically if it doesn't exist
                 VersionedStorage<Component> &storage = getStorage<Component>();
 
                 storage.versions.insert_at(to._id, this->_globalCompVersion++);
@@ -335,11 +356,12 @@ namespace rtype::engine {
             /**
              * @brief Marks an entity as dead and erases all its components.
              *
-             * @param e Entity to remove.
+             * @param e Entity ID to remove.
              */
             void killEntity(const size_t e) {
+                rtype::engine::Entity entity = entityFromIndex(e);
                 for (std::pair<const std::type_index, reg::erase_function> &pair : this->_eraseFunctions) {
-                    pair.second(*this, e);
+                    pair.second(*this, entity);
                 }
             }
 

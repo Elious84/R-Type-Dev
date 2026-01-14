@@ -26,7 +26,8 @@ namespace rtype {
             }
 
             animated_sprite::~animated_sprite() {
-                if (loaded && texture.id != 0) {
+                // Only unload texture if window is still initialized (Raylib requires this)
+                if (loaded && texture.id != 0 && IsWindowReady()) {
                     UnloadTexture(texture);
                 }
             }
@@ -43,7 +44,7 @@ namespace rtype {
 
             animated_sprite& animated_sprite::operator=(animated_sprite&& other) noexcept {
                 if (this != &other) {
-                    if (loaded && texture.id != 0) {
+                    if (loaded && texture.id != 0 && IsWindowReady()) {
                         UnloadTexture(texture);
                     }
                     texture = other.texture;

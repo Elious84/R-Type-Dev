@@ -27,7 +27,10 @@ namespace rtype::engine::network {
         LAYER,
         MASK,
         COLLISION,
-        ELAPSED_TIME
+        ELAPSED_TIME,
+        TRANSFORM2D,
+        SPRITE,
+        SCROLLING_BACKGROUND
     };
 }
 

@@ -20,9 +20,8 @@ namespace rtype {
                 containers::hybrid_array<engine::component::input_mapping>& mappings
             ) {
                 // Iterate over all entities with input_state
-                for (size_t i = 0; i < input_states.size() && i < mappings.size(); ++i) {
+                for (size_t i = 0; i < input_states.size(); ++i) {
                     auto& input_opt = input_states[i];
-                    auto& mapping_opt = mappings[i];
 
                     if (!input_opt.has_value())
                         continue;
@@ -32,9 +31,14 @@ namespace rtype {
                     // Store previous frame state
                     input.update();
 
+                    // Check if entity has custom mapping (optional)
+                    bool has_mapping = (i < mappings.size() && mappings[i].has_value());
+
                     // If entity has custom mapping, use it
-                    if (mapping_opt.has_value()) {
-                        engine::component::input_mapping& mapping = mapping_opt.value();                        // Process all key bindings
+                    if (has_mapping) {
+                        engine::component::input_mapping& mapping = mappings[i].value();
+                        
+                        // Process all key bindings
                         for (size_t j = 0; j < mapping.binding_count; ++j) {
                             const auto& binding = mapping.bindings[j];
 
@@ -126,8 +130,6 @@ namespace rtype {
                 for (size_t i = 0; i < pointer_inputs.size(); ++i) {
                     auto& pointer_opt = pointer_inputs[i];
 
-                    if (!pointer_opt.has_value())
-                        continue;
                     if (!pointer_opt.has_value())
                         continue;
 

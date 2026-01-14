@@ -267,6 +267,126 @@ const std::unordered_map<
                 registry.addComponent(entity_id, rtype::engine::component::elapsed_time{});
             }
         }
+    },
+    {
+        rtype::engine::network::Component::TRANSFORM2D,
+        [](
+            const Serialization &ser,
+            Registry &registry,
+            const std::vector<uint8_t> &buffer,
+            const size_t &entity_id,
+            size_t &i
+        ) {
+            std::optional<float> pos_x = ser.net_buffer_read<float>(buffer, i);
+            std::optional<float> pos_y = ser.net_buffer_read<float>(buffer, i);
+            std::optional<float> rotation = ser.net_buffer_read<float>(buffer, i);
+            std::optional<float> scale_x = ser.net_buffer_read<float>(buffer, i);
+            std::optional<float> scale_y = ser.net_buffer_read<float>(buffer, i);
+            std::optional<float> origin_x = ser.net_buffer_read<float>(buffer, i);
+            std::optional<float> origin_y = ser.net_buffer_read<float>(buffer, i);
+
+            if (!pos_x || !pos_y || !rotation || !scale_x || !scale_y || !origin_x || !origin_y) {
+                return;
+            }
+
+            if (!registry.getComponents<rtype::engine::component::transform2d>()[entity_id].has_value()) {
+                rtype::engine::component::transform2d transform;
+                transform.position = {*pos_x, *pos_y};
+                transform.rotation = *rotation;
+                transform.scale = {*scale_x, *scale_y};
+                transform.origin = {*origin_x, *origin_y};
+                registry.addComponent(entity_id, std::move(transform));
+            } else {
+                auto &transform = registry.getComponents<rtype::engine::component::transform2d>()[entity_id].value();
+                transform.position = {*pos_x, *pos_y};
+                transform.rotation = *rotation;
+                transform.scale = {*scale_x, *scale_y};
+                transform.origin = {*origin_x, *origin_y};
+            }
+        }
+    },
+    {
+        rtype::engine::network::Component::SPRITE,
+        [](
+            const Serialization &ser,
+            Registry &registry,
+            const std::vector<uint8_t> &buffer,
+            const size_t &entity_id,
+            size_t &i
+        ) {
+            // Read texture path (null-terminated string)
+            std::string texturePath;
+            while (i < buffer.size()) {
+                std::optional<char> c = ser.net_buffer_read<char>(buffer, i);
+                if (!c || *c == '\0') {
+                    break;
+                }
+                texturePath += *c;
+            }
+
+            // Read source rectangle
+            std::optional<float> source_x = ser.net_buffer_read<float>(buffer, i);
+            std::optional<float> source_y = ser.net_buffer_read<float>(buffer, i);
+            std::optional<float> source_width = ser.net_buffer_read<float>(buffer, i);
+            std::optional<float> source_height = ser.net_buffer_read<float>(buffer, i);
+
+            // Read tint color
+            std::optional<uint8_t> tint_r = ser.net_buffer_read<uint8_t>(buffer, i);
+            std::optional<uint8_t> tint_g = ser.net_buffer_read<uint8_t>(buffer, i);
+            std::optional<uint8_t> tint_b = ser.net_buffer_read<uint8_t>(buffer, i);
+            std::optional<uint8_t> tint_a = ser.net_buffer_read<uint8_t>(buffer, i);
+
+            if (!source_x || !source_y || !source_width || !source_height || !tint_r || !tint_g || !tint_b || !tint_a) {
+                return;
+            }
+
+            if (!registry.getComponents<rtype::engine::component::sprite>()[entity_id].has_value()) {
+                rtype::engine::component::sprite sprite(texturePath, {*source_x, *source_y, *source_width, *source_height});
+                sprite.tint = {*tint_r, *tint_g, *tint_b, *tint_a};
+                registry.addComponent(entity_id, std::move(sprite));
+            } else {
+                auto &sprite = registry.getComponents<rtype::engine::component::sprite>()[entity_id].value();
+                sprite.texturePath = texturePath;
+                sprite.source = {*source_x, *source_y, *source_width, *source_height};
+                sprite.tint = {*tint_r, *tint_g, *tint_b, *tint_a};
+                if (!sprite.loaded) {
+                    sprite.loadTexture();
+                }
+            }
+        }
+    },
+    {
+        rtype::engine::network::Component::SCROLLING_BACKGROUND,
+        [](
+            const Serialization &ser,
+            Registry &registry,
+            const std::vector<uint8_t> &buffer,
+            const size_t &entity_id,
+            size_t &i
+        ) {
+            std::optional<float> scroll_x = ser.net_buffer_read<float>(buffer, i);
+            std::optional<float> scroll_y = ser.net_buffer_read<float>(buffer, i);
+            std::optional<float> offset_x = ser.net_buffer_read<float>(buffer, i);
+            std::optional<float> offset_y = ser.net_buffer_read<float>(buffer, i);
+            std::optional<uint8_t> autoScroll = ser.net_buffer_read<uint8_t>(buffer, i);
+
+            if (!scroll_x || !scroll_y || !offset_x || !offset_y || !autoScroll) {
+                return;
+            }
+
+            if (!registry.getComponents<rtype::engine::component::scrolling_background>()[entity_id].has_value()) {
+                rtype::engine::component::scrolling_background scroll;
+                scroll.scrollSpeed = {*scroll_x, *scroll_y};
+                scroll.currentOffset = {*offset_x, *offset_y};
+                scroll.autoScroll = (*autoScroll != 0);
+                registry.addComponent(entity_id, std::move(scroll));
+            } else {
+                auto &scroll = registry.getComponents<rtype::engine::component::scrolling_background>()[entity_id].value();
+                scroll.scrollSpeed = {*scroll_x, *scroll_y};
+                scroll.currentOffset = {*offset_x, *offset_y};
+                scroll.autoScroll = (*autoScroll != 0);
+            }
+        }
     }
 };
 

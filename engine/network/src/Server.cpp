@@ -17,7 +17,8 @@ rtype::engine::network::Server::Server(Registry &registry, const uint16_t &port,
     _network(_io_context),
     _serialization(),
     _lastPingSentTime(std::chrono::steady_clock::now()),
-    _componentsVersions()
+    _componentsVersions(),
+    _gameState(GameState::LOBBY)
 {
     for (uint64_t i = maxClients; i >= 1; i--) {
         this->_freeClientsIds.push(i);
@@ -62,6 +63,10 @@ bool rtype::engine::network::Server::isRunning() const {
     return this->_isRunning;
 }
 
+bool rtype::engine::network::Server::isGameActive() const {
+    return this->_gameState == GameState::GAME_ACTIVE;
+}
+
 uint64_t rtype::engine::network::Server::getMaxClients() const {
     return this->_maxClients;
 }
@@ -90,6 +95,12 @@ void rtype::engine::network::Server::handleCommand(const std::vector<uint8_t> &b
             break;
         case OpCode::PING:
             this->handlePing(clientIP, clientPort);
+            break;
+        case OpCode::JOIN_LOBBY:
+            this->handleJoinLobby(clientIP, clientPort);
+            break;
+        case OpCode::READY:
+            this->handleReady(clientIP, clientPort);
             break;
         case OpCode::INPUT:
             this->handleInput(buffer, clientIP, clientPort);
@@ -248,8 +259,11 @@ void rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
     rtype::engine::Registry::VersionedStorage<COMPONENT::mask> &maskStor = this->_registry.getStorage<COMPONENT::mask>();
     rtype::engine::Registry::VersionedStorage<COMPONENT::collision> &collisionStor = this->_registry.getStorage<COMPONENT::collision>();
     rtype::engine::Registry::VersionedStorage<COMPONENT::elapsed_time> &eTimeStor = this->_registry.getStorage<COMPONENT::elapsed_time>();
+    rtype::engine::Registry::VersionedStorage<COMPONENT::transform2d> &transform2dStor = this->_registry.getStorage<COMPONENT::transform2d>();
+    rtype::engine::Registry::VersionedStorage<COMPONENT::sprite> &spriteStor = this->_registry.getStorage<COMPONENT::sprite>();
+    rtype::engine::Registry::VersionedStorage<COMPONENT::scrolling_background> &scrollBgStor = this->_registry.getStorage<COMPONENT::scrolling_background>();
 
-    for (auto &&[entityId, pos, pPos, vel, draw, script, rectHitbox, layers, masks, collisions, eTime] : rtype::IndexedOrZipper(
+    for (auto &&[entityId, pos, pPos, vel, draw, script, rectHitbox, layers, masks, collisions, eTime, transform2d, sprite, scrollBg] : rtype::IndexedOrZipper(
         posStor.components,
         pPosStor.components,
         velStor.components,
@@ -259,7 +273,10 @@ void rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
         layerStor.components,
         maskStor.components,
         collisionStor.components,
-        eTimeStor.components
+        eTimeStor.components,
+        transform2dStor.components,
+        spriteStor.components,
+        scrollBgStor.components
     )) {
         std::vector<uint8_t> compsBuffer;
 
@@ -299,6 +316,40 @@ void rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
         }
         if (eTime.has_value() && this->handleCompVersion<COMPONENT::elapsed_time>(eTimeStor.versions, entityId, versionCheck)) {
             compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::ELAPSED_TIME);
+        }
+        if (transform2d.has_value() && this->handleCompVersion<COMPONENT::transform2d>(transform2dStor.versions, entityId, versionCheck)) {
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::TRANSFORM2D,
+                transform2d->position.x, transform2d->position.y,
+                transform2d->rotation,
+                transform2d->scale.x, transform2d->scale.y,
+                transform2d->origin.x, transform2d->origin.y);
+        }
+        if (sprite.has_value() && this->handleCompVersion<COMPONENT::sprite>(spriteStor.versions, entityId, versionCheck)) {
+            // Build sprite buffer manually (component ID + variable-length texturePath + fixed data)
+            std::vector<uint8_t> spriteBuffer;
+            spriteBuffer.push_back(rtype::engine::network::Component::SPRITE);
+            // Add texture path as null-terminated string
+            for (const char &c : sprite->texturePath) {
+                spriteBuffer.push_back(static_cast<uint8_t>(c));
+            }
+            spriteBuffer.push_back('\0');
+            // Add source rectangle
+            this->_serialization.net_buffer_append(spriteBuffer, sprite->source.x);
+            this->_serialization.net_buffer_append(spriteBuffer, sprite->source.y);
+            this->_serialization.net_buffer_append(spriteBuffer, sprite->source.width);
+            this->_serialization.net_buffer_append(spriteBuffer, sprite->source.height);
+            // Add tint color
+            spriteBuffer.push_back(sprite->tint.r);
+            spriteBuffer.push_back(sprite->tint.g);
+            spriteBuffer.push_back(sprite->tint.b);
+            spriteBuffer.push_back(sprite->tint.a);
+            compsBuffer += spriteBuffer;
+        }
+        if (scrollBg.has_value() && this->handleCompVersion<COMPONENT::scrolling_background>(scrollBgStor.versions, entityId, versionCheck)) {
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::SCROLLING_BACKGROUND,
+                scrollBg->scrollSpeed.x, scrollBg->scrollSpeed.y,
+                scrollBg->currentOffset.x, scrollBg->currentOffset.y,
+                static_cast<uint8_t>(scrollBg->autoScroll ? 1 : 0));
         }
         // Serialize buffer only if not empty.
         if (!compsBuffer.empty()) {

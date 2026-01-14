@@ -2,7 +2,8 @@
     "name": "rtype",
     "scripts": "scripts",
     "entity_config": [
-        "entity_files/player.json",
-        "entity_files/entity_spawner.json"
+        "entity_files/background_level1.json",
+        "entity_files/walls_level1.json",
+        "entity_files/players.json"
     ]
 }

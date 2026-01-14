@@ -31,6 +31,14 @@
 
 #include "graph_drawable.hpp"
 #include "graph_drawable_sys.hpp"
+#include "graph_comp.hpp"
+#include "graph_render_sys.hpp"
+#include "graph_animation_sys.hpp"
+
+#include "Server.hpp"
+#include "Client.hpp"
+#include "LobbyRenderer.hpp"
+#include <atomic>
 
 #include "net_client_running_sys.hpp"
 #include "net_delete_old_client_inputs_sys.hpp"
@@ -39,9 +47,6 @@
 #include "net_set_server_last_received_input_sys.hpp"
 #include "net_world_snapshot_sending_sys.hpp"
 #include "clear_input_queues_sys.hpp"
-
-#include "Server.hpp"
-#include "Client.hpp"
 
 #include "Events.hpp"
 
@@ -204,6 +209,12 @@ namespace rtype {
                  *
                  */
                 rtype::engine::network::Client _client;
+
+                /**
+                 * @brief Lobby renderer (only used in client mode)
+                 *
+                 */
+                rtype::engine::LobbyRenderer _lobbyRenderer;
         };
     }
 }
