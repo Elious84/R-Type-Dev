@@ -11,6 +11,7 @@
 #include "HybridArray.hpp"
 #include "Entity.hpp"
 #include "Exceptions.hpp"
+#include "LetterBox.hpp"
 #include <map>
 #include <concepts>
 #include <memory>
@@ -42,7 +43,8 @@ namespace rtype::engine {
                 _systems(),
                 _nextId(0),
                 _deadEntities(),
-                _globalCompVersion(1)
+                _globalCompVersion(1),
+                _letterBox()
             {}
 
             ~Registry() = default;
@@ -363,8 +365,14 @@ namespace rtype::engine {
                 }
             }
 
+            // ------------------ OTHER -----------------
+
             uint32_t getGlobalVersion() const {
                 return this->_globalCompVersion;
+            }
+
+            rtype::engine::LetterBox &getLetterBox() {
+                return this->_letterBox;
             }
 
         private:
@@ -397,6 +405,8 @@ namespace rtype::engine {
              * @brief Global component version.
              */
             uint32_t _globalCompVersion;
+
+            rtype::engine::LetterBox _letterBox;
     };
 }
 

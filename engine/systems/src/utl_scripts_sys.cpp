@@ -6,6 +6,7 @@
 */
 
 #include "utl_scripts_sys.hpp"
+#include "Events.hpp"
 
 SYS::Scripts::ScriptException::ScriptException(const std::string &exception) noexcept :
     Exception(exception)
@@ -26,6 +27,11 @@ SYS::Scripts::Scripts(rtype::engine::Registry &registry, bool can_act_on_registr
 
 void SYS::Scripts::setLuaFunctions()
 {
+    // Register EventType enum
+    this->_lua.new_enum("EventType",
+        "Collision", SYS::Scripts::EventType::Collision
+    );
+
     this->_lua.set_function("spawn", [&](std::string config) -> void {
         if (!this->_can_act_on_registry) {
             return;
@@ -41,6 +47,17 @@ void SYS::Scripts::setLuaFunctions()
         }
 
         this->_registry.killEntity(entityId);
+    });
+    this->_lua.set_function("read_events", [this](EVENT_T type, sol::this_state ts) -> sol::object {
+        sol::state_view lua(ts);
+        rtype::engine::LetterBox &letterBox = this->_registry.getLetterBox();
+
+        switch (type) {
+            case EVENT_T::Collision:
+                return sol::make_object(lua, sol::as_table(letterBox.read<rtype::engine::event::collision>()));
+            default:
+                return sol::make_object(lua, lua.create_table()); // empty table
+        }
     });
 }
 
@@ -140,53 +157,58 @@ void SYS::Scripts::scripts_system(float delta,
 
 void SYS::Scripts::addComponentsUserTypes()
 {
-    this->_lua.new_usertype<SYS::Scripts::PositionProxy>("Position",
+    // Register event types
+    this->_lua.new_usertype<rtype::engine::event::collision>("CollisionEvent",
+        "senderId", &rtype::engine::event::collision::senderId
+    );
+
+    this->_lua.new_usertype<PROXY::PositionProxy>("Position",
         "x", sol::property(
-            &SYS::Scripts::PositionProxy::get_x,
-            &SYS::Scripts::PositionProxy::set_x
+            &PROXY::PositionProxy::get_x,
+            &PROXY::PositionProxy::set_x
         ),
         "y", sol::property(
-            &SYS::Scripts::PositionProxy::get_y,
-            &SYS::Scripts::PositionProxy::set_y
+            &PROXY::PositionProxy::get_y,
+            &PROXY::PositionProxy::set_y
         )
     );
-    this->_lua.new_usertype<SYS::Scripts::VelocityProxy>("Velocity",
+    this->_lua.new_usertype<PROXY::VelocityProxy>("Velocity",
         "x", sol::property(
-            &SYS::Scripts::VelocityProxy::get_x,
-            &SYS::Scripts::VelocityProxy::set_x
+            &PROXY::VelocityProxy::get_x,
+            &PROXY::VelocityProxy::set_x
         ),
         "y", sol::property(
-            &SYS::Scripts::VelocityProxy::get_y,
-            &SYS::Scripts::VelocityProxy::set_y
+            &PROXY::VelocityProxy::get_y,
+            &PROXY::VelocityProxy::set_y
         )
     );
-    this->_lua.new_usertype<SYS::Scripts::ElapsedTimeProxy>("ElapsedTime",
+    this->_lua.new_usertype<PROXY::ElapsedTimeProxy>("ElapsedTime",
         "now", sol::property(
-            &SYS::Scripts::ElapsedTimeProxy::get_now
+            &PROXY::ElapsedTimeProxy::get_now
         )
     );
-    this->_lua.new_usertype<SYS::Scripts::DrawableProxy>("Drawable",
+    this->_lua.new_usertype<PROXY::DrawableProxy>("Drawable",
         "width", sol::property(
-            &SYS::Scripts::DrawableProxy::get_width,
-            &SYS::Scripts::DrawableProxy::set_width
+            &PROXY::DrawableProxy::get_width,
+            &PROXY::DrawableProxy::set_width
         ),
         "height", sol::property(
-            &SYS::Scripts::DrawableProxy::get_height,
-            &SYS::Scripts::DrawableProxy::set_height
+            &PROXY::DrawableProxy::get_height,
+            &PROXY::DrawableProxy::set_height
         )
     );
-    this->_lua.new_usertype<SYS::Scripts::CollisionProxy>("Collision",
+    this->_lua.new_usertype<PROXY::CollisionProxy>("Collision",
         "entityId", sol::property(
-            &SYS::Scripts::CollisionProxy::get_entityId
+            &PROXY::CollisionProxy::get_entityId
         ),
         "x", sol::property(
-            &SYS::Scripts::CollisionProxy::get_x
+            &PROXY::CollisionProxy::get_x
         ),
         "y", sol::property(
-            &SYS::Scripts::CollisionProxy::get_y
+            &PROXY::CollisionProxy::get_y
         ),
         "toi", sol::property(
-            &SYS::Scripts::CollisionProxy::get_toi
+            &PROXY::CollisionProxy::get_toi
         )
     );
     this->_lua.new_usertype<SYS::Scripts::SpriteProxy>("Sprite",
@@ -209,10 +231,10 @@ void SYS::Scripts::addComponentsUserTypes()
 
 void SYS::Scripts::setComponentGetters(rtype::engine::Registry &registry)
 {
-    this->bindComponentGetters<COMPONENT::position, SYS::Scripts::PositionProxy>(registry, "position");
-    this->bindComponentGetters<COMPONENT::velocity, SYS::Scripts::VelocityProxy>(registry, "velocity");
-    this->bindComponentGetters<COMPONENT::elapsed_time, SYS::Scripts::ElapsedTimeProxy>(registry, "elapsed_time");
-    this->bindComponentGetters<COMPONENT::drawable, SYS::Scripts::DrawableProxy>(registry, "drawable");
-    this->bindComponentGetters<COMPONENT::collision, SYS::Scripts::CollisionProxy>(registry, "collision");
+    this->bindComponentGetters<COMPONENT::position, PROXY::PositionProxy>(registry, "position");
+    this->bindComponentGetters<COMPONENT::velocity, PROXY::VelocityProxy>(registry, "velocity");
+    this->bindComponentGetters<COMPONENT::elapsed_time, PROXY::ElapsedTimeProxy>(registry, "elapsed_time");
+    this->bindComponentGetters<COMPONENT::drawable, PROXY::DrawableProxy>(registry, "drawable");
+    this->bindComponentGetters<COMPONENT::collision, PROXY::CollisionProxy>(registry, "collision");
     this->bindComponentGetters<COMPONENT::sprite, SYS::Scripts::SpriteProxy>(registry, "sprite");
 }

@@ -36,3 +36,8 @@ rtype::engine::ComponentException::ComponentException(const std::string &excepti
     Exception(exception)
 {
 }
+
+rtype::engine::KeyException::KeyException(const std::string &exception) noexcept :
+    Exception(exception)
+{
+}

@@ -116,7 +116,7 @@ namespace rtype {
                  *
                  * @return A reference to this ConfigLoader after assignment.
                  */
-                rtype::engine::ConfigLoader &operator=(const rtype::engine::ConfigLoader &v);
+                // rtype::engine::ConfigLoader &operator=(const rtype::engine::ConfigLoader &v);
 
                 class ConfigFileException : public Exception {
                     public:

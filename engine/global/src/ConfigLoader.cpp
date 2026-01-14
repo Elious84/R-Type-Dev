@@ -153,8 +153,8 @@ const std::string rtype::engine::ConfigLoader::getFileName(const std::string &fi
     return filePath;
 }
 
-rtype::engine::ConfigLoader &rtype::engine::ConfigLoader::operator=(const rtype::engine::ConfigLoader &v)
-{
-    this->_registry = v._registry;
-    return *this;
-}
+// rtype::engine::ConfigLoader &rtype::engine::ConfigLoader::operator=(const rtype::engine::ConfigLoader &v)
+// {
+//     this->_registry = v._registry;
+//     return *this;
+// }

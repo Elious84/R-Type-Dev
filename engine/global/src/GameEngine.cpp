@@ -20,15 +20,10 @@ rtype::engine::GameEngine::GameEngine(const EngineMode &mode, const std::string 
     _server(this->_registry, port),
     _client(this->_registry, serverIP, port)
 {
-    // Register components.
-    this->registerComponents();
-
-    // Register systems.
-    this->registerSystems();
-
-    // Spawn entities.
-    this->spawnEntities();
-
+    this->registerComponents(); // Register components.
+    this->registerSystems(); // Register systems.
+    this->registerEvents(); // Register events.
+    this->spawnEntities(); // Spawn entities.
     // Initialize controllable entities pool for server mode
     if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
         this->_server.initControllableEntities(this->_registry);
@@ -103,6 +98,7 @@ void rtype::engine::GameEngine::run() {
             timeAccumulator += frameTime;
 
             while (timeAccumulator >= FIXED_DT) {
+                this->_registry.getLetterBox().swapBuffers();
                 // Run network receive systems first (reconciliation happens here)
                 this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_RECV, FIXED_DT);
                 if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT && this->_client.shouldClose()) {
@@ -144,6 +140,12 @@ void rtype::engine::GameEngine::run() {
         }
 
         EndDrawing();
+
+        // const auto& collisions = this->_registry.getLetterBox().read<rtype::engine::event::collision>();
+
+        // for (const auto& ev : collisions) {
+        //     std::cout << "col: " << ev.senderId << std::endl;
+        // }
     }
 
     // Disconnect client before closing
@@ -340,6 +342,13 @@ void rtype::engine::GameEngine::registerSystems() {
             this->registerLocalSystems();
             return;
     }
+}
+
+void rtype::engine::GameEngine::registerEvents()
+{
+    rtype::engine::LetterBox &letterBox = this->_registry.getLetterBox();
+
+    letterBox.registerChannel<rtype::engine::event::collision>();
 }
 
 void rtype::engine::GameEngine::spawnEntities()
