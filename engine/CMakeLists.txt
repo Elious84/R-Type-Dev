@@ -67,6 +67,7 @@ add_executable(
     ${ENTITY_DIR}/${SRC_DIR}/Entity.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/Exceptions.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/GameEngine.cpp
+    ${GLOBAL_DIR}/${SRC_DIR}/LobbyRenderer.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/ConfigLoader.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/ComponentFactory.cpp
 

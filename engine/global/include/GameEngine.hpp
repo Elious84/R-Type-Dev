@@ -36,6 +36,7 @@
 
 #include "Server.hpp"
 #include "Client.hpp"
+#include "LobbyRenderer.hpp"
 #include <atomic>
 
 #include "net_client_running_sys.hpp"
@@ -203,6 +204,12 @@ namespace rtype {
                  *
                  */
                 rtype::engine::network::Client _client;
+
+                /**
+                 * @brief Lobby renderer (only used in client mode)
+                 *
+                 */
+                rtype::engine::LobbyRenderer _lobbyRenderer;
         };
     }
 }

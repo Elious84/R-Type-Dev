@@ -42,7 +42,9 @@ void rtype::engine::GameEngine::setupEngine(const EngineMode &mode) {
             break;
 
         case rtype::engine::GameEngine::EngineMode::CLIENT:
-            std::cout << "CLIENT: Joining lobby at " << this->_client.getServerIP() << ":" << this->_client.getServerPort() << std::endl;
+            std::cout << "CLIENT: Connecting to server at " << this->_client.getServerIP() << ":" << this->_client.getServerPort() << std::endl;
+            this->_client.connect();
+            std::cout << "CLIENT: Joining lobby..." << std::endl;
             this->_client.joinLobby();
             break;
 
@@ -74,7 +76,8 @@ void rtype::engine::GameEngine::run() {
     this->setupEngine(this->_mode);
 
     SetTraceLogLevel(LOG_WARNING);
-    InitWindow(800, 600, this->getWindowName(this->_mode).c_str());
+    std::string windowName = this->getWindowName(this->_mode);
+    InitWindow(800, 600, windowName.data());
 
     bool shouldCheckClientClose = (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT);
     while (!WindowShouldClose() && !g_shouldStop && (!shouldCheckClientClose || !this->_client.shouldClose())) {
@@ -136,41 +139,7 @@ void rtype::engine::GameEngine::run() {
 
         // Render lobby UI if client is in lobby
         if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT && this->_client.isInLobby()) {
-            // Lobby title
-            DrawText("LOBBY - Press SPACE to toggle READY", 200, 50, 30, WHITE);
-
-            const auto& players = this->_client.getLobbyPlayers();
-            int x = 200;
-            int y = 150;
-            int spacing = 150;
-
-            for (const auto& player : players) {
-                // Player colors based on ID (matching player.json colors)
-                Color playerColor = WHITE;
-                switch (player.client_id) {
-                    case 1: playerColor = GREEN; break;   // Player 1: green
-                    case 2: playerColor = RED; break;     // Player 2: red
-                    case 3: playerColor = BLUE; break;    // Player 3: blue
-                    case 4: playerColor = YELLOW; break;  // Player 4: yellow
-                }
-
-                // Draw player square
-                DrawRectangle(x, y, 50, 50, playerColor);
-                DrawRectangleLines(x, y, 50, 50, WHITE);
-
-                // Draw player ID
-                std::string idText = "P" + std::to_string(player.client_id);
-                DrawText(idText.c_str(), x + 15, y + 15, 20, BLACK);
-
-                // Draw ready status
-                const char* statusText = player.is_ready ? "READY" : "NOT READY";
-                Color statusColor = player.is_ready ? GREEN : RED;
-                DrawText(statusText, x - 10, y + 60, 20, statusColor);
-
-                x += spacing;
-            }
-
-            DrawText("Waiting for all players to be ready...", 180, 400, 20, GRAY);
+            this->_lobbyRenderer.render(this->_client.getLobbyPlayers());
         } else {
             // Normal game rendering
             this->_registry.runSystems(rtype::engine::GameEngine::systemType::RENDERING, FIXED_DT);
