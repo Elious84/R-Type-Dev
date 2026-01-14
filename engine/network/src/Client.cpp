@@ -16,7 +16,10 @@ rtype::engine::network::Client::Client(Registry &registry, const std::string &se
     _shouldClose(false),
     _io_context(),
     _network(_io_context),
-    _last_input_id(0)
+    _inLobby(false),
+    _isReady(false),
+    _lobbyPlayers(),
+    _lastInputID(0)
 {
 }
 
@@ -122,4 +125,8 @@ void rtype::engine::network::Client::sendServer(const std::vector<uint8_t> &buff
 
 size_t &rtype::engine::network::Client::getLastinputID() {
     return this->_last_input_id;
+}
+
+size_t &rtype::engine::network::Client::getLastinputID() {
+    return this->_lastInputID;
 }

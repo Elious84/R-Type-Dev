@@ -12,38 +12,7 @@
 void rtype::engine::network::Server::handleConnect(const std::string &clientIP, const uint16_t &clientPort) {
     bool success = this->addClient(clientIP, clientPort);
 
-    if (success) {
-        uint64_t clientID = this->_clients.back().client_id;
-
-        // Try to assign a controllable entity to the client
-        bool entityAssigned = this->assignControllableEntity(clientID);
-
-        if (entityAssigned) {
-            // Entity successfully assigned, send ACCEPT
-            accept_packet_t acceptPacket;
-            acceptPacket.client_id = clientID;
-            std::vector<uint8_t> response = this->_serialization.serialize<rtype::engine::network::accept_packet_t>(acceptPacket);
-            this->_network.send(response, clientIP, clientPort);
-
-            this->sendClientEntityControlled(this->_clients.back());
-
-            std::cout << "[SERVER] Client connected: " << clientIP << ":" << clientPort
-                      << " (ID: " << static_cast<int>(acceptPacket.client_id) << ")" << std::endl;
-            this->sendWorldUpdate(false);
-        } else {
-            // No more controllable entities available, send DENY and remove the client
-            deny_packet_t denyPacket;
-            denyPacket.reason = rtype::engine::network::Reason::NO_MORE_ENTITY_CONTROLLABLE;
-            std::vector<uint8_t> response = this->_serialization.serialize<rtype::engine::network::deny_packet_t>(denyPacket);
-            this->_network.send(response, clientIP, clientPort);
-
-            std::cout << "[SERVER] Client denied: " << clientIP << ":" << clientPort
-                      << " (Reason: " << reasonsMap.at(denyPacket.reason) << ")" << std::endl;
-
-            // Remove the client since no entity can be assigned
-            this->removeClient(clientID);
-        }
-    } else {
+    if (!success) {
         // Server is full, send DENY with FULL reason
         deny_packet_t denyPacket;
         denyPacket.reason = rtype::engine::network::Reason::FULL;
@@ -52,6 +21,51 @@ void rtype::engine::network::Server::handleConnect(const std::string &clientIP, 
 
         std::cout << "[SERVER] Client denied: " << clientIP << ":" << clientPort
                   << " (Reason: " << reasonsMap.at(denyPacket.reason) << ")" << std::endl;
+        return;
+    }
+
+    uint64_t clientID = this->_clients.back().client_id;
+
+    // If in LOBBY state, just accept the connection without assigning entity
+    // Entity will be assigned later when game starts
+    if (this->_gameState == GameState::LOBBY) {
+        accept_packet_t acceptPacket;
+        acceptPacket.client_id = clientID;
+        std::vector<uint8_t> response = this->_serialization.serialize<rtype::engine::network::accept_packet_t>(acceptPacket);
+        this->_network.send(response, clientIP, clientPort);
+
+        std::cout << "[SERVER] Client connected: " << clientIP << ":" << clientPort
+                  << " (ID: " << static_cast<int>(acceptPacket.client_id) << ")" << std::endl;
+        return;
+    }
+
+    // If GAME_ACTIVE, try to assign entity immediately (mid-game join)
+    bool entityAssigned = this->assignControllableEntity(clientID);
+
+    if (entityAssigned) {
+        // Entity successfully assigned, send ACCEPT
+        accept_packet_t acceptPacket;
+        acceptPacket.client_id = clientID;
+        std::vector<uint8_t> response = this->_serialization.serialize<rtype::engine::network::accept_packet_t>(acceptPacket);
+        this->_network.send(response, clientIP, clientPort);
+
+        this->sendClientEntityControlled(this->_clients.back());
+
+        std::cout << "[SERVER] Client connected: " << clientIP << ":" << clientPort
+                  << " (ID: " << static_cast<int>(acceptPacket.client_id) << ")" << std::endl;
+        this->sendWorldUpdate(false);
+    } else {
+        // No more controllable entities available, send DENY and remove the client
+        deny_packet_t denyPacket;
+        denyPacket.reason = rtype::engine::network::Reason::NO_MORE_ENTITY_CONTROLLABLE;
+        std::vector<uint8_t> response = this->_serialization.serialize<rtype::engine::network::deny_packet_t>(denyPacket);
+        this->_network.send(response, clientIP, clientPort);
+
+        std::cout << "[SERVER] Client denied: " << clientIP << ":" << clientPort
+                  << " (Reason: " << reasonsMap.at(denyPacket.reason) << ")" << std::endl;
+
+        // Remove the client since no entity can be assigned
+        this->removeClient(clientID);
     }
 }
 
@@ -116,6 +130,11 @@ void rtype::engine::network::Server::handlePing(const std::string &clientIP, con
 }
 
 void rtype::engine::network::Server::handleInput(const std::vector<uint8_t> &buffer, const std::string &clientIP, const uint16_t &clientPort) {
+    // Ignore inputs during lobby
+    if (this->_gameState == GameState::LOBBY) {
+        return;
+    }
+
     std::optional<std::reference_wrapper<client_info>> client = this->getClient(clientIP, clientPort);
 
     if (!client) {
@@ -135,6 +154,11 @@ void rtype::engine::network::Server::handleInput(const std::vector<uint8_t> &buf
     size_t entity_id = this->_clientToEntityMap[client->get().client_id];
 
     this->_registry.getComponents<rtype::engine::component::controllable>()[entity_id]->inputs.push_back({packet->input_id, packet->input});
+
+    // Store last input ID for reconciliation
+    if (packet->input_id > 0) {
+        client->get().last_input_id = packet->input_id;
+    }
 }
 
 void rtype::engine::network::Server::handleJoinLobby(const std::string &clientIP, const uint16_t &clientPort) {
@@ -150,34 +174,34 @@ void rtype::engine::network::Server::handleJoinLobby(const std::string &clientIP
         return;
     }
 
-    // Try to add client
-    bool success = this->addClient(clientIP, clientPort);
+    // Find already connected client
+    std::optional<std::reference_wrapper<client_info>> clientOpt = this->getClient(clientIP, clientPort);
 
-    if (success) {
-        // Get the client ID that was just assigned
-        uint64_t clientID = this->_clients.back().client_id;
-
-        // Send ACCEPT_LOBBY with client ID
-        accept_lobby_packet_t acceptPacket;
-        acceptPacket.client_id = clientID;
-        std::vector<uint8_t> response = this->_serialization.serialize<rtype::engine::network::accept_lobby_packet_t>(acceptPacket);
-        this->_network.send(response, clientIP, clientPort);
-
-        std::cout << "[SERVER] Client joined lobby: " << clientIP << ":" << clientPort
-                  << " (ID: " << static_cast<int>(clientID) << ")" << std::endl;
-
-        // Broadcast updated lobby state to all clients
-        this->broadcastLobbyState();
-    } else {
-        // Server is full
+    if (!clientOpt) {
+        // Client not found - must connect first
         deny_lobby_packet_t denyPacket;
-        denyPacket.reason = rtype::engine::network::Reason::FULL;
+        denyPacket.reason = rtype::engine::network::Reason::UNSPECIFIED;
         std::vector<uint8_t> response = this->_serialization.serialize<rtype::engine::network::deny_lobby_packet_t>(denyPacket);
         this->_network.send(response, clientIP, clientPort);
 
         std::cout << "[SERVER] Lobby join denied: " << clientIP << ":" << clientPort
-                  << " (Reason: " << reasonsMap.at(denyPacket.reason) << ")" << std::endl;
+                  << " (Reason: Client not connected)" << std::endl;
+        return;
     }
+
+    client_info &client = clientOpt->get();
+
+    // Send ACCEPT_LOBBY with client ID
+    accept_lobby_packet_t acceptPacket;
+    acceptPacket.client_id = client.client_id;
+    std::vector<uint8_t> response = this->_serialization.serialize<rtype::engine::network::accept_lobby_packet_t>(acceptPacket);
+    this->_network.send(response, clientIP, clientPort);
+
+    std::cout << "[SERVER] Client joined lobby: " << clientIP << ":" << clientPort
+              << " (ID: " << static_cast<int>(client.client_id) << ")" << std::endl;
+
+    // Broadcast updated lobby state to all clients
+    this->broadcastLobbyState();
 }
 
 void rtype::engine::network::Server::handleReady(const std::string &clientIP, const uint16_t &clientPort) {

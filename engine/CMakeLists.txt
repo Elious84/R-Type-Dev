@@ -17,18 +17,38 @@ set(NETWORK_DIR network)
 
 include(FetchContent)
 
-FetchContent_Declare(
-    nlohmann_json
-    GIT_REPOSITORY https://github.com/nlohmann/json.git
-    GIT_TAG        v3.12.0
-)
+# Check if dependencies are already available in /opt (from Dockerfile)
+# If not found, download them via FetchContent
+if(EXISTS /opt/nlohmann-json)
+    message(STATUS "Using pre-installed nlohmann/json from /opt/nlohmann-json")
+    FetchContent_Declare(
+        nlohmann_json
+        SOURCE_DIR /opt/nlohmann-json
+    )
+else()
+    message(STATUS "Downloading nlohmann/json via FetchContent")
+    FetchContent_Declare(
+        nlohmann_json
+        GIT_REPOSITORY https://github.com/nlohmann/json.git
+        GIT_TAG        v3.12.0
+    )
+endif()
 FetchContent_MakeAvailable(nlohmann_json)
 
-FetchContent_Declare(
-    sol2
-    GIT_REPOSITORY https://github.com/ThePhD/sol2.git
-    GIT_TAG        v3.3.1
-)
+if(EXISTS /opt/sol2)
+    message(STATUS "Using pre-installed sol2 from /opt/sol2")
+    FetchContent_Declare(
+        sol2
+        SOURCE_DIR /opt/sol2
+    )
+else()
+    message(STATUS "Downloading sol2 via FetchContent")
+    FetchContent_Declare(
+        sol2
+        GIT_REPOSITORY https://github.com/ThePhD/sol2.git
+        GIT_TAG        v3.3.1
+    )
+endif()
 FetchContent_MakeAvailable(sol2)
 # Workaround for sol2 compatibility with newer GCC
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 13)
@@ -47,6 +67,7 @@ add_executable(
     ${ENTITY_DIR}/${SRC_DIR}/Entity.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/Exceptions.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/GameEngine.cpp
+    ${GLOBAL_DIR}/${SRC_DIR}/LobbyRenderer.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/ConfigLoader.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/ComponentFactory.cpp
 
@@ -96,7 +117,6 @@ add_executable(
     ${SYSTEMS_DIR}/${SRC_DIR}/net_server_running_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/net_set_server_last_received_input_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/net_world_snapshot_sending_sys.cpp
-
     ${SYSTEMS_DIR}/${SRC_DIR}/clear_input_queues_sys.cpp
 
     # Network Systems (commented out - requires ASIO library)

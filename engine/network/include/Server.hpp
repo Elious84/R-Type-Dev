@@ -75,7 +75,7 @@ namespace rtype::engine::network {
         bool is_ready = false;
 
         /**
-         * @brief Last computed input ID
+         * @brief Last input ID received from this client
          */
         size_t last_input_id = 0;
     };

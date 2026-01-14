@@ -42,8 +42,10 @@ void rtype::engine::GameEngine::setupEngine(const EngineMode &mode) {
             break;
 
         case rtype::engine::GameEngine::EngineMode::CLIENT:
-            std::cout << "CLIENT: Connecting to " << this->_client.getServerIP() << ":" << this->_client.getServerPort() << std::endl;
+            std::cout << "CLIENT: Connecting to server at " << this->_client.getServerIP() << ":" << this->_client.getServerPort() << std::endl;
             this->_client.connect();
+            std::cout << "CLIENT: Joining lobby..." << std::endl;
+            this->_client.joinLobby();
             break;
 
         default:
@@ -74,7 +76,8 @@ void rtype::engine::GameEngine::run() {
     this->setupEngine(this->_mode);
 
     SetTraceLogLevel(LOG_WARNING);
-    InitWindow(800, 600, this->getWindowName(this->_mode).c_str());
+    std::string windowName = this->getWindowName(this->_mode);
+    InitWindow(800, 600, windowName.data());
 
     bool shouldCheckClientClose = (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT);
     while (!WindowShouldClose() && !g_shouldStop && (!shouldCheckClientClose || !this->_client.shouldClose())) {
@@ -83,15 +86,54 @@ void rtype::engine::GameEngine::run() {
         previousTime = currentTime;
         timeAccumulator += frameTime;
 
-        this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
-
-        while (timeAccumulator >= FIXED_DT) {
-            this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
-            timeAccumulator -= FIXED_DT;
+        // Handle SPACE key to toggle ready in lobby (client only)
+        if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT &&
+            this->_client.isInLobby() &&
+            IsKeyPressed(KEY_SPACE)) {
+            this->_client.toggleReady();
         }
 
-        this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_RECV, FIXED_DT);
-        this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_SEND, FIXED_DT);
+        // Only run game logic and simulation when game is active
+        // For server: check if game is active (not in lobby)
+        // For client: always run (client doesn't have game state control)
+        // For NONE (standalone): always run (no lobby, no restrictions)
+        bool shouldRunGameSystems = (this->_mode == rtype::engine::GameEngine::EngineMode::NONE) ||
+                                    (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) ||
+                                    (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER && this->_server.isGameActive());
+
+        if (shouldRunGameSystems) {
+            // Only accumulate time when game systems are running
+            timeAccumulator += frameTime;
+
+            while (timeAccumulator >= FIXED_DT) {
+                // Run network receive systems first (reconciliation happens here)
+                this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_RECV, FIXED_DT);
+                if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT && this->_client.shouldClose()) {
+                    break;
+                }
+
+                // Run game logic and simulation
+                this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
+                this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
+
+                // Run network send systems last (send inputs and world updates)
+                this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_SEND, FIXED_DT);
+
+                timeAccumulator -= FIXED_DT;
+            }
+        } else {
+            // In lobby: only run network systems
+            this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_RECV, FIXED_DT);
+            if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT && this->_client.shouldClose()) {
+                goto end_of_loop;
+            }
+            this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_SEND, FIXED_DT);
+
+            // Reset time accumulator when game is paused (lobby)
+            timeAccumulator = 0.0f;
+        }
+
+        end_of_loop:
 
         BeginDrawing();
         ClearBackground(BLACK);
@@ -100,41 +142,7 @@ void rtype::engine::GameEngine::run() {
         /*
         // Render lobby UI if client is in lobby
         if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT && this->_client.isInLobby()) {
-            // Lobby title
-            DrawText("LOBBY - Press SPACE to toggle READY", 200, 50, 30, WHITE);
-
-            const auto& players = this->_client.getLobbyPlayers();
-            int x = 200;
-            int y = 150;
-            int spacing = 150;
-
-            for (const auto& player : players) {
-                // Player colors based on ID (matching player.json colors)
-                Color playerColor = WHITE;
-                switch (player.client_id) {
-                    case 1: playerColor = GREEN; break;   // Player 1: green
-                    case 2: playerColor = RED; break;     // Player 2: red
-                    case 3: playerColor = BLUE; break;    // Player 3: blue
-                    case 4: playerColor = YELLOW; break;  // Player 4: yellow
-                }
-
-                // Draw player square
-                DrawRectangle(x, y, 50, 50, playerColor);
-                DrawRectangleLines(x, y, 50, 50, WHITE);
-
-                // Draw player ID
-                std::string idText = "P" + std::to_string(player.client_id);
-                DrawText(idText.c_str(), x + 15, y + 15, 20, BLACK);
-
-                // Draw ready status
-                const char* statusText = player.is_ready ? "READY" : "NOT READY";
-                Color statusColor = player.is_ready ? GREEN : RED;
-                DrawText(statusText, x - 10, y + 60, 20, statusColor);
-
-                x += spacing;
-            }
-
-            DrawText("Waiting for all players to be ready...", 180, 400, 20, GRAY);
+            this->_lobbyRenderer.render(this->_client.getLobbyPlayers());
         } else {
         */
             // Normal game rendering
@@ -185,17 +193,10 @@ void rtype::engine::GameEngine::registerComponents()
 }
 
 void rtype::engine::GameEngine::registerClientSystems() {
-    this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
-    this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
+    // LOGIC phase: Capture user inputs
+    this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::LOGIC, SYSTEM::control_system);
 
-    // Rendering systems (background first, then other entities)
-    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
-    // Scripts system.
+    // SIMULATION phase: Game logic and physics
     this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
         SYS_TYPE::SIMULATION,
         [this](const float &, rtype::engine::Registry &,
@@ -204,7 +205,19 @@ void rtype::engine::GameEngine::registerClientSystems() {
             this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
         }
     );
-    // Client network systems - receive packets from server
+    // Scrolling background system (updates scroll offset)
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::SIMULATION, SYSTEM::scrolling_background_system);
+    // Physics systems - order matters: movement -> collision -> position
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
+    this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
+
+    // RENDERING phase: Draw everything
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
+
+    // NETWORK_RECV phase: Receive packets and reconciliation
     this->_registry.addSystem<>(
         SYS_TYPE::NETWORK_RECV,
         [this](const float &, rtype::engine::Registry &) -> void {
@@ -218,7 +231,8 @@ void rtype::engine::GameEngine::registerClientSystems() {
             rtype::engine::system::delete_old_client_inputs_system(this->_client, ctrls);
         }
     );
-    // Client network systems - send packets to server
+
+    // NETWORK_SEND phase: Send inputs to server
     this->_registry.addSystem<COMPONENT::controllable>(
         SYS_TYPE::NETWORK_SEND,
         [this](const float &, rtype::engine::Registry &,
@@ -229,16 +243,7 @@ void rtype::engine::GameEngine::registerClientSystems() {
 }
 
 void rtype::engine::GameEngine::registerServerSystems() {
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
-    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
-    this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
-    this->_registry.addSystem<COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::life_time);
-    this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
-    this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
-    // Scripts system.
+    // SIMULATION phase: Game logic and physics
     this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
         SYS_TYPE::SIMULATION,
         [this](const float &, rtype::engine::Registry &,
@@ -247,23 +252,31 @@ void rtype::engine::GameEngine::registerServerSystems() {
             this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
         }
     );
-    // Server network systems - receive packets from clients
-    // First clear old inputs from previous frame
-    this->_registry.addSystem<COMPONENT::controllable>(
-        SYS_TYPE::NETWORK_RECV,
-        [this](const float &, rtype::engine::Registry &,
-            containers::hybrid_array<rtype::engine::component::controllable> &ctrlbs) -> void {
-            rtype::engine::system::clear_input_queues(0.0f, this->_registry, ctrlbs);
-        }
-    );
-    // Then receive new inputs from clients
+    // Scrolling background system (updates scroll offset)
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::SIMULATION, SYSTEM::scrolling_background_system);
+    // Physics systems - order matters: movement -> collision -> position
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
+    this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
+    this->_registry.addSystem<COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::life_time);
+    this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
+    this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
+
+    // RENDERING phase: Draw everything
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
+
+    // NETWORK_RECV phase: Clear inputs and receive new ones from clients
+    this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::NETWORK_RECV, SYSTEM::clear_input_queues);
     this->_registry.addSystem<>(
         SYS_TYPE::NETWORK_RECV,
         [this](const float &, rtype::engine::Registry &) -> void {
             rtype::engine::system::run_server_system(this->_server);
         }
     );
-    // Server network systems - send packets to clients
+
+    // NETWORK_SEND phase: Send world state and reconciliation info to clients
     this->_registry.addSystem<COMPONENT::controllable>(
         SYS_TYPE::NETWORK_SEND,
         [this](const float &, rtype::engine::Registry &,
@@ -280,7 +293,14 @@ void rtype::engine::GameEngine::registerServerSystems() {
 }
 
 void rtype::engine::GameEngine::registerLocalSystems() {
-    this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::SIMULATION, SYSTEM::control_system);
+    // LOGIC phase: Capture user inputs
+    this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::LOGIC, SYSTEM::control_system);
+
+    // Scrolling background system (updates scroll offset)
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::SIMULATION, SYSTEM::scrolling_background_system);
+
+    // Rendering systems (background first, then other entities)
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);

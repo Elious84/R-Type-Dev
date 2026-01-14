@@ -99,6 +99,13 @@ namespace rtype::engine::network {
              */
             size_t &getLastinputID();
 
+            /**
+             * @brief Get last input ID received from server
+             *
+             * @return size_t& Reference to last input ID
+             */
+            size_t &getLastinputID();
+
         private:
             /**
              * @brief Handle ACCEPT opcode
@@ -243,7 +250,13 @@ namespace rtype::engine::network {
              * @brief Last input ID
              *
              */
-            size_t _last_input_id;
+            std::vector<player_t> _lobbyPlayers;
+
+            /**
+             * @brief Last input ID received from server
+             *
+             */
+            size_t _lastInputID;
     };
 }
 

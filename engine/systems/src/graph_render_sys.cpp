@@ -194,14 +194,12 @@ namespace rtype {
             }
 
             void scrolling_background_render_system(
-                const float &deltaTime,
+                const float &,
                 rtype::engine::Registry&,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::sprite>& sprites,
                 containers::hybrid_array<rtype::engine::component::scrolling_background>& scrollingBgs
             ) {
-                (void)deltaTime; // Unused in rendering
-
                 for (auto&& [transform, sprite, scrollBg] : rtype::Zipper(transforms, sprites, scrollingBgs)) {
                     // Load texture lazily if not already loaded
                     if (!sprite.loaded) {
@@ -214,31 +212,25 @@ namespace rtype {
                     // Use transform scale to define destination size (defined in config)
                     float scaleX = (transform.scale.x > 0.0f) ? transform.scale.x : 1.0f;
                     float scaleY = (transform.scale.y > 0.0f) ? transform.scale.y : 1.0f;
-                    
                     // Get screen width to calculate visible portion
                     float screenWidth = 800.0f;
                     if (IsWindowReady()) {
                         screenWidth = static_cast<float>(GetScreenWidth());
                     }
-                    
                     // Destination height is defined by scaleY from config
                     float destHeight = textureHeight * scaleY;
-                    
                     // No wrapping: use offset directly, clamped to texture bounds
                     // Stop scrolling when right edge of image reaches screen edge
                     float visibleTextureWidth = screenWidth / scaleX;
                     float maxOffsetX = textureWidth - visibleTextureWidth;
                     if (maxOffsetX < 0.0f) maxOffsetX = 0.0f;
-                    
                     // Clamp sourceX to valid range [0, maxOffsetX]
                     float sourceX = scrollBg.currentOffset.x;
                     if (sourceX < 0.0f) sourceX = 0.0f;
                     if (sourceX > maxOffsetX) sourceX = maxOffsetX;
-                    
                     // Calculate how much of the texture we can show (up to visible width)
                     float remainingTexture = textureWidth - sourceX;
                     float sourceWidth = std::min(visibleTextureWidth, remainingTexture);
-                    
                     // Destination width matches screen width or visible portion
                     float actualDestWidth = sourceWidth * scaleX;
 

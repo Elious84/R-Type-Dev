@@ -109,3 +109,16 @@ void rtype::engine::network::Client::handleStartGame(const std::vector<uint8_t> 
     // TODO: Implement lobby functionality
     std::cout << "[CLIENT] Received START_GAME (not implemented)" << std::endl;
 }
+
+void rtype::engine::network::Client::handleReconciliation(const std::vector<uint8_t> &buffer) {
+    std::optional<input_packet_t> packet = this->_serialization.deserialize<rtype::engine::network::input_packet_t>(buffer);
+
+    if (!packet) {
+        return;
+    }
+
+    // Update last input ID received from server
+    this->_lastInputID = packet->input_id;
+
+    std::cout << "[CLIENT] Received reconciliation input ID: " << packet->input_id << std::endl;
+}
