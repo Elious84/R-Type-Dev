@@ -55,7 +55,6 @@ static void compute_entry_exit(
     };
 }
 
-
 /**
  * @brief Determines if a moving hitbox overlaps a target hitbox at the given entry times.
  *
@@ -196,7 +195,14 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
         return;
     // Set collisions
     if (entryTime < mCollision.toi) {
-        mCollision.toi = entryTime; // Set Time Of Impact (toi)
+        registry.getLetterBox().publish<rtype::engine::event::collision>({mId});
+        registry.updateComponent<COMPONENT::collision>(mId,
+            [entryTime](COMPONENT::collision &mCollision)
+            {
+                mCollision.toi = entryTime;
+                return true;
+            }
+        ); // Set Time Of Impact (toi)
         // Set collision direction
         if (entry.x > entry.y) {
             registry.updateComponent<COMPONENT::collision>(mId,
@@ -219,7 +225,6 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
         }
     }
 }
-
 
 /**
  * @brief Checks if a target layer matches any layer in a mask.
