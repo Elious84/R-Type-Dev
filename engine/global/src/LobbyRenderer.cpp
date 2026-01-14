@@ -58,7 +58,7 @@ void rtype::engine::LobbyRenderer::loadTexture()
         return;
     }
 
-    _playerSpriteSheet = LoadTexture("engine/assets/sprites/r-typesheet42.gif");
+    _playerSpriteSheet = LoadTexture("engine/assets/sprites/sprite-players.gif");
 
     if (_playerSpriteSheet.id == 0) {
         std::cerr << "[LobbyRenderer] Failed to load player sprite sheet" << std::endl;

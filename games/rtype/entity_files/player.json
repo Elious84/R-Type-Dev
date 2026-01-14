@@ -14,7 +14,7 @@
                     "scaleY": 2.0
                 },
                 "sprite": {
-                    "path": "engine/assets/sprites/r-typesheet42.gif",
+                    "path": "engine/assets/sprites/sprite-players.gif",
                     "srcX": 66,
                     "srcY": 0,
                     "srcWidth": 33,
