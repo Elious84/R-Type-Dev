@@ -258,11 +258,10 @@ void rtype::engine::system::collision_system(const float &,
                 }
             );
         }
-        for (auto &&[tI, tPos, tPPos, tHitbox, tLayer] : rtype::IndexedZipper(poss, pPoss, hbs, layers)) {
+        for (auto &&[tI, tPPos, tHitbox, tLayer] : rtype::IndexedZipper(pPoss, hbs, layers)) {
             // Check if target layer is present in mask
             if (tI != mI && layers_mask_match(tLayer, mMask))
             {
-                (void)tPos; // Unused, we use proposed position for moving walls
                 handle_collisions_sweep(registry, mI, mPos, mPPos, mHitbox, tPPos, tHitbox, mCol);
             }
         }
