@@ -256,3 +256,6 @@ end
 
 function input_manager(input, entity_id, delta)
 end
+
+function input_manager(input, entity_id, delta)
+end

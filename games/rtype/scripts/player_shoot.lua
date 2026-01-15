@@ -6,7 +6,7 @@
 
 -- Shooting state variables (persistent across function calls)
 local shoot_cooldown = 0
-local cooldown_duration = 0.3  -- 300ms between normal shots
+local cooldown_duration = 0.3  -- 300ms between normal shots (base value)
 
 local charge_time = 0
 local charge_threshold = 0.5   -- Hold for 0.5s to count as charging
@@ -133,7 +133,7 @@ local function spawn_normal_bullet(pos, drawable)
         .. '"collision": {},'
         .. '"rectangular_hitbox": { "width": ' .. (NORMAL_WIDTH * 2) .. ', "height": ' .. (NORMAL_HEIGHT * 2) .. ' },'
         .. '"layer": { "ids": [3] },'
-        .. '"mask": { "ids": [2] },'
+        .. '"mask": { "ids": [2, 5] },'
         .. '"script": { "file": "bullet.lua"}'
         .. '}'
     )
@@ -167,7 +167,7 @@ local function spawn_laser_beam(pos, drawable, charge_level)
         .. '"collision": {},'
         .. '"rectangular_hitbox": { "width": ' .. (BOOST_FRAME_WIDTH * scale) .. ', "height": ' .. (BOOST_FRAME_HEIGHT * scale) .. ' },'
         .. '"layer": { "ids": [3] },'
-        .. '"mask": { "ids": [2] },'
+        .. '"mask": { "ids": [2, 5] },'
         .. '"damage": { "value": ' .. math.floor(5 + (charge_level * 15)) .. ' },'
         .. '"script": { "file": "laser_beam.lua"}'
         .. '}'
@@ -208,23 +208,29 @@ function input_manager(input, entity_id, delta)
     vel.x = 0
     vel.y = 0
 
+    -- Check for active power-up and apply speed multiplier
+    local speed_mult = 1.0
+    if _G.active_powerups and _G.active_powerups[entity_id] and _G.active_powerups[entity_id].active then
+        speed_mult = _G.active_powerups[entity_id].speed_multiplier or 1.0
+    end
+
     -- Handle fire input - mark as pressed, don't shoot directly
     if input == fire then
         space_pressed_this_frame = true
     end
 
-    -- Movement handling
+    -- Movement handling (with speed multiplier from power-up)
     if input == up then
-        vel.y = -100
+        vel.y = -100 * speed_mult
     end
     if input == left then
-        vel.x = 100
+        vel.x = 100 * speed_mult
     end
     if input == down then
-        vel.y = 100
+        vel.y = 100 * speed_mult
     end
     if input == right then
-        vel.x = -100
+        vel.x = -100 * speed_mult
     end
 end
 
@@ -232,8 +238,33 @@ function on_update(entity_id, delta)
     -- Initialize charge bar on first update
     init_charge_bar()
 
-    -- Update cooldowns
+    -- Check for active power-up and apply fire rate multiplier
+    local fire_rate_mult = 1.0
+    if _G.active_powerups and _G.active_powerups[entity_id] and _G.active_powerups[entity_id].active then
+        fire_rate_mult = _G.active_powerups[entity_id].fire_rate_multiplier or 1.0
+    end
+
+    -- Update cooldowns (with fire rate multiplier)
     shoot_cooldown = math.max(0, shoot_cooldown - delta)
+
+    -- Check for bonus collision from player side
+    local ok_col, col = pcall(function()
+        local c = get_collision(entity_id)
+        local _ = c.toi
+        return c
+    end)
+
+    if ok_col and col and col.toi < 1.0 and col.entityId ~= 0 then
+        -- Check if we collided with a bonus (layer 6)
+        local ok_layer, layer = pcall(function()
+            return get_layer(col.entityId)
+        end)
+
+        if ok_layer and layer and layer:has_layer(6) then
+            -- Don't kill the bonus here, let the bonus script handle it
+            -- The bonus will detect the collision and apply its effect
+        end
+    end
 
     -- Handle shooting logic
     if space_pressed_this_frame then
@@ -252,10 +283,10 @@ function on_update(entity_id, delta)
                     -- Clear the charge bar
                     clear_charge_bar()
                 else
-                    -- Quick tap - fire normal bullet (with cooldown)
+                    -- Quick tap - fire normal bullet (with cooldown affected by power-up)
                     if shoot_cooldown <= 0 then
                         spawn_normal_bullet(cached_pos, cached_drawable)
-                        shoot_cooldown = cooldown_duration
+                        shoot_cooldown = cooldown_duration * fire_rate_mult
                     end
                 end
             end
