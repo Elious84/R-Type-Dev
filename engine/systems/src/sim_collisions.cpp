@@ -99,6 +99,7 @@ static bool overlap(const COMPONENT::position &mPos,
  */
 static void handle_collisions_sweep(rtype::engine::Registry &registry,
     const size_t &mId,
+    const size_t &tId,
     const COMPONENT::position &mPos,
     const COMPONENT::proposed_position &mPPos,
     const COMPONENT::rectangular_hitbox &mHitbox,
@@ -146,7 +147,8 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
                     return true;
                 });
             registry.updateComponent<COMPONENT::collision>(mId,
-                [leftPen, rightPen](COMPONENT::collision &col) {
+                [leftPen, rightPen, tId](COMPONENT::collision &col) {
+                    col.entityId = tId;
                     col.x = (leftPen < rightPen) ? 1.0f : -1.0f;
                     col.y = 0.0f;
                     col.toi = 0.0f;
@@ -168,7 +170,8 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
                     return true;
                 });
             registry.updateComponent<COMPONENT::collision>(mId,
-                [topPen, bottomPen](COMPONENT::collision &col) {
+                [topPen, bottomPen, tId](COMPONENT::collision &col) {
+                    col.entityId = tId;
                     col.x = 0.0f;
                     col.y = (topPen < bottomPen) ? 1.0f : -1.0f;
                     col.toi = 0.0f;
@@ -197,12 +200,13 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
     if (entryTime < mCollision.toi) {
         registry.getLetterBox().publish<rtype::engine::event::collision>({mId});
         registry.updateComponent<COMPONENT::collision>(mId,
-            [entryTime](COMPONENT::collision &mCollision)
+            [entryTime, tId](COMPONENT::collision &mCollision)
             {
+                mCollision.entityId = tId;
                 mCollision.toi = entryTime;
                 return true;
             }
-        ); // Set Time Of Impact (toi)
+        ); // Set Time Of Impact (toi) and target entity ID
         // Set collision direction
         if (entry.x > entry.y) {
             registry.updateComponent<COMPONENT::collision>(mId,
@@ -252,10 +256,11 @@ void rtype::engine::system::collision_system(const float &,
 {
     for (auto &&[mI, mPos, mPPos, mHitbox, mMask, mCol] : rtype::IndexedZipper(poss, pPoss, hbs, masks, cols)) {
         // Reset main entity collisions
-        if (mCol.x != 0 || mCol.y != 0 || mCol.toi != 1) {
+        if (mCol.x != 0 || mCol.y != 0 || mCol.toi != 1 || mCol.entityId != 0) {
             registry.updateComponent<COMPONENT::collision>(mI,
                 [](COMPONENT::collision &mCol)
                 {
+                    mCol.entityId = 0;
                     mCol.x = 0;
                     mCol.y = 0;
                     mCol.toi = 1;
@@ -267,7 +272,7 @@ void rtype::engine::system::collision_system(const float &,
             // Check if target layer is present in mask
             if (tI != mI && layers_mask_match(tLayer, mMask))
             {
-                handle_collisions_sweep(registry, mI, mPos, mPPos, mHitbox, tPPos, tHitbox, mCol);
+                handle_collisions_sweep(registry, mI, tI, mPos, mPPos, mHitbox, tPPos, tHitbox, mCol);
             }
         }
     }

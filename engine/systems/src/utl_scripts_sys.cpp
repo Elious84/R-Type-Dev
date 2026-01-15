@@ -7,6 +7,7 @@
 
 #include "utl_scripts_sys.hpp"
 #include "Events.hpp"
+#include "sim_layer.hpp"
 
 SYS::Scripts::ScriptException::ScriptException(const std::string &exception) noexcept :
     Exception(exception)
@@ -47,6 +48,24 @@ void SYS::Scripts::setLuaFunctions()
         }
 
         this->_registry.killEntity(entityId);
+    });
+    this->_lua.set_function("get_entities_by_layer", [&](unsigned int layerId, sol::this_state ts) -> sol::table {
+        sol::state_view lua(ts);
+        sol::table result = lua.create_table();
+
+        const auto &layers = this->_registry.getComponents<COMPONENT::layer>();
+        int index = 1;
+        for (size_t i = 0; i < layers.size(); ++i) {
+            if (layers[i].has_value()) {
+                for (const auto &id : layers[i].value().layerIds) {
+                    if (id == layerId) {
+                        result[index++] = i;
+                        break;
+                    }
+                }
+            }
+        }
+        return result;
     });
     this->_lua.set_function("read_events", [this](EVENT_T type, sol::this_state ts) -> sol::object {
         sol::state_view lua(ts);
@@ -227,6 +246,17 @@ void SYS::Scripts::addComponentsUserTypes()
             &SYS::Scripts::SpriteProxy::get_srcHeight
         )
     );
+    this->_lua.new_usertype<PROXY::LayerProxy>("Layer",
+        "has_layer", &PROXY::LayerProxy::has_layer
+    );
+    this->_lua.new_usertype<PROXY::HitboxProxy>("Hitbox",
+        "width", sol::property(
+            &PROXY::HitboxProxy::get_width
+        ),
+        "height", sol::property(
+            &PROXY::HitboxProxy::get_height
+        )
+    );
 }
 
 void SYS::Scripts::setComponentGetters(rtype::engine::Registry &registry)
@@ -237,4 +267,6 @@ void SYS::Scripts::setComponentGetters(rtype::engine::Registry &registry)
     this->bindComponentGetters<COMPONENT::drawable, PROXY::DrawableProxy>(registry, "drawable");
     this->bindComponentGetters<COMPONENT::collision, PROXY::CollisionProxy>(registry, "collision");
     this->bindComponentGetters<COMPONENT::sprite, SYS::Scripts::SpriteProxy>(registry, "sprite");
+    this->bindComponentGetters<COMPONENT::layer, PROXY::LayerProxy>(registry, "layer");
+    this->bindComponentGetters<COMPONENT::rectangular_hitbox, PROXY::HitboxProxy>(registry, "hitbox");
 }

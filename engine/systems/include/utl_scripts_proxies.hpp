@@ -17,6 +17,8 @@
 #include "logic_elapsed_time.hpp"
 #include "logic_controllable.hpp"
 #include "graph_drawable.hpp"
+#include "sim_layer.hpp"
+#include "sim_rectangular_hitbox.hpp"
 
 #define COMPONENT rtype::engine::component
 
@@ -175,6 +177,43 @@ namespace rtype::engine::script::proxy {
 
         float get_toi() const {
             return registry.getComponents<COMPONENT::collision>()[entityId].value().toi;
+        }
+    };
+
+    /**
+     * @brief rtype::engine::component::layer lua proxy
+     *
+     */
+    struct LayerProxy {
+        size_t entityId;
+        rtype::engine::Registry &registry;
+
+        bool has_layer(unsigned int layerId) const {
+            const auto &layers = registry.getComponents<COMPONENT::layer>()[entityId];
+            if (!layers.has_value())
+                return false;
+            for (const auto &id : layers.value().layerIds) {
+                if (id == layerId)
+                    return true;
+            }
+            return false;
+        }
+    };
+
+    /**
+     * @brief rtype::engine::component::rectangular_hitbox lua proxy
+     *
+     */
+    struct HitboxProxy {
+        size_t entityId;
+        rtype::engine::Registry &registry;
+
+        float get_width() const {
+            return registry.getComponents<COMPONENT::rectangular_hitbox>()[entityId].value().width;
+        }
+
+        float get_height() const {
+            return registry.getComponents<COMPONENT::rectangular_hitbox>()[entityId].value().height;
         }
     };
 
