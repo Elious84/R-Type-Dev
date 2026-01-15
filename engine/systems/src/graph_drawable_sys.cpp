@@ -28,3 +28,63 @@ void rtype::engine::system::drawable_render_system(
         }
     }
 }
+
+void rtype::engine::system::position_shape_render_system(
+    const float &,
+    rtype::engine::Registry&,
+    containers::hybrid_array<rtype::engine::component::position>& positions,
+    containers::hybrid_array<rtype::engine::component::shape_renderer>& shapes
+) {
+    using ShapeType = rtype::engine::component::shape_renderer::ShapeType;
+
+    for (size_t i = 0; i < positions.size() && i < shapes.size(); i++) {
+        auto& pos = positions[i];
+        auto& shape = shapes[i];
+
+        if (!pos || !shape) continue;
+
+        switch (shape->type) {
+            case ShapeType::RECTANGLE: {
+                Rectangle rect = {
+                    pos->x,
+                    pos->y,
+                    shape->size.x,
+                    shape->size.y
+                };
+                if (shape->filled) {
+                    DrawRectangleRec(rect, shape->color);
+                } else {
+                    DrawRectangleLinesEx(rect, shape->thickness, shape->color);
+                }
+                break;
+            }
+            case ShapeType::CIRCLE: {
+                // Position is top-left corner, so center = pos + radius
+                Vector2 center = {pos->x + shape->size.x, pos->y + shape->size.x};
+                if (shape->filled) {
+                    DrawCircleV(center, shape->size.x, shape->color);
+                } else {
+                    DrawCircleLinesV(center, shape->size.x, shape->color);
+                }
+                break;
+            }
+            case ShapeType::LINE: {
+                Vector2 start = {pos->x, pos->y};
+                Vector2 end = {pos->x + shape->size.x, pos->y + shape->size.y};
+                DrawLineEx(start, end, shape->thickness, shape->color);
+                break;
+            }
+            case ShapeType::TRIANGLE: {
+                Vector2 p1 = {pos->x + shape->size.x / 2, pos->y};
+                Vector2 p2 = {pos->x, pos->y + shape->size.y};
+                Vector2 p3 = {pos->x + shape->size.x, pos->y + shape->size.y};
+                if (shape->filled) {
+                    DrawTriangle(p1, p3, p2, shape->color);
+                } else {
+                    DrawTriangleLines(p1, p3, p2, shape->color);
+                }
+                break;
+            }
+        }
+    }
+}
