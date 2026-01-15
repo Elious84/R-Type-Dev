@@ -1,0 +1,22 @@
+{
+    "entities": [
+        {
+            "name": "decaying_entity",
+            "components": {
+                "position": {"x": 100.0, "y": 150.0},
+                "drawable": {"width": 30.0, "height": 30.0, "r": 0, "g": 0, "b": 255},
+                "health": {"points": 50, "maxPoints": 100},
+                "decay": {"rate": 20}
+            }
+        },
+        {
+            "name": "regenerating_entity",
+            "components": {
+                "position": {"x": 250.0, "y": 150.0},
+                "drawable": {"width": 30.0, "height": 30.0, "r": 0, "g": 0, "b": 255},
+                "health": {"points": 50, "maxPoints": 100},
+                "regen": {"rate": 20}
+            }
+        }
+    ]
+}

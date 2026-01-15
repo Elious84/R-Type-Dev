@@ -1,0 +1,51 @@
+/*
+** EPITECH PROJECT, 2026
+** R-Type
+** File description:
+** EntityManagement
+*/
+
+#include "Registry.hpp"
+
+rtype::engine::Entity rtype::engine::Registry::spawnEntity() {
+    size_t id;
+    std::unordered_set<size_t>::iterator it;
+
+    if (!this->_deadEntities.empty()) {
+        it = this->_deadEntities.begin();
+        id = *it;
+        this->_deadEntities.erase(it);
+        return rtype::engine::Entity{id};
+    }
+    this->_nextId++;
+    return rtype::engine::Entity{this->_nextId};
+}
+
+rtype::engine::Entity rtype::engine::Registry::entityFromIndex(size_t idx) {
+    return rtype::engine::Entity{idx};
+}
+
+void rtype::engine::Registry::killEntity(const rtype::engine::Entity &e) {
+    for (std::pair<const std::type_index, reg::erase_function> &pair : this->_eraseFunctions) {
+        pair.second(*this, e);
+    }
+    this->_deadEntities.insert(e._id);
+}
+
+void rtype::engine::Registry::killEntity(const size_t e) {
+    rtype::engine::Entity entity = this->entityFromIndex(e);
+    for (std::pair<const std::type_index, reg::erase_function> &pair : this->_eraseFunctions) {
+        std::cout << "Erasing: " << pair.first.name() << std::endl;
+        pair.second(*this, entity);
+    }
+}
+
+void rtype::engine::Registry::clearEntities() {
+    std::cout << "entity amount: " << this->_nextId << std::endl;
+    if (this->_nextId <= 0)
+        return;
+    for (size_t entity = 0 ; entity < this->_nextId - 1 ; entity++) {
+        std::cout << "killing: " << entity << std::endl;
+        this->killEntity(entity);
+    }
+}

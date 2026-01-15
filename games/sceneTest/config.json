@@ -1,0 +1,7 @@
+{
+    "name": "collision_test",
+    "scripts": "scripts",
+    "scenes": [
+        "scenes/scene1.json"
+    ]
+}

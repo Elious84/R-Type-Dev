@@ -145,16 +145,40 @@ namespace rtype {
                  */
                 void spawnEntity(const nlohmann::json &entityConfig);
 
-                /**
-                 * @brief Loads entity configuration blocks from an open file stream.
-                 *
-                 * Reads and parses entity-related configuration sections from a configuration file.
-                 *
-                 * @param file Input file stream.
-                 */
-                void loadEntitiesConfigs(nlohmann::json &config, const std::string &dirPath);
 
-                void loadScriptConfig(nlohmann::json &config, const std::string &dirPath);
+                void loadScriptConfig(nlohmann::json &config);
+
+                void loadSceneConfig(const std::string &configFilePath);
+
+                bool loadScene(size_t sceneId);
+
+                template <typename Fn>
+                void loadConfigFiles(nlohmann::json &config, const std::string &listName, Fn &&loader) {
+                    std::vector<std::string> paths;
+
+                    if (!config.contains(listName) || !config[listName].is_array()) {
+                        throw ConfigFileException("config file must contain a "+ listName + " array");
+                    }
+                    paths = config[listName].get<std::vector<std::string>>();
+                    for (const std::string &confFile : paths) {
+                        if (this->getFileName(confFile) == "*")
+                            this->loadConfigDir(this->_configDir + this->getDirPath(confFile), loader);
+                        else
+                            loader(this->_configDir + confFile);
+                    }
+                }
+
+                template <typename Fn>
+                void loadConfigDir(const std::string &configDirPath, Fn &&loader) {
+                    if (!std::filesystem::exists(configDirPath)) {
+                        throw ConfigFileException("config directory not found (" + configDirPath + ")");
+                    }
+                    for (const std::filesystem::__cxx11::directory_entry &entry : std::filesystem::directory_iterator(configDirPath)) {
+                        if (std::filesystem::is_regular_file(entry.path())) {
+                            loader(entry.path().string());
+                        }
+                    }
+                }
 
                 /**
                  * @brief Return the path of the directory containing filePath.
@@ -182,6 +206,10 @@ namespace rtype {
                  *
                  */
                 std::string _scriptDir;
+
+                std::string _configDir;
+
+                std::vector<std::string> _scenes;
         };
     }
 }
