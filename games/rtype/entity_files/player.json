@@ -24,7 +24,7 @@
                 "collision": {},
                 "rectangular_hitbox": {"width": 66, "height": 34},
                 "layer": {"ids": [1]},
-                "mask": {"ids": [2, 0, 4]},
+                "mask": {"ids": [2, 0]},
                 "script": {"file" : "player_shoot.lua"}
             }
         }
