@@ -393,3 +393,20 @@ void rtype::engine::network::Server::sendLastInputIDReceived() {
 const std::unordered_map<uint64_t, size_t> &rtype::engine::network::Server::getClientToEntityMap() const {
     return this->_clientToEntityMap;
 }
+
+void rtype::engine::network::Server::sendDestroyedEntities() {
+    std::queue<size_t> destroyedEntities = this->_registry.getAndClearDestroyedEntities();
+
+    while (!destroyedEntities.empty()) {
+        size_t entityId = destroyedEntities.front();
+        destroyedEntities.pop();
+
+        entity_destroy_packet_t packet;
+        packet.entity_id = entityId;
+
+        std::vector<uint8_t> buffer = this->_serialization.serialize<entity_destroy_packet_t>(packet);
+        this->broadcast(buffer);
+
+        std::cout << "[SERVER] Sent ENTITY_DESTROY for entity " << entityId << std::endl;
+    }
+}

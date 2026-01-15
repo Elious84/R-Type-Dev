@@ -163,3 +163,17 @@ void rtype::engine::network::Client::handleReconciliation(const std::vector<uint
 
     std::cout << "[CLIENT] Received reconciliation input ID: " << packet->input_id << std::endl;
 }
+
+void rtype::engine::network::Client::handleEntityDestroy(const std::vector<uint8_t> &buffer) {
+    std::optional<entity_destroy_packet_t> packet = this->_serialization.deserialize<rtype::engine::network::entity_destroy_packet_t>(buffer);
+
+    if (!packet) {
+        std::cerr << "[CLIENT] Failed to deserialize ENTITY_DESTROY packet" << std::endl;
+        return;
+    }
+
+    // Kill the entity in the local registry
+    this->_registry.killEntity(packet->entity_id);
+
+    std::cout << "[CLIENT] Received ENTITY_DESTROY for entity " << packet->entity_id << std::endl;
+}

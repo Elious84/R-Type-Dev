@@ -1,40 +1,54 @@
--- Laser Beam Script
--- Charged laser projectile that destroys itself when off-screen or on collision
+-- Laser Beam Script (Boost Shot)
+-- Charged boost projectile that destroys itself when off-screen or on collision
 -- Uses both collision component and events for reliable detection
+-- Projectile animation: 4 frames from tir-player-boost.gif
+-- On collision: spawns animated explosion from explosion-boost.gif (3 frames)
 
--- Helper function to spawn big impact particles
-local function spawn_laser_impact_particles(x, y)
+-- Projectile animation settings (134x36 total, 4 frames of 33x36 each)
+local BOOST_FRAME_WIDTH = 33
+local BOOST_FRAME_COUNT = 4
+local BOOST_FRAME_DURATION = 0.1  -- Duration per frame
+
+-- Animation state per entity (to avoid shared state between projectiles)
+local entity_states = {}
+
+-- Explosion sprite settings (179x52 total, 3 frames of 59x52 each)
+local EXPLOSION_SPRITE = "engine/assets/sprites/explosion-boost.gif"
+local EXPLOSION_FRAME_WIDTH = 59
+local EXPLOSION_FRAME_HEIGHT = 52
+
+-- Scrolling speed to match background (156.25 pixels/sec to the left)
+local SCROLL_SPEED_X = -156.25
+
+-- Helper function to spawn boost explosion animation
+local function spawn_boost_explosion(x, y)
+    -- Center the explosion on the impact point
+    local exp_x = x - EXPLOSION_FRAME_WIDTH / 2
+    local exp_y = y - EXPLOSION_FRAME_HEIGHT / 2
+
     spawn(
         '{'
-        .. '"transform2d": { "x": ' .. x .. ', "y": ' .. y .. ', "rotation": 0.0, "scaleX": 1.0, "scaleY": 1.0 },'
-        .. '"position": { "x": ' .. x .. ', "y": ' .. y .. ' },'
-        .. '"proposed_position": { "x": ' .. x .. ', "y": ' .. y .. ' },'
-        .. '"velocity": { "x": -156.25, "y": 0.0 },'
-        .. '"particle_emitter": {'
-        .. '  "velocityX": -156.25, "velocityY": 0.0,'
-        .. '  "velocityVarX": 150.0, "velocityVarY": 150.0,'
-        .. '  "gravityX": 0.0, "gravityY": 30.0,'
-        .. '  "lifetime": 0.8, "lifetimeVar": 0.2,'
-        .. '  "emissionRate": 100.0, "maxParticles": 60,'
-        .. '  "startR": 100, "startG": 200, "startB": 255, "startA": 255,'
-        .. '  "endR": 0, "endG": 100, "endB": 255, "endA": 0,'
-        .. '  "startSize": 10.0, "endSize": 2.0,'
-        .. '  "shape": 0,'
-        .. '  "active": true, "oneShot": true, "burst": true'
-        .. '},'
-        .. '"life_time": { "time": 0.5 }'
+        .. '"position": { "x": ' .. exp_x .. ', "y": ' .. exp_y .. ' },'
+        .. '"proposed_position": { "x": ' .. exp_x .. ', "y": ' .. exp_y .. ' },'
+        .. '"velocity": { "x": ' .. SCROLL_SPEED_X .. ', "y": 0.0 },'
+        .. '"transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },'
+        .. '"sprite": { "path": "' .. EXPLOSION_SPRITE .. '", "srcX": 0, "srcY": 0, "srcWidth": ' .. EXPLOSION_FRAME_WIDTH .. ', "srcHeight": ' .. EXPLOSION_FRAME_HEIGHT .. ' },'
+        .. '"layer": { "ids": [5] },'
+        .. '"mask": { "ids": [] },'
+        .. '"script": { "file": "explosion_boost.lua" }'
         .. '}'
     )
 end
 
--- Helper to handle collision and spawn particles
+-- Helper to handle collision and spawn explosion
 local function handle_collision(entity_id, pos)
-    -- Sprite-based projectile: 32x16 at variable scale (2.0-3.5)
-    -- Use hitbox to get actual size
-    local impact_x = pos.x + 80  -- Approximate right edge
-    local impact_y = pos.y + 24  -- Center vertically
+    -- Boost shot: 33x36 at variable scale (2.0-3.5)
+    -- At scale 2.0: 66x72, at scale 3.5: 115x126
+    local impact_x = pos.x + 66  -- Approximate right edge at base scale
+    local impact_y = pos.y + 36  -- Center vertically
 
-    spawn_laser_impact_particles(impact_x, impact_y)
+    spawn_boost_explosion(impact_x, impact_y)
+    entity_states[entity_id] = nil  -- Clean up state
     kill(entity_id)
 end
 
@@ -52,8 +66,38 @@ function on_update(entity_id, delta)
 
     -- Destroy if off-screen
     if pos.x > 1920 or pos.x < -50 then
+        entity_states[entity_id] = nil  -- Clean up state
         kill(entity_id)
         return
+    end
+
+    -- Initialize state for this entity if not exists
+    if not entity_states[entity_id] then
+        entity_states[entity_id] = {
+            animation_time = 0,
+            current_frame = 0
+        }
+    end
+
+    local state = entity_states[entity_id]
+
+    -- Update projectile animation (4 frames loop)
+    state.animation_time = state.animation_time + delta
+    local new_frame = math.floor(state.animation_time / BOOST_FRAME_DURATION) % BOOST_FRAME_COUNT
+
+    if new_frame ~= state.current_frame then
+        state.current_frame = new_frame
+
+        -- Get sprite and update srcX for new frame
+        local success_sprite, sprite = pcall(function()
+            local s = get_sprite(entity_id)
+            local _ = s.srcX
+            return s
+        end)
+
+        if success_sprite then
+            sprite.srcX = state.current_frame * BOOST_FRAME_WIDTH
+        end
     end
 
     -- Method 1: Check collision component directly (most reliable)
