@@ -96,8 +96,11 @@ static bool overlap(const COMPONENT::position &mPos,
  * @param tPPos Proposed position of the target (wall).
  * @param tHitbox Hitbox of the target object.
  * @param mCollision Collision component of the moving object to update.
+ *
+ * @return true A collision occured
+ * @return false No collisions occured
  */
-static void handle_collisions_sweep(rtype::engine::Registry &registry,
+static bool handle_collisions_sweep(rtype::engine::Registry &registry,
     const size_t &mId,
     const COMPONENT::position &mPos,
     const COMPONENT::proposed_position &mPPos,
@@ -176,12 +179,12 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
                 });
         }
         mCollision.toi = 0.0f;
-        return;
+        return true;
     }
 
     // Original sweep-based collision for moving player
     if (movement.x == 0.0f && movement.y == 0.0f)
-        return;
+        return false;
 
     // Use target's proposed position for sweep check
     COMPONENT::position targetPos{tPPos.x, tPPos.y};
@@ -189,13 +192,12 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
     entryTime = std::max(entry.x, entry.y);
     exitTime  = std::min(exit.x,  exit.y);
     if (entryTime > exitTime || entryTime < 0.0f || entryTime > 1.0f)
-        return;
+        return false;
     // Check overlap
     if (!overlap(mPos, mHitbox, targetPos, tHitbox, entry))
-        return;
+        return false;
     // Set collisions
     if (entryTime < mCollision.toi) {
-        registry.getLetterBox().publish<rtype::engine::event::collision>({mId});
         registry.updateComponent<COMPONENT::collision>(mId,
             [entryTime](COMPONENT::collision &mCollision)
             {
@@ -223,7 +225,9 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
                 }
             );
         }
+        return true;
     }
+    return false;
 }
 
 /**
@@ -267,7 +271,9 @@ void rtype::engine::system::collision_system(const float &,
             // Check if target layer is present in mask
             if (tI != mI && layers_mask_match(tLayer, mMask))
             {
-                handle_collisions_sweep(registry, mI, mPos, mPPos, mHitbox, tPPos, tHitbox, mCol);
+                if (handle_collisions_sweep(registry, mI, mPos, mPPos, mHitbox, tPPos, tHitbox, mCol)) {
+                    registry.getLetterBox().publish<rtype::engine::event::collision>({mI, tI});
+                }
             }
         }
     }

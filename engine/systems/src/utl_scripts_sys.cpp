@@ -45,13 +45,24 @@ void SYS::Scripts::setLuaFunctions()
     this->_lua.set_function("read_events", [this](EVENT_T type, sol::this_state ts) -> sol::object {
         sol::state_view lua(ts);
         rtype::engine::LetterBox &letterBox = this->_registry.getLetterBox();
+        sol::table eventsTable = lua.create_table();
 
         switch (type) {
             case EVENT_T::Collision:
-                return sol::make_object(lua, sol::as_table(letterBox.read<rtype::engine::event::collision>()));
+                {
+                    const std::vector<rtype::engine::event::collision> &events
+                        = letterBox.read<rtype::engine::event::collision>();
+
+                    for (const rtype::engine::event::collision &e : events) {
+                        eventsTable.add(e);
+                    }
+                }
+                break;
+
             default:
-                return sol::make_object(lua, lua.create_table()); // empty table
+                break;
         }
+        return sol::make_object(lua, eventsTable);
     });
 }
 
@@ -205,7 +216,8 @@ void SYS::Scripts::addComponentsUserTypes()
         {"Collision", EVENT_T::Collision}
     });
     this->_lua.new_usertype<E_EVENT::collision>("CollisionEvent",
-        "senderId", &E_EVENT::collision::senderId
+        "first", &E_EVENT::collision::senderId,
+        "second", &E_EVENT::collision::colliderId
     );
 }
 

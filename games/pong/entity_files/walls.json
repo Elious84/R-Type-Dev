@@ -1,0 +1,48 @@
+{
+    "entities": [
+        {
+            "name": "Left wall",
+            "components": {
+                "position": {"x": -5.0, "y": 0.0},
+                "proposed_position": {"x": -5.0, "y": 0.0},
+                "drawable": {"width": 5.0, "height": 600.0, "r": 255, "g": 255, "b": 255},
+                "collision": {},
+                "rectangular_hitbox": {"width": 5, "height": 600},
+                "layer": {"ids": [1]}
+            }
+        },
+        {
+            "name": "Right wall",
+            "components": {
+                "position": {"x": 800.0, "y": 0.0},
+                "proposed_position": {"x": 800.0, "y": 0.0},
+                "drawable": {"width": 5.0, "height": 600.0, "r": 255, "g": 255, "b": 255},
+                "collision": {},
+                "rectangular_hitbox": {"width": 5, "height": 600},
+                "layer": {"ids": [1]}
+            }
+        },
+        {
+            "name": "Up wall",
+            "components": {
+                "position": {"x": 0.0, "y": -5.0},
+                "proposed_position": {"x": 0.0, "y": -5.0},
+                "drawable": {"width": 800.0, "height": 5.0, "r": 255, "g": 255, "b": 255},
+                "collision": {},
+                "rectangular_hitbox": {"width": 800, "height": 5},
+                "layer": {"ids": [2]}
+            }
+        },
+        {
+            "name": "Down wall",
+            "components": {
+                "position": {"x": 0.0, "y": 600.0},
+                "proposed_position": {"x": 0.0, "y": 600.0},
+                "drawable": {"width": 800.0, "height": 5.0, "r": 255, "g": 255, "b": 255},
+                "collision": {},
+                "rectangular_hitbox": {"width": 800, "height": 5},
+                "layer": {"ids": [2]}
+            }
+        }
+    ]
+}
