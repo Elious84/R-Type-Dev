@@ -1,13 +1,13 @@
 -- Explosion Normal Script
 -- Animated explosion when normal bullet hits collision
--- 6 frames animation from explosion-tir.gif, then self-destruct
+-- 7 frames animation from explosion-tir.png, then self-destruct
 
--- Animation settings (194x24 total, 6 frames of 32x24 each)
-local SPRITE_PATH = "engine/assets/sprites/explosion-tir.gif"
+-- Animation settings (224x32 total, 7 frames of 32x32 each)
+local SPRITE_PATH = "engine/assets/sprites/explosion-tir.png"
 local FRAME_WIDTH = 32
-local FRAME_HEIGHT = 24
-local FRAME_COUNT = 6
-local FRAME_DURATION = 0.08  -- Duration per frame in seconds
+local FRAME_HEIGHT = 32
+local FRAME_COUNT = 7
+local FRAME_DURATION = 0.05  -- Duration per frame in seconds
 
 -- Animation state per entity (to avoid shared state between explosions)
 local entity_states = {}

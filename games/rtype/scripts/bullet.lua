@@ -1,12 +1,12 @@
 -- Bullet Script
 -- Simple projectile that destroys itself when off-screen or on collision
 -- Uses both collision component and events for reliable detection
--- On collision: spawns animated explosion from explosion-tir.gif (6 frames)
+-- On collision: spawns animated explosion from explosion-tir.png (7 frames)
 
--- Explosion sprite settings (194x24 total, 6 frames of 32x24 each)
-local EXPLOSION_SPRITE = "engine/assets/sprites/explosion-tir.gif"
+-- Explosion sprite settings (224x32 total, 7 frames of 32x32 each)
+local EXPLOSION_SPRITE = "engine/assets/sprites/explosion-tir.png"
 local EXPLOSION_FRAME_WIDTH = 32
-local EXPLOSION_FRAME_HEIGHT = 24
+local EXPLOSION_FRAME_HEIGHT = 32
 
 -- Scrolling speed to match background (156.25 pixels/sec to the left)
 local SCROLL_SPEED_X = -156.25
