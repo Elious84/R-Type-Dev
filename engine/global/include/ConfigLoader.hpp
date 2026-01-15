@@ -21,6 +21,7 @@
 #include "utl_script.hpp"
 #include "sim_collision.hpp"
 #include "sim_rectangular_hitbox.hpp"
+#include "sim_circular_hitbox.hpp"
 #include "sim_layer.hpp"
 #include "sim_mask.hpp"
 #include "sim_health.hpp"

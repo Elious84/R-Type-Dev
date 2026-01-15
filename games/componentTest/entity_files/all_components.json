@@ -1,0 +1,40 @@
+{
+    "entities": [
+        {
+            "name": "circle_left",
+            "components": {
+                "position": {"x": 100.0, "y": 400.0},
+                "proposed_position": {"x": 100.0, "y": 400.0},
+                "velocity": {"x": 100.0, "y": 0.0},
+                "collision": {},
+                "circular_hitbox": {"radius": 30},
+                "layer": {"ids": [1]},
+                "mask": {"ids": [1]},
+                "shape_renderer": {
+                    "type": "circle",
+                    "radius": 30.0,
+                    "r": 255, "g": 0, "b": 0, "a": 255,
+                    "filled": true
+                }
+            }
+        },
+        {
+            "name": "circle_right",
+            "components": {
+                "position": {"x": 700.0, "y": 400.0},
+                "proposed_position": {"x": 700.0, "y": 400.0},
+                "velocity": {"x": -100.0, "y": 0.0},
+                "collision": {},
+                "circular_hitbox": {"radius": 30},
+                "layer": {"ids": [1]},
+                "mask": {"ids": [1]},
+                "shape_renderer": {
+                    "type": "circle",
+                    "radius": 30.0,
+                    "r": 0, "g": 0, "b": 255, "a": 255,
+                    "filled": true
+                }
+            }
+        }
+    ]
+}
