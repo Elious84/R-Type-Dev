@@ -71,6 +71,10 @@ add_executable(
     ${GLOBAL_DIR}/${SRC_DIR}/ConfigLoader.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/ComponentFactory.cpp
 
+    # Registry
+    ${REGISTRY_DIR}/${SRC_DIR}/EntityManagement.cpp
+    ${REGISTRY_DIR}/${SRC_DIR}/Utils.cpp
+
     # Components
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_drawable.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_sprite.cpp

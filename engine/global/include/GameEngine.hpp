@@ -13,8 +13,6 @@
 
 #include "Config.hpp"
 #include "Entity.hpp"
-#include "Registry.hpp"
-#include "ConfigLoader.hpp"
 
 #include "sim_position.hpp"
 #include "sim_velocity.hpp"
@@ -150,7 +148,7 @@ namespace rtype {
 
                 /**
                  * @brief Register systems if engine launched in local mode
-                 * 
+                 *
                  */
                 void registerLocalSystems();
 
@@ -160,18 +158,9 @@ namespace rtype {
                  */
                 void spawnEntities();
 
-                /**
-                 * @brief Run server function
-                 *
-                 */
-                void runServer();
+                void handleScene();
 
-                /**
-                 * @brief Run client function
-                 *
-                 */
-                void runWindowed();
-
+            private:
                 /**
                  * @brief Registry object
                  *
