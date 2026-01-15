@@ -14,6 +14,10 @@ namespace rtype::engine::event {
     struct collision {
         size_t senderId;
     };
+
+    struct changeScene {
+        size_t sceneId;
+    };
 }
 
 #endif /* !EVENTS_HPP_ */

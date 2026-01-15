@@ -90,33 +90,13 @@ namespace rtype {
                 void loadEntitiesConfig(const std::string &configFilePath);
 
                 /**
-                 * @brief Loads entity configuration definitions from a directory.
-                 *
-                 * Opens the specified directory and calls loadEntitiesConfig() on all files
-                 *
-                 * @param configDirPath Path to a directory containing entities configuration files.
-                 */
-                void loadEntitiesConfigDir(const std::string &configDirPath);
-
-                /**
                  * @brief Create the entities and their components from config string
                  *
                  * @param config String containing json formated config
                  */
                 void loadComponentsConfig(const std::string &config, rtype::engine::Entity &entity);
 
-                /**
-                 * @brief Copy-assignment operator.
-                 *
-                 * Replaces the contents of this ConfigLoader with those of another.
-                 * Performs a deep copy of all configuration data managed by the
-                 * source instance.
-                 *
-                 * @param v  The ConfigLoader instance to copy from.
-                 *
-                 * @return A reference to this ConfigLoader after assignment.
-                 */
-                // rtype::engine::ConfigLoader &operator=(const rtype::engine::ConfigLoader &v);
+                bool loadScene(size_t sceneId);
 
                 class ConfigFileException : public Exception {
                     public:
@@ -149,8 +129,6 @@ namespace rtype {
                 void loadScriptConfig(nlohmann::json &config);
 
                 void loadSceneConfig(const std::string &configFilePath);
-
-                bool loadScene(size_t sceneId);
 
                 template <typename Fn>
                 void loadConfigFiles(nlohmann::json &config, const std::string &listName, Fn &&loader) {

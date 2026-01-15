@@ -53,6 +53,16 @@ void SYS::Scripts::setLuaFunctions()
                 return sol::make_object(lua, lua.create_table()); // empty table
         }
     });
+    this->_lua.set_function("publish_event", [this](sol::object event_data) {
+        rtype::engine::LetterBox &letterBox = this->_registry.getLetterBox();
+
+        if (event_data.is<E_EVENT::changeScene>()) {
+            letterBox.publish<E_EVENT::changeScene>(event_data.as<E_EVENT::changeScene>());
+        }
+        else {
+            throw std::runtime_error("Unknown event");
+        }
+    });
 }
 
 bool SYS::Scripts::load_function(const std::string &file_path, const std::string &function_name) {
@@ -202,10 +212,14 @@ void SYS::Scripts::addComponentsUserTypes()
     );
     this->_lua.new_enum<EventType>("EventType",
     {
-        {"Collision", EVENT_T::Collision}
+        {"Collision", EVENT_T::Collision},
+        {"ChangeScene", EVENT_T::ChangeScene}
     });
     this->_lua.new_usertype<E_EVENT::collision>("CollisionEvent",
-        "senderId", &E_EVENT::collision::senderId
+        "sender_id", &E_EVENT::collision::senderId
+    );
+    this->_lua.new_usertype<E_EVENT::changeScene>("ChangeSceneEvent",
+        "scene_id", &E_EVENT::changeScene::sceneId
     );
 }
 

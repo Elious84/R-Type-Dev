@@ -48,7 +48,6 @@ void rtype::engine::ConfigLoader::loadConfig(const std::string &configFilePath)
                 std::cout << "CONFIGLOADER: " + configFilePath +" scene added" << std::endl;
             }
         );
-        this->loadScene(0);
     }
     else
         std::cerr << "CONFIGLOADER: no 'scenes' found" << std::endl;

@@ -2,6 +2,7 @@
     "name": "collision_test",
     "scripts": "scripts",
     "scenes": [
-        "scenes/scene1.json"
+        "scenes/scene1.json",
+        "scenes/scene2.json"
     ]
 }

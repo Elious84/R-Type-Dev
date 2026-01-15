@@ -158,6 +158,8 @@ namespace rtype {
                  */
                 void spawnEntities();
 
+                void handleScene();
+
             private:
                 /**
                  * @brief Registry object
