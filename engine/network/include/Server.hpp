@@ -257,8 +257,16 @@ namespace rtype::engine::network {
             void sendLastInputIDReceived();
 
             /**
+             * @brief Send ENTITY_DESTROY packets for recently destroyed entities
+             *
+             * Broadcasts entity destruction notifications to all clients
+             * for entities that have been killed since the last call.
+             */
+            void sendDestroyedEntities();
+
+            /**
              * @brief Get the client to entity map
-             * 
+             *
              * @return const std::unordered_map<uint64_t, size_t>& Client to entity map
              */
             const std::unordered_map<uint64_t, size_t> &getClientToEntityMap() const;

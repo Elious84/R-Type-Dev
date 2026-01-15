@@ -98,24 +98,29 @@ local function clear_charge_bar()
     )
 end
 
--- Sprite sheet info for tir-player.gif (116x144)
--- Sprite sheet is organized left-to-right (columns)
--- Column 4 = single beam, Column 9 = charged beam
--- Taking the left side (first row, srcY: 0)
-local PROJECTILE_SPRITE = "engine/assets/sprites/tir-player.gif"
-local SPRITE_FRAME_WIDTH = 12   -- Each column width (116 / ~10 columns)
-local SPRITE_FRAME_HEIGHT = 16  -- Row height
+-- Sprite info for projectiles
+-- Normal shot: tir-player-normal.gif (16x4 pixels, single sprite)
+-- Boost shot: tir-player-boost.gif (134x36 total, 4 frames of 33x36 each)
+local NORMAL_SPRITE = "engine/assets/sprites/tir-player-normal.gif"
+local NORMAL_WIDTH = 16
+local NORMAL_HEIGHT = 4
 
--- Helper function to spawn normal bullet (column 4, srcX: 36)
+local BOOST_SPRITE = "engine/assets/sprites/tir-player-boost.gif"
+local BOOST_FRAME_WIDTH = 33
+local BOOST_FRAME_HEIGHT = 36
+local BOOST_FRAME_COUNT = 4
+
+-- Helper function to spawn normal bullet (simple sprite, no animation)
+-- Sprite: 16x4 at 2x scale = 32x8 pixels
 local function spawn_normal_bullet(pos, drawable)
     local bulletX = pos.x
     local bulletY = pos.y
     if drawable then
         bulletX = pos.x + drawable.width
-        bulletY = pos.y + drawable.height / 2 - 16  -- Center vertically
+        bulletY = pos.y + drawable.height / 2 - 4  -- Center vertically (sprite height 4 at scale 2 = 8, half = 4)
     else
         bulletX = pos.x + 66
-        bulletY = pos.y + 17 - 16
+        bulletY = pos.y + 17 - 4
     end
 
     spawn(
@@ -124,9 +129,9 @@ local function spawn_normal_bullet(pos, drawable)
         .. '"proposed_position": { "x": ' .. bulletX .. ', "y": ' .. bulletY .. ' },'
         .. '"velocity": { "x": 500.0, "y": 0.0 },'
         .. '"transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },'
-        .. '"sprite": { "path": "' .. PROJECTILE_SPRITE .. '", "srcX": 36, "srcY": 0, "srcWidth": ' .. SPRITE_FRAME_WIDTH .. ', "srcHeight": ' .. SPRITE_FRAME_HEIGHT .. ' },'
+        .. '"sprite": { "path": "' .. NORMAL_SPRITE .. '", "srcX": 0, "srcY": 0, "srcWidth": ' .. NORMAL_WIDTH .. ', "srcHeight": ' .. NORMAL_HEIGHT .. ' },'
         .. '"collision": {},'
-        .. '"rectangular_hitbox": { "width": 24.0, "height": 32.0 },'
+        .. '"rectangular_hitbox": { "width": ' .. (NORMAL_WIDTH * 2) .. ', "height": ' .. (NORMAL_HEIGHT * 2) .. ' },'
         .. '"layer": { "ids": [3] },'
         .. '"mask": { "ids": [2] },'
         .. '"script": { "file": "bullet.lua"}'
@@ -134,30 +139,33 @@ local function spawn_normal_bullet(pos, drawable)
     )
 end
 
--- Helper function to spawn charged laser beam (column 9, srcX: 96)
+-- Helper function to spawn charged boost shot (4 frame animation)
+-- Sprite: 33x36 at variable scale (2.0 to 3.5)
 local function spawn_laser_beam(pos, drawable, charge_level)
     local bulletX = pos.x
     local bulletY = pos.y
-    if drawable then
-        bulletX = pos.x + drawable.width
-        bulletY = pos.y + drawable.height / 2 - 16  -- Center vertically
-    else
-        bulletX = pos.x + 66
-        bulletY = pos.y + 17 - 16
-    end
 
     -- Scale based on charge level
     local scale = 2.0 + (charge_level * 1.5)  -- 2.0 to 3.5 scale
+    local scaledHeight = 36 * scale
+
+    if drawable then
+        bulletX = pos.x + drawable.width
+        bulletY = pos.y + drawable.height / 2 - scaledHeight / 2  -- Center vertically based on scaled height
+    else
+        bulletX = pos.x + 66
+        bulletY = pos.y + 17 - scaledHeight / 2
+    end
 
     spawn(
         '{'
-        .. '"position": { "x": ' .. bulletX .. ', "y": ' .. (bulletY - (charge_level * 8)) .. ' },'
-        .. '"proposed_position": { "x": ' .. bulletX .. ', "y": ' .. (bulletY - (charge_level * 8)) .. ' },'
+        .. '"position": { "x": ' .. bulletX .. ', "y": ' .. bulletY .. ' },'
+        .. '"proposed_position": { "x": ' .. bulletX .. ', "y": ' .. bulletY .. ' },'
         .. '"velocity": { "x": 700.0, "y": 0.0 },'
         .. '"transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": ' .. scale .. ', "scaleY": ' .. scale .. ' },'
-        .. '"sprite": { "path": "' .. PROJECTILE_SPRITE .. '", "srcX": 96, "srcY": 0, "srcWidth": ' .. SPRITE_FRAME_WIDTH .. ', "srcHeight": ' .. SPRITE_FRAME_HEIGHT .. ' },'
+        .. '"sprite": { "path": "' .. BOOST_SPRITE .. '", "srcX": 0, "srcY": 0, "srcWidth": ' .. BOOST_FRAME_WIDTH .. ', "srcHeight": ' .. BOOST_FRAME_HEIGHT .. ' },'
         .. '"collision": {},'
-        .. '"rectangular_hitbox": { "width": ' .. (SPRITE_FRAME_WIDTH * scale) .. ', "height": ' .. (SPRITE_FRAME_HEIGHT * scale) .. ' },'
+        .. '"rectangular_hitbox": { "width": ' .. (BOOST_FRAME_WIDTH * scale) .. ', "height": ' .. (BOOST_FRAME_HEIGHT * scale) .. ' },'
         .. '"layer": { "ids": [3] },'
         .. '"mask": { "ids": [2] },'
         .. '"damage": { "value": ' .. math.floor(5 + (charge_level * 15)) .. ' },'

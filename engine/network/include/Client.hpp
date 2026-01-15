@@ -206,10 +206,17 @@ namespace rtype::engine::network {
 
             /**
              * @brief Handle ENTITY_UPDATE opcode
-             * 
+             *
              * @param buffer Buffer received
              */
             void handleEntityUpdate(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Handle ENTITY_DESTROY opcode
+             *
+             * @param buffer Buffer received
+             */
+            void handleEntityDestroy(const std::vector<uint8_t> &buffer);
 
             /**
              * @brief Handle reconciliation (only in network mode)

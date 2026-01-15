@@ -1,39 +1,43 @@
 -- Bullet Script
 -- Simple projectile that destroys itself when off-screen or on collision
 -- Uses both collision component and events for reliable detection
+-- On collision: spawns animated explosion from explosion-tir.gif (6 frames)
 
--- Helper function to spawn impact particles
-local function spawn_impact_particles(x, y)
+-- Explosion sprite settings (194x24 total, 6 frames of 32x24 each)
+local EXPLOSION_SPRITE = "engine/assets/sprites/explosion-tir.gif"
+local EXPLOSION_FRAME_WIDTH = 32
+local EXPLOSION_FRAME_HEIGHT = 24
+
+-- Scrolling speed to match background (156.25 pixels/sec to the left)
+local SCROLL_SPEED_X = -156.25
+
+-- Helper function to spawn explosion animation
+local function spawn_explosion(x, y)
+    -- Center the explosion on the impact point
+    local exp_x = x - EXPLOSION_FRAME_WIDTH / 2
+    local exp_y = y - EXPLOSION_FRAME_HEIGHT / 2
+
     spawn(
         '{'
-        .. '"transform2d": { "x": ' .. x .. ', "y": ' .. y .. ', "rotation": 0.0, "scaleX": 1.0, "scaleY": 1.0 },'
-        .. '"position": { "x": ' .. x .. ', "y": ' .. y .. ' },'
-        .. '"proposed_position": { "x": ' .. x .. ', "y": ' .. y .. ' },'
-        .. '"velocity": { "x": -156.25, "y": 0.0 },'
-        .. '"particle_emitter": {'
-        .. '  "velocityX": -156.25, "velocityY": 0.0,'
-        .. '  "velocityVarX": 30.0, "velocityVarY": 30.0,'
-        .. '  "gravityX": 0.0, "gravityY": 0.0,'
-        .. '  "lifetime": 0.6, "lifetimeVar": 0.1,'
-        .. '  "emissionRate": 50.0, "maxParticles": 12,'
-        .. '  "startR": 255, "startG": 255, "startB": 100, "startA": 255,'
-        .. '  "endR": 255, "endG": 100, "endB": 0, "endA": 0,'
-        .. '  "startSize": 6.0, "endSize": 2.0,'
-        .. '  "shape": 0,'
-        .. '  "active": true, "oneShot": true, "burst": true'
-        .. '},'
-        .. '"life_time": { "time": 0.5 }'
+        .. '"position": { "x": ' .. exp_x .. ', "y": ' .. exp_y .. ' },'
+        .. '"proposed_position": { "x": ' .. exp_x .. ', "y": ' .. exp_y .. ' },'
+        .. '"velocity": { "x": ' .. SCROLL_SPEED_X .. ', "y": 0.0 },'
+        .. '"transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 1.5, "scaleY": 1.5 },'
+        .. '"sprite": { "path": "' .. EXPLOSION_SPRITE .. '", "srcX": 0, "srcY": 0, "srcWidth": ' .. EXPLOSION_FRAME_WIDTH .. ', "srcHeight": ' .. EXPLOSION_FRAME_HEIGHT .. ' },'
+        .. '"layer": { "ids": [5] },'
+        .. '"mask": { "ids": [] },'
+        .. '"script": { "file": "explosion_normal.lua" }'
         .. '}'
     )
 end
 
--- Helper to handle collision and spawn particles
+-- Helper to handle collision and spawn explosion
 local function handle_collision(entity_id, pos)
-    -- Sprite-based projectile: 32x16 at 2x scale = 64x32
-    local impact_x = pos.x + 64  -- Right edge of sprite
-    local impact_y = pos.y + 16  -- Center vertically
+    -- Normal bullet: 16x4 at 2x scale = 32x8
+    local impact_x = pos.x + 32  -- Right edge of sprite
+    local impact_y = pos.y + 4   -- Center vertically
 
-    spawn_impact_particles(impact_x, impact_y)
+    spawn_explosion(impact_x, impact_y)
     kill(entity_id)
 end
 

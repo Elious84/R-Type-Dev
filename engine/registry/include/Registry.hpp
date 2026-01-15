@@ -16,6 +16,7 @@
 #include <concepts>
 #include <memory>
 #include <any>
+#include <queue>
 
 namespace rtype::engine {
     /**
@@ -351,6 +352,7 @@ namespace rtype::engine {
                     pair.second(*this, e);
                 }
                 this->_deadEntities.insert(e._id);
+                this->_recentlyDestroyedEntities.push(e._id);
             }
 
             /**
@@ -363,6 +365,19 @@ namespace rtype::engine {
                 for (std::pair<const std::type_index, reg::erase_function> &pair : this->_eraseFunctions) {
                     pair.second(*this, entity);
                 }
+                this->_deadEntities.insert(e);
+                this->_recentlyDestroyedEntities.push(e);
+            }
+
+            /**
+             * @brief Get and clear recently destroyed entities queue.
+             *
+             * @return std::queue<size_t> Queue of recently destroyed entity IDs.
+             */
+            std::queue<size_t> getAndClearDestroyedEntities() {
+                std::queue<size_t> result = std::move(this->_recentlyDestroyedEntities);
+                this->_recentlyDestroyedEntities = std::queue<size_t>();
+                return result;
             }
 
             // ------------------ OTHER -----------------
@@ -407,6 +422,11 @@ namespace rtype::engine {
             uint32_t _globalCompVersion;
 
             rtype::engine::LetterBox _letterBox;
+
+            /**
+             * @brief Queue of recently destroyed entity IDs for network notification.
+             */
+            std::queue<size_t> _recentlyDestroyedEntities;
     };
 }
 

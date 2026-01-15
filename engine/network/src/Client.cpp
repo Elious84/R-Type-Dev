@@ -98,6 +98,9 @@ void rtype::engine::network::Client::handleCommand(const std::vector<uint8_t> &b
         case OpCode::ENTITY_UPDATE:
             this->handleEntityUpdate(buffer);
             break;
+        case OpCode::ENTITY_DESTROY:
+            this->handleEntityDestroy(buffer);
+            break;
         case OpCode::INPUT:
             this->handleReconciliation(buffer);
             break;
