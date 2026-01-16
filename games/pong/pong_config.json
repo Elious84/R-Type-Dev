@@ -1,9 +1,7 @@
 {
-    "name": "rtype",
+    "name": "pong",
     "scripts": "scripts",
-    "entity_config": [
-        "entity_files/ball.json",
-        "entity_files/players.json",
-        "entity_files/walls.json"
+    "scenes": [
+        "scenes/main.json"
     ]
 }

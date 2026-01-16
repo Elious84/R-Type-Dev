@@ -25,6 +25,7 @@ rtype::engine::GameEngine::GameEngine(const EngineMode &mode, const std::string 
     this->registerEvents(); // Register events.
     this->spawnEntities(); // Spawn entities.
     // Initialize controllable entities pool for server mode
+    this->_configLoader.loadScene(0);
     if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
         this->_server.initControllableEntities(this->_registry);
     }
@@ -101,6 +102,7 @@ void rtype::engine::GameEngine::run() {
 
             while (timeAccumulator >= FIXED_DT) {
                 this->_registry.getLetterBox().swapBuffers();
+                this->handleScene();
                 // Run network receive systems first (reconciliation happens here)
                 this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_RECV, FIXED_DT);
                 if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT && this->_client.shouldClose()) {
@@ -142,12 +144,6 @@ void rtype::engine::GameEngine::run() {
         }
 
         EndDrawing();
-
-        // const auto& collisions = this->_registry.getLetterBox().read<rtype::engine::event::collision>();
-
-        // for (const auto& ev : collisions) {
-        //     std::cout << "col: " << ev.senderId << std::endl;
-        // }
     }
 
     // Disconnect client before closing
@@ -210,12 +206,14 @@ void rtype::engine::GameEngine::registerClientSystems() {
     // Physics systems - order matters: movement -> collision -> position
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::circular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::circular_collision_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
     this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
 
     // RENDERING phase: Draw everything
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::shape_renderer>(SYS_TYPE::RENDERING, SYSTEM::position_shape_render_system);
 
     // NETWORK_RECV phase: Receive packets and reconciliation
     this->_registry.addSystem<>(
@@ -257,6 +255,7 @@ void rtype::engine::GameEngine::registerServerSystems() {
     // Physics systems - order matters: movement -> collision -> position
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::circular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::circular_collision_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
     this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
     this->_registry.addSystem<COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::life_time);
@@ -266,6 +265,7 @@ void rtype::engine::GameEngine::registerServerSystems() {
     // RENDERING phase: Draw everything
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::shape_renderer>(SYS_TYPE::RENDERING, SYSTEM::position_shape_render_system);
 
     // NETWORK_RECV phase: Clear inputs and receive new ones from clients
     this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::NETWORK_RECV, SYSTEM::clear_input_queues);
@@ -302,10 +302,12 @@ void rtype::engine::GameEngine::registerLocalSystems() {
     // Rendering systems (background first, then other entities)
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::shape_renderer>(SYS_TYPE::RENDERING, SYSTEM::position_shape_render_system);
 
     // Physics systems - order matters: movement -> collision -> position
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::circular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::circular_collision_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
     this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
     this->_registry.addSystem<COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::life_time);
@@ -344,6 +346,7 @@ void rtype::engine::GameEngine::registerEvents()
     rtype::engine::LetterBox &letterBox = this->_registry.getLetterBox();
 
     letterBox.registerChannel<rtype::engine::event::collision>();
+    letterBox.registerChannel<rtype::engine::event::changeScene>();
 }
 
 void rtype::engine::GameEngine::spawnEntities()
@@ -360,4 +363,13 @@ void rtype::engine::GameEngine::spawnEntities()
     } catch (const std::exception &e) {
         std::cerr << "Failed to load config: " << e.what() << std::endl;
     }
+}
+
+void rtype::engine::GameEngine::handleScene()
+{
+    std::vector<rtype::engine::event::changeScene> events = this->_registry.getLetterBox().read<rtype::engine::event::changeScene>();
+
+    if (events.empty())
+        return;
+    this->_configLoader.loadScene(events[events.size() - 1].sceneId);
 }

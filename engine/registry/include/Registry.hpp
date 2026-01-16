@@ -317,19 +317,7 @@ namespace rtype::engine {
              *
              * @return Newly spawned entity.
              */
-            rtype::engine::Entity spawnEntity() {
-                size_t id;
-                std::unordered_set<size_t>::iterator it;
-
-                if (!this->_deadEntities.empty()) {
-                    it = this->_deadEntities.begin();
-                    id = *it;
-                    this->_deadEntities.erase(it);
-                    return rtype::engine::Entity{id};
-                }
-                this->_nextId++;
-                return rtype::engine::Entity{this->_nextId};
-            }
+            rtype::engine::Entity spawnEntity();
 
             /**
              * @brief Creates an Entity object from a raw index (unsafe).
@@ -337,43 +325,29 @@ namespace rtype::engine {
              * @param idx Numeric ID for the entity.
              * @return Entity wrapper containing the ID.
              */
-            rtype::engine::Entity entityFromIndex(size_t idx) {
-                return rtype::engine::Entity{idx};
-            }
+            rtype::engine::Entity entityFromIndex(size_t idx);
 
             /**
              * @brief Marks an entity as dead and erases all its components.
              *
              * @param e Entity to remove.
              */
-            void killEntity(const rtype::engine::Entity &e) {
-                for (std::pair<const std::type_index, reg::erase_function> &pair : this->_eraseFunctions) {
-                    pair.second(*this, e);
-                }
-                this->_deadEntities.insert(e._id);
-            }
+            void killEntity(const rtype::engine::Entity &e);
 
             /**
              * @brief Marks an entity as dead and erases all its components.
              *
              * @param e Entity ID to remove.
              */
-            void killEntity(const size_t e) {
-                rtype::engine::Entity entity = entityFromIndex(e);
-                for (std::pair<const std::type_index, reg::erase_function> &pair : this->_eraseFunctions) {
-                    pair.second(*this, entity);
-                }
-            }
+            void killEntity(const size_t e);
+
+            void clearEntities();
 
             // ------------------ OTHER -----------------
 
-            uint32_t getGlobalVersion() const {
-                return this->_globalCompVersion;
-            }
+            uint32_t getGlobalVersion() const;
 
-            rtype::engine::LetterBox &getLetterBox() {
-                return this->_letterBox;
-            }
+            rtype::engine::LetterBox &getLetterBox();
 
         private:
             /**

@@ -6,6 +6,7 @@
 */
 
 #include "../include/sim_collisions.hpp"
+#include <cmath>
 
 /**
  * @brief Computes the normalized entry and exit times of a moving rectangular hitbox
@@ -274,6 +275,117 @@ void rtype::engine::system::collision_system(const float &,
                 if (handle_collisions_sweep(registry, mI, mPos, mPPos, mHitbox, tPPos, tHitbox, mCol)) {
                     registry.getLetterBox().publish<rtype::engine::event::collision>({mI, tI});
                 }
+            }
+        }
+    }
+}
+
+/**
+ * @brief Handles circle-circle collision detection and response.
+ *
+ * @param registry Registry containing components.
+ * @param mId ID of the moving object.
+ * @param mPos Current position of the moving object (center of circle).
+ * @param mPPos Proposed position of the moving object.
+ * @param mRadius Radius of the moving object's hitbox.
+ * @param tPPos Proposed position of the target object.
+ * @param tRadius Radius of the target object's hitbox.
+ * @param mCollision Collision component of the moving object to update.
+ */
+static void handle_circular_collision(rtype::engine::Registry &registry,
+    const size_t &mId,
+    const COMPONENT::position &mPos,
+    const COMPONENT::proposed_position &mPPos,
+    const unsigned int mRadius,
+    const COMPONENT::proposed_position &tPPos,
+    const unsigned int tRadius,
+    COMPONENT::collision &mCollision
+)
+{
+    // Calculate centers (position is top-left, so center = pos + radius)
+    float mCenterX = mPPos.x + mRadius;
+    float mCenterY = mPPos.y + mRadius;
+    float tCenterX = tPPos.x + tRadius;
+    float tCenterY = tPPos.y + tRadius;
+
+    // Calculate distance between centers
+    float dx = tCenterX - mCenterX;
+    float dy = tCenterY - mCenterY;
+    float distSquared = dx * dx + dy * dy;
+    float minDist = static_cast<float>(mRadius + tRadius);
+    float minDistSquared = minDist * minDist;
+
+    // Check if circles are overlapping at proposed positions
+    if (distSquared < minDistSquared) {
+        // Collision detected - calculate collision normal
+        float dist = std::sqrt(distSquared);
+        float nx = (dist > 0.0001f) ? dx / dist : 1.0f;
+        float ny = (dist > 0.0001f) ? dy / dist : 0.0f;
+
+        // Calculate penetration depth
+        float penetration = minDist - dist;
+
+        // Calculate time of impact (approximate)
+        float movementX = mPPos.x - mPos.x;
+        float movementY = mPPos.y - mPos.y;
+        float movementLen = std::sqrt(movementX * movementX + movementY * movementY);
+        float toi = (movementLen > 0.0001f) ? std::max(0.0f, 1.0f - (penetration / movementLen)) : 0.0f;
+
+        if (toi < mCollision.toi) {
+            // Update collision component with collision info
+            registry.updateComponent<COMPONENT::collision>(mId,
+                [nx, ny, toi](COMPONENT::collision &col) {
+                    col.x = -nx;  // Normal points away from target
+                    col.y = -ny;
+                    col.toi = toi;
+                    return true;
+                }
+            );
+
+            // Push entity out of collision
+            float pushX = -nx * penetration * 0.5f;
+            float pushY = -ny * penetration * 0.5f;
+            float newX = mPos.x + (mPPos.x - mPos.x) * toi + pushX;
+            float newY = mPos.y + (mPPos.y - mPos.y) * toi + pushY;
+
+            registry.updateComponent<COMPONENT::proposed_position>(mId,
+                [newX, newY](COMPONENT::proposed_position &ppos) {
+                    ppos.x = newX;
+                    ppos.y = newY;
+                    return true;
+                }
+            );
+        }
+    }
+}
+
+void rtype::engine::system::circular_collision_system(const float &,
+    rtype::engine::Registry &registry,
+    const containers::hybrid_array<COMPONENT::position> &poss,
+    const containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
+    const containers::hybrid_array<COMPONENT::circular_hitbox> &hbs,
+    const containers::hybrid_array<COMPONENT::layer> &layers,
+    const containers::hybrid_array<COMPONENT::mask> &masks,
+    containers::hybrid_array<COMPONENT::collision> &cols)
+{
+    for (auto &&[mI, mPos, mPPos, mHitbox, mMask, mCol] : rtype::IndexedZipper(poss, pPoss, hbs, masks, cols)) {
+        // Reset collision component
+        if (mCol.x != 0 || mCol.y != 0 || mCol.toi != 1) {
+            registry.updateComponent<COMPONENT::collision>(mI,
+                [](COMPONENT::collision &col) {
+                    col.x = 0;
+                    col.y = 0;
+                    col.toi = 1;
+                    return true;
+                }
+            );
+        }
+
+        // Check against all other circular entities
+        for (auto &&[tI, tPPos, tHitbox, tLayer] : rtype::IndexedZipper(pPoss, hbs, layers)) {
+            if (tI != mI && layers_mask_match(tLayer, mMask)) {
+                handle_circular_collision(registry, mI, mPos, mPPos, mHitbox.radius,
+                    tPPos, tHitbox.radius, mCol);
             }
         }
     }

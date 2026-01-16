@@ -59,10 +59,34 @@ void SYS::Scripts::setLuaFunctions()
                 }
                 break;
 
+            case EVENT_T::ChangeScene:
+                {
+                    const std::vector<rtype::engine::event::changeScene> &events
+                        = letterBox.read<rtype::engine::event::changeScene>();
+
+                    for (const rtype::engine::event::changeScene &e : events) {
+                        eventsTable.add(e);
+                    }
+                }
+                break;
+
             default:
                 break;
         }
         return sol::make_object(lua, eventsTable);
+    });
+    this->_lua.set_function("publish_event", [this](sol::object event_data) {
+        rtype::engine::LetterBox &letterBox = this->_registry.getLetterBox();
+
+        if (event_data.is<E_EVENT::collision>()) {
+            letterBox.publish<E_EVENT::collision>(event_data.as<E_EVENT::collision>());
+            return;
+        }
+        if (event_data.is<E_EVENT::changeScene>()) {
+            letterBox.publish<E_EVENT::changeScene>(event_data.as<E_EVENT::changeScene>());
+            return;
+        }
+        throw std::runtime_error("unknown event");
     });
 }
 
@@ -223,11 +247,15 @@ void SYS::Scripts::addComponentsUserTypes()
     );
     this->_lua.new_enum<EventType>("EventType",
     {
-        {"Collision", EVENT_T::Collision}
+        {"Collision", EVENT_T::Collision},
+        {"ChangeScene", EVENT_T::ChangeScene}
     });
     this->_lua.new_usertype<E_EVENT::collision>("CollisionEvent",
         "first", &E_EVENT::collision::senderId,
         "second", &E_EVENT::collision::colliderId
+    );
+    this->_lua.new_usertype<E_EVENT::changeScene>("ChangeSceneEvent",
+        "scene_id", &E_EVENT::changeScene::sceneId
     );
 }
 

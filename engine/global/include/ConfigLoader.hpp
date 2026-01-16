@@ -21,6 +21,7 @@
 #include "utl_script.hpp"
 #include "sim_collision.hpp"
 #include "sim_rectangular_hitbox.hpp"
+#include "sim_circular_hitbox.hpp"
 #include "sim_layer.hpp"
 #include "sim_mask.hpp"
 #include "sim_health.hpp"
@@ -90,33 +91,13 @@ namespace rtype {
                 void loadEntitiesConfig(const std::string &configFilePath);
 
                 /**
-                 * @brief Loads entity configuration definitions from a directory.
-                 *
-                 * Opens the specified directory and calls loadEntitiesConfig() on all files
-                 *
-                 * @param configDirPath Path to a directory containing entities configuration files.
-                 */
-                void loadEntitiesConfigDir(const std::string &configDirPath);
-
-                /**
                  * @brief Create the entities and their components from config string
                  *
                  * @param config String containing json formated config
                  */
                 void loadComponentsConfig(const std::string &config, rtype::engine::Entity &entity);
 
-                /**
-                 * @brief Copy-assignment operator.
-                 *
-                 * Replaces the contents of this ConfigLoader with those of another.
-                 * Performs a deep copy of all configuration data managed by the
-                 * source instance.
-                 *
-                 * @param v  The ConfigLoader instance to copy from.
-                 *
-                 * @return A reference to this ConfigLoader after assignment.
-                 */
-                // rtype::engine::ConfigLoader &operator=(const rtype::engine::ConfigLoader &v);
+                bool loadScene(size_t sceneId);
 
                 class ConfigFileException : public Exception {
                     public:
@@ -145,16 +126,38 @@ namespace rtype {
                  */
                 void spawnEntity(const nlohmann::json &entityConfig);
 
-                /**
-                 * @brief Loads entity configuration blocks from an open file stream.
-                 *
-                 * Reads and parses entity-related configuration sections from a configuration file.
-                 *
-                 * @param file Input file stream.
-                 */
-                void loadEntitiesConfigs(nlohmann::json &config, const std::string &dirPath);
 
-                void loadScriptConfig(nlohmann::json &config, const std::string &dirPath);
+                void loadScriptConfig(nlohmann::json &config);
+
+                void loadSceneConfig(const std::string &configFilePath);
+
+                template <typename Fn>
+                void loadConfigFiles(nlohmann::json &config, const std::string &listName, Fn &&loader) {
+                    std::vector<std::string> paths;
+
+                    if (!config.contains(listName) || !config[listName].is_array()) {
+                        throw ConfigFileException("config file must contain a "+ listName + " array");
+                    }
+                    paths = config[listName].get<std::vector<std::string>>();
+                    for (const std::string &confFile : paths) {
+                        if (this->getFileName(confFile) == "*")
+                            this->loadConfigDir(this->_configDir + this->getDirPath(confFile), loader);
+                        else
+                            loader(this->_configDir + confFile);
+                    }
+                }
+
+                template <typename Fn>
+                void loadConfigDir(const std::string &configDirPath, Fn &&loader) {
+                    if (!std::filesystem::exists(configDirPath)) {
+                        throw ConfigFileException("config directory not found (" + configDirPath + ")");
+                    }
+                    for (const std::filesystem::__cxx11::directory_entry &entry : std::filesystem::directory_iterator(configDirPath)) {
+                        if (std::filesystem::is_regular_file(entry.path())) {
+                            loader(entry.path().string());
+                        }
+                    }
+                }
 
                 /**
                  * @brief Return the path of the directory containing filePath.
@@ -182,6 +185,10 @@ namespace rtype {
                  *
                  */
                 std::string _scriptDir;
+
+                std::string _configDir;
+
+                std::vector<std::string> _scenes;
         };
     }
 }

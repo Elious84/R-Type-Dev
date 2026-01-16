@@ -166,6 +166,24 @@ const std::unordered_map<
             }
         }
     },
+    // Circular hitbox component.
+    {
+        "circular_hitbox",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            if (!object.contains("radius")) {
+                throw ParameterException("the circular hitbox component must have radius field");
+            }
+
+            try {
+                unsigned int radius = object["radius"].get<unsigned int>();
+
+                loader._registry.addComponent(entity, COMPONENT::circular_hitbox{radius});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for circular hitbox");
+            }
+        }
+    },
     // Layer component.
     {
         "layer",
@@ -342,16 +360,42 @@ const std::unordered_map<
         "shape_renderer",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             try {
-                float width = object.value("width", 50.0f);
-                float height = object.value("height", 50.0f);
                 Color color = {
                     static_cast<unsigned char>(object.value("r", 255)),
                     static_cast<unsigned char>(object.value("g", 255)),
                     static_cast<unsigned char>(object.value("b", 255)),
                     static_cast<unsigned char>(object.value("a", 255))
                 };
+                bool filled = object.value("filled", true);
+                float thickness = object.value("thickness", 1.0f);
 
-                loader._registry.addComponent(entity, COMPONENT::shape_renderer{width, height, color});
+                std::string typeStr = object.value("type", "rectangle");
+                COMPONENT::shape_renderer shape;
+                shape.color = color;
+                shape.filled = filled;
+                shape.thickness = thickness;
+
+                if (typeStr == "circle") {
+                    shape.type = COMPONENT::shape_renderer::ShapeType::CIRCLE;
+                    float radius = object.value("radius", 25.0f);
+                    shape.size = {radius, radius};
+                } else if (typeStr == "line") {
+                    shape.type = COMPONENT::shape_renderer::ShapeType::LINE;
+                    float length = object.value("length", 50.0f);
+                    shape.size = {length, 0.0f};
+                } else if (typeStr == "triangle") {
+                    shape.type = COMPONENT::shape_renderer::ShapeType::TRIANGLE;
+                    float width = object.value("width", 50.0f);
+                    float height = object.value("height", 50.0f);
+                    shape.size = {width, height};
+                } else {
+                    shape.type = COMPONENT::shape_renderer::ShapeType::RECTANGLE;
+                    float width = object.value("width", 50.0f);
+                    float height = object.value("height", 50.0f);
+                    shape.size = {width, height};
+                }
+
+                loader._registry.addComponent(entity, std::move(shape));
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for shape_renderer");
@@ -452,7 +496,7 @@ const std::unordered_map<
     {
         "ui_button",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
-            if (!object.contains("x") || !object.contains("y") || 
+            if (!object.contains("x") || !object.contains("y") ||
                 !object.contains("width") || !object.contains("height")) {
                 throw ParameterException("the ui_button component must have x, y, width, and height fields");
             }
@@ -506,7 +550,7 @@ const std::unordered_map<
     {
         "ui_slider",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
-            if (!object.contains("x") || !object.contains("y") || 
+            if (!object.contains("x") || !object.contains("y") ||
                 !object.contains("width") || !object.contains("height")) {
                 throw ParameterException("the ui_slider component must have x, y, width, and height fields");
             }
@@ -533,7 +577,7 @@ const std::unordered_map<
     {
         "ui_panel",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
-            if (!object.contains("x") || !object.contains("y") || 
+            if (!object.contains("x") || !object.contains("y") ||
                 !object.contains("width") || !object.contains("height")) {
                 throw ParameterException("the ui_panel component must have x, y, width, and height fields");
             }
@@ -584,7 +628,7 @@ const std::unordered_map<
 
             try {
                 std::string path = object["path"].get<std::string>();
-                
+
                 // Handle optional source rectangle for sprite sheets
                 if (object.contains("sourceRect")) {
                     const auto& srcRect = object["sourceRect"];
