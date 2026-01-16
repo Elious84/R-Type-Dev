@@ -4,7 +4,7 @@ This document defines how gameplay logic is authored in Lua. Scripts operate on 
 
 ---
 
-## 1. Script Attachment
+## 🧩 Script Attachment
 
 Scripts are attached to entities through the `script` component in JSON configuration files.
 
@@ -16,8 +16,7 @@ Each entity instance executes its own copy of the script logic.
 
 ---
 
-## 2. Execution Model
-
+## 🔁 Execution Model
 Scripts are executed every frame.
 
 ### Update Function
@@ -38,7 +37,7 @@ This is the primary location for gameplay logic.
 
 ---
 
-## 3. Input Handling
+## 🎮 Input Handling
 
 Entities can react to input by defining:
 
@@ -73,7 +72,7 @@ end
 
 ---
 
-## 4. Component Access (Proxy-Based)
+## 🧱 Component Access (Proxy-Based)
 
 All component interaction is done through **proxies**.
 
@@ -92,7 +91,6 @@ local vel = get_velocity(entity_id)
 
 The returned value is a proxy bound to the entity.
 
----
 
 ### Reading Component Data
 
@@ -105,7 +103,6 @@ local y = pos.y
 
 Reads never modify state.
 
----
 
 ### Modifying Component Data
 
@@ -124,9 +121,7 @@ Setter behavior:
 
 Scripts do not manage synchronization or dirty flags.
 
----
-
-### Example: Movement
+#### Example: Movement
 
 ```lua
 function on_update(entity_id, delta)
@@ -138,7 +133,6 @@ function on_update(entity_id, delta)
 end
 ```
 
----
 
 ### Rules
 
@@ -150,14 +144,12 @@ end
 
 ---
 
-## 5. Event System
+## 💬 Event System
 
 The engine exposes a pull-based event system.
 
 There are no callbacks.
 Scripts explicitly read and publish events.
-
----
 
 ### Event Types
 
@@ -167,8 +159,6 @@ Available through the `EventType` enum:
 EventType.Collision
 EventType.ChangeScene
 ```
-
----
 
 ### Reading Events
 
@@ -181,9 +171,7 @@ Returns an empty table if no events occurred.
 
 Events exist for one frame only.
 
----
-
-#### Collision Events
+#### Example : Collision Events
 
 **Type:** `CollisionEvent`
 
@@ -205,8 +193,6 @@ function on_update(entity_id, delta)
 end
 ```
 
----
-
 ### Publishing Events
 
 Scripts may request engine actions by publishing events.
@@ -217,9 +203,7 @@ publish_event(event_object)
 
 Only predefined event structures are accepted.
 
----
-
-#### Change Scene Event
+#### Example : Change Scene Event
 
 **Type:** `ChangeSceneEvent`
 
@@ -239,8 +223,6 @@ end
 
 Publishing unknown events triggers a runtime error.
 
----
-
 ### Event Rules
 
 * Events are pull-based. Scripts must explicitly call `read_events`.
@@ -251,7 +233,7 @@ Publishing unknown events triggers a runtime error.
 
 ---
 
-## 6. Available Libraries
+## 📚 Available Libraries
 
 Lua scripts may use:
 
@@ -262,7 +244,7 @@ No filesystem, OS, or debug access.
 
 ---
 
-## 8. Mental Model
+## 🧠 Mental Model
 
 * Entities hold data
 * Scripts express intent
@@ -270,5 +252,3 @@ No filesystem, OS, or debug access.
 * Systems consume the results
 
 Scripts describe **what changes**, not **how the engine works**.
-
----
