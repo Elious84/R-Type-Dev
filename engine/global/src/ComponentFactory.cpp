@@ -26,8 +26,7 @@ const std::unordered_map<
                 float y = object["y"].get<float>();
 
                 loader._registry.addComponent(entity, COMPONENT::position{x, y});
-                if (loader._registry.getComponent<COMPONENT::velocity>(entity))
-                    loader._registry.addComponent(entity, COMPONENT::proposed_position{x, y});
+                loader._registry.addComponent(entity, COMPONENT::proposed_position{x, y});
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for position");
             }
@@ -43,11 +42,8 @@ const std::unordered_map<
             try {
                 float x = object["x"].get<float>();
                 float y = object["y"].get<float>();
-                std::optional<COMPONENT::position> pos = loader._registry.getComponent<COMPONENT::position>(entity);
 
                 loader._registry.addComponent(entity, COMPONENT::velocity{x, y});
-                if (pos)
-                    loader._registry.addComponent(entity, COMPONENT::proposed_position{pos.value().x, pos.value().y});
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for velocity");
             }
