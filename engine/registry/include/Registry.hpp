@@ -177,13 +177,6 @@ namespace rtype::engine {
             }
 
             template <typename Component>
-            std::optional<Component> getComponent(const size_t id) {
-                getStorage<Component>().versions[id] = this->_globalCompVersion++;
-
-                return getStorage<Component>().components[id];
-            }
-
-            template <typename Component>
             std::optional<Component> &getUpdateComponent(const size_t entityId) {
                 VersionedStorage<Component> &storage = getStorage<Component>();
                 std::optional<Component> &optComp = storage.components[entityId];
