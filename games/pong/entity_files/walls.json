@@ -34,7 +34,7 @@
                 "drawable": {"width": 800.0, "height": 5.0, "r": 255, "g": 255, "b": 255},
                 "collision": {},
                 "rectangular_hitbox": {"width": 800, "height": 5},
-                "layer": {"ids": [2]},
+                "layer": {"ids": [1]},
                 "group": {"group": "Wall"},
                 "name": {"name": "Up wall"}
             }
@@ -47,7 +47,7 @@
                 "drawable": {"width": 800.0, "height": 5.0, "r": 255, "g": 255, "b": 255},
                 "collision": {},
                 "rectangular_hitbox": {"width": 800, "height": 5},
-                "layer": {"ids": [2]},
+                "layer": {"ids": [1]},
                 "group": {"group": "Wall"},
                 "name": {"name": "Down wall"}
             }
