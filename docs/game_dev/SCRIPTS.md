@@ -1,107 +1,254 @@
-# Scripting Documentation
+# Game Scripting Documentation (Lua)
 
-This guide explains how to define logic for entities using Lua scripts. Scripts are attached to entities via the `script` component in the JSON configuration files and are executed by the engine at every frame during runtime.
+This document defines how gameplay logic is authored in Lua. Scripts operate on entities through controlled APIs. There is no direct access to engine internals, ECS storage, or system state.
 
-## File Association
+---
 
-To link a script to an entity, provide its file path in the `script` component in the entity definition of the configuration file.
+## 🧩 Script Attachment
 
-**Example JSON configuration:**
+Scripts are attached to entities through the `script` component in JSON configuration files.
 
 ```json
-"script": {"file": "player.lua"}
+"script": { "file": "player.lua" }
 ```
 
-## Update Loop
+Each entity instance executes its own copy of the script logic.
 
-The engine looks for a function named `on_update` in the specified Lua file. This function is called every frame.
+---
 
-**Parameters:**
+## 🔁 Execution Model
+Scripts are executed every frame.
 
-* `entity_id`: The unique ID of the current entity.
-* `delta`: The time elapsed since the last frame.
+### Update Function
 
-Use this function to modify entity properties, such as position or velocity, based on time or logic.
+If present, the engine calls:
 
-**Example (`sinus.lua`):**
+```lua
+function on_update(entity_id, delta)
+end
+```
+
+**Parameters**
+
+* `entity_id`: Unique identifier of the entity
+* `delta`: Time elapsed since last frame
+
+This is the primary location for gameplay logic.
+
+---
+
+## 🎮 Input Handling
+
+Entities can react to input by defining:
+
+```lua
+function input_manager(input, entity_id, delta)
+end
+```
+
+**Parameters**
+
+* `input`: Numeric key or action code
+* `entity_id`: Entity receiving input
+* `delta`: Frame delta time
+
+Input is polled externally and dispatched to scripts.
+
+**Example**
+
+```lua
+function input_manager(input, entity_id, delta)
+    local vel = get_velocity(entity_id)
+
+    vel.x = 0
+    vel.y = 0
+
+    if input == 265 then vel.y = -200 end
+    if input == 264 then vel.y = 200 end
+    if input == 262 then vel.x = -200 end
+    if input == 263 then vel.x = 200 end
+end
+```
+
+---
+
+## 🧱 Component Access (Proxy-Based)
+
+All component interaction is done through **proxies**.
+
+Scripts never receive raw ECS components.
+There are no const getters.
+Every read and write is mediated.
+
+### Getting a Component
+
+For each exposed component:
+
+```lua
+local pos = get_position(entity_id)
+local vel = get_velocity(entity_id)
+```
+
+The returned value is a proxy bound to the entity.
+
+
+### Reading Component Data
+
+Accessing a field pulls the current value from the ECS.
+
+```lua
+local x = pos.x
+local y = pos.y
+```
+
+Reads never modify state.
+
+
+### Modifying Component Data
+
+Assigning to a field updates the ECS immediately.
+
+```lua
+pos.x = pos.x + 10
+vel.y = -300
+```
+
+Setter behavior:
+
+* Entity and component are validated
+* Value is compared against the current one
+* No-op writes are discarded internally
+
+Scripts do not manage synchronization or dirty flags.
+
+#### Example: Movement
 
 ```lua
 function on_update(entity_id, delta)
     local pos = get_position(entity_id)
     local vel = get_velocity(entity_id)
-    local time = get_elapsed_time(entity_id)
 
-    -- Modify velocity based on a sine wave
-    vel.y = math.sin(time.now * 10) * 1000
-
-    -- Reset position if out of bounds
-    if pos.x < 0 then
-        pos.x = 800
-    end
+    pos.x = pos.x + vel.x * delta
+    pos.y = pos.y + vel.y * delta
 end
 ```
 
-*Note: You can use functions from the base and math libraries.*
 
-## Input Handling
+### Rules
 
-To control an entity with keyboard commands, define a function named `input_manager`. This function maps specific input codes to entity actions.
+* Only exposed fields exist
+* You cannot add fields
+* You cannot bypass setters
+* Proxies must not be stored across frames
+* Accessing a component the entity does not own is invalid
 
-**Parameters:**
+---
 
-* `input`: A numeric code representing the key pressed.
-* `entity_id`: The unique ID of the current entity.
-* `delta`: The time elapsed since the last frame.
+## 💬 Event System
 
-**Example (`player.lua`):**
+The engine exposes a pull-based event system.
+
+There are no callbacks.
+Scripts explicitly read and publish events.
+
+### Event Types
+
+Available through the `EventType` enum:
 
 ```lua
-function input_manager(input, entity_id, delta)
-    local vel = get_velocity(entity_id)
-    local up = 265
-    local down = 264
-    local left = 262
-    local right = 263
+EventType.Collision
+EventType.ChangeScene
+```
 
-    vel.x = 0
-    vel.y = 0
+### Reading Events
 
-    if input == up then
-        vel.y = -100
-    end
-    if input == left then
-        vel.x = 100
-    end
-    if input == down then
-        vel.y = 100
-    end
-    if input == right then
-        vel.x = -100
+```lua
+local events = read_events(EventType.Collision)
+```
+
+Returns a table of event objects.
+Returns an empty table if no events occurred.
+
+Events exist for one frame only.
+
+#### Example : Collision Events
+
+**Type:** `CollisionEvent`
+
+**Fields**
+
+* `sender_id`: Entity ID of the other collider
+
+**Example**
+
+```lua
+function on_update(entity_id, delta)
+    local events = read_events(EventType.Collision)
+
+    for _, e in ipairs(events) do
+        if e.sender_id ~= entity_id then
+            -- collision response
+        end
     end
 end
 ```
 
-## Data Access (Getters)
+### Publishing Events
 
-The engine provides helper functions to retrieve and modify entity data. Assign the result of these getters to a local variable to manipulate the values.
+Scripts may request engine actions by publishing events.
 
-* `get_position(entity_id)`: Returns the entity's coordinate object. Access or modify `x` and `y` properties.
-* `get_velocity(entity_id)`: Returns the entity's velocity object. Access or modify `x` and `y` properties.
-* `get_elapsed_time(entity_id)`: Returns a time object. Access the `now` property to get the total running time.
+```lua
+publish_event(event_object)
+```
 
-> ! If you are not going to modify the entity data, use the const getters, failing to do so may result in optimisation issues and lag.
+Only predefined event structures are accepted.
 
-## Data Access (const Getters)
+#### Example : Change Scene Event
 
-Same as the normal getters but to use when you don't need to modify the entity's data.
+**Type:** `ChangeSceneEvent`
 
-* `get_position_const(entity_id)`: Returns the entity's coordinate object. Access `x` and `y` properties.
-* `get_velocity_const(entity_id)`: Returns the entity's velocity object. Access `x` and `y` properties.
-* `get_elapsed_time_const(entity_id)`: Returns a time object. Access the `now` property to get the total running time.
+**Fields**
 
-## Usage Guidelines
+* `scene_id`: Target scene identifier
 
-When writing scripts, be sure to respect the following rules to ensure engine stability:
+**Example**
 
-* **Modify Component Values:** You are encouraged to change values such as coordinates (`pos.x`) or velocity (`vel.y`). These changes will be picked up and processed by the engine's systems during the next steps.
-* **Maintain Data Integrity:** Do not alter data structures or values in a way that contradicts the engine's expected format. Modifying internal logic outside of standard component values may break system behaviors or cause crashes.
+```lua
+function on_update(entity_id, delta)
+    local evt = ChangeSceneEvent.new()
+    evt.scene_id = 1
+    publish_event(evt)
+end
+```
+
+Publishing unknown events triggers a runtime error.
+
+### Event Rules
+
+* Events are pull-based. Scripts must explicitly call `read_events`.
+* Events are transient. Unread events are discarded after the frame.
+* Only engine-registered event types can be published.
+* Event objects must match the exact exposed structure.
+* Events are not entity-bound unless explicitly encoded in the event data.
+
+---
+
+## 📚 Available Libraries
+
+Lua scripts may use:
+
+* Base Lua library
+* `math` library
+
+No filesystem, OS, or debug access.
+
+---
+
+## 🧠 Mental Model
+
+* Entities hold data
+* Scripts express intent
+* Proxies enforce correctness
+* Systems consume the results
+
+Scripts describe **what changes**, not **how the engine works**.
