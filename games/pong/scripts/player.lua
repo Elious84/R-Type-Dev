@@ -1,3 +1,5 @@
+local SPEED = 200 -- Player speed.
+
 function input_manager(input, entity_id, delta)
     local vel = get_velocity(entity_id)
     local pos = get_position(entity_id)
@@ -8,9 +10,9 @@ function input_manager(input, entity_id, delta)
     vel.y = 0
 
     if input == up then
-        vel.y = -100
+        vel.y = -SPEED
     end
     if input == down then
-        vel.y = 100
+        vel.y = SPEED
     end
 end
