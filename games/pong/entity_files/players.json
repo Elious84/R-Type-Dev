@@ -12,7 +12,9 @@
                 "rectangular_hitbox": {"width": 10, "height": 100},
                 "layer": {"ids": [2]},
                 "mask": {"ids": [1]},
-                "script": {"file" : "player.lua"}
+                "script": {"file": "player.lua"},
+                "group": {"group": "Player"},
+                "name": {"name": "Player 1"}
             }
         },
         {
@@ -27,7 +29,9 @@
                 "rectangular_hitbox": {"width": 10, "height": 100},
                 "layer": {"ids": [2]},
                 "mask": {"ids": [1]},
-                "script": {"file" : "player.lua"}
+                "script": {"file": "player.lua"},
+                "group": {"group": "Player"},
+                "name": {"name": "Player 2"}
             }
         }
     ]

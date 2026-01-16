@@ -211,6 +211,16 @@ void SYS::Scripts::addComponentsUserTypes()
             &PROXY::CollisionProxy::get_toi
         )
     );
+    this->_lua.new_usertype<PROXY::NameProxy>("Name",
+        "name", sol::property(
+            &PROXY::NameProxy::get_name
+        )
+    );
+    this->_lua.new_usertype<PROXY::GroupProxy>("Group",
+        "group", sol::property(
+            &PROXY::GroupProxy::get_group
+        )
+    );
     this->_lua.new_enum<EventType>("EventType",
     {
         {"Collision", EVENT_T::Collision}
@@ -228,4 +238,6 @@ void SYS::Scripts::setComponentGetters(rtype::engine::Registry &registry)
     this->bindComponentGetters<COMPONENT::elapsed_time, PROXY::ElapsedTimeProxy>(registry, "elapsed_time");
     this->bindComponentGetters<COMPONENT::drawable, PROXY::DrawableProxy>(registry, "drawable");
     this->bindComponentGetters<COMPONENT::collision, PROXY::CollisionProxy>(registry, "collision");
+    this->bindComponentGetters<COMPONENT::name, PROXY::NameProxy>(registry, "name");
+    this->bindComponentGetters<COMPONENT::group, PROXY::GroupProxy>(registry, "group");
 }

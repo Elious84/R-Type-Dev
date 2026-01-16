@@ -183,6 +183,8 @@ void rtype::engine::GameEngine::registerComponents()
     this->_registry.registerComponent<COMPONENT::health>();
     this->_registry.registerComponent<COMPONENT::regen>();
     this->_registry.registerComponent<COMPONENT::decay>();
+    this->_registry.registerComponent<COMPONENT::name>();
+    this->_registry.registerComponent<COMPONENT::group>();
 
     // Graphics components for sprites and backgrounds
     this->_registry.registerComponent<COMPONENT::transform2d>();

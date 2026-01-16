@@ -48,6 +48,9 @@
 #include "net_world_snapshot_sending_sys.hpp"
 #include "clear_input_queues_sys.hpp"
 
+#include "utl_name.hpp"
+#include "utl_group.hpp"
+
 #include "Events.hpp"
 
 extern std::atomic<bool> g_shouldStop;

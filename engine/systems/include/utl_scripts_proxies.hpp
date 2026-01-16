@@ -17,6 +17,8 @@
 #include "logic_elapsed_time.hpp"
 #include "logic_controllable.hpp"
 #include "graph_drawable.hpp"
+#include "utl_name.hpp"
+#include "utl_group.hpp"
 
 #define COMPONENT rtype::engine::component
 
@@ -157,6 +159,10 @@ namespace rtype::engine::script::proxy {
         }
     };
 
+    /**
+     * @brief rtype::engine::component::collision lua proxy
+     *
+     */
     struct CollisionProxy {
         size_t entityId;
         rtype::engine::Registry &registry;
@@ -178,6 +184,37 @@ namespace rtype::engine::script::proxy {
         }
     };
 
+    /**
+     * @brief rtype::engine::component::name lua proxy
+     *
+     */
+    struct NameProxy {
+        size_t entityId;
+        rtype::engine::Registry &registry;
+
+        std::string get_name() const {
+            if (registry.getComponents<COMPONENT::name>()[entityId].has_value()) {
+                return registry.getComponents<COMPONENT::name>()[entityId].value().name;
+            }
+            return "";
+        }
+    };
+
+    /**
+     * @brief rtype::engine::component::group lua proxy
+     *
+     */
+    struct GroupProxy {
+        size_t entityId;
+        rtype::engine::Registry &registry;
+
+        std::string get_group() const {
+            if (registry.getComponents<COMPONENT::group>()[entityId].has_value()) {
+                return registry.getComponents<COMPONENT::group>()[entityId].value().group;
+            }
+            return "";
+        }
+    };
 }
 
 #endif /* !UTL_SCRIPTS_PROXIES_HPP_ */

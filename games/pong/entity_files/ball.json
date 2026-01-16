@@ -11,7 +11,8 @@
                 "rectangular_hitbox": {"width": 30, "height": 30},
                 "layer": {"ids": [3]},
                 "mask": {"ids": [1, 2]},
-                "script": {"file" : "ball.lua"}
+                "script": {"file": "ball.lua"},
+                "name": {"name": "Ball"}
             }
         }
     ]
