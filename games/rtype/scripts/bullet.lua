@@ -1,15 +1,15 @@
 -- Bullet Script
 -- Simple projectile that destroys itself when off-screen or on collision
 -- Uses both collision component and events for reliable detection
--- On collision: spawns animated explosion from explosion-tir.gif (6 frames)
+-- On collision: spawns animated explosion from explosion-tir.png (7 frames)
 
 -- Load layer configuration
 dofile("games/rtype/scripts/layers_config.lua")
 
--- Explosion sprite settings (194x24 total, 6 frames of 32x24 each)
-local EXPLOSION_SPRITE = "engine/assets/sprites/explosion-tir.gif"
+-- Explosion sprite settings (224x32 total, 7 frames of 32x32 each)
+local EXPLOSION_SPRITE = "engine/assets/sprites/explosion-tir.png"
 local EXPLOSION_FRAME_WIDTH = 32
-local EXPLOSION_FRAME_HEIGHT = 24
+local EXPLOSION_FRAME_HEIGHT = 32
 
 -- Scrolling speed to match background (156.25 pixels/sec to the left)
 local SCROLL_SPEED_X = -156.25
@@ -41,11 +41,11 @@ local function spawn_bonus_chance(x, y, collision_entity_id)
     local ok_layer, layer = pcall(function()
         return get_layer(collision_entity_id)
     end)
-    
+
     if ok_layer and layer and layer:has_layer(LAYERS.ENEMY) then
         is_enemy = true
     end
-    
+
     if is_enemy then
         -- 30% chance to spawn a bonus
         local rand = math.random()
@@ -54,7 +54,7 @@ local function spawn_bonus_chance(x, y, collision_entity_id)
             local bonus_type = math.random()
             local color_r, color_g, color_b
             local script_file
-            
+
             if bonus_type < 0.5 then
                 -- Green power-up bonus
                 color_r = 0
@@ -68,7 +68,7 @@ local function spawn_bonus_chance(x, y, collision_entity_id)
                 color_b = 255
                 script_file = "bonuses/shield_bonus.lua"
             end
-            
+
             spawn(
                 '{'
                 .. '"position": { "x": ' .. x .. ', "y": ' .. y .. ' },'
@@ -94,12 +94,12 @@ local function handle_collision(entity_id, pos, collision_entity_id)
     local impact_y = pos.y + 4   -- Center vertically
 
     spawn_explosion(impact_x, impact_y)
-    
+
     -- Try to spawn bonus if we hit an enemy
     if collision_entity_id and collision_entity_id ~= 0 then
         spawn_bonus_chance(impact_x, impact_y, collision_entity_id)
     end
-    
+
     kill(entity_id)
 end
 
