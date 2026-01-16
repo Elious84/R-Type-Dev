@@ -1,5 +1,6 @@
 local MAX_BOUNCE_ANGLE = math.pi / 4 -- 45 degrees.
-local SPEED_INCREMENT = 1.05 -- Acceleration of 5%.
+local SPEED_INCREMENT = 1.05 -- 5% acceleration for each contact.
+local DEFAULT_BALL_VELOCITY = 100.0
 
 function get_ball(entity_id)
     if get_name(entity_id).name == "Ball" then
@@ -22,7 +23,12 @@ end
 function reset_ball_position(ball)
     local vel = get_velocity(ball)
 
-    -- Reset ball y velocity.
+    -- Reset ball velocity.
+    if vel.x < 0 then
+        vel.x = -DEFAULT_BALL_VELOCITY
+    else
+        vel.x = DEFAULT_BALL_VELOCITY
+    end
     vel.y = 0.0
 
     local pos = get_position(ball)
