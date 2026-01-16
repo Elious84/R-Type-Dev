@@ -27,7 +27,7 @@ local function spawn_explosion(x, y)
         .. '"velocity": { "x": ' .. SCROLL_SPEED_X .. ', "y": 0.0 },'
         .. '"transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 1.5, "scaleY": 1.5 },'
         .. '"sprite": { "path": "' .. EXPLOSION_SPRITE .. '", "srcX": 0, "srcY": 0, "srcWidth": ' .. EXPLOSION_FRAME_WIDTH .. ', "srcHeight": ' .. EXPLOSION_FRAME_HEIGHT .. ' },'
-        .. '"layer": { "ids": [5] },'
+        .. '"layer": { "ids": [' .. LAYERS.EFFECT .. '] },'
         .. '"mask": { "ids": [] },'
         .. '"script": { "file": "explosion_normal.lua" }'
         .. '}'

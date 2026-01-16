@@ -36,7 +36,7 @@ local function spawn_boost_explosion(x, y)
         .. '"velocity": { "x": ' .. SCROLL_SPEED_X .. ', "y": 0.0 },'
         .. '"transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },'
         .. '"sprite": { "path": "' .. EXPLOSION_SPRITE .. '", "srcX": 0, "srcY": 0, "srcWidth": ' .. EXPLOSION_FRAME_WIDTH .. ', "srcHeight": ' .. EXPLOSION_FRAME_HEIGHT .. ' },'
-        .. '"layer": { "ids": [5] },'
+        .. '"layer": { "ids": [' .. LAYERS.EFFECT .. '] },'
         .. '"mask": { "ids": [] },'
         .. '"script": { "file": "explosion_boost.lua" }'
         .. '}'
@@ -50,11 +50,11 @@ local function spawn_bonus_chance(x, y, collision_entity_id)
     local ok_layer, layer = pcall(function()
         return get_layer(collision_entity_id)
     end)
-    
+
     if ok_layer and layer and layer:has_layer(LAYERS.ENEMY) then
         is_enemy = true
     end
-    
+
     if is_enemy then
         -- 30% chance to spawn a bonus
         local rand = math.random()
@@ -63,7 +63,7 @@ local function spawn_bonus_chance(x, y, collision_entity_id)
             local bonus_type = math.random()
             local color_r, color_g, color_b
             local script_file
-            
+
             if bonus_type < 0.5 then
                 -- Green power-up bonus
                 color_r = 0
@@ -77,7 +77,7 @@ local function spawn_bonus_chance(x, y, collision_entity_id)
                 color_b = 255
                 script_file = "bonuses/shield_bonus.lua"
             end
-            
+
             spawn(
                 '{'
                 .. '"position": { "x": ' .. x .. ', "y": ' .. y .. ' },'
@@ -104,12 +104,12 @@ local function handle_collision(entity_id, pos, collision_entity_id)
     local impact_y = pos.y + 36  -- Center vertically
 
     spawn_boost_explosion(impact_x, impact_y)
-    
+
     -- Try to spawn bonus if we hit an enemy
     if collision_entity_id and collision_entity_id ~= 0 then
         spawn_bonus_chance(impact_x, impact_y, collision_entity_id)
     end
-    
+
     entity_states[entity_id] = nil  -- Clean up state
     kill(entity_id)
 end

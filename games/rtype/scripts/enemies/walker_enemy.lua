@@ -5,6 +5,9 @@
 --   - Ligne 0: animation marche
 --   - Ligne 1: animation saut
 
+-- Load layer configuration
+dofile("games/rtype/scripts/layers_config.lua")
+
 local FRAME_WIDTH = 33
 local FRAME_HEIGHT = 33
 local SCROLL_SPEED = -156.25
@@ -20,11 +23,6 @@ local MAX_FALL_SPEED = 500       -- Terminal velocity
 -- AI constants
 local DETECTION_RANGE = 400      -- Range to detect and chase player
 local JUMP_ATTACK_RANGE = 200    -- Range to trigger jump attack
-
--- Layer IDs
-local LAYER_WALL = 2       -- Walls are on layer 2
-local LAYER_PLAYER = 1
-local LAYER_ENEMY = 2      -- Enemies also on layer 2
 
 -- State per entity
 local states = {}
@@ -46,7 +44,7 @@ end
 
 -- Find the nearest player entity
 local function find_nearest_player(my_pos)
-    local players = get_entities_by_layer(LAYER_PLAYER)
+    local players = get_entities_by_layer(LAYERS.PLAYER)
     local nearest = nil
     local min_dist = math.huge
 
@@ -106,7 +104,7 @@ local function is_player_collision(collision_entity_id)
         return get_layer(collision_entity_id)
     end)
     if ok and layer then
-        return layer:has_layer(LAYER_PLAYER)
+        return layer:has_layer(LAYERS.PLAYER)
     end
     return false
 end

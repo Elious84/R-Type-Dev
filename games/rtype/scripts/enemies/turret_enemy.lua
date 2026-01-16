@@ -3,6 +3,9 @@
 -- Scrolls with the level but doesn't move on its own
 -- Uses sprite animation based on firing direction
 
+-- Load layer configuration
+dofile("games/rtype/scripts/layers_config.lua")
+
 local SCROLL_SPEED = -156.25
 local TURRET_SIZE = 34  -- 17 * 2 (scaled)
 
@@ -14,9 +17,6 @@ local FRAME_HEIGHT = 17
 local FIRE_RATE = 1.5            -- Seconds between shots
 local PROJECTILE_SPEED = 250     -- Projectile speed in pixels/sec
 local DETECTION_RANGE = 600      -- Only fire if player within range
-
--- Layer IDs
-local LAYER_PLAYER = 1
 
 -- Sprite columns based on firing direction
 -- Line 0: floor turrets, Line 1: ceiling turrets
@@ -88,7 +88,7 @@ end
 
 -- Find the nearest player entity
 local function find_nearest_player(my_pos)
-    local players = get_entities_by_layer(LAYER_PLAYER)
+    local players = get_entities_by_layer(LAYERS.PLAYER)
     local nearest = nil
     local min_dist = math.huge
 
@@ -151,8 +151,8 @@ local function spawn_projectile(turret_pos, player)
         .. '"sprite": { "path": "engine/assets/sprites/misille.gif", "srcX": 0, "srcY": 0, "srcWidth": 15, "srcHeight": 12 },'
         .. '"collision": {},'
         .. '"rectangular_hitbox": { "width": 22.0, "height": 18.0 },'
-        .. '"layer": { "ids": [4] },'
-        .. '"mask": { "ids": [1] },'
+        .. '"layer": { "ids": [' .. LAYERS.ENEMY_PROJECTILE .. '] },'
+        .. '"mask": { "ids": [' .. LAYERS.PLAYER .. '] },'
         .. '"script": { "file": "enemies/turret_projectile.lua" }'
         .. '}'
     )

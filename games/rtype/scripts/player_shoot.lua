@@ -136,7 +136,7 @@ local function spawn_normal_bullet(pos, drawable)
         .. '"collision": {},'
         .. '"rectangular_hitbox": { "width": ' .. (NORMAL_WIDTH * 2) .. ', "height": ' .. (NORMAL_HEIGHT * 2) .. ' },'
         .. '"layer": { "ids": [' .. LAYERS.PROJECTILE .. '] },'
-        .. '"mask": { "ids": [2, 5] },'
+        .. '"mask": { "ids": [' .. LAYERS.ENEMY .. ', ' .. LAYERS.WALL .. '] },'
         .. '"script": { "file": "bullet.lua"}'
         .. '}'
     )
@@ -170,7 +170,7 @@ local function spawn_laser_beam(pos, drawable, charge_level)
         .. '"collision": {},'
         .. '"rectangular_hitbox": { "width": ' .. (BOOST_FRAME_WIDTH * scale) .. ', "height": ' .. (BOOST_FRAME_HEIGHT * scale) .. ' },'
         .. '"layer": { "ids": [' .. LAYERS.PROJECTILE .. '] },'
-        .. '"mask": { "ids": [2, 5] },'
+        .. '"mask": { "ids": [' .. LAYERS.ENEMY .. ', ' .. LAYERS.WALL .. '] },'
         .. '"damage": { "value": ' .. math.floor(5 + (charge_level * 15)) .. ' },'
         .. '"script": { "file": "laser_beam.lua"}'
         .. '}'

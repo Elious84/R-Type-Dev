@@ -29,7 +29,7 @@ local function is_player_collision(entity_id)
     end)
 
     if ok_layer and layer then
-        return layer:has_layer(LAYER_PLAYER)
+        return layer:has_layer(LAYERS.PLAYER)
     end
 
     return false
