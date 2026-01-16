@@ -11,6 +11,7 @@
 #include <sol/sol.hpp>
 #include "Registry.hpp"
 #include "sim_position.hpp"
+#include "sim_proposed_position.hpp"
 #include "sim_velocity.hpp"
 #include "sim_collision.hpp"
 #include "utl_script.hpp"
@@ -82,11 +83,35 @@ namespace rtype::engine::script::proxy {
                     return true;
                 }
             );
+            if (!registry.getComponents<rtype::engine::component::proposed_position>()[entityId].has_value()) {
+                return;
+            }
+            registry.updateComponent<COMPONENT::proposed_position>(entityId,
+                [v](COMPONENT::proposed_position &comp)
+                {
+                    if (v == comp.x)
+                        return false;
+                    comp.x = v;
+                    return true;
+                }
+            );
         }
 
         void set_y(float v) {
             registry.updateComponent<COMPONENT::position>(entityId,
                 [v](COMPONENT::position &comp)
+                {
+                    if (v == comp.y)
+                        return false;
+                    comp.y = v;
+                    return true;
+                }
+            );
+            if (!registry.getComponents<rtype::engine::component::proposed_position>()[entityId].has_value()) {
+                return;
+            }
+            registry.updateComponent<COMPONENT::proposed_position>(entityId,
+                [v](COMPONENT::proposed_position &comp)
                 {
                     if (v == comp.y)
                         return false;

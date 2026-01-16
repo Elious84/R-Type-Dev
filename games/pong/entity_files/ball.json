@@ -5,7 +5,7 @@
             "components": {
                 "position": {"x": 385.0, "y": 285.0},
                 "proposed_position": {"x": 385.0, "y": 285.0},
-                "velocity": {"x": 0.0, "y": 0.0},
+                "velocity": {"x": -100.0, "y": 0.0},
                 "drawable": {"width": 30.0, "height": 30.0, "r": 255, "g": 255, "b": 255},
                 "collision": {},
                 "rectangular_hitbox": {"width": 30, "height": 30},
