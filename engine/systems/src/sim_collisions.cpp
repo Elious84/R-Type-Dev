@@ -120,7 +120,11 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
     bool overlapY = mPos.y < tPPos.y + tHitbox.height && mPos.y + mHitbox.height > tPPos.y;
 
     if (overlapX && overlapY) {
-        // There's an overlap - push the player out of the wall
+        // Check if either entity is a trigger (no physical blocking)
+        bool isTrigger = registry.getComponent<COMPONENT::trigger>(mId).has_value() ||
+                         registry.getComponent<COMPONENT::trigger>(tId).has_value();
+
+        // There's an overlap - push the player out of the wall (unless trigger)
         // Calculate penetration depths from each side
         float leftPen = (tPPos.x + tHitbox.width) - mPos.x;    // wall's right edge to player's left
         float rightPen = (mPos.x + mHitbox.width) - tPPos.x;   // player's right edge to wall's left
@@ -129,6 +133,32 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
 
         float minPenX = std::min(leftPen, rightPen);
         float minPenY = std::min(topPen, bottomPen);
+
+        // For trigger entities, only set collision data without pushing
+        if (isTrigger) {
+            registry.getLetterBox().publish<rtype::engine::event::collision>({mId});
+            if (minPenX < minPenY) {
+                registry.updateComponent<COMPONENT::collision>(mId,
+                    [leftPen, rightPen, tId](COMPONENT::collision &col) {
+                        col.entityId = tId;
+                        col.x = (leftPen < rightPen) ? 1.0f : -1.0f;
+                        col.y = 0.0f;
+                        col.toi = 0.0f;
+                        return true;
+                    });
+            } else {
+                registry.updateComponent<COMPONENT::collision>(mId,
+                    [topPen, bottomPen, tId](COMPONENT::collision &col) {
+                        col.entityId = tId;
+                        col.x = 0.0f;
+                        col.y = (topPen < bottomPen) ? 1.0f : -1.0f;
+                        col.toi = 0.0f;
+                        return true;
+                    });
+            }
+            mCollision.toi = 0.0f;
+            return;
+        }
 
         // Push player out in the direction of minimum penetration
         if (minPenX < minPenY) {

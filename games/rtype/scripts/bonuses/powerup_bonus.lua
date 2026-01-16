@@ -2,11 +2,11 @@
 -- Green bonus that increases fire rate, fire power, and speed
 -- Collides with player only, not enemies
 
+-- Load layer configuration
+dofile("games/rtype/scripts/layers_config.lua")
+
 local SCROLL_SPEED = -156.25
 local BONUS_SIZE = 20
-
--- Layer IDs
-local LAYER_PLAYER = 1
 
 -- Bonus effects duration (in seconds)
 local EFFECT_DURATION = 10.0
@@ -46,7 +46,7 @@ local function apply_powerup(player_id)
         .. '"script": { "file": "bonuses/powerup_effect.lua" }'
         .. '}'
     )
-    
+
     -- Visual feedback: spawn a green flash effect
     local ok_pos, pos = pcall(function()
         local p = get_position(player_id)
@@ -97,7 +97,7 @@ function on_update(entity_id, delta)
             return get_layer(col.entityId)
         end)
 
-        if ok_layer and layer and layer:has_layer(1) then
+        if ok_layer and layer and layer:has_layer(LAYERS.PLAYER) then
             apply_powerup(col.entityId)
             kill(entity_id)
             return
@@ -113,7 +113,7 @@ function on_update(entity_id, delta)
                 return get_layer(event.receiverId)
             end)
 
-            if ok_layer and layer and layer:has_layer(1) then
+            if ok_layer and layer and layer:has_layer(LAYERS.PLAYER) then
                 apply_powerup(event.receiverId)
                 kill(entity_id)
                 return

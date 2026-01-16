@@ -4,6 +4,9 @@
 -- Projectile animation: 4 frames from tir-player-boost.gif
 -- On collision: spawns animated explosion from explosion-boost.gif (3 frames)
 
+-- Load layer configuration
+dofile("games/rtype/scripts/layers_config.lua")
+
 -- Projectile animation settings (134x36 total, 4 frames of 33x36 each)
 local BOOST_FRAME_WIDTH = 33
 local BOOST_FRAME_COUNT = 4
@@ -48,7 +51,7 @@ local function spawn_bonus_chance(x, y, collision_entity_id)
         return get_layer(collision_entity_id)
     end)
     
-    if ok_layer and layer and layer:has_layer(2) then
+    if ok_layer and layer and layer:has_layer(LAYERS.ENEMY) then
         is_enemy = true
     end
     
@@ -82,9 +85,10 @@ local function spawn_bonus_chance(x, y, collision_entity_id)
                 .. '"velocity": { "x": -100.0, "y": 0.0 },'
                 .. '"drawable": { "width": 20.0, "height": 20.0, "r": ' .. color_r .. ', "g": ' .. color_g .. ', "b": ' .. color_b .. ' },'
                 .. '"collision": {},'
+                .. '"trigger": {},'
                 .. '"rectangular_hitbox": { "width": 20.0, "height": 20.0 },'
-                .. '"layer": { "ids": [6] },'
-                .. '"mask": { "ids": [1] },'
+                .. '"layer": { "ids": [' .. LAYERS.BONUS .. '] },'
+                .. '"mask": { "ids": [' .. LAYERS.PLAYER .. '] },'
                 .. '"script": { "file": "' .. script_file .. '" }'
                 .. '}'
             )

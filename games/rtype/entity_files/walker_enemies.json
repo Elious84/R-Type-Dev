@@ -11,7 +11,7 @@
                 "collision": {},
                 "rectangular_hitbox": { "width": 66.0, "height": 66.0 },
                 "layer": { "ids": [2] },
-                "mask": { "ids": [0, 1, 2, 3] },
+                "mask": { "ids": [0, 1, 2, 3, 5] },
                 "script": { "file": "enemies/walker_enemy.lua" }
             }
         },
@@ -26,7 +26,7 @@
                 "collision": {},
                 "rectangular_hitbox": { "width": 66.0, "height": 66.0 },
                 "layer": { "ids": [2] },
-                "mask": { "ids": [0, 1, 2, 3] },
+                "mask": { "ids": [0, 1, 2, 3, 5] },
                 "script": { "file": "enemies/walker_enemy.lua" }
             }
         },
@@ -41,7 +41,7 @@
                 "collision": {},
                 "rectangular_hitbox": { "width": 66.0, "height": 66.0 },
                 "layer": { "ids": [2] },
-                "mask": { "ids": [0, 1, 2, 3] },
+                "mask": { "ids": [0, 1, 2, 3, 5] },
                 "script": { "file": "enemies/walker_enemy.lua" }
             }
         },
@@ -56,7 +56,7 @@
                 "collision": {},
                 "rectangular_hitbox": { "width": 66.0, "height": 66.0 },
                 "layer": { "ids": [2] },
-                "mask": { "ids": [0, 1, 2, 3] },
+                "mask": { "ids": [0, 1, 2, 3, 5] },
                 "script": { "file": "enemies/walker_enemy.lua" }
             }
         },
@@ -71,7 +71,7 @@
                 "collision": {},
                 "rectangular_hitbox": { "width": 66.0, "height": 66.0 },
                 "layer": { "ids": [2] },
-                "mask": { "ids": [0, 1, 2, 3] },
+                "mask": { "ids": [0, 1, 2, 3, 5] },
                 "script": { "file": "enemies/walker_enemy.lua" }
             }
         },
@@ -86,7 +86,7 @@
                 "collision": {},
                 "rectangular_hitbox": { "width": 66.0, "height": 66.0 },
                 "layer": { "ids": [2] },
-                "mask": { "ids": [0, 1, 2, 3] },
+                "mask": { "ids": [0, 1, 2, 3, 5] },
                 "script": { "file": "enemies/walker_enemy.lua" }
             }
         },
@@ -101,7 +101,7 @@
                 "collision": {},
                 "rectangular_hitbox": { "width": 66.0, "height": 66.0 },
                 "layer": { "ids": [2] },
-                "mask": { "ids": [0, 1, 2, 3] },
+                "mask": { "ids": [0, 1, 2, 3, 5] },
                 "script": { "file": "enemies/walker_enemy.lua" }
             }
         },
@@ -116,7 +116,7 @@
                 "collision": {},
                 "rectangular_hitbox": { "width": 66.0, "height": 66.0 },
                 "layer": { "ids": [2] },
-                "mask": { "ids": [0, 1, 2, 3] },
+                "mask": { "ids": [0, 1, 2, 3, 5] },
                 "script": { "file": "enemies/walker_enemy.lua" }
             }
         },
@@ -131,7 +131,7 @@
                 "collision": {},
                 "rectangular_hitbox": { "width": 66.0, "height": 66.0 },
                 "layer": { "ids": [2] },
-                "mask": { "ids": [0, 1, 2, 3] },
+                "mask": { "ids": [0, 1, 2, 3, 5] },
                 "script": { "file": "enemies/walker_enemy.lua" }
             }
         },
@@ -146,7 +146,7 @@
                 "collision": {},
                 "rectangular_hitbox": { "width": 66.0, "height": 66.0 },
                 "layer": { "ids": [2] },
-                "mask": { "ids": [0, 1, 2, 3] },
+                "mask": { "ids": [0, 1, 2, 3, 5] },
                 "script": { "file": "enemies/walker_enemy.lua" }
             }
         },
@@ -161,7 +161,7 @@
                 "collision": {},
                 "rectangular_hitbox": { "width": 66.0, "height": 66.0 },
                 "layer": { "ids": [2] },
-                "mask": { "ids": [0, 1, 2, 3] },
+                "mask": { "ids": [0, 1, 2, 3, 5] },
                 "script": { "file": "enemies/walker_enemy.lua" }
             }
         },
@@ -176,7 +176,7 @@
                 "collision": {},
                 "rectangular_hitbox": { "width": 66.0, "height": 66.0 },
                 "layer": { "ids": [2] },
-                "mask": { "ids": [0, 1, 2, 3] },
+                "mask": { "ids": [0, 1, 2, 3, 5] },
                 "script": { "file": "enemies/walker_enemy.lua" }
             }
         }

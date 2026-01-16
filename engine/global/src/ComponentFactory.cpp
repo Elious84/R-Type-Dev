@@ -146,6 +146,18 @@ const std::unordered_map<
             }
         }
     },
+    // Trigger component (pass-through collisions).
+    {
+        "trigger",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &) {
+            try {
+                loader._registry.addComponent(entity, COMPONENT::trigger{});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for trigger");
+            }
+        }
+    },
     // Rectangular hitbox component.
     {
         "rectangular_hitbox",

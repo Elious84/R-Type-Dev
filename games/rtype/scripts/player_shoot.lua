@@ -4,6 +4,9 @@
 --   - Charged laser beam when holding space (charge on hold, fire on release)
 --   - GUI charge bar at bottom of screen
 
+-- Load layer configuration
+dofile("games/rtype/scripts/layers_config.lua")
+
 -- Shooting state variables (persistent across function calls)
 local shoot_cooldown = 0
 local cooldown_duration = 0.3  -- 300ms between normal shots (base value)
@@ -132,7 +135,7 @@ local function spawn_normal_bullet(pos, drawable)
         .. '"sprite": { "path": "' .. NORMAL_SPRITE .. '", "srcX": 0, "srcY": 0, "srcWidth": ' .. NORMAL_WIDTH .. ', "srcHeight": ' .. NORMAL_HEIGHT .. ' },'
         .. '"collision": {},'
         .. '"rectangular_hitbox": { "width": ' .. (NORMAL_WIDTH * 2) .. ', "height": ' .. (NORMAL_HEIGHT * 2) .. ' },'
-        .. '"layer": { "ids": [3] },'
+        .. '"layer": { "ids": [' .. LAYERS.PROJECTILE .. '] },'
         .. '"mask": { "ids": [2, 5] },'
         .. '"script": { "file": "bullet.lua"}'
         .. '}'
@@ -166,7 +169,7 @@ local function spawn_laser_beam(pos, drawable, charge_level)
         .. '"sprite": { "path": "' .. BOOST_SPRITE .. '", "srcX": 0, "srcY": 0, "srcWidth": ' .. BOOST_FRAME_WIDTH .. ', "srcHeight": ' .. BOOST_FRAME_HEIGHT .. ' },'
         .. '"collision": {},'
         .. '"rectangular_hitbox": { "width": ' .. (BOOST_FRAME_WIDTH * scale) .. ', "height": ' .. (BOOST_FRAME_HEIGHT * scale) .. ' },'
-        .. '"layer": { "ids": [3] },'
+        .. '"layer": { "ids": [' .. LAYERS.PROJECTILE .. '] },'
         .. '"mask": { "ids": [2, 5] },'
         .. '"damage": { "value": ' .. math.floor(5 + (charge_level * 15)) .. ' },'
         .. '"script": { "file": "laser_beam.lua"}'
@@ -238,10 +241,12 @@ function on_update(entity_id, delta)
     -- Initialize charge bar on first update
     init_charge_bar()
 
-    -- Check for active power-up and apply fire rate multiplier
+    -- Check for active power-up and apply multipliers
     local fire_rate_mult = 1.0
+    local charge_mult = 1.0
     if _G.active_powerups and _G.active_powerups[entity_id] and _G.active_powerups[entity_id].active then
         fire_rate_mult = _G.active_powerups[entity_id].fire_rate_multiplier or 1.0
+        charge_mult = _G.active_powerups[entity_id].charge_multiplier or 1.0
     end
 
     -- Update cooldowns (with fire rate multiplier)
@@ -260,7 +265,7 @@ function on_update(entity_id, delta)
             return get_layer(col.entityId)
         end)
 
-        if ok_layer and layer and layer:has_layer(6) then
+        if ok_layer and layer and layer:has_layer(LAYERS.BONUS) then
             -- Don't kill the bonus here, let the bonus script handle it
             -- The bonus will detect the collision and apply its effect
         end
@@ -268,8 +273,8 @@ function on_update(entity_id, delta)
 
     -- Handle shooting logic
     if space_pressed_this_frame then
-        -- Space is being held - accumulate charge
-        charge_time = charge_time + delta
+        -- Space is being held - accumulate charge (faster with power-up)
+        charge_time = charge_time + (delta * charge_mult)
         space_was_pressed = true
     else
         -- Space is not pressed this frame

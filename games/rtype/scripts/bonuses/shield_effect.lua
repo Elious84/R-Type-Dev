@@ -1,7 +1,10 @@
 -- Shield Effect Script
 -- Protective aura that follows the player and absorbs damage
--- Collides with enemies and enemy projectiles (layers 2 and 4)
+-- Collides with enemies and enemy projectiles
 -- Does NOT collide with walls or bonuses
+
+-- Load layer configuration
+dofile("games/rtype/scripts/layers_config.lua")
 
 -- Configuration
 local SHIELD_DURATION = 3.0  -- Change this to adjust shield duration
@@ -22,9 +25,9 @@ local function get_state(id)
     return shield_states[id]
 end
 
--- Find the player entity (layer 1)
+-- Find the player entity
 local function find_player()
-    local players = get_entities_by_layer(1)
+    local players = get_entities_by_layer(LAYERS.PLAYER)
     if players and #players > 0 then
         return players[1]  -- Return first player
     end
@@ -99,7 +102,7 @@ function on_update(entity_id, delta)
             end)
 
             if ok_layer and layer then
-                if layer:has_layer(2) or layer:has_layer(4) then
+                if layer:has_layer(LAYERS.ENEMY) or layer:has_layer(LAYERS.ENEMY_PROJECTILE) then
                     -- Shield absorbed the hit - destroy the enemy/projectile
                     kill(col.entityId)
 

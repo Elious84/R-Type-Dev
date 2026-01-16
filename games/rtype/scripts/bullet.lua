@@ -3,6 +3,9 @@
 -- Uses both collision component and events for reliable detection
 -- On collision: spawns animated explosion from explosion-tir.gif (6 frames)
 
+-- Load layer configuration
+dofile("games/rtype/scripts/layers_config.lua")
+
 -- Explosion sprite settings (194x24 total, 6 frames of 32x24 each)
 local EXPLOSION_SPRITE = "engine/assets/sprites/explosion-tir.gif"
 local EXPLOSION_FRAME_WIDTH = 32
@@ -39,7 +42,7 @@ local function spawn_bonus_chance(x, y, collision_entity_id)
         return get_layer(collision_entity_id)
     end)
     
-    if ok_layer and layer and layer:has_layer(2) then
+    if ok_layer and layer and layer:has_layer(LAYERS.ENEMY) then
         is_enemy = true
     end
     
@@ -73,9 +76,10 @@ local function spawn_bonus_chance(x, y, collision_entity_id)
                 .. '"velocity": { "x": -100.0, "y": 0.0 },'
                 .. '"drawable": { "width": 20.0, "height": 20.0, "r": ' .. color_r .. ', "g": ' .. color_g .. ', "b": ' .. color_b .. ' },'
                 .. '"collision": {},'
+                .. '"trigger": {},'
                 .. '"rectangular_hitbox": { "width": 20.0, "height": 20.0 },'
-                .. '"layer": { "ids": [6] },'
-                .. '"mask": { "ids": [1] },'
+                .. '"layer": { "ids": [' .. LAYERS.BONUS .. '] },'
+                .. '"mask": { "ids": [' .. LAYERS.PLAYER .. '] },'
                 .. '"script": { "file": "' .. script_file .. '" }'
                 .. '}'
             )

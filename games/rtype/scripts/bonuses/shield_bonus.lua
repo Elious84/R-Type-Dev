@@ -2,11 +2,11 @@
 -- Blue bonus that adds a shield to the player
 -- Collides with player only, not enemies
 
+-- Load layer configuration
+dofile("games/rtype/scripts/layers_config.lua")
+
 local SCROLL_SPEED = -156.25
 local BONUS_SIZE = 20
-
--- Layer IDs
-local LAYER_PLAYER = 1
 
 -- Shield settings
 local SHIELD_DURATION = 3.0  -- Shield lasts 30 seconds
@@ -56,8 +56,8 @@ local function apply_shield(player_id)
             .. '"drawable": { "width": 96.0, "height": 96.0, "r": 5, "g": 15, "b": 30 },'
             .. '"collision": {},'
             .. '"rectangular_hitbox": { "width": 96.0, "height": 96.0 },'
-            .. '"layer": { "ids": [7] },'
-            .. '"mask": { "ids": [2, 4] },'
+            .. '"layer": { "ids": [' .. LAYERS.SHIELD .. '] },'
+            .. '"mask": { "ids": [' .. LAYERS.ENEMY .. ', ' .. LAYERS.ENEMY_PROJECTILE .. '] },'
             .. '"script": { "file": "bonuses/shield_effect.lua", "data": { "player_id": ' .. player_id .. ', "duration": ' .. SHIELD_DURATION .. ' } }'
             .. '}'
         )
@@ -104,7 +104,7 @@ function on_update(entity_id, delta)
             return get_layer(col.entityId)
         end)
 
-        if ok_layer and layer and layer:has_layer(1) then
+        if ok_layer and layer and layer:has_layer(LAYERS.PLAYER) then
             apply_shield(col.entityId)
             kill(entity_id)
             return
@@ -120,7 +120,7 @@ function on_update(entity_id, delta)
                 return get_layer(event.receiverId)
             end)
 
-            if ok_layer and layer and layer:has_layer(1) then
+            if ok_layer and layer and layer:has_layer(LAYERS.PLAYER) then
                 apply_shield(event.receiverId)
                 kill(entity_id)
                 return
