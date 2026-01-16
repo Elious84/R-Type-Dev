@@ -25,6 +25,14 @@ local cached_drawable = nil
 -- Charge bar state
 local charge_bar_initialized = false
 
+-- Input state for movement (persistent across function calls)
+-- Since input_manager is called once per input, we accumulate them
+local input_state = {up = false, down = false, left = false, right = false}
+local inputs_processed_this_frame = false
+
+-- Background scroll speed (map moves left at this speed)
+local SCROLL_SPEED = -156.25
+
 -- Charge bar dimensions and position (screen is 800x600)
 local BAR_WIDTH = 200
 local BAR_HEIGHT = 15
@@ -208,38 +216,87 @@ function input_manager(input, entity_id, delta)
         cached_drawable = drawable
     end
 
-    vel.x = 0
-    vel.y = 0
-
-    -- Check for active power-up and apply speed multiplier
-    local speed_mult = 1.0
-    if _G.active_powerups and _G.active_powerups[entity_id] and _G.active_powerups[entity_id].active then
-        speed_mult = _G.active_powerups[entity_id].speed_multiplier or 1.0
-    end
-
     -- Handle fire input - mark as pressed, don't shoot directly
     if input == fire then
         space_pressed_this_frame = true
     end
 
-    -- Movement handling (with speed multiplier from power-up)
+    -- Update input state for movement (accumulate all inputs this frame)
     if input == up then
-        vel.y = -100 * speed_mult
+        input_state.up = true
+    elseif input == down then
+        input_state.down = true
+    elseif input == left then
+        input_state.left = true
+    elseif input == right then
+        input_state.right = true
     end
-    if input == left then
-        vel.x = 100 * speed_mult
-    end
-    if input == down then
-        vel.y = 100 * speed_mult
-    end
-    if input == right then
-        vel.x = -100 * speed_mult
-    end
+
+    -- Mark that we've started processing inputs this frame
+    inputs_processed_this_frame = true
 end
 
 function on_update(entity_id, delta)
     -- Initialize charge bar on first update
     init_charge_bar()
+
+    -- Always process movement (even with no input to maintain background scroll)
+    local success_vel, vel = pcall(function()
+        local v = get_velocity(entity_id)
+        local _ = v.x
+        return v
+    end)
+
+    if success_vel then
+        -- Calculate movement direction from accumulated inputs
+        local moveX = 0
+        local moveY = 0
+
+        -- Movement speeds compensating for background scroll (-156.25)
+        -- Background scrolls left, so to stay still we need to match it
+        -- Left arrow (moving left on screen) = going against scroll = needs more speed
+        -- Right arrow (moving right on screen) = going with scroll = needs less speed
+        local speed_left = 200    -- Left arrow - moving left on screen
+        local speed_right = -200  -- Right arrow - moving right on screen  
+        local speed_vertical = 200  -- Up/Down
+
+        if input_state.up then moveY = moveY - 1 end
+        if input_state.down then moveY = moveY + 1 end
+
+        -- Calculate horizontal movement
+        local horizontal_movement = 0
+        if input_state.left then
+            horizontal_movement = speed_left  -- Move left on screen
+        elseif input_state.right then
+            horizontal_movement = speed_right  -- Move right on screen
+        end
+
+        -- Normalize diagonal movement to maintain consistent speed
+        if horizontal_movement ~= 0 and moveY ~= 0 then
+            local diagonal_factor = 0.7071  -- 1/sqrt(2)
+            horizontal_movement = horizontal_movement * diagonal_factor
+            moveY = moveY * diagonal_factor
+        end
+
+        -- Check for active power-up and apply speed multiplier
+        local speed_mult = 1.0
+        if _G.active_powerups and _G.active_powerups[entity_id] and _G.active_powerups[entity_id].active then
+            speed_mult = _G.active_powerups[entity_id].speed_multiplier or 1.0
+        end
+
+        -- Apply velocity:
+        -- Player stays still on screen when no input (vel.x = 0)
+        -- Movement is added directly without background compensation
+        vel.x = horizontal_movement * speed_mult
+        vel.y = moveY * speed_vertical * speed_mult
+    end
+
+    -- Reset input state for next frame
+    input_state.up = false
+    input_state.down = false
+    input_state.left = false
+    input_state.right = false
+    inputs_processed_this_frame = false
 
     -- Check for active power-up and apply multipliers
     local fire_rate_mult = 1.0
