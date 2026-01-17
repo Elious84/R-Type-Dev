@@ -24,7 +24,7 @@
                 "collision": {},
                 "rectangular_hitbox": {"width": 66, "height": 34},
                 "layer": {"ids": [1]},
-                "mask": {"ids": [2, 0, 5, 6]},
+                "mask": {"ids": [2, 0, 5, 6, 4]},
                 "script": {"file" : "player_shoot.lua"}
             }
         },
@@ -52,63 +52,7 @@
                 "collision": {},
                 "rectangular_hitbox": {"width": 66, "height": 34},
                 "layer": {"ids": [1]},
-                "mask": {"ids": [2, 0, 5, 6]},
-                "script": {"file" : "player_shoot.lua"}
-            }
-        },
-        {
-            "name": "Player3",
-            "components": {
-                "position": {"x": 400.0, "y": 300.0},
-                "proposed_position": {"x": 400.0, "y": 300.0},
-                "velocity": {"x": 0.0, "y": 0.0},
-                "transform2d": {
-                    "x": 0.0,
-                    "y": 0.0,
-                    "rotation": 0.0,
-                    "scaleX": 2.0,
-                    "scaleY": 2.0
-                },
-                "sprite": {
-                    "path": "engine/assets/sprites/sprite-players.gif",
-                    "srcX": 66,
-                    "srcY": 34,
-                    "srcWidth": 33,
-                    "srcHeight": 17
-                },
-                "controllable": {},
-                "collision": {},
-                "rectangular_hitbox": {"width": 66, "height": 34},
-                "layer": {"ids": [1]},
-                "mask": {"ids": [2, 0, 5, 6]},
-                "script": {"file" : "player_shoot.lua"}
-            }
-        },
-        {
-            "name": "Player4",
-            "components": {
-                "position": {"x": 500.0, "y": 300.0},
-                "proposed_position": {"x": 500.0, "y": 300.0},
-                "velocity": {"x": 0.0, "y": 0.0},
-                "transform2d": {
-                    "x": 0.0,
-                    "y": 0.0,
-                    "rotation": 0.0,
-                    "scaleX": 2.0,
-                    "scaleY": 2.0
-                },
-                "sprite": {
-                    "path": "engine/assets/sprites/sprite-players.gif",
-                    "srcX": 66,
-                    "srcY": 51,
-                    "srcWidth": 33,
-                    "srcHeight": 17
-                },
-                "controllable": {},
-                "collision": {},
-                "rectangular_hitbox": {"width": 66, "height": 34},
-                "layer": {"ids": [1]},
-                "mask": {"ids": [2, 0, 5, 6]},
+                "mask": {"ids": [2, 0, 5, 6, 4]},
                 "script": {"file" : "player_shoot.lua"}
             }
         }

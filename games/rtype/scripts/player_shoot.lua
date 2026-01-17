@@ -3,41 +3,264 @@
 --   - Normal shot on quick space press (with cooldown)
 --   - Charged laser beam when holding space (charge on hold, fire on release)
 --   - GUI charge bar at bottom of screen
+--   - Health/lives system with hearts display (LOCAL ONLY - no sync)
+--   - Invincibility after being hit
+--   - Death animation
 
 -- Load layer configuration
 dofile("games/rtype/scripts/layers_config.lua")
 
--- Shooting state variables (persistent across function calls)
-local shoot_cooldown = 0
-local cooldown_duration = 0.3  -- 300ms between normal shots (base value)
+-- ============================================================================
+-- HEALTH/LIVES SYSTEM (LOCAL ONLY - each client manages its own)
+-- ============================================================================
 
-local charge_time = 0
-local charge_threshold = 0.5   -- Hold for 0.5s to count as charging
-local max_charge = 2.0         -- Maximum charge time for full power
+-- Heart sprite configuration (coeur.png: 234x90 total, 2 columns of 117x90)
+local HEART_SPRITE = "engine/assets/sprites/coeur.png"
+local HEART_WIDTH = 117
+local HEART_HEIGHT = 90
+local HEART_RED_SRCX = 0     -- Column 0: red heart (full life)
+local HEART_GRAY_SRCX = 117  -- Column 1: gray heart (lost life)
+local HEART_SCALE = 0.35
 
-local space_pressed_this_frame = false
-local space_was_pressed = false
+-- Health settings
+local MAX_LIVES = 4
+local INVINCIBILITY_DURATION = 1.5
 
--- Store position and drawable for use in on_update
-local cached_pos = nil
-local cached_drawable = nil
+-- Death animation sprite
+local DEATH_SPRITE = "engine/assets/sprites/explosion-dead-player.gif"
+local DEATH_FRAME_WIDTH = 32
+local DEATH_FRAME_HEIGHT = 33
 
--- Charge bar state
-local charge_bar_initialized = false
+-- Hit explosion sprite
+local HIT_EXPLOSION_SPRITE = "engine/assets/sprites/explosion-player.png"
+local HIT_EXPLOSION_FRAME_WIDTH = 32
+local HIT_EXPLOSION_FRAME_HEIGHT = 33
 
--- Input state for movement (persistent across function calls)
--- Since input_manager is called once per input, we accumulate them
-local input_state = {up = false, down = false, left = false, right = false}
-local inputs_processed_this_frame = false
+-- Heart UI position
+local HEARTS_START_X = 10
+local HEARTS_START_Y = 10
+local HEARTS_SPACING = 45
 
--- Background scroll speed (map moves left at this speed)
-local SCROLL_SPEED = -156.25
+-- ============================================================================
+-- STATE MANAGEMENT PER ENTITY (indexed by entity_id)
+-- This ensures each player has its own independent state
+-- ============================================================================
 
--- Charge bar dimensions and position (screen is 800x600)
+-- Table to store state per entity_id
+local entity_states = {}
+
+-- Initialize or get state for an entity
+local function get_entity_state(entity_id)
+    if not entity_states[entity_id] then
+        entity_states[entity_id] = {
+            -- Health state (LOCAL - not synced)
+            lives = MAX_LIVES,
+            invincibility_timer = 0,
+            is_invincible = false,
+            is_dead = false,
+            
+            -- Local player detection
+            is_local = false,
+            hearts_spawned = false,
+            
+            -- Shooting state
+            shoot_cooldown = 0,
+            charge_time = 0,
+            space_pressed_this_frame = false,
+            space_was_pressed = false,
+            cached_pos = nil,
+            cached_drawable = nil,
+            
+            -- Input state
+            input_state = {up = false, down = false, left = false, right = false},
+            
+            -- Charge bar state
+            charge_bar_initialized = false
+        }
+    end
+    return entity_states[entity_id]
+end
+
+-- Spawn heart entities for LOCAL player only
+local function spawn_hearts(entity_id)
+    local state = get_entity_state(entity_id)
+    if state.hearts_spawned then return end
+    if not state.is_local then return end
+    
+    -- Store this player as the local player for heart_ui.lua to read
+    _G.local_player_entity_id = entity_id
+    _G.local_player_lives = state.lives  -- Initialize lives for heart_ui.lua
+    
+    -- Store the owner for hearts being spawned NOW
+    -- Hearts will read this at their initialization
+    _G.heart_spawn_owner = entity_id
+    
+    for i = 1, MAX_LIVES do
+        local heart_x = HEARTS_START_X + (i - 1) * HEARTS_SPACING
+        local heart_y = HEARTS_START_Y
+        
+        spawn(
+            '{'
+            .. '"position": { "x": ' .. heart_x .. ', "y": ' .. heart_y .. ' },'
+            .. '"proposed_position": { "x": ' .. heart_x .. ', "y": ' .. heart_y .. ' },'
+            .. '"velocity": { "x": 0.0, "y": 0.0 },'
+            .. '"transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": ' .. HEART_SCALE .. ', "scaleY": ' .. HEART_SCALE .. ' },'
+            .. '"sprite": { "path": "' .. HEART_SPRITE .. '", "srcX": ' .. HEART_RED_SRCX .. ', "srcY": 0, "srcWidth": ' .. HEART_WIDTH .. ', "srcHeight": ' .. HEART_HEIGHT .. ' },'
+            .. '"script": { "file": "heart_ui.lua" },'
+            .. '"layer": { "ids": [' .. LAYERS.EFFECT .. '] }'
+            .. '}'
+        )
+    end
+    
+    state.hearts_spawned = true
+end
+
+-- Spawn hit explosion at player position
+local function spawn_hit_explosion(entity_id)
+    local ok_pos, pos = pcall(function()
+        local p = get_position(entity_id)
+        local _ = p.x
+        return p
+    end)
+
+    if ok_pos then
+        spawn(
+            '{'
+            .. '"position": { "x": ' .. pos.x .. ', "y": ' .. pos.y .. ' },'
+            .. '"proposed_position": { "x": ' .. pos.x .. ', "y": ' .. pos.y .. ' },'
+            .. '"velocity": { "x": 0.0, "y": 0.0 },'
+            .. '"transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },'
+            .. '"sprite": { "path": "' .. HIT_EXPLOSION_SPRITE .. '", "srcX": 0, "srcY": 0, "srcWidth": ' .. HIT_EXPLOSION_FRAME_WIDTH .. ', "srcHeight": ' .. HIT_EXPLOSION_FRAME_HEIGHT .. ' },'
+            .. '"script": { "file": "player_hit_explosion.lua" },'
+            .. '"layer": { "ids": [' .. LAYERS.EFFECT .. '] }'
+            .. '}'
+        )
+    end
+end
+
+-- Handle player taking damage (LOCAL ONLY)
+local function take_damage(entity_id)
+    local state = get_entity_state(entity_id)
+    
+    -- Only process damage for LOCAL player
+    if not state.is_local then return end
+    if state.is_dead then return end
+    if state.is_invincible then return end
+
+    -- Reduce lives
+    state.lives = state.lives - 1
+    
+    -- Update global variable for heart_ui.lua to read
+    _G.local_player_lives = state.lives
+
+    -- Start invincibility
+    state.is_invincible = true
+    state.invincibility_timer = INVINCIBILITY_DURATION
+
+    -- Spawn hit explosion
+    spawn_hit_explosion(entity_id)
+
+    -- Check for death
+    if state.lives <= 0 then
+        state.is_dead = true
+        
+        local ok_pos, pos = pcall(function()
+            local p = get_position(entity_id)
+            local _ = p.x
+            return p
+        end)
+
+        if ok_pos then
+            spawn(
+                '{'
+                .. '"position": { "x": ' .. pos.x .. ', "y": ' .. pos.y .. ' },'
+                .. '"proposed_position": { "x": ' .. pos.x .. ', "y": ' .. pos.y .. ' },'
+                .. '"velocity": { "x": 0.0, "y": 0.0 },'
+                .. '"transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },'
+                .. '"sprite": { "path": "' .. DEATH_SPRITE .. '", "srcX": 0, "srcY": 0, "srcWidth": ' .. DEATH_FRAME_WIDTH .. ', "srcHeight": ' .. DEATH_FRAME_HEIGHT .. ' },'
+                .. '"script": { "file": "player_death_explosion.lua" },'
+                .. '"layer": { "ids": [' .. LAYERS.EFFECT .. '] }'
+                .. '}'
+            )
+        end
+
+        kill(entity_id)
+    end
+end
+
+-- Update invincibility timer
+local function update_invincibility(entity_id, delta)
+    local state = get_entity_state(entity_id)
+    if not state.is_invincible then return end
+
+    state.invincibility_timer = state.invincibility_timer - delta
+
+    if state.invincibility_timer <= 0 then
+        state.is_invincible = false
+        state.invincibility_timer = 0
+    end
+end
+
+-- Check for collision with enemies (LOCAL ONLY)
+local function check_damage_collision(entity_id)
+    local state = get_entity_state(entity_id)
+    
+    -- Only check damage for LOCAL player
+    if not state.is_local then return end
+    if state.is_dead or state.is_invincible then return end
+
+    -- Check global flags set by enemies/projectiles
+    if _G.player_hit_by_projectile and _G.player_hit_by_projectile[entity_id] then
+        _G.player_hit_by_projectile[entity_id] = nil
+        take_damage(entity_id)
+        return
+    end
+
+    if _G.player_hit_by_enemy and _G.player_hit_by_enemy[entity_id] then
+        _G.player_hit_by_enemy[entity_id] = nil
+        take_damage(entity_id)
+        return
+    end
+
+    -- Check collision component directly
+    local ok_col, col = pcall(function()
+        local c = get_collision(entity_id)
+        local _ = c.toi
+        return c
+    end)
+
+    if ok_col and col and col.toi < 1.0 and col.entityId ~= 0 then
+        local ok_layer, layer = pcall(function()
+            return get_layer(col.entityId)
+        end)
+
+        if ok_layer and layer then
+            if layer:has_layer(LAYERS.ENEMY_PROJECTILE) then
+                take_damage(entity_id)
+                kill(col.entityId)
+                return
+            end
+            if layer:has_layer(LAYERS.ENEMY) then
+                take_damage(entity_id)
+                return
+            end
+        end
+    end
+end
+
+-- ============================================================================
+-- SHOOTING AND MOVEMENT
+-- ============================================================================
+
+local cooldown_duration = 0.3
+local charge_threshold = 0.5
+local max_charge = 2.0
+
+-- Charge bar dimensions
 local BAR_WIDTH = 200
 local BAR_HEIGHT = 15
-local BAR_X = 400 - BAR_WIDTH / 2  -- Centered horizontally (800 width)
-local BAR_Y = 570                   -- Near bottom of screen (600 height)
+local BAR_X = 400 - BAR_WIDTH / 2
+local BAR_Y = 570
 local BAR_BORDER = 2
 
 -- Key codes
@@ -47,11 +270,20 @@ local left = 262
 local right = 263
 local fire = 32
 
--- Helper function to spawn the charge bar background (only once)
-local function init_charge_bar()
-    if charge_bar_initialized then return end
+-- Sprite info for projectiles
+local NORMAL_SPRITE = "engine/assets/sprites/tir-player-normal.gif"
+local NORMAL_WIDTH = 16
+local NORMAL_HEIGHT = 4
 
-    -- Spawn background bar (dark gray border)
+local BOOST_SPRITE = "engine/assets/sprites/tir-player-boost.gif"
+local BOOST_FRAME_WIDTH = 33
+local BOOST_FRAME_HEIGHT = 36
+
+local function init_charge_bar(entity_id)
+    local state = get_entity_state(entity_id)
+    if state.charge_bar_initialized then return end
+    if not state.is_local then return end
+
     spawn(
         '{'
         .. '"position": { "x": ' .. (BAR_X - BAR_BORDER) .. ', "y": ' .. (BAR_Y - BAR_BORDER) .. ' },'
@@ -61,7 +293,6 @@ local function init_charge_bar()
         .. '}'
     )
 
-    -- Spawn inner background (empty bar - dark)
     spawn(
         '{'
         .. '"position": { "x": ' .. BAR_X .. ', "y": ' .. BAR_Y .. ' },'
@@ -71,16 +302,13 @@ local function init_charge_bar()
         .. '}'
     )
 
-    charge_bar_initialized = true
+    state.charge_bar_initialized = true
 end
 
--- Helper function to spawn charge bar fill indicator
 local function spawn_charge_fill(charge_level)
     if charge_level <= 0 then return end
 
     local fill_width = math.max(1, charge_level * BAR_WIDTH)
-
-    -- Color gradient from cyan to bright blue based on charge
     local r = math.floor(50 * (1 - charge_level))
     local g = math.floor(150 + (105 * charge_level))
     local b = 255
@@ -96,7 +324,6 @@ local function spawn_charge_fill(charge_level)
     )
 end
 
--- Helper function to clear the charge bar (spawn dark cover)
 local function clear_charge_bar()
     spawn(
         '{'
@@ -109,26 +336,12 @@ local function clear_charge_bar()
     )
 end
 
--- Sprite info for projectiles
--- Normal shot: tir-player-normal.gif (16x4 pixels, single sprite)
--- Boost shot: tir-player-boost.gif (134x36 total, 4 frames of 33x36 each)
-local NORMAL_SPRITE = "engine/assets/sprites/tir-player-normal.gif"
-local NORMAL_WIDTH = 16
-local NORMAL_HEIGHT = 4
-
-local BOOST_SPRITE = "engine/assets/sprites/tir-player-boost.gif"
-local BOOST_FRAME_WIDTH = 33
-local BOOST_FRAME_HEIGHT = 36
-local BOOST_FRAME_COUNT = 4
-
--- Helper function to spawn normal bullet (simple sprite, no animation)
--- Sprite: 16x4 at 2x scale = 32x8 pixels
 local function spawn_normal_bullet(pos, drawable)
     local bulletX = pos.x
     local bulletY = pos.y
     if drawable then
         bulletX = pos.x + drawable.width
-        bulletY = pos.y + drawable.height / 2 - 4  -- Center vertically (sprite height 4 at scale 2 = 8, half = 4)
+        bulletY = pos.y + drawable.height / 2 - 4
     else
         bulletX = pos.x + 66
         bulletY = pos.y + 17 - 4
@@ -150,19 +363,16 @@ local function spawn_normal_bullet(pos, drawable)
     )
 end
 
--- Helper function to spawn charged boost shot (4 frame animation)
--- Sprite: 33x36 at variable scale (2.0 to 3.5)
 local function spawn_laser_beam(pos, drawable, charge_level)
     local bulletX = pos.x
     local bulletY = pos.y
 
-    -- Scale based on charge level
-    local scale = 2.0 + (charge_level * 1.5)  -- 2.0 to 3.5 scale
+    local scale = 2.0 + (charge_level * 1.5)
     local scaledHeight = 36 * scale
 
     if drawable then
         bulletX = pos.x + drawable.width
-        bulletY = pos.y + drawable.height / 2 - scaledHeight / 2  -- Center vertically based on scaled height
+        bulletY = pos.y + drawable.height / 2 - scaledHeight / 2
     else
         bulletX = pos.x + 66
         bulletY = pos.y + 17 - scaledHeight / 2
@@ -186,61 +396,75 @@ local function spawn_laser_beam(pos, drawable, charge_level)
 end
 
 function input_manager(input, entity_id, delta)
-    -- Safely get components and test property access
+    local state = get_entity_state(entity_id)
+
+    -- Detect LOCAL player: only the player receiving non-zero inputs on THIS client
+    if input ~= 0 then
+        if not state.is_local then
+            state.is_local = true
+            _G.local_player_entity_id = entity_id
+            
+            -- Spawn hearts only for local player
+            spawn_hearts(entity_id)
+        end
+    end
+
     local success_vel, vel = pcall(function()
         local v = get_velocity(entity_id)
-        local _ = v.x  -- Test property access
+        local _ = v.x
         return v
     end)
     if not success_vel then return end
 
     local success_pos, pos = pcall(function()
         local p = get_position(entity_id)
-        local _ = p.x  -- Test property access
+        local _ = p.x
         return p
     end)
     if not success_pos then return end
 
-    -- Cache position for on_update
-    cached_pos = pos
+    state.cached_pos = pos
 
-    -- Try to get drawable (optional - some entities use sprites instead)
     local drawable = nil
     local success_draw, draw_result = pcall(function()
         local d = get_drawable(entity_id)
-        local _ = d.width  -- Test property access
+        local _ = d.width
         return d
     end)
     if success_draw then
         drawable = draw_result
-        cached_drawable = drawable
+        state.cached_drawable = drawable
     end
 
-    -- Handle fire input - mark as pressed, don't shoot directly
     if input == fire then
-        space_pressed_this_frame = true
+        state.space_pressed_this_frame = true
     end
 
-    -- Update input state for movement (accumulate all inputs this frame)
     if input == up then
-        input_state.up = true
+        state.input_state.up = true
     elseif input == down then
-        input_state.down = true
+        state.input_state.down = true
     elseif input == left then
-        input_state.left = true
+        state.input_state.left = true
     elseif input == right then
-        input_state.right = true
+        state.input_state.right = true
     end
-
-    -- Mark that we've started processing inputs this frame
-    inputs_processed_this_frame = true
 end
 
 function on_update(entity_id, delta)
-    -- Initialize charge bar on first update
-    init_charge_bar()
+    local state = get_entity_state(entity_id)
 
-    -- Always process movement (even with no input to maintain background scroll)
+    if state.is_dead then
+        return
+    end
+
+    -- Only process damage for local player
+    if state.is_local then
+        update_invincibility(entity_id, delta)
+        check_damage_collision(entity_id)
+        init_charge_bar(entity_id)
+    end
+
     local success_vel, vel = pcall(function()
         local v = get_velocity(entity_id)
         local _ = v.x
@@ -248,57 +472,43 @@ function on_update(entity_id, delta)
     end)
 
     if success_vel then
-        -- Calculate movement direction from accumulated inputs
-        local moveX = 0
         local moveY = 0
 
-        -- Movement speeds compensating for background scroll (-156.25)
-        -- Background scrolls left, so to stay still we need to match it
-        -- Left arrow (moving left on screen) = going against scroll = needs more speed
-        -- Right arrow (moving right on screen) = going with scroll = needs less speed
-        local speed_left = 200    -- Left arrow - moving left on screen
-        local speed_right = -200  -- Right arrow - moving right on screen  
-        local speed_vertical = 200  -- Up/Down
+        local speed_left = 200
+        local speed_right = -200
+        local speed_vertical = 200
 
-        if input_state.up then moveY = moveY - 1 end
-        if input_state.down then moveY = moveY + 1 end
+        if state.input_state.up then moveY = moveY - 1 end
+        if state.input_state.down then moveY = moveY + 1 end
 
-        -- Calculate horizontal movement
         local horizontal_movement = 0
-        if input_state.left then
-            horizontal_movement = speed_left  -- Move left on screen
-        elseif input_state.right then
-            horizontal_movement = speed_right  -- Move right on screen
+        if state.input_state.left then
+            horizontal_movement = speed_left
+        elseif state.input_state.right then
+            horizontal_movement = speed_right
         end
 
-        -- Normalize diagonal movement to maintain consistent speed
         if horizontal_movement ~= 0 and moveY ~= 0 then
-            local diagonal_factor = 0.7071  -- 1/sqrt(2)
+            local diagonal_factor = 0.7071
             horizontal_movement = horizontal_movement * diagonal_factor
             moveY = moveY * diagonal_factor
         end
 
-        -- Check for active power-up and apply speed multiplier
         local speed_mult = 1.0
         if _G.active_powerups and _G.active_powerups[entity_id] and _G.active_powerups[entity_id].active then
             speed_mult = _G.active_powerups[entity_id].speed_multiplier or 1.0
         end
 
-        -- Apply velocity:
-        -- Player stays still on screen when no input (vel.x = 0)
-        -- Movement is added directly without background compensation
         vel.x = horizontal_movement * speed_mult
         vel.y = moveY * speed_vertical * speed_mult
     end
 
-    -- Reset input state for next frame
-    input_state.up = false
-    input_state.down = false
-    input_state.left = false
-    input_state.right = false
-    inputs_processed_this_frame = false
+    -- Reset input state
+    state.input_state.up = false
+    state.input_state.down = false
+    state.input_state.left = false
+    state.input_state.right = false
 
-    -- Check for active power-up and apply multipliers
     local fire_rate_mult = 1.0
     local charge_mult = 1.0
     if _G.active_powerups and _G.active_powerups[entity_id] and _G.active_powerups[entity_id].active then
@@ -306,99 +516,62 @@ function on_update(entity_id, delta)
         charge_mult = _G.active_powerups[entity_id].charge_multiplier or 1.0
     end
 
-    -- Update cooldowns (with fire rate multiplier)
-    shoot_cooldown = math.max(0, shoot_cooldown - delta)
-
-    -- Check for bonus collision from player side
-    local ok_col, col = pcall(function()
-        local c = get_collision(entity_id)
-        local _ = c.toi
-        return c
-    end)
-
-    if ok_col and col and col.toi < 1.0 and col.entityId ~= 0 then
-        -- Check if we collided with a bonus (layer 6)
-        local ok_layer, layer = pcall(function()
-            return get_layer(col.entityId)
-        end)
-
-        if ok_layer and layer and layer:has_layer(LAYERS.BONUS) then
-            -- Don't kill the bonus here, let the bonus script handle it
-            -- The bonus will detect the collision and apply its effect
-        end
-    end
+    state.shoot_cooldown = math.max(0, state.shoot_cooldown - delta)
 
     -- Handle shooting logic
-    if space_pressed_this_frame then
-        -- Space is being held - accumulate charge (faster with power-up)
-        charge_time = charge_time + (delta * charge_mult)
-        space_was_pressed = true
+    if state.space_pressed_this_frame then
+        state.charge_time = state.charge_time + (delta * charge_mult)
+        state.space_was_pressed = true
     else
-        -- Space is not pressed this frame
-        if space_was_pressed then
-            -- Space was just released - fire based on charge
-            if cached_pos then
-                if charge_time >= charge_threshold then
-                    -- Fire charged laser beam
-                    local charge_level = math.min(charge_time / max_charge, 1.0)
-                    spawn_laser_beam(cached_pos, cached_drawable, charge_level)
-                    -- Clear the charge bar
-                    clear_charge_bar()
+        if state.space_was_pressed then
+            if state.cached_pos then
+                if state.charge_time >= charge_threshold then
+                    local charge_level = math.min(state.charge_time / max_charge, 1.0)
+                    spawn_laser_beam(state.cached_pos, state.cached_drawable, charge_level)
+                    if state.is_local then
+                        clear_charge_bar()
+                    end
                 else
-                    -- Quick tap - fire normal bullet (with cooldown affected by power-up)
-                    if shoot_cooldown <= 0 then
-                        spawn_normal_bullet(cached_pos, cached_drawable)
-                        shoot_cooldown = cooldown_duration * fire_rate_mult
+                    if state.shoot_cooldown <= 0 then
+                        spawn_normal_bullet(state.cached_pos, state.cached_drawable)
+                        state.shoot_cooldown = cooldown_duration * fire_rate_mult
                     end
                 end
             end
-            -- Reset charge state
-            charge_time = 0
-            space_was_pressed = false
+            state.charge_time = 0
+            state.space_was_pressed = false
         end
     end
 
-    -- Update charge bar visual - spawn fill indicator when charging
-    if space_was_pressed and charge_time >= charge_threshold then
-        local charge_level = math.min((charge_time - charge_threshold) / (max_charge - charge_threshold), 1.0)
+    -- Update charge bar visual (only for local player)
+    if state.is_local and state.space_was_pressed and state.charge_time >= charge_threshold then
+        local charge_level = math.min((state.charge_time - charge_threshold) / (max_charge - charge_threshold), 1.0)
         spawn_charge_fill(charge_level)
     end
 
-    -- Reset for next frame
-    space_pressed_this_frame = false
+    state.space_pressed_this_frame = false
 
-    -- Safely get velocity component for sprite animation
-    local success_vel, vel = pcall(function()
+    -- Sprite animation based on velocity
+    local success_vel2, vel2 = pcall(function()
         local v = get_velocity(entity_id)
-        local _ = v.x  -- Test property access
-        local _ = v.y  -- Test property access
+        local _ = v.y
         return v
     end)
-    if not success_vel then
-        return
-    end
+    if not success_vel2 then return end
 
-    -- Safely try to get sprite component and test property access
     local success_sprite, sprite = pcall(function()
         local s = get_sprite(entity_id)
-        local _ = s.srcX  -- Test property access
+        local _ = s.srcX
         return s
     end)
-    if not success_sprite then
-        return  -- Entity doesn't have a sprite component
-    end
+    if not success_sprite then return end
 
-    -- Sprite animation columns (5 columns total, 33 pixels each)
-    -- Columns 0-1: Animation vers le bas (use column 0)
-    -- Column 2: Position neutre (milieu)
-    -- Columns 3-4: Animation vers le haut (use column 3)
-    local COL_DOWN = 0      -- Column 0: down animation (first of columns 1-2)
-    local COL_NEUTRAL = 66  -- Column 2: neutral position (2 * 33)
-    local COL_UP = 99       -- Column 3: up animation (first of columns 4-5, 3 * 33)
+    local COL_DOWN = 0
+    local COL_NEUTRAL = 66
+    local COL_UP = 99
 
-    -- Update sprite based on vertical velocity (protect property access)
-    local success_update = pcall(function()
-        local vel_y = vel.y  -- Access property inside pcall
+    pcall(function()
+        local vel_y = vel2.y
         if vel_y < -10 then
             sprite.srcX = COL_UP
         elseif vel_y > 10 then
@@ -408,3 +581,4 @@ function on_update(entity_id, delta)
         end
     end)
 end
+
