@@ -86,22 +86,60 @@ void rtype::engine::GameEngine::run() {
             this->_client.toggleReady();
         }
 
-        // Check pause state
-        bool isGamePaused = SYSTEM::isGamePaused(this->_registry);
-        
+        // Check pause state before running logic systems
+        bool pauseStateBefore = SYSTEM::isGamePaused(this->_registry);
+
         // Always run UI/pause menu logic systems (even when paused)
         this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
 
+        // Check pause state after running logic systems
+        bool isGamePaused = SYSTEM::isGamePaused(this->_registry);
+
+        // Send pause state to server if pause was toggled locally (CLIENT mode only)
+        // Don't send if change came from network to avoid feedback loop
+        if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT &&
+            !this->_client.isInLobby() &&
+            pauseStateBefore != isGamePaused) {
+            // Check if change came from network
+            auto& pauseStates = this->_registry.getComponents<COMPONENT::pause_state>();
+            bool fromNetwork = false;
+            for (size_t i = 0; i < pauseStates.size(); ++i) {
+                if (pauseStates[i].has_value()) {
+                    fromNetwork = pauseStates[i].value().pauseChangedFromNetwork;
+                    pauseStates[i].value().pauseChangedFromNetwork = false;  // Reset flag
+                    break;
+                }
+            }
+            if (!fromNetwork) {
+                this->_client.sendPauseState(isGamePaused);
+            }
+        }
+
         // Only run game simulation when game is active AND not paused
         // For server: check if game is active (not in lobby)
-        // For client: always run (client doesn't have game state control), unless paused
+        // For client: run only when NOT in lobby, NOT paused, and game has started
         // For NONE (standalone): always run (no lobby, no restrictions), unless paused
+        bool isClient = (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT);
+        bool clientInLobby = isClient && this->_client.isInLobby();
+        bool clientConnected = isClient && this->_client.isConnected();
+        // Client game starts after leaving lobby (connected but not in lobby anymore after START_GAME)
+        bool clientGameStarted = isClient && clientConnected && !clientInLobby;
         bool shouldRunGameSystems = !isGamePaused && (
                                     (this->_mode == rtype::engine::GameEngine::EngineMode::NONE) ||
-                                    (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) ||
+                                    (clientGameStarted) ||
                                     (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER && this->_server.isGameActive()));
 
-        if (shouldRunGameSystems) {
+        // Client connecting or in lobby: run network systems every frame to get updates quickly
+        if (isClient && !clientGameStarted) {
+            this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_RECV, FIXED_DT);
+            if (this->_client.shouldClose()) {
+                goto end_of_loop;
+            }
+            if (clientInLobby) {
+                this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_SEND, FIXED_DT);
+            }
+            timeAccumulator = 0.0f;
+        } else if (shouldRunGameSystems) {
             // Only accumulate time when game systems are running
             timeAccumulator += frameTime;
 
@@ -121,18 +159,25 @@ void rtype::engine::GameEngine::run() {
 
                 timeAccumulator -= FIXED_DT;
             }
-        } else if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT && this->_client.isInLobby()) {
-            // In lobby: only run network systems
+        } else if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT && isGamePaused) {
+            // Game is paused on client: still run network receive to get pause updates from other clients
             this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_RECV, FIXED_DT);
             if (this->_client.shouldClose()) {
                 goto end_of_loop;
             }
+            timeAccumulator = 0.0f;
+        } else if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER && this->_server.isGameActive() && isGamePaused) {
+            // Server paused: still run network to receive unpause commands
+            this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_RECV, FIXED_DT);
             this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_SEND, FIXED_DT);
-
-            // Reset time accumulator when in lobby
+            timeAccumulator = 0.0f;
+        } else if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER && !this->_server.isGameActive()) {
+            // Server in lobby: run network systems to receive client connections
+            this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_RECV, FIXED_DT);
+            this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_SEND, FIXED_DT);
             timeAccumulator = 0.0f;
         } else {
-            // Game is paused: reset time accumulator
+            // Game is paused (standalone): reset time accumulator
             timeAccumulator = 0.0f;
         }
 
@@ -559,7 +604,14 @@ void rtype::engine::GameEngine::spawnEntities()
         // BUT we need to load UI entities like pause menu locally
         try {
             // Extract the directory path from the config file path
-            std::string dirPath = this->_configFilePath.substr(0, this->_configFilePath.rfind('/') + 1);
+            std::string dirPath;
+            size_t lastSlash = this->_configFilePath.rfind('/');
+            if (lastSlash != std::string::npos) {
+                dirPath = this->_configFilePath.substr(0, lastSlash + 1);
+            } else {
+                // No slash in path, use default game directory
+                dirPath = "games/rtype/";
+            }
             this->_configLoader.loadEntitiesConfig(dirPath + "entity_files/pause_menu.json");
         } catch (const std::exception &e) {
             std::cerr << "Failed to load pause menu on client: " << e.what() << std::endl;
@@ -572,5 +624,24 @@ void rtype::engine::GameEngine::spawnEntities()
         this->_configLoader.loadConfig(this->_configFilePath);
     } catch (const std::exception &e) {
         std::cerr << "Failed to load config: " << e.what() << std::endl;
+    }
+
+    // Server also needs pause_state entity to track pause state for simulation
+    if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
+        try {
+            std::string dirPath;
+            size_t lastSlash = this->_configFilePath.rfind('/');
+            if (lastSlash != std::string::npos) {
+                dirPath = this->_configFilePath.substr(0, lastSlash + 1);
+            } else {
+                dirPath = "games/rtype/";
+            }
+            this->_configLoader.loadEntitiesConfig(dirPath + "entity_files/pause_menu.json");
+        } catch (const std::exception &e) {
+            std::cerr << "Failed to load pause menu on server: " << e.what() << std::endl;
+            // Create a minimal pause_state entity if loading fails
+            Entity pauseEntity = this->_registry.spawnEntity();
+            this->_registry.addComponent<COMPONENT::pause_state>(pauseEntity, COMPONENT::pause_state{});
+        }
     }
 }

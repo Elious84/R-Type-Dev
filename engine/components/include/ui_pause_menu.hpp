@@ -36,12 +36,14 @@ namespace rtype {
                 MenuState currentMenu;          ///< Current active menu
                 MenuState previousMenu;         ///< Previous menu for back navigation
                 bool keyWasPressed;             ///< Track P key state for edge detection
+                bool pauseChangedFromNetwork;   ///< True if last pause change came from network
 
                 pause_state()
                     : isPaused(false),
                       currentMenu(MenuState::HIDDEN),
                       previousMenu(MenuState::HIDDEN),
-                      keyWasPressed(false) {}
+                      keyWasPressed(false),
+                      pauseChangedFromNetwork(false) {}
             };
 
             /**

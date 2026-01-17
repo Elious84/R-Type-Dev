@@ -7,6 +7,7 @@
 
 #include "Client.hpp"
 #include "net_data_reasons.hpp"
+#include "ui_pause_menu.hpp"
 #include <iostream>
 
 void rtype::engine::network::Client::handleAccept(const std::vector<uint8_t> &buffer) {
@@ -176,4 +177,37 @@ void rtype::engine::network::Client::handleEntityDestroy(const std::vector<uint8
     this->_registry.killEntity(packet->entity_id);
 
     std::cout << "[CLIENT] Received ENTITY_DESTROY for entity " << packet->entity_id << std::endl;
+}
+
+void rtype::engine::network::Client::handlePauseState(const std::vector<uint8_t> &buffer) {
+    std::optional<pause_state_packet_t> packet = this->_serialization.deserialize<rtype::engine::network::pause_state_packet_t>(buffer);
+
+    if (!packet) {
+        std::cerr << "[CLIENT] Failed to deserialize PAUSE_STATE packet" << std::endl;
+        return;
+    }
+
+    bool isPaused = packet->is_paused != 0;
+
+    // Update pause state in registry
+    auto& pauseStates = this->_registry.getComponents<rtype::engine::component::pause_state>();
+    for (size_t i = 0; i < pauseStates.size(); ++i) {
+        if (pauseStates[i].has_value()) {
+            bool oldPaused = pauseStates[i].value().isPaused;
+            pauseStates[i].value().isPaused = isPaused;
+            // Only mark as network change if state actually changed
+            // This prevents the flag from blocking local unpauses after server echo
+            if (oldPaused != isPaused) {
+                pauseStates[i].value().pauseChangedFromNetwork = true;
+            }
+            if (isPaused) {
+                pauseStates[i].value().currentMenu = rtype::engine::component::MenuState::PAUSE_MAIN;
+            } else {
+                pauseStates[i].value().currentMenu = rtype::engine::component::MenuState::HIDDEN;
+            }
+            break;
+        }
+    }
+
+    std::cout << "[CLIENT] Received PAUSE_STATE: " << (isPaused ? "PAUSED" : "UNPAUSED") << std::endl;
 }

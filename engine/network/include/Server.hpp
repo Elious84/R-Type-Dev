@@ -361,6 +361,15 @@ namespace rtype::engine::network {
             void handleInput(const std::vector<uint8_t> &buffer, const std::string &clientIP, const uint16_t &clientPort);
 
             /**
+             * @brief Handle PAUSE_STATE opcode - broadcast pause to all clients
+             *
+             * @param buffer Buffer received
+             * @param clientIP IP of the client that sent the request
+             * @param clientPort Port of the client that sent the request
+             */
+            void handlePauseState(const std::vector<uint8_t> &buffer, const std::string &clientIP, const uint16_t &clientPort);
+
+            /**
              * @brief Register a component type for version tracking.
              *
              * Initializes an entry in the component version map for the
