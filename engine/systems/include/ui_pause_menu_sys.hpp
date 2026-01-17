@@ -13,6 +13,7 @@
 #include "ui_menu.hpp"
 #include "ui_input.hpp"
 #include "aud_audio.hpp"
+#include "inp_input_mapping.hpp"
 
 namespace rtype {
     namespace engine {
@@ -89,6 +90,28 @@ namespace rtype {
                 Registry& registry,
                 containers::hybrid_array<component::pause_state>& pauseStates
             );
+
+            /**
+             * @brief Control rebinding system - handles key rebinding UI
+             *
+             * Stateless system that:
+             * - Detects when a rebind button is clicked
+             * - Waits for key input
+             * - Updates the control binding
+             */
+            void ui_control_rebinding_system(
+                const float& delta,
+                Registry& registry,
+                containers::hybrid_array<component::pause_state>& pauseStates,
+                containers::hybrid_array<component::ui_button>& buttons,
+                containers::hybrid_array<component::ui_control_binding>& controlBindings,
+                containers::hybrid_array<component::input_mapping>& inputMappings
+            );
+
+            /**
+             * @brief Helper function to get key name from key code
+             */
+            const char* getKeyName(int keyCode);
 
             /**
              * @brief Helper function to check if game is currently paused

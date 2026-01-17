@@ -6,6 +6,7 @@
 */
 
 #include "ui_pause_menu_sys.hpp"
+#include "inp_key_bindings.hpp"
 #include <raylib.h>
 
 namespace rtype {
@@ -176,6 +177,9 @@ namespace rtype {
                     // Only process visible, pressed buttons
                     if (!button.visible || !button.isPressed) continue;
 
+                    // Reset button state immediately to prevent re-triggering
+                    button.isPressed = false;
+
                     // Handle actions by ID
                     if (action.actionId == "resume") {
                         pauseState->isPaused = false;
@@ -211,8 +215,8 @@ namespace rtype {
                         g_shouldQuit = true;
                     }
 
-                    // Reset button state after processing
-                    button.isPressed = false;
+                    // Only process one button action per frame
+                    return;
                 }
             }
 
@@ -286,6 +290,172 @@ namespace rtype {
                         DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(),
                                       Color{0, 0, 0, 180});
                         break;
+                    }
+                }
+            }
+
+            const char* getKeyName(int keyCode)
+            {
+                switch (keyCode) {
+                    case KEY_UP: return "UP";
+                    case KEY_DOWN: return "DOWN";
+                    case KEY_LEFT: return "LEFT";
+                    case KEY_RIGHT: return "RIGHT";
+                    case KEY_SPACE: return "SPACE";
+                    case KEY_ENTER: return "ENTER";
+                    case KEY_ESCAPE: return "ESC";
+                    case KEY_LEFT_SHIFT: return "L-SHIFT";
+                    case KEY_RIGHT_SHIFT: return "R-SHIFT";
+                    case KEY_LEFT_CONTROL: return "L-CTRL";
+                    case KEY_RIGHT_CONTROL: return "R-CTRL";
+                    case KEY_LEFT_ALT: return "L-ALT";
+                    case KEY_RIGHT_ALT: return "R-ALT";
+                    case KEY_TAB: return "TAB";
+                    case KEY_BACKSPACE: return "BACKSPACE";
+                    case KEY_W: return "W";
+                    case KEY_A: return "A";
+                    case KEY_S: return "S";
+                    case KEY_D: return "D";
+                    case KEY_Q: return "Q";
+                    case KEY_E: return "E";
+                    case KEY_R: return "R";
+                    case KEY_F: return "F";
+                    case KEY_Z: return "Z";
+                    case KEY_X: return "X";
+                    case KEY_C: return "C";
+                    case KEY_V: return "V";
+                    case KEY_ONE: return "1";
+                    case KEY_TWO: return "2";
+                    case KEY_THREE: return "3";
+                    case KEY_FOUR: return "4";
+                    case KEY_FIVE: return "5";
+                    default: return "???";
+                }
+            }
+
+            // Track which binding is waiting for input
+            static int g_waitingBindingIndex = -1;
+
+            void ui_control_rebinding_system(
+                const float& delta,
+                Registry& registry,
+                containers::hybrid_array<component::pause_state>& pauseStates,
+                containers::hybrid_array<component::ui_button>& buttons,
+                containers::hybrid_array<component::ui_control_binding>& controlBindings,
+                containers::hybrid_array<component::input_mapping>& inputMappings)
+            {
+                (void)delta;
+                (void)registry;
+
+                // Check if we're in controls menu
+                bool inControlsMenu = false;
+                for (size_t i = 0; i < pauseStates.size(); ++i) {
+                    if (pauseStates[i].has_value() &&
+                        pauseStates[i].value().currentMenu == component::MenuState::SETTINGS_CONTROLS) {
+                        inControlsMenu = true;
+                        break;
+                    }
+                }
+
+                if (!inControlsMenu) {
+                    g_waitingBindingIndex = -1;
+                    return;
+                }
+
+                // Find the input mapping component (usually on the player entity)
+                component::input_mapping* inputMapping = nullptr;
+                for (size_t i = 0; i < inputMappings.size(); ++i) {
+                    if (inputMappings[i].has_value()) {
+                        inputMapping = &inputMappings[i].value();
+                        break;
+                    }
+                }
+
+                // If we're waiting for input, check for key press
+                if (g_waitingBindingIndex >= 0) {
+                    // Check for any key press
+                    for (int key = KEY_SPACE; key <= KEY_KP_EQUAL; ++key) {
+                        if (IsKeyPressed(key)) {
+                            // Don't allow binding Escape or P (reserved for menu)
+                            if (key == KEY_ESCAPE || key == KEY_P) {
+                                g_waitingBindingIndex = -1;
+                                // Reset waiting state on control binding
+                                for (size_t i = 0; i < controlBindings.size(); ++i) {
+                                    if (controlBindings[i].has_value()) {
+                                        controlBindings[i].value().isWaitingForInput = false;
+                                    }
+                                }
+                                return;
+                            }
+
+                            // Find the control binding that was waiting
+                            size_t bindingIdx = static_cast<size_t>(g_waitingBindingIndex);
+                            if (bindingIdx < controlBindings.size() && controlBindings[bindingIdx].has_value()) {
+                                auto& binding = controlBindings[bindingIdx].value();
+
+                                // Update the key code
+                                int oldKey = binding.keyCode;
+                                binding.keyCode = key;
+                                binding.isWaitingForInput = false;
+
+                                // Update the button text
+                                if (bindingIdx < buttons.size() && buttons[bindingIdx].has_value()) {
+                                    buttons[bindingIdx].value().text = std::string(binding.actionName) + ": " + getKeyName(key);
+                                }
+
+                                // Update global key bindings (for Lua scripts)
+                                auto& keyBindings = KeyBindings::getInstance();
+                                if (binding.actionName == "Move Up") keyBindings.setKey("up", key);
+                                else if (binding.actionName == "Move Down") keyBindings.setKey("down", key);
+                                else if (binding.actionName == "Move Left") keyBindings.setKey("left", key);
+                                else if (binding.actionName == "Move Right") keyBindings.setKey("right", key);
+                                else if (binding.actionName == "Shoot") keyBindings.setKey("fire", key);
+
+                                // Update input mapping if available
+                                if (inputMapping) {
+                                    // Remove old binding
+                                    inputMapping->removeBinding(component::input_device::KEYBOARD, oldKey);
+
+                                    // Determine action mask based on action name
+                                    uint16_t actionMask = 0;
+                                    if (binding.actionName == "Move Up") actionMask = 1;
+                                    else if (binding.actionName == "Move Down") actionMask = 2;
+                                    else if (binding.actionName == "Move Left") actionMask = 4;
+                                    else if (binding.actionName == "Move Right") actionMask = 8;
+                                    else if (binding.actionName == "Shoot") actionMask = 16;
+
+                                    inputMapping->addBinding(component::input_device::KEYBOARD, key, actionMask);
+                                }
+                            }
+
+                            g_waitingBindingIndex = -1;
+                            return;
+                        }
+                    }
+                    return;  // Still waiting
+                }
+
+                // Check for button clicks to start rebinding
+                for (size_t i = 0; i < controlBindings.size(); ++i) {
+                    if (!controlBindings[i].has_value()) continue;
+                    if (i >= buttons.size() || !buttons[i].has_value()) continue;
+
+                    auto& button = buttons[i].value();
+                    auto& binding = controlBindings[i].value();
+
+                    if (!button.visible) continue;
+
+                    // Check if button was clicked
+                    if (button.isPressed) {
+                        button.isPressed = false;
+
+                        // Start waiting for input
+                        binding.isWaitingForInput = true;
+                        g_waitingBindingIndex = static_cast<int>(i);
+
+                        // Update button text to show waiting state
+                        button.text = binding.actionName + ": Press a key...";
+                        return;
                     }
                 }
             }

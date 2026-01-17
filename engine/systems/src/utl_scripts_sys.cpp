@@ -8,6 +8,7 @@
 #include "utl_scripts_sys.hpp"
 #include "Events.hpp"
 #include "sim_layer.hpp"
+#include "inp_key_bindings.hpp"
 
 SYS::Scripts::ScriptException::ScriptException(const std::string &exception) noexcept :
     Exception(exception)
@@ -77,6 +78,11 @@ void SYS::Scripts::setLuaFunctions()
             default:
                 return sol::make_object(lua, lua.create_table()); // empty table
         }
+    });
+
+    // Key bindings getter for rebindable controls
+    this->_lua.set_function("get_key_binding", [](const std::string& action) -> int {
+        return rtype::engine::KeyBindings::getInstance().getKey(action);
     });
 }
 

@@ -213,6 +213,7 @@ void rtype::engine::GameEngine::registerComponents()
     this->_registry.registerComponent<COMPONENT::ui_button_action>();
     this->_registry.registerComponent<COMPONENT::ui_slider_binding>();
     this->_registry.registerComponent<COMPONENT::ui_control_binding>();
+    this->_registry.registerComponent<COMPONENT::input_mapping>();
 
     // Audio components
     this->_registry.registerComponent<COMPONENT::audio_mixer>();
@@ -264,6 +265,10 @@ void rtype::engine::GameEngine::registerClientSystems() {
     // UI slider binding system (volume control)
     this->_registry.addSystem<COMPONENT::ui_slider, COMPONENT::ui_slider_binding, COMPONENT::audio_mixer>(
         SYS_TYPE::LOGIC, SYSTEM::ui_slider_binding_system);
+
+    // Control rebinding system
+    this->_registry.addSystem<COMPONENT::pause_state, COMPONENT::ui_button, COMPONENT::ui_control_binding, COMPONENT::input_mapping>(
+        SYS_TYPE::LOGIC, SYSTEM::ui_control_rebinding_system);
 
     // SIMULATION phase: Game logic and physics
     this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
@@ -453,6 +458,10 @@ void rtype::engine::GameEngine::registerLocalSystems() {
     // UI slider binding system (volume control)
     this->_registry.addSystem<COMPONENT::ui_slider, COMPONENT::ui_slider_binding, COMPONENT::audio_mixer>(
         SYS_TYPE::LOGIC, SYSTEM::ui_slider_binding_system);
+
+    // Control rebinding system
+    this->_registry.addSystem<COMPONENT::pause_state, COMPONENT::ui_button, COMPONENT::ui_control_binding, COMPONENT::input_mapping>(
+        SYS_TYPE::LOGIC, SYSTEM::ui_control_rebinding_system);
 
     // Scrolling background system (updates scroll offset)
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::SIMULATION, SYSTEM::scrolling_background_system);

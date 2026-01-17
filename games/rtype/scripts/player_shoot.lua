@@ -58,11 +58,11 @@ local function get_entity_state(entity_id)
             invincibility_timer = 0,
             is_invincible = false,
             is_dead = false,
-            
+
             -- Local player detection
             is_local = false,
             hearts_spawned = false,
-            
+
             -- Shooting state
             shoot_cooldown = 0,
             charge_time = 0,
@@ -70,10 +70,10 @@ local function get_entity_state(entity_id)
             space_was_pressed = false,
             cached_pos = nil,
             cached_drawable = nil,
-            
+
             -- Input state
             input_state = {up = false, down = false, left = false, right = false},
-            
+
             -- Charge bar state
             charge_bar_initialized = false
         }
@@ -86,19 +86,19 @@ local function spawn_hearts(entity_id)
     local state = get_entity_state(entity_id)
     if state.hearts_spawned then return end
     if not state.is_local then return end
-    
+
     -- Store this player as the local player for heart_ui.lua to read
     _G.local_player_entity_id = entity_id
     _G.local_player_lives = state.lives  -- Initialize lives for heart_ui.lua
-    
+
     -- Store the owner for hearts being spawned NOW
     -- Hearts will read this at their initialization
     _G.heart_spawn_owner = entity_id
-    
+
     for i = 1, MAX_LIVES do
         local heart_x = HEARTS_START_X + (i - 1) * HEARTS_SPACING
         local heart_y = HEARTS_START_Y
-        
+
         spawn(
             '{'
             .. '"position": { "x": ' .. heart_x .. ', "y": ' .. heart_y .. ' },'
@@ -111,7 +111,7 @@ local function spawn_hearts(entity_id)
             .. '}'
         )
     end
-    
+
     state.hearts_spawned = true
 end
 
@@ -141,7 +141,7 @@ end
 -- Handle player taking damage (LOCAL ONLY)
 local function take_damage(entity_id)
     local state = get_entity_state(entity_id)
-    
+
     -- Only process damage for LOCAL player
     if not state.is_local then return end
     if state.is_dead then return end
@@ -149,7 +149,7 @@ local function take_damage(entity_id)
 
     -- Reduce lives
     state.lives = state.lives - 1
-    
+
     -- Update global variable for heart_ui.lua to read
     _G.local_player_lives = state.lives
 
@@ -163,7 +163,7 @@ local function take_damage(entity_id)
     -- Check for death
     if state.lives <= 0 then
         state.is_dead = true
-        
+
         local ok_pos, pos = pcall(function()
             local p = get_position(entity_id)
             local _ = p.x
@@ -204,7 +204,7 @@ end
 -- Check for collision with enemies (LOCAL ONLY)
 local function check_damage_collision(entity_id)
     local state = get_entity_state(entity_id)
-    
+
     -- Only check damage for LOCAL player
     if not state.is_local then return end
     if state.is_dead or state.is_invincible then return end
@@ -236,11 +236,11 @@ local function check_damage_collision(entity_id)
             get_collision(col.entityId)
             return true
         end)
-        
+
         if not entity_exists then
             return -- Entity no longer exists, skip processing
         end
-        
+
         local ok_layer, layer = pcall(function()
             return get_layer(col.entityId)
         end)
@@ -282,11 +282,34 @@ local BAR_Y = 570
 local BAR_BORDER = 2
 
 -- Key codes
-local up = 265
-local down = 264
-local left = 262
-local right = 263
-local fire = 32
+local up = 265      -- UP ARROW
+local down = 264    -- DOWN ARROW
+local left = 262    -- LEFT ARROW
+local right = 263   -- RIGHT ARROW
+local fire = 32     -- SPACE
+
+-- Get key bindings (fallback to hardcoded if binding system not available)
+local function get_keys()
+    -- Try to get from binding system first, fallback to hardcoded
+    local keys = {}
+
+    if get_key_binding then
+        keys.up = get_key_binding("up") or up
+        keys.down = get_key_binding("down") or down
+        keys.left = get_key_binding("left") or left
+        keys.right = get_key_binding("right") or right
+        keys.fire = get_key_binding("fire") or fire
+    else
+        -- Fallback to hardcoded values
+        keys.up = up
+        keys.down = down
+        keys.left = left
+        keys.right = right
+        keys.fire = fire
+    end
+
+    return keys
+end
 
 -- Sprite info for projectiles
 local NORMAL_SPRITE = "engine/assets/sprites/tir-player-normal.gif"
@@ -421,7 +444,7 @@ function input_manager(input, entity_id, delta)
         if not state.is_local then
             state.is_local = true
             _G.local_player_entity_id = entity_id
-            
+
             -- Spawn hearts only for local player
             spawn_hearts(entity_id)
         end
@@ -454,17 +477,20 @@ function input_manager(input, entity_id, delta)
         state.cached_drawable = drawable
     end
 
-    if input == fire then
+    -- Get current key bindings (may have been rebound in pause menu)
+    local keys = get_keys()
+
+    if input == keys.fire then
         state.space_pressed_this_frame = true
     end
 
-    if input == up then
+    if input == keys.up then
         state.input_state.up = true
-    elseif input == down then
+    elseif input == keys.down then
         state.input_state.down = true
-    elseif input == left then
+    elseif input == keys.left then
         state.input_state.left = true
-    elseif input == right then
+    elseif input == keys.right then
         state.input_state.right = true
     end
 end
@@ -492,8 +518,8 @@ function on_update(entity_id, delta)
     if success_vel then
         local moveY = 0
 
-        local speed_left = 200
-        local speed_right = -200
+        local speed_left = -200    -- Move left (was -200, trying positive)
+        local speed_right = 200  -- Move right (was 200, trying negative)
         local speed_vertical = 200
 
         if state.input_state.up then moveY = moveY - 1 end

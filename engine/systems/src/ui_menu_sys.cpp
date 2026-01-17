@@ -12,13 +12,21 @@ namespace rtype {
     namespace engine {
         namespace system {
 
+            // Static flag to prevent click-through when menu changes
+            static bool g_clickConsumed = false;
+
             void ui_button_interaction_system(
                 rtype::engine::Registry& registry,
                 containers::hybrid_array<rtype::engine::component::ui_button>& buttons
             ) {
                 Vector2 mousePos = GetMousePosition();
                 bool mousePressed = IsMouseButtonPressed(MOUSE_LEFT_BUTTON);
-                bool mouseDown = IsMouseButtonDown(MOUSE_LEFT_BUTTON);
+                bool mouseReleased = IsMouseButtonReleased(MOUSE_LEFT_BUTTON);
+
+                // Reset click consumed flag when mouse is released
+                if (mouseReleased) {
+                    g_clickConsumed = false;
+                }
 
                 // Get menu tags to check z-index
                 auto& menuTags = registry.getComponents<rtype::engine::component::ui_menu_tag>();
@@ -37,7 +45,7 @@ namespace rtype {
                         if (i < menuTags.size() && menuTags[i]) {
                             zIndex = menuTags[i]->zIndex;
                         }
-                        
+
                         if (zIndex > highestZIndex) {
                             highestZIndex = zIndex;
                             topmostIndex = i;
@@ -52,10 +60,16 @@ namespace rtype {
 
                     if ((int)i == topmostIndex) {
                         button->isHovered = true;
-                        button->isPressed = mouseDown;
-
-                        if (mousePressed && button->onClick) {
-                            button->onClick();
+                        // Only set pressed on actual click, not continuous hold
+                        // And only if click hasn't been consumed already
+                        if (mousePressed && !g_clickConsumed) {
+                            button->isPressed = true;
+                            g_clickConsumed = true;  // Consume the click
+                            if (button->onClick) {
+                                button->onClick();
+                            }
+                        } else if (!mousePressed) {
+                            button->isPressed = false;
                         }
                     } else {
                         button->isHovered = false;
