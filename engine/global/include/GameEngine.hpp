@@ -52,6 +52,9 @@
 #include "clear_input_queues_sys.hpp"
 
 #include "Events.hpp"
+#include "ui_pause_menu_sys.hpp"
+#include "ui_menu_sys.hpp"
+#include "ui_input_sys.hpp"
 
 extern std::atomic<bool> g_shouldStop;
 

@@ -1,0 +1,372 @@
+{
+    "entities": [
+        {
+            "name": "PauseStateManager",
+            "components": {
+                "pause_state": {}
+            }
+        },
+        {
+            "name": "AudioMixer",
+            "components": {
+                "audio_mixer": {
+                    "masterVolume": 1.0,
+                    "musicVolume": 0.7,
+                    "sfxVolume": 0.8
+                }
+            }
+        },
+        {
+            "name": "PauseMenuPanel",
+            "components": {
+                "ui_panel": {
+                    "x": 250, "y": 150,
+                    "width": 300, "height": 300,
+                    "bgR": 30, "bgG": 30, "bgB": 50, "bgA": 230
+                },
+                "ui_menu_tag": {"menu": 1, "zIndex": 100}
+            }
+        },
+        {
+            "name": "PauseMenuTitle",
+            "components": {
+                "ui_label": {
+                    "x": 340, "y": 170,
+                    "text": "PAUSED",
+                    "fontSize": 36,
+                    "r": 255, "g": 200, "b": 100, "a": 255
+                },
+                "ui_menu_tag": {"menu": 1, "zIndex": 101}
+            }
+        },
+        {
+            "name": "ResumeButton",
+            "components": {
+                "ui_button": {
+                    "x": 300, "y": 240,
+                    "width": 200, "height": 40,
+                    "text": "Resume"
+                },
+                "ui_button_action": {"action": "resume"},
+                "ui_menu_tag": {"menu": 1, "zIndex": 102},
+                "ui_focus": {"hasFocus": true, "tabIndex": 0}
+            }
+        },
+        {
+            "name": "SettingsButton",
+            "components": {
+                "ui_button": {
+                    "x": 300, "y": 300,
+                    "width": 200, "height": 40,
+                    "text": "Settings"
+                },
+                "ui_button_action": {"action": "settings"},
+                "ui_menu_tag": {"menu": 1, "zIndex": 102},
+                "ui_focus": {"hasFocus": false, "tabIndex": 1}
+            }
+        },
+        {
+            "name": "QuitButton",
+            "components": {
+                "ui_button": {
+                    "x": 300, "y": 360,
+                    "width": 200, "height": 40,
+                    "text": "Quit"
+                },
+                "ui_button_action": {"action": "quit"},
+                "ui_menu_tag": {"menu": 1, "zIndex": 102},
+                "ui_focus": {"hasFocus": false, "tabIndex": 2}
+            }
+        },
+        {
+            "name": "SettingsMenuPanel",
+            "components": {
+                "ui_panel": {
+                    "x": 250, "y": 150,
+                    "width": 300, "height": 300,
+                    "bgR": 30, "bgG": 30, "bgB": 50, "bgA": 230
+                },
+                "ui_menu_tag": {"menu": 2, "zIndex": 100}
+            }
+        },
+        {
+            "name": "SettingsTitle",
+            "components": {
+                "ui_label": {
+                    "x": 320, "y": 170,
+                    "text": "SETTINGS",
+                    "fontSize": 32,
+                    "r": 255, "g": 200, "b": 100, "a": 255
+                },
+                "ui_menu_tag": {"menu": 2, "zIndex": 101}
+            }
+        },
+        {
+            "name": "SoundButton",
+            "components": {
+                "ui_button": {
+                    "x": 300, "y": 240,
+                    "width": 200, "height": 40,
+                    "text": "Sound"
+                },
+                "ui_button_action": {"action": "sound"},
+                "ui_menu_tag": {"menu": 2, "zIndex": 102},
+                "ui_focus": {"hasFocus": true, "tabIndex": 10}
+            }
+        },
+        {
+            "name": "ControlsButton",
+            "components": {
+                "ui_button": {
+                    "x": 300, "y": 300,
+                    "width": 200, "height": 40,
+                    "text": "Controls"
+                },
+                "ui_button_action": {"action": "controls"},
+                "ui_menu_tag": {"menu": 2, "zIndex": 102},
+                "ui_focus": {"hasFocus": false, "tabIndex": 11}
+            }
+        },
+        {
+            "name": "SettingsBackButton",
+            "components": {
+                "ui_button": {
+                    "x": 300, "y": 360,
+                    "width": 200, "height": 40,
+                    "text": "Back"
+                },
+                "ui_button_action": {"action": "back"},
+                "ui_menu_tag": {"menu": 2, "zIndex": 102},
+                "ui_focus": {"hasFocus": false, "tabIndex": 12}
+            }
+        },
+        {
+            "name": "SoundSettingsPanel",
+            "components": {
+                "ui_panel": {
+                    "x": 200, "y": 120,
+                    "width": 400, "height": 360,
+                    "bgR": 30, "bgG": 30, "bgB": 50, "bgA": 230
+                },
+                "ui_menu_tag": {"menu": 3, "zIndex": 100}
+            }
+        },
+        {
+            "name": "SoundSettingsTitle",
+            "components": {
+                "ui_label": {
+                    "x": 290, "y": 140,
+                    "text": "SOUND SETTINGS",
+                    "fontSize": 28,
+                    "r": 255, "g": 200, "b": 100, "a": 255
+                },
+                "ui_menu_tag": {"menu": 3, "zIndex": 101}
+            }
+        },
+        {
+            "name": "MasterVolumeLabel",
+            "components": {
+                "ui_label": {
+                    "x": 250, "y": 195,
+                    "text": "Master Volume",
+                    "fontSize": 20,
+                    "r": 255, "g": 255, "b": 255, "a": 255
+                },
+                "ui_menu_tag": {"menu": 3, "zIndex": 101}
+            }
+        },
+        {
+            "name": "MasterVolumeSlider",
+            "components": {
+                "ui_slider": {
+                    "x": 250, "y": 220,
+                    "width": 300, "height": 20,
+                    "min": 0, "max": 100, "value": 100
+                },
+                "ui_slider_binding": {"binding": "master"},
+                "ui_menu_tag": {"menu": 3, "zIndex": 102}
+            }
+        },
+        {
+            "name": "MusicVolumeLabel",
+            "components": {
+                "ui_label": {
+                    "x": 250, "y": 265,
+                    "text": "Music Volume",
+                    "fontSize": 20,
+                    "r": 255, "g": 255, "b": 255, "a": 255
+                },
+                "ui_menu_tag": {"menu": 3, "zIndex": 101}
+            }
+        },
+        {
+            "name": "MusicVolumeSlider",
+            "components": {
+                "ui_slider": {
+                    "x": 250, "y": 290,
+                    "width": 300, "height": 20,
+                    "min": 0, "max": 100, "value": 70
+                },
+                "ui_slider_binding": {"binding": "music"},
+                "ui_menu_tag": {"menu": 3, "zIndex": 102}
+            }
+        },
+        {
+            "name": "SFXVolumeLabel",
+            "components": {
+                "ui_label": {
+                    "x": 250, "y": 335,
+                    "text": "SFX Volume",
+                    "fontSize": 20,
+                    "r": 255, "g": 255, "b": 255, "a": 255
+                },
+                "ui_menu_tag": {"menu": 3, "zIndex": 101}
+            }
+        },
+        {
+            "name": "SFXVolumeSlider",
+            "components": {
+                "ui_slider": {
+                    "x": 250, "y": 360,
+                    "width": 300, "height": 20,
+                    "min": 0, "max": 100, "value": 80
+                },
+                "ui_slider_binding": {"binding": "sfx"},
+                "ui_menu_tag": {"menu": 3, "zIndex": 102}
+            }
+        },
+        {
+            "name": "SoundBackButton",
+            "components": {
+                "ui_button": {
+                    "x": 300, "y": 410,
+                    "width": 200, "height": 40,
+                    "text": "Back"
+                },
+                "ui_button_action": {"action": "back"},
+                "ui_menu_tag": {"menu": 3, "zIndex": 102},
+                "ui_focus": {"hasFocus": true, "tabIndex": 20}
+            }
+        },
+        {
+            "name": "ControlsSettingsPanel",
+            "components": {
+                "ui_panel": {
+                    "x": 200, "y": 100,
+                    "width": 400, "height": 400,
+                    "bgR": 30, "bgG": 30, "bgB": 50, "bgA": 230
+                },
+                "ui_menu_tag": {"menu": 4, "zIndex": 100}
+            }
+        },
+        {
+            "name": "ControlsSettingsTitle",
+            "components": {
+                "ui_label": {
+                    "x": 320, "y": 120,
+                    "text": "CONTROLS",
+                    "fontSize": 28,
+                    "r": 255, "g": 200, "b": 100, "a": 255
+                },
+                "ui_menu_tag": {"menu": 4, "zIndex": 101}
+            }
+        },
+        {
+            "name": "ControlsInfo",
+            "components": {
+                "ui_label": {
+                    "x": 220, "y": 160,
+                    "text": "Click binding to rebind",
+                    "fontSize": 16,
+                    "r": 200, "g": 200, "b": 200, "a": 255
+                },
+                "ui_menu_tag": {"menu": 4, "zIndex": 101}
+            }
+        },
+        {
+            "name": "ControlUp",
+            "components": {
+                "ui_label": {
+                    "x": 250, "y": 200,
+                    "text": "Move Up: UP ARROW",
+                    "fontSize": 20,
+                    "r": 255, "g": 255, "b": 255, "a": 255
+                },
+                "ui_menu_tag": {"menu": 4, "zIndex": 101}
+            }
+        },
+        {
+            "name": "ControlDown",
+            "components": {
+                "ui_label": {
+                    "x": 250, "y": 240,
+                    "text": "Move Down: DOWN ARROW",
+                    "fontSize": 20,
+                    "r": 255, "g": 255, "b": 255, "a": 255
+                },
+                "ui_menu_tag": {"menu": 4, "zIndex": 101}
+            }
+        },
+        {
+            "name": "ControlLeft",
+            "components": {
+                "ui_label": {
+                    "x": 250, "y": 280,
+                    "text": "Move Left: LEFT ARROW",
+                    "fontSize": 20,
+                    "r": 255, "g": 255, "b": 255, "a": 255
+                },
+                "ui_menu_tag": {"menu": 4, "zIndex": 101}
+            }
+        },
+        {
+            "name": "ControlRight",
+            "components": {
+                "ui_label": {
+                    "x": 250, "y": 320,
+                    "text": "Move Right: RIGHT ARROW",
+                    "fontSize": 20,
+                    "r": 255, "g": 255, "b": 255, "a": 255
+                },
+                "ui_menu_tag": {"menu": 4, "zIndex": 101}
+            }
+        },
+        {
+            "name": "ControlShoot",
+            "components": {
+                "ui_label": {
+                    "x": 250, "y": 360,
+                    "text": "Shoot: SPACE",
+                    "fontSize": 20,
+                    "r": 255, "g": 255, "b": 255, "a": 255
+                },
+                "ui_menu_tag": {"menu": 4, "zIndex": 101}
+            }
+        },
+        {
+            "name": "ControlPause",
+            "components": {
+                "ui_label": {
+                    "x": 250, "y": 400,
+                    "text": "Pause: P",
+                    "fontSize": 20,
+                    "r": 255, "g": 255, "b": 255, "a": 255
+                },
+                "ui_menu_tag": {"menu": 4, "zIndex": 101}
+            }
+        },
+        {
+            "name": "ControlsBackButton",
+            "components": {
+                "ui_button": {
+                    "x": 300, "y": 450,
+                    "width": 200, "height": 40,
+                    "text": "Back"
+                },
+                "ui_button_action": {"action": "back"},
+                "ui_menu_tag": {"menu": 4, "zIndex": 102},
+                "ui_focus": {"hasFocus": true, "tabIndex": 30}
+            }
+        }
+    ]
+}

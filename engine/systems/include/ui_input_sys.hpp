@@ -11,6 +11,7 @@
 #include "Registry.hpp"
 #include "ui_input.hpp"
 #include "ui_menu.hpp"
+#include "ui_pause_menu.hpp"
 #include <raylib.h>
 
 namespace rtype {

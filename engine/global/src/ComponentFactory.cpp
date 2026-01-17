@@ -10,6 +10,7 @@
 #include "net_data_inputs.hpp"
 #include "graph_comp.hpp"
 #include "graph_effects.hpp"
+#include "ui_pause_menu.hpp"
 
 const std::unordered_map<
     std::string,
@@ -719,6 +720,93 @@ const std::unordered_map<
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for particle_emitter");
+            }
+        }
+    },
+    // Pause State component (singleton-like for global pause state).
+    {
+        "pause_state",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &) {
+            try {
+                loader._registry.addComponent(entity, COMPONENT::pause_state{});
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for pause_state");
+            }
+        }
+    },
+    // UI Menu Tag component (marks which menu an entity belongs to).
+    {
+        "ui_menu_tag",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            try {
+                int menuId = object.value("menu", 0);
+                int zIndex = object.value("zIndex", 0);
+
+                COMPONENT::MenuState menu = static_cast<COMPONENT::MenuState>(menuId);
+                loader._registry.addComponent(entity, COMPONENT::ui_menu_tag{menu, zIndex});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for ui_menu_tag");
+            }
+        }
+    },
+    // UI Button Action component (action identifier for button callbacks).
+    {
+        "ui_button_action",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            if (!object.contains("action")) {
+                throw ParameterException("the ui_button_action component must have an action field");
+            }
+
+            try {
+                std::string actionId = object["action"].get<std::string>();
+                loader._registry.addComponent(entity, COMPONENT::ui_button_action{actionId});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for ui_button_action");
+            }
+        }
+    },
+    // UI Slider Binding component (binds slider to volume control).
+    {
+        "ui_slider_binding",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            try {
+                std::string bindingType = object.value("binding", "custom");
+                std::string customId = object.value("customId", "");
+
+                COMPONENT::ui_slider_binding::BindingType type = COMPONENT::ui_slider_binding::BindingType::CUSTOM;
+                if (bindingType == "master") {
+                    type = COMPONENT::ui_slider_binding::BindingType::MASTER_VOLUME;
+                } else if (bindingType == "music") {
+                    type = COMPONENT::ui_slider_binding::BindingType::MUSIC_VOLUME;
+                } else if (bindingType == "sfx") {
+                    type = COMPONENT::ui_slider_binding::BindingType::SFX_VOLUME;
+                }
+
+                loader._registry.addComponent(entity, COMPONENT::ui_slider_binding{type, customId});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for ui_slider_binding");
+            }
+        }
+    },
+    // UI Control Binding component (for rebindable controls display).
+    {
+        "ui_control_binding",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            if (!object.contains("actionName")) {
+                throw ParameterException("the ui_control_binding component must have an actionName field");
+            }
+
+            try {
+                std::string actionName = object["actionName"].get<std::string>();
+                int keyCode = object.value("keyCode", 0);
+
+                loader._registry.addComponent(entity, COMPONENT::ui_control_binding{actionName, keyCode});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for ui_control_binding");
             }
         }
     }
