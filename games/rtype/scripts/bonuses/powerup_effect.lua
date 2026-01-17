@@ -78,14 +78,24 @@ function on_update(entity_id, delta)
             speed_multiplier = 2.0,
             fire_rate_multiplier = 0.5,  -- Lower cooldown = faster fire rate
             charge_multiplier = 2.0,     -- 2x faster laser beam charging
-            active = true
+            active = true,
+            elapsed = 0,
+            duration = POWERUP_DURATION
         }
 
         -- Spawn the visual indicator
         spawn_indicator(state.player_id)
     end
 
+    -- Update elapsed in both local state and global state
     state.elapsed = state.elapsed + delta
+    if _G.active_powerups[state.player_id] then
+        -- Check if timer was reset (elapsed is 0 in global state)
+        if _G.active_powerups[state.player_id].elapsed == 0 then
+            state.elapsed = 0
+        end
+        _G.active_powerups[state.player_id].elapsed = state.elapsed
+    end
 
     -- Check if power-up duration expired
     if state.elapsed >= state.duration then

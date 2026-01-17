@@ -45,8 +45,17 @@ local function is_player_collision(entity_id)
     return false
 end
 
+-- Global shield state
+_G.active_shields = _G.active_shields or {}
+
 -- Apply shield to player
 local function apply_shield(player_id)
+    -- Check if player already has a shield - if so, just reset timer
+    if _G.active_shields and _G.active_shields[player_id] and _G.active_shields[player_id].active then
+        _G.active_shields[player_id].elapsed = 0
+        return  -- Don't spawn new shield visual
+    end
+
     -- Get player position to spawn shield visual
     local ok_pos, pos = pcall(function()
         local p = get_position(player_id)
@@ -55,20 +64,16 @@ local function apply_shield(player_id)
     end)
 
     if ok_pos then
-        -- Spawn shield visual effect (semi-transparent blue aura around player)
-        -- Shield is 96x96, centered on player (66x34), so offset by -15 on each side
-        -- Using darker blue so player is visible through it
+        -- Spawn shield visual (blue aura behind player)
+        -- Using layer 0 (BACKGROUND) so it renders behind player (layer 1)
         spawn(
             '{'
-            .. '"position": { "x": ' .. (pos.x - 15) .. ', "y": ' .. (pos.y - 15) .. ' },'
-            .. '"proposed_position": { "x": ' .. (pos.x - 15) .. ', "y": ' .. (pos.y - 15) .. ' },'
+            .. '"position": { "x": ' .. (pos.x - 10) .. ', "y": ' .. (pos.y - 10) .. ' },'
+            .. '"proposed_position": { "x": ' .. (pos.x - 10) .. ', "y": ' .. (pos.y - 10) .. ' },'
             .. '"velocity": { "x": 0.0, "y": 0.0 },'
-            .. '"drawable": { "width": 96.0, "height": 96.0, "r": 5, "g": 15, "b": 30 },'
-            .. '"collision": {},'
-            .. '"rectangular_hitbox": { "width": 96.0, "height": 96.0 },'
-            .. '"layer": { "ids": [' .. LAYERS.SHIELD .. '] },'
-            .. '"mask": { "ids": [' .. LAYERS.ENEMY .. ', ' .. LAYERS.ENEMY_PROJECTILE .. '] },'
-            .. '"script": { "file": "bonuses/shield_effect.lua", "data": { "player_id": ' .. player_id .. ', "duration": ' .. SHIELD_DURATION .. ' } }'
+            .. '"drawable": { "width": 86.0, "height": 54.0, "r": 50, "g": 150, "b": 255 },'
+            .. '"layer": { "ids": [0] },'
+            .. '"script": { "file": "bonuses/shield_effect.lua" }'
             .. '}'
         )
 

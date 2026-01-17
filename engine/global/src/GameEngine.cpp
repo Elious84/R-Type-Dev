@@ -337,10 +337,10 @@ void rtype::engine::GameEngine::registerClientSystems() {
     // Particle system update
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::particle_emitter>(SYS_TYPE::SIMULATION, SYSTEM::particle_system);
 
-    // RENDERING phase: Draw everything
+    // RENDERING phase: Draw everything (drawables first for layer ordering)
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
-    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite>(SYS_TYPE::RENDERING, SYSTEM::sprite_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite>(SYS_TYPE::RENDERING, SYSTEM::sprite_render_system);
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::particle_emitter>(SYS_TYPE::RENDERING, SYSTEM::particle_render_system);
 
     // Pause overlay render (draws dark overlay when paused)
@@ -426,10 +426,10 @@ void rtype::engine::GameEngine::registerServerSystems() {
     // Particle system update
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::particle_emitter>(SYS_TYPE::SIMULATION, SYSTEM::particle_system);
 
-    // RENDERING phase: Draw everything
+    // RENDERING phase: Draw everything (drawables first for layer ordering)
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
-    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite>(SYS_TYPE::RENDERING, SYSTEM::sprite_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite>(SYS_TYPE::RENDERING, SYSTEM::sprite_render_system);
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::particle_emitter>(SYS_TYPE::RENDERING, SYSTEM::particle_render_system);
 
     // NETWORK_RECV phase: Clear inputs and receive new ones from clients
@@ -513,10 +513,10 @@ void rtype::engine::GameEngine::registerLocalSystems() {
     // Sync position with transform2d for sprite rendering
     this->_registry.addSystem<COMPONENT::position, COMPONENT::transform2d>(SYS_TYPE::SIMULATION, SYSTEM::sync_transform_position_system);
 
-    // Rendering systems (background first, then other entities)
+    // Rendering systems (background first, drawables, then sprites for layer ordering)
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
-    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite>(SYS_TYPE::RENDERING, SYSTEM::sprite_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite>(SYS_TYPE::RENDERING, SYSTEM::sprite_render_system);
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::particle_emitter>(SYS_TYPE::RENDERING, SYSTEM::particle_render_system);
 
     // Pause overlay render (draws dark overlay when paused)

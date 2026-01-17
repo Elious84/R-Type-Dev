@@ -1,13 +1,16 @@
 -- Shield Effect Script
--- Protective aura that follows the player and absorbs damage
--- Collides with enemies and enemy projectiles
--- Does NOT collide with walls or bonuses
+-- Visual aura that follows the player
+-- Tracks active shield state so player ignores damage while active
+-- Does NOT collide with anything - just visual + protection tracking
 
 -- Load layer configuration
 dofile("games/rtype/scripts/layers_config.lua")
 
 -- Configuration
-local SHIELD_DURATION = 3.0  -- Change this to adjust shield duration
+local SHIELD_DURATION = 3.0
+
+-- Global shield state
+_G.active_shields = _G.active_shields or {}
 
 -- State per shield entity
 local shield_states = {}
@@ -18,7 +21,6 @@ local function get_state(id)
             player_id = 0,
             duration = SHIELD_DURATION,
             elapsed = 0,
-            pulse_timer = 0,
             initialized = false
         }
     end
@@ -29,7 +31,7 @@ end
 local function find_player()
     local players = get_entities_by_layer(LAYERS.PLAYER)
     if players and #players > 0 then
-        return players[1]  -- Return first player
+        return players[1]
     end
     return 0
 end
@@ -41,19 +43,40 @@ function on_update(entity_id, delta)
     if not state.initialized then
         state.player_id = find_player()
         state.initialized = true
+
+        -- Register shield as active in global state
+        _G.active_shields[state.player_id] = {
+            active = true,
+            elapsed = 0,
+            duration = SHIELD_DURATION
+        }
     end
 
+    -- Update elapsed time
     state.elapsed = state.elapsed + delta
-    state.pulse_timer = state.pulse_timer + delta
+
+    -- Check if timer was reset (picking up new shield)
+    if _G.active_shields[state.player_id] and _G.active_shields[state.player_id].elapsed == 0 and state.elapsed > 0.1 then
+        state.elapsed = 0
+    end
+
+    -- Sync elapsed to global state
+    if _G.active_shields[state.player_id] then
+        _G.active_shields[state.player_id].elapsed = state.elapsed
+    end
 
     -- Check if shield duration expired
     if state.elapsed >= state.duration then
+        -- Remove shield from global state
+        if _G.active_shields[state.player_id] then
+            _G.active_shields[state.player_id] = nil
+        end
         shield_states[entity_id] = nil
         kill(entity_id)
         return
     end
 
-    -- Try to follow player position
+    -- Follow player position
     local ok_player_pos, player_pos = pcall(function()
         local p = get_position(state.player_id)
         local _ = p.x
@@ -61,7 +84,6 @@ function on_update(entity_id, delta)
     end)
 
     if ok_player_pos then
-        -- Calculate velocity to follow player
         local ok_pos, pos = pcall(function()
             local p = get_position(entity_id)
             local _ = p.x
@@ -75,63 +97,23 @@ function on_update(entity_id, delta)
         end)
 
         if ok_pos and ok_vel then
-            -- Target position (centered on player with -15 offset)
-            local target_x = player_pos.x - 15
-            local target_y = player_pos.y - 15
+            -- Target position (aura behind player, slightly larger)
+            local target_x = player_pos.x - 10
+            local target_y = player_pos.y - 10
 
             -- Calculate difference
             local diff_x = target_x - pos.x
             local diff_y = target_y - pos.y
 
             -- Set velocity to move towards target (fast tracking)
-            vel.x = diff_x * 20  -- Multiply by high value for instant tracking
+            vel.x = diff_x * 20
             vel.y = diff_y * 20
         end
-
-        -- Check if shield absorbed a hit (collided with enemy or enemy projectile)
-        local ok_col, col = pcall(function()
-            local c = get_collision(entity_id)
-            local _ = c.toi
-            return c
-        end)
-
-        if ok_col and col and col.toi < 1.0 and col.entityId ~= 0 then
-            -- Check if we hit an enemy (layer 2) or enemy projectile (layer 4)
-            local ok_layer, layer = pcall(function()
-                return get_layer(col.entityId)
-            end)
-
-            if ok_layer and layer then
-                if layer:has_layer(LAYERS.ENEMY) or layer:has_layer(LAYERS.ENEMY_PROJECTILE) then
-                    -- Shield absorbed the hit - destroy the enemy/projectile
-                    kill(col.entityId)
-
-                    -- Spawn impact effect
-                    local ok_pos2, pos2 = pcall(function()
-                        local p = get_position(entity_id)
-                        local _ = p.x
-                        return p
-                    end)
-
-                    if ok_pos2 then
-                        spawn(
-                            '{'
-                            .. '"position": { "x": ' .. (pos2.x + 48) .. ', "y": ' .. (pos2.y + 48) .. ' },'
-                            .. '"proposed_position": { "x": ' .. (pos2.x + 48) .. ', "y": ' .. (pos2.y + 48) .. ' },'
-                            .. '"velocity": { "x": 0.0, "y": 0.0 },'
-                            .. '"drawable": { "width": 30.0, "height": 30.0, "r": 150, "g": 200, "b": 255 },'
-                            .. '"script": { "file": "bonuses/particle_fade.lua" }'
-                            .. '}'
-                        )
-                    end
-                end
-            end
-        end
-
-        -- Note: Can't modify drawable colors after creation in this engine
-        -- Shield will maintain its initial blue color (50, 150, 255)
     else
         -- Player doesn't exist anymore, remove shield
+        if _G.active_shields[state.player_id] then
+            _G.active_shields[state.player_id] = nil
+        end
         shield_states[entity_id] = nil
         kill(entity_id)
     end

@@ -209,6 +209,15 @@ local function check_damage_collision(entity_id)
     if not state.is_local then return end
     if state.is_dead or state.is_invincible then return end
 
+    -- Check if shield is active - if so, ignore all damage
+    local has_shield = _G.active_shields and _G.active_shields[entity_id] and _G.active_shields[entity_id].active
+    if has_shield then
+        -- Clear damage flags without taking damage
+        if _G.player_hit_by_projectile then _G.player_hit_by_projectile[entity_id] = nil end
+        if _G.player_hit_by_enemy then _G.player_hit_by_enemy[entity_id] = nil end
+        return
+    end
+
     -- Check global flags set by enemies/projectiles
     if _G.player_hit_by_projectile and _G.player_hit_by_projectile[entity_id] then
         _G.player_hit_by_projectile[entity_id] = nil
@@ -360,7 +369,7 @@ local function spawn_charge_fill(charge_level)
         .. '"proposed_position": { "x": ' .. BAR_X .. ', "y": ' .. BAR_Y .. ' },'
         .. '"velocity": { "x": 0.0, "y": 0.0 },'
         .. '"drawable": { "width": ' .. fill_width .. ', "height": ' .. BAR_HEIGHT .. ', "r": ' .. r .. ', "g": ' .. g .. ', "b": ' .. b .. ' },'
-        .. '"script": { "file": "charge_bar_fill.lua" }'
+        .. '"life_time": { "time": 0.05 }'
         .. '}'
     )
 end
@@ -372,7 +381,7 @@ local function clear_charge_bar()
         .. '"proposed_position": { "x": ' .. BAR_X .. ', "y": ' .. BAR_Y .. ' },'
         .. '"velocity": { "x": 0.0, "y": 0.0 },'
         .. '"drawable": { "width": ' .. BAR_WIDTH .. ', "height": ' .. BAR_HEIGHT .. ', "r": 20, "g": 20, "b": 30 },'
-        .. '"script": { "file": "charge_bar_fill.lua" }'
+        .. '"life_time": { "time": 0.1 }'
         .. '}'
     )
 end

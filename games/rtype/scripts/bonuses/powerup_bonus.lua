@@ -47,15 +47,21 @@ end
 
 -- Apply power-up effects to player
 local function apply_powerup(player_id)
-    -- Spawn invisible power-up effect tracker
-    spawn(
-        '{'
-        .. '"position": { "x": 0.0, "y": 0.0 },'
-        .. '"proposed_position": { "x": 0.0, "y": 0.0 },'
-        .. '"velocity": { "x": 0.0, "y": 0.0 },'
-        .. '"script": { "file": "bonuses/powerup_effect.lua" }'
-        .. '}'
-    )
+    -- Check if player already has a powerup - if so, just reset timer
+    if _G.active_powerups and _G.active_powerups[player_id] and _G.active_powerups[player_id].active then
+        -- Reset the timer by setting elapsed to 0
+        _G.active_powerups[player_id].elapsed = 0
+    else
+        -- Spawn invisible power-up effect tracker
+        spawn(
+            '{'
+            .. '"position": { "x": 0.0, "y": 0.0 },'
+            .. '"proposed_position": { "x": 0.0, "y": 0.0 },'
+            .. '"velocity": { "x": 0.0, "y": 0.0 },'
+            .. '"script": { "file": "bonuses/powerup_effect.lua" }'
+            .. '}'
+        )
+    end
 
     -- Visual feedback: spawn a green flash effect
     local ok_pos, pos = pcall(function()
