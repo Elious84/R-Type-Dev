@@ -43,25 +43,25 @@ void ui_control_rebinding_system(
 ) {
     for (size_t i = 0; i < bindings.size(); i++) {
         if (!bindings[i] || !buttons[i]) continue;
-        
+
         auto& binding = bindings[i].value();
         auto& button = buttons[i].value();
-        
+
         if (!button.visible) continue;
-        
+
         // If waiting for input
         if (binding.isWaitingForInput) {
             button.text = binding.actionName + ": Press any key...";
-            
+
             // Check for any key press
             int key = GetKeyPressed();
             if (key != 0) {
                 binding.keyCode = key;
                 binding.isWaitingForInput = false;
-                
+
                 // Update button text
                 button.text = binding.actionName + ": " + GetKeyName(key);
-                
+
                 // TODO: Update the actual input_mapping component
                 // TODO: Save to config file
             }

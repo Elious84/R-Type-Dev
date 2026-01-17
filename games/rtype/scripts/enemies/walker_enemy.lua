@@ -100,6 +100,17 @@ local function is_player_collision(collision_entity_id)
     if collision_entity_id == 0 then
         return false
     end
+    
+    -- Additional safety check: ensure entity still exists
+    local entity_exists = pcall(function()
+        get_collision(collision_entity_id)
+        return true
+    end)
+    
+    if not entity_exists then
+        return false -- Entity no longer exists
+    end
+    
     local ok, layer = pcall(function()
         return get_layer(collision_entity_id)
     end)
@@ -256,9 +267,6 @@ function on_update(entity_id, delta)
         states[entity_id] = nil
         kill(entity_id)
     end
-end
-
-function input_manager(input, entity_id, delta)
 end
 
 function input_manager(input, entity_id, delta)

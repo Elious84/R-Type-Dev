@@ -23,6 +23,16 @@ local function is_player_collision(entity_id)
         return false
     end
 
+    -- Additional safety check: ensure entity still exists
+    local entity_exists = pcall(function()
+        get_collision(col.entityId)
+        return true
+    end)
+    
+    if not entity_exists then
+        return false -- Entity no longer exists
+    end
+
     -- Check if collision entity is a player
     local ok_layer, layer = pcall(function()
         return get_layer(col.entityId)
@@ -92,6 +102,16 @@ function on_update(entity_id, delta)
     end)
 
     if ok_col and col and col.toi < 1.0 and col.entityId ~= 0 then
+        -- Additional safety check: ensure entity still exists
+        local entity_exists = pcall(function()
+            get_collision(col.entityId)
+            return true
+        end)
+        
+        if not entity_exists then
+            return -- Entity no longer exists
+        end
+        
         -- Check if collision entity is a player
         local ok_layer, layer = pcall(function()
             return get_layer(col.entityId)
@@ -108,6 +128,16 @@ function on_update(entity_id, delta)
     local collisions = read_events(EventType.Collision)
     for _, event in ipairs(collisions) do
         if event.senderId == entity_id then
+            -- Additional safety check: ensure entity still exists
+            local entity_exists = pcall(function()
+                get_collision(event.receiverId)
+                return true
+            end)
+            
+            if not entity_exists then
+                goto continue -- Entity no longer exists, skip to next event
+            end
+            
             -- We collided with something, check if it's a player
             local ok_layer, layer = pcall(function()
                 return get_layer(event.receiverId)
@@ -119,6 +149,7 @@ function on_update(entity_id, delta)
                 return
             end
         end
+        ::continue::
     end
 
     -- Destroy if off screen

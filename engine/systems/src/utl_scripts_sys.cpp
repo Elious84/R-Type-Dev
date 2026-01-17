@@ -178,7 +178,8 @@ void SYS::Scripts::addComponentsUserTypes()
 {
     // Register event types
     this->_lua.new_usertype<rtype::engine::event::collision>("CollisionEvent",
-        "senderId", &rtype::engine::event::collision::senderId
+        "senderId", &rtype::engine::event::collision::senderId,
+        "receiverId", &rtype::engine::event::collision::receiverId
     );
 
     this->_lua.new_usertype<PROXY::PositionProxy>("Position",

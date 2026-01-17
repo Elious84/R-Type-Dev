@@ -136,7 +136,7 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
 
         // For trigger entities, only set collision data without pushing
         if (isTrigger) {
-            registry.getLetterBox().publish<rtype::engine::event::collision>({mId});
+            registry.getLetterBox().publish<rtype::engine::event::collision>({mId, tId});
             if (minPenX < minPenY) {
                 registry.updateComponent<COMPONENT::collision>(mId,
                     [leftPen, rightPen, tId](COMPONENT::collision &col) {
@@ -228,7 +228,7 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
         return;
     // Set collisions
     if (entryTime < mCollision.toi) {
-        registry.getLetterBox().publish<rtype::engine::event::collision>({mId});
+        registry.getLetterBox().publish<rtype::engine::event::collision>({mId, tId});
         registry.updateComponent<COMPONENT::collision>(mId,
             [entryTime, tId](COMPONENT::collision &mCollision)
             {

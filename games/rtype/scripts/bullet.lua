@@ -114,6 +114,16 @@ local function handle_collision(entity_id, pos, collision_entity_id)
 
     -- Check if we hit an enemy
     if collision_entity_id and collision_entity_id ~= 0 then
+        -- Additional safety check: ensure entity still exists
+        local entity_exists = pcall(function()
+            get_collision(collision_entity_id)
+            return true
+        end)
+        
+        if not entity_exists then
+            return -- Entity no longer exists, skip processing
+        end
+        
         local ok_layer, layer = pcall(function()
             return get_layer(collision_entity_id)
         end)

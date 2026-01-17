@@ -230,6 +230,17 @@ local function check_damage_collision(entity_id)
     end)
 
     if ok_col and col and col.toi < 1.0 and col.entityId ~= 0 then
+        -- Additional safety check: ensure entity still exists
+        local entity_exists = pcall(function()
+            -- Try to access any component to verify entity exists
+            get_collision(col.entityId)
+            return true
+        end)
+        
+        if not entity_exists then
+            return -- Entity no longer exists, skip processing
+        end
+        
         local ok_layer, layer = pcall(function()
             return get_layer(col.entityId)
         end)
@@ -237,7 +248,14 @@ local function check_damage_collision(entity_id)
         if ok_layer and layer then
             if layer:has_layer(LAYERS.ENEMY_PROJECTILE) then
                 take_damage(entity_id)
-                kill(col.entityId)
+                -- Check if entity still exists before killing it
+                local can_kill = pcall(function()
+                    get_collision(col.entityId)
+                    return true
+                end)
+                if can_kill then
+                    kill(col.entityId)
+                end
                 return
             end
             if layer:has_layer(LAYERS.ENEMY) then
