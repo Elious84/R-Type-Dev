@@ -26,7 +26,8 @@ namespace rtype::engine::system {
             // ---------------- Events ---------------
             enum class EventType {
                 Collision,
-                ChangeScene
+                ChangeScene,
+                ScoreInt
             };
 
         public:

@@ -14,7 +14,8 @@
                 "mask": {"ids": [1]},
                 "script": {"file": "player.lua"},
                 "group": {"group": "Player"},
-                "name": {"name": "Player 1"}
+                "name": {"name": "Player 1"},
+                "score_int": {"score": 0}
             }
         },
         {
@@ -31,7 +32,8 @@
                 "mask": {"ids": [1]},
                 "script": {"file": "player.lua"},
                 "group": {"group": "Player"},
-                "name": {"name": "Player 2"}
+                "name": {"name": "Player 2"},
+                "score_int": {"score": 0}
             }
         }
     ]

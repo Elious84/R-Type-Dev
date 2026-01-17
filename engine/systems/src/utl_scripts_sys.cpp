@@ -18,7 +18,7 @@ SYS::Scripts::Scripts(rtype::engine::Registry &registry, bool can_act_on_registr
     _loader(loader)
 {
     // Libraries available in Lua script.
-    this->_lua.open_libraries(sol::lib::base, sol::lib::math);
+    this->_lua.open_libraries(sol::lib::base, sol::lib::math, sol::lib::string);
     this->addComponentsUserTypes();
     this->setComponentGetters(registry);
     this->setLuaFunctions();
@@ -70,12 +70,27 @@ void SYS::Scripts::setLuaFunctions()
                 }
                 break;
 
+            case EVENT_T::ScoreInt:
+                {
+                    const std::vector<rtype::engine::event::scoreInt> &events
+                        = letterBox.read<rtype::engine::event::scoreInt>();
+
+                    for (const rtype::engine::event::scoreInt &e : events) {
+                        eventsTable.add(e);
+                    }
+                }
+                break;
+
             default:
                 break;
         }
         return sol::make_object(lua, eventsTable);
     });
     this->_lua.set_function("publish_event", [this](sol::object event_data) {
+        if (!this->_can_act_on_registry) {
+            return;
+        }
+
         rtype::engine::LetterBox &letterBox = this->_registry.getLetterBox();
 
         if (event_data.is<E_EVENT::collision>()) {
@@ -84,6 +99,10 @@ void SYS::Scripts::setLuaFunctions()
         }
         if (event_data.is<E_EVENT::changeScene>()) {
             letterBox.publish<E_EVENT::changeScene>(event_data.as<E_EVENT::changeScene>());
+            return;
+        }
+        if (event_data.is<E_EVENT::scoreInt>()) {
+            letterBox.publish<E_EVENT::scoreInt>(event_data.as<E_EVENT::scoreInt>());
             return;
         }
         throw std::runtime_error("unknown event");
@@ -245,10 +264,17 @@ void SYS::Scripts::addComponentsUserTypes()
             &PROXY::GroupProxy::get_group
         )
     );
+    this->_lua.new_usertype<PROXY::ScoreIntProxy>("ScoreInt",
+        "score", sol::property(
+            &PROXY::ScoreIntProxy::get_score,
+            &PROXY::ScoreIntProxy::set_score
+        )
+    );
     this->_lua.new_enum<EventType>("EventType",
     {
         {"Collision", EVENT_T::Collision},
-        {"ChangeScene", EVENT_T::ChangeScene}
+        {"ChangeScene", EVENT_T::ChangeScene},
+        {"ScoreInt", EVENT_T::ScoreInt}
     });
     this->_lua.new_usertype<E_EVENT::collision>("CollisionEvent",
         "first", &E_EVENT::collision::senderId,
@@ -256,6 +282,10 @@ void SYS::Scripts::addComponentsUserTypes()
     );
     this->_lua.new_usertype<E_EVENT::changeScene>("ChangeSceneEvent",
         "scene_id", &E_EVENT::changeScene::sceneId
+    );
+    this->_lua.new_usertype<E_EVENT::scoreInt>("ScoreIntEvent",
+        "entity_id", &E_EVENT::scoreInt::entityId,
+        "score", &E_EVENT::scoreInt::score
     );
 }
 
@@ -268,4 +298,5 @@ void SYS::Scripts::setComponentGetters(rtype::engine::Registry &registry)
     this->bindComponentGetters<COMPONENT::collision, PROXY::CollisionProxy>(registry, "collision");
     this->bindComponentGetters<COMPONENT::name, PROXY::NameProxy>(registry, "name");
     this->bindComponentGetters<COMPONENT::group, PROXY::GroupProxy>(registry, "group");
+    this->bindComponentGetters<COMPONENT::score_int, PROXY::ScoreIntProxy>(registry, "score_int");
 }

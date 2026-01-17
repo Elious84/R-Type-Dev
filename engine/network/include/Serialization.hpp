@@ -34,6 +34,7 @@
 #include "graph_animation.hpp"
 #include "utl_name.hpp"
 #include "utl_group.hpp"
+#include "utl_score_int.hpp"
 
 namespace rtype::engine::network {
     class Serialization {

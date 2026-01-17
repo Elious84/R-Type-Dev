@@ -20,6 +20,7 @@
 #include "graph_drawable.hpp"
 #include "utl_name.hpp"
 #include "utl_group.hpp"
+#include "utl_score_int.hpp"
 
 #define COMPONENT rtype::engine::component
 
@@ -238,6 +239,31 @@ namespace rtype::engine::script::proxy {
                 return registry.getComponents<COMPONENT::group>()[entityId].value().group;
             }
             return "";
+        }
+    };
+
+    /**
+     * @brief rtype::engine::component::score_int lua proxy
+     *
+     */
+    struct ScoreIntProxy {
+        size_t entityId;
+        rtype::engine::Registry &registry;
+
+        void set_score(long v) const {
+            registry.updateComponent<COMPONENT::score_int>(entityId,
+                [v](COMPONENT::score_int &comp)
+                {
+                    if (v == comp.score)
+                        return false;
+                    comp.score = v;
+                    return true;
+                }
+            );
+        }
+
+        long get_score() const {
+            return registry.getComponents<COMPONENT::score_int>()[entityId]->score;
         }
     };
 }

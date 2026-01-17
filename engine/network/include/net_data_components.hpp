@@ -32,7 +32,8 @@ namespace rtype::engine::network {
         SPRITE,
         SCROLLING_BACKGROUND,
         NAME,
-        GROUP
+        GROUP,
+        SCORE_INT
     };
 }
 

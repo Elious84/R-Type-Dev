@@ -16,3 +16,20 @@ function input_manager(input, entity_id, delta)
         vel.y = SPEED
     end
 end
+
+function on_update(entity_id, delta)
+    local events = read_events(EventType.ScoreInt)
+    local name = get_name(entity_id).name
+    local player_nb = name:match("Player (%d+)")
+    
+    for _, e in ipairs(events) do
+        local player = e.entity_id
+        local score = get_score_int(entity_id)
+
+        -- Add +1 to the player's score if its name contains the ID of the player who scored.
+        if player_nb and tonumber(player_nb) == player then
+            score.score = score.score + 1
+        end
+        print(name .. ":", score.score)
+    end
+end

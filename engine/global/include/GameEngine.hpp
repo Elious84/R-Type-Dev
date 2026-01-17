@@ -49,6 +49,8 @@
 #include "utl_name.hpp"
 #include "utl_group.hpp"
 
+#include "utl_score_int.hpp"
+
 #include "Events.hpp"
 
 extern std::atomic<bool> g_shouldStop;

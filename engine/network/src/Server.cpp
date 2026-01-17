@@ -264,8 +264,9 @@ void rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
     rtype::engine::Registry::VersionedStorage<COMPONENT::scrolling_background> &scrollBgStor = this->_registry.getStorage<COMPONENT::scrolling_background>();
     rtype::engine::Registry::VersionedStorage<COMPONENT::name> &nameStor = this->_registry.getStorage<COMPONENT::name>();
     rtype::engine::Registry::VersionedStorage<COMPONENT::group> &groupStor = this->_registry.getStorage<COMPONENT::group>();
+    rtype::engine::Registry::VersionedStorage<COMPONENT::score_int> &scoreIntStor = this->_registry.getStorage<COMPONENT::score_int>();
 
-    for (auto &&[entityId, pos, pPos, vel, draw, script, rectHitbox, layers, masks, collisions, eTime, transform2d, sprite, scrollBg, name, group] : rtype::IndexedOrZipper(
+    for (auto &&[entityId, pos, pPos, vel, draw, script, rectHitbox, layers, masks, collisions, eTime, transform2d, sprite, scrollBg, name, group, scoreInt] : rtype::IndexedOrZipper(
         posStor.components,
         pPosStor.components,
         velStor.components,
@@ -280,7 +281,8 @@ void rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
         spriteStor.components,
         scrollBgStor.components,
         nameStor.components,
-        groupStor.components
+        groupStor.components,
+        scoreIntStor.components
     )) {
         std::vector<uint8_t> compsBuffer;
 
@@ -366,6 +368,9 @@ void rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
             for (const char &c : group->group) {
                 compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::GROUP, c);
             }
+        }
+        if (scoreInt.has_value() && this->handleCompVersion<COMPONENT::score_int>(scoreIntStor.versions, entityId, versionCheck)) {
+            compsBuffer += this->_serialization.serialize_component(rtype::engine::network::Component::SCORE_INT, scoreInt->score);
         }
         // Serialize buffer only if not empty.
         if (!compsBuffer.empty()) {

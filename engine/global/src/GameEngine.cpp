@@ -181,6 +181,7 @@ void rtype::engine::GameEngine::registerComponents()
     this->_registry.registerComponent<COMPONENT::decay>();
     this->_registry.registerComponent<COMPONENT::name>();
     this->_registry.registerComponent<COMPONENT::group>();
+    this->_registry.registerComponent<COMPONENT::score_int>();
 
     // Graphics components for sprites and backgrounds
     this->_registry.registerComponent<COMPONENT::transform2d>();
@@ -347,6 +348,7 @@ void rtype::engine::GameEngine::registerEvents()
 
     letterBox.registerChannel<rtype::engine::event::collision>();
     letterBox.registerChannel<rtype::engine::event::changeScene>();
+    letterBox.registerChannel<rtype::engine::event::scoreInt>();
 }
 
 void rtype::engine::GameEngine::spawnEntities()

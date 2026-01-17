@@ -77,6 +77,22 @@ function handle_bounce(ball, player)
     vel.y = new_speed * -math.sin(bounce_angle)
 end
 
+function handle_goal(wall_name)
+    local score_int = ScoreIntEvent.new()
+
+    score_int.score = 0
+    score_int.entity_id = 0
+    if wall_name == "Left wall" then
+        score_int.entity_id = 2
+        print("Player 2 scored !")
+    else
+        score_int.entity_id = 1
+        print("Player 1 scored !")
+    end
+
+    publish_event(score_int)
+end
+
 function handle_collision(ball, wall, player)
     -- A collision occured but not with the ball.
     if not ball then
@@ -89,8 +105,8 @@ function handle_collision(ball, wall, player)
 
         -- The ball collided with the left or right wall: it's a goal.
         if wall_name == "Left wall" or wall_name == "Right wall" then
+            handle_goal(wall_name)
             reset_ball_position(ball)
-            print("GOAL !")
             return
         end
 

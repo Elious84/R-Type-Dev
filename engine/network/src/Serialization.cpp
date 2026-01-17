@@ -445,6 +445,28 @@ const std::unordered_map<
                 }
             }
         }
+    },
+    {
+        rtype::engine::network::Component::SCORE_INT,
+        [](
+            const Serialization &ser,
+            Registry &registry,
+            const std::vector<uint8_t> &buffer,
+            const size_t &entity_id,
+            size_t &i
+        ) {
+            std::optional<long> score = ser.net_buffer_read<long>(buffer, i);
+
+            if (!score) {
+                return;
+            }
+
+            if (!registry.getComponents<rtype::engine::component::score_int>()[entity_id].has_value()) {
+                registry.addComponent(entity_id, rtype::engine::component::score_int{*score});
+            } else {
+                registry.getComponents<rtype::engine::component::score_int>()[entity_id]->score = *score;
+            }
+        }
     }
 };
 

@@ -699,5 +699,19 @@ const std::unordered_map<
                 throw TypeException("one or many fields are not of the required type for group");
             }
         }
+    },
+    // Score int component.
+    {
+        "score_int",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            try {
+                long score = object.value("score", 0);
+
+                loader._registry.addComponent(entity, COMPONENT::score_int{score});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for score");
+            }
+        }
     }
 };

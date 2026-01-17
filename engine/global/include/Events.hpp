@@ -19,6 +19,11 @@ namespace rtype::engine::event {
     struct changeScene {
         size_t sceneId;
     };
+
+    struct scoreInt {
+        size_t entityId;
+        long score;
+    };
 }
 
 #endif /* !EVENTS_HPP_ */
