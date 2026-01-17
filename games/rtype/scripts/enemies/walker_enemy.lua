@@ -203,8 +203,14 @@ function on_update(entity_id, delta)
             st.chasing_player = false
         end
 
-        -- If collided with player while grounded, jump back
+        -- If collided with player while grounded, jump back and deal damage
         if has_collision and is_player_collision(collision_entity) and st.jump_cooldown <= 0 then
+            -- Signal that this player was hit (for health system)
+            if not _G.player_hit_by_enemy then
+                _G.player_hit_by_enemy = {}
+            end
+            _G.player_hit_by_enemy[collision_entity] = true
+
             st.vel_y = JUMP_IMPULSE
             st.grounded = false
             st.dir = st.dir * -1  -- Reverse direction

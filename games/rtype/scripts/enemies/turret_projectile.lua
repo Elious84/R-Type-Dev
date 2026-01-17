@@ -67,7 +67,12 @@ function on_update(entity_id, delta)
     -- Handle collision - destroy projectile on any collision
     -- Since our mask is [1] (player layer only), any collision means we hit a player
     if ok_col and col and col.toi < 1.0 and col.entityId ~= 0 then
-        -- TODO: Deal damage to player here later
+        -- Signal that this player was hit (for health system)
+        if not _G.player_hit_by_projectile then
+            _G.player_hit_by_projectile = {}
+        end
+        _G.player_hit_by_projectile[col.entityId] = true
+
         states[entity_id] = nil
         kill(entity_id)
         return

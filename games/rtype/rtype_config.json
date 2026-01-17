@@ -5,7 +5,7 @@
         "entity_files/pause_menu.json",
         "entity_files/background_level1.json",
         "entity_files/walls_level1.json",
-        "entity_files/player.json",
+        "entity_files/players.json",
         "entity_files/walker_enemies.json",
         "entity_files/turret_enemies.json",
         "entity_files/bonuses.json"
