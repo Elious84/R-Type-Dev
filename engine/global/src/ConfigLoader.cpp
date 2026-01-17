@@ -51,8 +51,6 @@ void rtype::engine::ConfigLoader::loadConfig(const std::string &configFilePath)
     }
     else
         std::cerr << "CONFIGLOADER: no 'scenes' found" << std::endl;
-
-    // this->loadConfigFiles(data, "entity_config", dirPath, [this](const std::string &configFilePath){ this->loadEntitiesConfig(configFilePath); });
 }
 
 void rtype::engine::ConfigLoader::loadScriptConfig(nlohmann::json &config)

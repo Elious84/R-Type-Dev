@@ -40,156 +40,150 @@
 namespace rtype {
     namespace engine {
         /**
-         * @brief Object used to load user config files
-         *
+         * @brief Loads engine, scene, entity, and component configurations from JSON files.
          */
         class ConfigLoader {
+        public:
+            /**
+             * @brief Component factory mapping component names to registration functions.
+             */
+            static const std::unordered_map<std::string,
+                std::function<void(ConfigLoader &, const Entity &, const nlohmann::json &)>> _factory;
+
+            /**
+             * @brief Initialize loader with target registry.
+             * @param registry Registry receiving created entities and components.
+             */
+            ConfigLoader(Registry &registry);
+
+            /**
+             * @brief Copy constructor.
+             */
+            ConfigLoader(const rtype::engine::ConfigLoader &v);
+
+            /**
+             * @brief Default destructor.
+             */
+            ~ConfigLoader() = default;
+
+            /**
+             * @brief Load global configuration file.
+             * @param configFilePath Path to config file.
+             */
+            void loadConfig(const std::string &configFilePath);
+
+            /**
+             * @brief Load entity definition files.
+             * @param configFilePath Path to entity config file.
+             */
+            void loadEntitiesConfig(const std::string &configFilePath);
+
+            /**
+             * @brief Load and attach components to an entity from JSON.
+             * @param config JSON string.
+             * @param entity Target entity.
+             */
+            void loadComponentsConfig(const std::string &config, rtype::engine::Entity &entity);
+
+            /**
+             * @brief Load a scene by index.
+             * @param sceneId Scene identifier.
+             * @return True on success.
+             */
+            bool loadScene(size_t sceneId);
+
+            /**
+             * @brief Exception thrown on configuration errors.
+             */
+            class ConfigFileException : public Exception {
             public:
                 /**
-                 * @brief unordered map storing each component type and a function to register it and add it to an entiy
-                 *
+                 * @brief Construct exception with message.
+                 * @param exception Error description.
                  */
-                static const std::unordered_map<std::string, std::function<void (ConfigLoader &, const Entity &, const nlohmann::json &)>> _factory;
+                ConfigFileException(const std::string &exception) noexcept;
 
                 /**
-                 * @brief Construct a new Config Loader object
-                 *
-                 * @param registry Registry object which will register the created entities with their components
+                 * @brief Default destructor.
                  */
-                ConfigLoader(Registry &registry);
+                ~ConfigFileException() noexcept = default;
+            };
 
-                /**
-                 * @brief Construct a new Config Loader object from passed loader
-                 *
-                 * @param registry Registry object which will register the created entities with their components
-                 */
-                ConfigLoader(const rtype::engine::ConfigLoader &v);
+        private:
+            /**
+             * @brief Create an entity from JSON definition.
+             * @param entityConfig Entity configuration.
+             */
+            void spawnEntity(const nlohmann::json &entityConfig);
 
-                /**
-                 * @brief Destroy the Config Loader object
-                 *
-                 */
-                ~ConfigLoader() = default;
+            /**
+             * @brief Load script-related configuration.
+             * @param config JSON config.
+             */
+            void loadScriptConfig(nlohmann::json &config);
 
-                /**
-                * @brief Loads a configuration file and initializes engine settings.
-                *
-                * Opens and parses the specified configuration file, then loads any
-                * global or entity-related settings defined within it.
-                *
-                * @param configFilePath Path to the configuration file to load.
-                */
-                void loadConfig(const std::string &configFilePath);
+            /**
+             * @brief Load scene configuration file.
+             * @param configFilePath Path to scene config.
+             */
+            void loadSceneConfig(const std::string &configFilePath);
 
-                /**
-                 * @brief Loads entity configuration definitions from a file.
-                 *
-                 * Opens the specified JSON configuration file and extracts all entity
-                 * definitions it contains, preparing them for spawning.
-                 *
-                 * @param configFilePath Path to the JSON file with entity configuration definitions.
-                 */
-                void loadEntitiesConfig(const std::string &configFilePath);
+            /**
+             * @brief Load multiple config files listed in JSON.
+             */
+            template <typename Fn>
+            void loadConfigFiles(nlohmann::json &config, const std::string &listName, Fn &&loader) {
+                std::vector<std::string> paths;
 
-                /**
-                 * @brief Create the entities and their components from config string
-                 *
-                 * @param config String containing json formated config
-                 */
-                void loadComponentsConfig(const std::string &config, rtype::engine::Entity &entity);
+                if (!config.contains(listName) || !config[listName].is_array()) {
+                    throw ConfigFileException("config file must contain a "+ listName + " array");
+                }
+                paths = config[listName].get<std::vector<std::string>>();
+                for (const std::string &confFile : paths) {
+                    if (this->getFileName(confFile) == "*")
+                        this->loadConfigDir(this->_configDir + this->getDirPath(confFile), loader);
+                    else
+                        loader(this->_configDir + confFile);
+                }
+            }
 
-                bool loadScene(size_t sceneId);
-
-                class ConfigFileException : public Exception {
-                    public:
-                        /**
-                         * @brief Construct a new Config File Exception object
-                         *
-                         * @param exception The description of the exception
-                         */
-                        ConfigFileException(const std::string &exception) noexcept;
-
-                        /**
-                         * @brief Destroy the Config File Exception object
-                         *
-                         */
-                        ~ConfigFileException() noexcept = default;
-                };
-
-            private:
-                /**
-                 * @brief Spawns a new entity using the provided JSON configuration.
-                 *
-                 * Creates an entity and assigns components based on the fields present
-                 * in the given JSON object.
-                 *
-                 * @param entityConfig JSON object describing the entity and its components.
-                 */
-                void spawnEntity(const nlohmann::json &entityConfig);
-
-
-                void loadScriptConfig(nlohmann::json &config);
-
-                void loadSceneConfig(const std::string &configFilePath);
-
-                template <typename Fn>
-                void loadConfigFiles(nlohmann::json &config, const std::string &listName, Fn &&loader) {
-                    std::vector<std::string> paths;
-
-                    if (!config.contains(listName) || !config[listName].is_array()) {
-                        throw ConfigFileException("config file must contain a "+ listName + " array");
-                    }
-                    paths = config[listName].get<std::vector<std::string>>();
-                    for (const std::string &confFile : paths) {
-                        if (this->getFileName(confFile) == "*")
-                            this->loadConfigDir(this->_configDir + this->getDirPath(confFile), loader);
-                        else
-                            loader(this->_configDir + confFile);
+            /**
+             * @brief Load all config files from a directory.
+             */
+            template <typename Fn>
+            void loadConfigDir(const std::string &configDirPath, Fn &&loader) {
+                if (!std::filesystem::exists(configDirPath)) {
+                    throw ConfigFileException("config directory not found (" + configDirPath + ")");
+                }
+                for (const std::filesystem::__cxx11::directory_entry &entry : std::filesystem::directory_iterator(configDirPath)) {
+                    if (std::filesystem::is_regular_file(entry.path())) {
+                        loader(entry.path().string());
                     }
                 }
+            }
 
-                template <typename Fn>
-                void loadConfigDir(const std::string &configDirPath, Fn &&loader) {
-                    if (!std::filesystem::exists(configDirPath)) {
-                        throw ConfigFileException("config directory not found (" + configDirPath + ")");
-                    }
-                    for (const std::filesystem::__cxx11::directory_entry &entry : std::filesystem::directory_iterator(configDirPath)) {
-                        if (std::filesystem::is_regular_file(entry.path())) {
-                            loader(entry.path().string());
-                        }
-                    }
-                }
+            /**
+             * @brief Extract directory path from file path.
+             */
+            const std::string getDirPath(const std::string &filePath);
 
-                /**
-                 * @brief Return the path of the directory containing filePath.
-                 *
-                 * @param filePath Input file path.
-                 */
-                const std::string getDirPath(const std::string &filePath);
+            /**
+             * @brief Extract file name from file path.
+             */
+            const std::string getFileName(const std::string &filePath);
 
-                /**
-                 * @brief Return the name of the file from its path.
-                 *
-                 * @param filePath Input file path.
-                 */
-                const std::string getFileName(const std::string &filePath);
+        private:
+            /** @brief Target registry. */
+            Registry &_registry;
 
-            private:
-                /**
-                 * @brief Registry object
-                 *
-                 */
-                Registry &_registry;
+            /** @brief Script directory path. */
+            std::string _scriptDir;
 
-                /**
-                 * @brief Path to script directory
-                 *
-                 */
-                std::string _scriptDir;
+            /** @brief Configuration root directory. */
+            std::string _configDir;
 
-                std::string _configDir;
-
-                std::vector<std::string> _scenes;
+            /** @brief Available scene file paths. */
+            std::vector<std::string> _scenes;
         };
     }
 }
