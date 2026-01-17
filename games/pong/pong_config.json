@@ -1,0 +1,7 @@
+{
+    "name": "pong",
+    "scripts": "scripts",
+    "scenes": [
+        "scenes/main.json"
+    ]
+}

@@ -11,12 +11,16 @@
 #include <sol/sol.hpp>
 #include "Registry.hpp"
 #include "sim_position.hpp"
+#include "sim_proposed_position.hpp"
 #include "sim_velocity.hpp"
 #include "sim_collision.hpp"
 #include "utl_script.hpp"
 #include "logic_elapsed_time.hpp"
 #include "logic_controllable.hpp"
 #include "graph_drawable.hpp"
+#include "utl_name.hpp"
+#include "utl_group.hpp"
+#include "utl_score_int.hpp"
 
 #define COMPONENT rtype::engine::component
 
@@ -80,11 +84,35 @@ namespace rtype::engine::script::proxy {
                     return true;
                 }
             );
+            if (!registry.getComponents<rtype::engine::component::proposed_position>()[entityId].has_value()) {
+                return;
+            }
+            registry.updateComponent<COMPONENT::proposed_position>(entityId,
+                [v](COMPONENT::proposed_position &comp)
+                {
+                    if (v == comp.x)
+                        return false;
+                    comp.x = v;
+                    return true;
+                }
+            );
         }
 
         void set_y(float v) {
             registry.updateComponent<COMPONENT::position>(entityId,
                 [v](COMPONENT::position &comp)
+                {
+                    if (v == comp.y)
+                        return false;
+                    comp.y = v;
+                    return true;
+                }
+            );
+            if (!registry.getComponents<rtype::engine::component::proposed_position>()[entityId].has_value()) {
+                return;
+            }
+            registry.updateComponent<COMPONENT::proposed_position>(entityId,
+                [v](COMPONENT::proposed_position &comp)
                 {
                     if (v == comp.y)
                         return false;
@@ -157,6 +185,10 @@ namespace rtype::engine::script::proxy {
         }
     };
 
+    /**
+     * @brief rtype::engine::component::collision lua proxy
+     *
+     */
     struct CollisionProxy {
         size_t entityId;
         rtype::engine::Registry &registry;
@@ -178,6 +210,62 @@ namespace rtype::engine::script::proxy {
         }
     };
 
+    /**
+     * @brief rtype::engine::component::name lua proxy
+     *
+     */
+    struct NameProxy {
+        size_t entityId;
+        rtype::engine::Registry &registry;
+
+        std::string get_name() const {
+            if (registry.getComponents<COMPONENT::name>()[entityId].has_value()) {
+                return registry.getComponents<COMPONENT::name>()[entityId].value().name;
+            }
+            return "";
+        }
+    };
+
+    /**
+     * @brief rtype::engine::component::group lua proxy
+     *
+     */
+    struct GroupProxy {
+        size_t entityId;
+        rtype::engine::Registry &registry;
+
+        std::string get_group() const {
+            if (registry.getComponents<COMPONENT::group>()[entityId].has_value()) {
+                return registry.getComponents<COMPONENT::group>()[entityId].value().group;
+            }
+            return "";
+        }
+    };
+
+    /**
+     * @brief rtype::engine::component::score_int lua proxy
+     *
+     */
+    struct ScoreIntProxy {
+        size_t entityId;
+        rtype::engine::Registry &registry;
+
+        void set_score(long v) const {
+            registry.updateComponent<COMPONENT::score_int>(entityId,
+                [v](COMPONENT::score_int &comp)
+                {
+                    if (v == comp.score)
+                        return false;
+                    comp.score = v;
+                    return true;
+                }
+            );
+        }
+
+        long get_score() const {
+            return registry.getComponents<COMPONENT::score_int>()[entityId]->score;
+        }
+    };
 }
 
 #endif /* !UTL_SCRIPTS_PROXIES_HPP_ */

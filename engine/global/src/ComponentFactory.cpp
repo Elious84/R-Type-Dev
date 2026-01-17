@@ -9,6 +9,8 @@
 #include "logic_entity_spawner_cmp.hpp"
 #include "net_data_inputs.hpp"
 #include "graph_comp.hpp"
+#include "utl_name.hpp"
+#include "utl_group.hpp"
 
 const std::unordered_map<
     std::string,
@@ -645,6 +647,48 @@ const std::unordered_map<
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for scrolling_background");
+            }
+        }
+    },
+    // Name component.
+    {
+        "name",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            try {
+                std::string name = object.value("name", "");
+
+                loader._registry.addComponent(entity, COMPONENT::name{name});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for name");
+            }
+        }
+    },
+    // Group component.
+    {
+        "group",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            try {
+                std::string group = object.value("group", "");
+
+                loader._registry.addComponent(entity, COMPONENT::group{group});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for group");
+            }
+        }
+    },
+    // Score int component.
+    {
+        "score_int",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            try {
+                long score = object.value("score", 0);
+
+                loader._registry.addComponent(entity, COMPONENT::score_int{score});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for score");
             }
         }
     }

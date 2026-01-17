@@ -13,10 +13,16 @@
 namespace rtype::engine::event {
     struct collision {
         size_t senderId;
+        size_t colliderId;
     };
 
     struct changeScene {
         size_t sceneId;
+    };
+
+    struct scoreInt {
+        size_t entityId;
+        long score;
     };
 }
 
