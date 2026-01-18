@@ -32,6 +32,9 @@
 #include "graph_comp.hpp"
 #include "graph_render_sys.hpp"
 #include "graph_animation_sys.hpp"
+#include "graph_transform_sync.hpp"
+#include "graph_effects.hpp"
+#include "graph_particle_sys.hpp"
 
 #include "Server.hpp"
 #include "Client.hpp"
@@ -46,7 +49,15 @@
 #include "net_world_snapshot_sending_sys.hpp"
 #include "clear_input_queues_sys.hpp"
 
+#include "utl_name.hpp"
+#include "utl_group.hpp"
+
+#include "utl_score_int.hpp"
+
 #include "Events.hpp"
+#include "ui_pause_menu_sys.hpp"
+#include "ui_menu_sys.hpp"
+#include "ui_input_sys.hpp"
 
 extern std::atomic<bool> g_shouldStop;
 

@@ -97,9 +97,13 @@ static bool overlap(const COMPONENT::position &mPos,
  * @param tPPos Proposed position of the target (wall).
  * @param tHitbox Hitbox of the target object.
  * @param mCollision Collision component of the moving object to update.
+ *
+ * @return true A collision occured
+ * @return false No collisions occured
  */
-static void handle_collisions_sweep(rtype::engine::Registry &registry,
+static bool handle_collisions_sweep(rtype::engine::Registry &registry,
     const size_t &mId,
+    const size_t &tId,
     const COMPONENT::position &mPos,
     const COMPONENT::proposed_position &mPPos,
     const COMPONENT::rectangular_hitbox &mHitbox,
@@ -120,7 +124,11 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
     bool overlapY = mPos.y < tPPos.y + tHitbox.height && mPos.y + mHitbox.height > tPPos.y;
 
     if (overlapX && overlapY) {
-        // There's an overlap - push the player out of the wall
+        // Check if either entity is a trigger (no physical blocking)
+        bool isTrigger = registry.getComponent<COMPONENT::trigger>(mId).has_value() ||
+                         registry.getComponent<COMPONENT::trigger>(tId).has_value();
+
+        // There's an overlap - push the player out of the wall (unless trigger)
         // Calculate penetration depths from each side
         float leftPen = (tPPos.x + tHitbox.width) - mPos.x;    // wall's right edge to player's left
         float rightPen = (mPos.x + mHitbox.width) - tPPos.x;   // player's right edge to wall's left
@@ -129,6 +137,32 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
 
         float minPenX = std::min(leftPen, rightPen);
         float minPenY = std::min(topPen, bottomPen);
+
+        // For trigger entities, only set collision data without pushing
+        if (isTrigger) {
+            registry.getLetterBox().publish<rtype::engine::event::collision>({mId, tId});
+            if (minPenX < minPenY) {
+                registry.updateComponent<COMPONENT::collision>(mId,
+                    [leftPen, rightPen, tId](COMPONENT::collision &col) {
+                        col.entityId = tId;
+                        col.x = (leftPen < rightPen) ? 1.0f : -1.0f;
+                        col.y = 0.0f;
+                        col.toi = 0.0f;
+                        return true;
+                    });
+            } else {
+                registry.updateComponent<COMPONENT::collision>(mId,
+                    [topPen, bottomPen, tId](COMPONENT::collision &col) {
+                        col.entityId = tId;
+                        col.x = 0.0f;
+                        col.y = (topPen < bottomPen) ? 1.0f : -1.0f;
+                        col.toi = 0.0f;
+                        return true;
+                    });
+            }
+            mCollision.toi = 0.0f;
+            return true;
+        }
 
         // Push player out in the direction of minimum penetration
         if (minPenX < minPenY) {
@@ -147,7 +181,8 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
                     return true;
                 });
             registry.updateComponent<COMPONENT::collision>(mId,
-                [leftPen, rightPen](COMPONENT::collision &col) {
+                [leftPen, rightPen, tId](COMPONENT::collision &col) {
+                    col.entityId = tId;
                     col.x = (leftPen < rightPen) ? 1.0f : -1.0f;
                     col.y = 0.0f;
                     col.toi = 0.0f;
@@ -169,7 +204,8 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
                     return true;
                 });
             registry.updateComponent<COMPONENT::collision>(mId,
-                [topPen, bottomPen](COMPONENT::collision &col) {
+                [topPen, bottomPen, tId](COMPONENT::collision &col) {
+                    col.entityId = tId;
                     col.x = 0.0f;
                     col.y = (topPen < bottomPen) ? 1.0f : -1.0f;
                     col.toi = 0.0f;
@@ -177,12 +213,12 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
                 });
         }
         mCollision.toi = 0.0f;
-        return;
+        return true;
     }
 
     // Original sweep-based collision for moving player
     if (movement.x == 0.0f && movement.y == 0.0f)
-        return;
+        return false;
 
     // Use target's proposed position for sweep check
     COMPONENT::position targetPos{tPPos.x, tPPos.y};
@@ -190,20 +226,21 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
     entryTime = std::max(entry.x, entry.y);
     exitTime  = std::min(exit.x,  exit.y);
     if (entryTime > exitTime || entryTime < 0.0f || entryTime > 1.0f)
-        return;
+        return false;
     // Check overlap
     if (!overlap(mPos, mHitbox, targetPos, tHitbox, entry))
-        return;
+        return false;
     // Set collisions
     if (entryTime < mCollision.toi) {
-        registry.getLetterBox().publish<rtype::engine::event::collision>({mId});
+        registry.getLetterBox().publish<rtype::engine::event::collision>({mId, tId});
         registry.updateComponent<COMPONENT::collision>(mId,
-            [entryTime](COMPONENT::collision &mCollision)
+            [entryTime, tId](COMPONENT::collision &mCollision)
             {
+                mCollision.entityId = tId;
                 mCollision.toi = entryTime;
                 return true;
             }
-        ); // Set Time Of Impact (toi)
+        ); // Set Time Of Impact (toi) and target entity ID
         // Set collision direction
         if (entry.x > entry.y) {
             registry.updateComponent<COMPONENT::collision>(mId,
@@ -224,7 +261,9 @@ static void handle_collisions_sweep(rtype::engine::Registry &registry,
                 }
             );
         }
+        return true;
     }
+    return false;
 }
 
 /**
@@ -253,10 +292,11 @@ void rtype::engine::system::collision_system(const float &,
 {
     for (auto &&[mI, mPos, mPPos, mHitbox, mMask, mCol] : rtype::IndexedZipper(poss, pPoss, hbs, masks, cols)) {
         // Reset main entity collisions
-        if (mCol.x != 0 || mCol.y != 0 || mCol.toi != 1) {
+        if (mCol.x != 0 || mCol.y != 0 || mCol.toi != 1 || mCol.entityId != 0) {
             registry.updateComponent<COMPONENT::collision>(mI,
                 [](COMPONENT::collision &mCol)
                 {
+                    mCol.entityId = 0;
                     mCol.x = 0;
                     mCol.y = 0;
                     mCol.toi = 1;
@@ -268,7 +308,7 @@ void rtype::engine::system::collision_system(const float &,
             // Check if target layer is present in mask
             if (tI != mI && layers_mask_match(tLayer, mMask))
             {
-                handle_collisions_sweep(registry, mI, mPos, mPPos, mHitbox, tPPos, tHitbox, mCol);
+                handle_collisions_sweep(registry, mI, tI, mPos, mPPos, mHitbox, tPPos, tHitbox, mCol);
             }
         }
     }
@@ -279,6 +319,7 @@ void rtype::engine::system::collision_system(const float &,
  *
  * @param registry Registry containing components.
  * @param mId ID of the moving object.
+ * @param tId ID of the target object.
  * @param mPos Current position of the moving object (center of circle).
  * @param mPPos Proposed position of the moving object.
  * @param mRadius Radius of the moving object's hitbox.
@@ -288,6 +329,7 @@ void rtype::engine::system::collision_system(const float &,
  */
 static void handle_circular_collision(rtype::engine::Registry &registry,
     const size_t &mId,
+    const size_t &tId,
     const COMPONENT::position &mPos,
     const COMPONENT::proposed_position &mPPos,
     const unsigned int mRadius,
@@ -326,8 +368,7 @@ static void handle_circular_collision(rtype::engine::Registry &registry,
         float toi = (movementLen > 0.0001f) ? std::max(0.0f, 1.0f - (penetration / movementLen)) : 0.0f;
 
         if (toi < mCollision.toi) {
-            registry.getLetterBox().publish<rtype::engine::event::collision>({mId});
-
+            registry.getLetterBox().publish<rtype::engine::event::collision>({mId, tId});
             // Update collision component with collision info
             registry.updateComponent<COMPONENT::collision>(mId,
                 [nx, ny, toi](COMPONENT::collision &col) {
@@ -380,7 +421,7 @@ void rtype::engine::system::circular_collision_system(const float &,
         // Check against all other circular entities
         for (auto &&[tI, tPPos, tHitbox, tLayer] : rtype::IndexedZipper(pPoss, hbs, layers)) {
             if (tI != mI && layers_mask_match(tLayer, mMask)) {
-                handle_circular_collision(registry, mI, mPos, mPPos, mHitbox.radius,
+                handle_circular_collision(registry, mI, tI, mPos, mPPos, mHitbox.radius,
                     tPPos, tHitbox.radius, mCol);
             }
         }

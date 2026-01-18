@@ -387,6 +387,86 @@ const std::unordered_map<
                 scroll.autoScroll = (*autoScroll != 0);
             }
         }
+    },
+    {
+        rtype::engine::network::Component::NAME,
+        [](
+            const Serialization &ser,
+            Registry &registry,
+            const std::vector<uint8_t> &buffer,
+            const size_t &entity_id,
+            size_t &i
+        ) {
+            std::optional<char> c = ser.net_buffer_read<char>(buffer, i);
+
+            if (!c) {
+                return;
+            }
+
+            if (!registry.getComponents<rtype::engine::component::name>()[entity_id].has_value()) {
+                if (*c == '\0') {
+                    return;
+                }
+                registry.addComponent(entity_id, rtype::engine::component::name{std::string(1, *c)});
+            } else {
+                if (*c == '\0') {
+                    registry.getComponents<rtype::engine::component::name>()[entity_id]->name.clear();
+                } else {
+                    registry.getComponents<rtype::engine::component::name>()[entity_id]->name += *c;
+                }
+            }
+        }
+    },
+    {
+        rtype::engine::network::Component::GROUP,
+        [](
+            const Serialization &ser,
+            Registry &registry,
+            const std::vector<uint8_t> &buffer,
+            const size_t &entity_id,
+            size_t &i
+        ) {
+            std::optional<char> c = ser.net_buffer_read<char>(buffer, i);
+
+            if (!c) {
+                return;
+            }
+
+            if (!registry.getComponents<rtype::engine::component::group>()[entity_id].has_value()) {
+                if (*c == '\0') {
+                    return;
+                }
+                registry.addComponent(entity_id, rtype::engine::component::group{std::string(1, *c)});
+            } else {
+                if (*c == '\0') {
+                    registry.getComponents<rtype::engine::component::group>()[entity_id]->group.clear();
+                } else {
+                    registry.getComponents<rtype::engine::component::group>()[entity_id]->group += *c;
+                }
+            }
+        }
+    },
+    {
+        rtype::engine::network::Component::SCORE_INT,
+        [](
+            const Serialization &ser,
+            Registry &registry,
+            const std::vector<uint8_t> &buffer,
+            const size_t &entity_id,
+            size_t &i
+        ) {
+            std::optional<long> score = ser.net_buffer_read<long>(buffer, i);
+
+            if (!score) {
+                return;
+            }
+
+            if (!registry.getComponents<rtype::engine::component::score_int>()[entity_id].has_value()) {
+                registry.addComponent(entity_id, rtype::engine::component::score_int{*score});
+            } else {
+                registry.getComponents<rtype::engine::component::score_int>()[entity_id]->score = *score;
+            }
+        }
     }
 };
 

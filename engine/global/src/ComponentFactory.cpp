@@ -9,6 +9,10 @@
 #include "logic_entity_spawner_cmp.hpp"
 #include "net_data_inputs.hpp"
 #include "graph_comp.hpp"
+#include "utl_name.hpp"
+#include "utl_group.hpp"
+#include "graph_effects.hpp"
+#include "ui_pause_menu.hpp"
 
 const std::unordered_map<
     std::string,
@@ -120,6 +124,18 @@ const std::unordered_map<
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for collision");
+            }
+        }
+    },
+    // Trigger component (pass-through collisions).
+    {
+        "trigger",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &) {
+            try {
+                loader._registry.addComponent(entity, COMPONENT::trigger{});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for trigger");
             }
         }
     },
@@ -606,14 +622,32 @@ const std::unordered_map<
                 std::string path = object["path"].get<std::string>();
 
                 // Handle optional source rectangle for sprite sheets
+                // Support both formats: sourceRect (x, y, width, height) and srcX/srcY/srcWidth/srcHeight
+                Rectangle sourceRect = {0, 0, 0, 0};
+                bool hasSourceRect = false;
+
                 if (object.contains("sourceRect")) {
                     const auto& srcRect = object["sourceRect"];
-                    Rectangle sourceRect = {
+                    sourceRect = {
                         srcRect.value("x", 0.0f),
                         srcRect.value("y", 0.0f),
                         srcRect.value("width", 0.0f),
                         srcRect.value("height", 0.0f)
                     };
+                    hasSourceRect = true;
+                } else if (object.contains("srcX") || object.contains("srcY") ||
+                          object.contains("srcWidth") || object.contains("srcHeight")) {
+                    // Support srcX, srcY, srcWidth, srcHeight format
+                    sourceRect = {
+                        object.value("srcX", 0.0f),
+                        object.value("srcY", 0.0f),
+                        object.value("srcWidth", 0.0f),
+                        object.value("srcHeight", 0.0f)
+                    };
+                    hasSourceRect = true;
+                }
+
+                if (hasSourceRect) {
                     // Use move to avoid copy (sprite is non-copyable)
                     COMPONENT::sprite spriteComp{path, sourceRect};
                     loader._registry.addComponent(entity, std::move(spriteComp));
@@ -645,6 +679,200 @@ const std::unordered_map<
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for scrolling_background");
+            }
+        }
+    },
+    // Name component.
+    {
+        "name",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            try {
+                std::string name = object.value("name", "");
+
+                loader._registry.addComponent(entity, COMPONENT::name{name});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for name");
+            }
+        }
+    },
+    // Group component.
+    {
+        "group",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            try {
+                std::string group = object.value("group", "");
+
+                loader._registry.addComponent(entity, COMPONENT::group{group});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for group");
+            }
+        }
+    },
+    // Score int component.
+    {
+        "score_int",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            try {
+                long score = object.value("score", 0);
+
+                loader._registry.addComponent(entity, COMPONENT::score_int{score});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for score");
+            }
+        }
+    },
+    // Particle Emitter component.
+    {
+        "particle_emitter",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            try {
+                COMPONENT::particle_emitter emitter;
+
+                // Velocity settings
+                emitter.velocity = {
+                    object.value("velocityX", 0.0f),
+                    object.value("velocityY", 0.0f)
+                };
+                emitter.velocityVariation = {
+                    object.value("velocityVarX", 100.0f),
+                    object.value("velocityVarY", 100.0f)
+                };
+
+                // Gravity
+                emitter.gravity = {
+                    object.value("gravityX", 0.0f),
+                    object.value("gravityY", 100.0f)
+                };
+
+                // Lifetime settings
+                emitter.lifetime = object.value("lifetime", 1.0f);
+                emitter.lifetimeVariation = object.value("lifetimeVar", 0.2f);
+
+                // Emission settings
+                emitter.emissionRate = object.value("emissionRate", 10.0f);
+                emitter.maxParticles = object.value("maxParticles", 100);
+
+                // Color settings
+                emitter.startColor = {
+                    static_cast<unsigned char>(object.value("startR", 255)),
+                    static_cast<unsigned char>(object.value("startG", 200)),
+                    static_cast<unsigned char>(object.value("startB", 50)),
+                    static_cast<unsigned char>(object.value("startA", 255))
+                };
+                emitter.endColor = {
+                    static_cast<unsigned char>(object.value("endR", 255)),
+                    static_cast<unsigned char>(object.value("endG", 50)),
+                    static_cast<unsigned char>(object.value("endB", 0)),
+                    static_cast<unsigned char>(object.value("endA", 0))
+                };
+
+                // Size settings
+                emitter.startSize = object.value("startSize", 10.0f);
+                emitter.endSize = object.value("endSize", 2.0f);
+
+                // Shape (0=CIRCLE, 1=RECTANGLE, 2=PIXEL, 3=RING, 4=TRIANGLE)
+                int shapeInt = object.value("shape", 0);
+                emitter.shape = static_cast<COMPONENT::ParticleShape>(shapeInt);
+
+                // Behavior flags
+                emitter.active = object.value("active", true);
+                emitter.oneShot = object.value("oneShot", true);
+                emitter.burst = object.value("burst", true);
+
+                loader._registry.addComponent(entity, std::move(emitter));
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for particle_emitter");
+            }
+        }
+    },
+    // Pause State component (singleton-like for global pause state).
+    {
+        "pause_state",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &) {
+            try {
+                loader._registry.addComponent(entity, COMPONENT::pause_state{});
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for pause_state");
+            }
+        }
+    },
+    // UI Menu Tag component (marks which menu an entity belongs to).
+    {
+        "ui_menu_tag",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            try {
+                int menuId = object.value("menu", 0);
+                int zIndex = object.value("zIndex", 0);
+
+                COMPONENT::MenuState menu = static_cast<COMPONENT::MenuState>(menuId);
+                loader._registry.addComponent(entity, COMPONENT::ui_menu_tag{menu, zIndex});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for ui_menu_tag");
+            }
+        }
+    },
+    // UI Button Action component (action identifier for button callbacks).
+    {
+        "ui_button_action",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            if (!object.contains("action")) {
+                throw ParameterException("the ui_button_action component must have an action field");
+            }
+
+            try {
+                std::string actionId = object["action"].get<std::string>();
+                loader._registry.addComponent(entity, COMPONENT::ui_button_action{actionId});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for ui_button_action");
+            }
+        }
+    },
+    // UI Slider Binding component (binds slider to volume control).
+    {
+        "ui_slider_binding",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            try {
+                std::string bindingType = object.value("binding", "custom");
+                std::string customId = object.value("customId", "");
+
+                COMPONENT::ui_slider_binding::BindingType type = COMPONENT::ui_slider_binding::BindingType::CUSTOM;
+                if (bindingType == "master") {
+                    type = COMPONENT::ui_slider_binding::BindingType::MASTER_VOLUME;
+                } else if (bindingType == "music") {
+                    type = COMPONENT::ui_slider_binding::BindingType::MUSIC_VOLUME;
+                } else if (bindingType == "sfx") {
+                    type = COMPONENT::ui_slider_binding::BindingType::SFX_VOLUME;
+                }
+
+                loader._registry.addComponent(entity, COMPONENT::ui_slider_binding{type, customId});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for ui_slider_binding");
+            }
+        }
+    },
+    // UI Control Binding component (for rebindable controls display).
+    {
+        "ui_control_binding",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            if (!object.contains("actionName")) {
+                throw ParameterException("the ui_control_binding component must have an actionName field");
+            }
+
+            try {
+                std::string actionName = object["actionName"].get<std::string>();
+                int keyCode = object.value("keyCode", 0);
+
+                loader._registry.addComponent(entity, COMPONENT::ui_control_binding{actionName, keyCode});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for ui_control_binding");
             }
         }
     }

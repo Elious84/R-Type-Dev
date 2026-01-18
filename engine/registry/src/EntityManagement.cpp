@@ -25,20 +25,6 @@ rtype::engine::Entity rtype::engine::Registry::entityFromIndex(size_t idx) {
     return rtype::engine::Entity{idx};
 }
 
-void rtype::engine::Registry::killEntity(const rtype::engine::Entity &e) {
-    for (std::pair<const std::type_index, reg::erase_function> &pair : this->_eraseFunctions) {
-        pair.second(*this, e);
-    }
-    this->_deadEntities.insert(e._id);
-}
-
-void rtype::engine::Registry::killEntity(const size_t e) {
-    rtype::engine::Entity entity = this->entityFromIndex(e);
-
-    for (std::pair<const std::type_index, reg::erase_function> &pair : this->_eraseFunctions)
-        pair.second(*this, entity);
-}
-
 void rtype::engine::Registry::clearEntities() {
     if (this->_nextId <= 0)
         return;
@@ -52,4 +38,27 @@ size_t rtype::engine::Registry::getLastEntityI() const
     if (this->_nextId > 0)
         return this->_nextId - 1;
     return 0;
+}
+
+void rtype::engine::Registry::killEntity(const rtype::engine::Entity &e) {
+    for (std::pair<const std::type_index, reg::erase_function> &pair : this->_eraseFunctions) {
+        pair.second(*this, e);
+    }
+    this->_deadEntities.insert(e._id);
+    this->_recentlyDestroyedEntities.push(e._id);
+}
+
+void rtype::engine::Registry::killEntity(const size_t e) {
+    rtype::engine::Entity entity = entityFromIndex(e);
+    for (std::pair<const std::type_index, reg::erase_function> &pair : this->_eraseFunctions) {
+        pair.second(*this, entity);
+    }
+    this->_deadEntities.insert(e);
+    this->_recentlyDestroyedEntities.push(e);
+}
+
+std::queue<size_t> rtype::engine::Registry::getAndClearDestroyedEntities() {
+    std::queue<size_t> result = std::move(this->_recentlyDestroyedEntities);
+    this->_recentlyDestroyedEntities = std::queue<size_t>();
+    return result;
 }

@@ -30,7 +30,10 @@ namespace rtype::engine::network {
         ELAPSED_TIME,
         TRANSFORM2D,
         SPRITE,
-        SCROLLING_BACKGROUND
+        SCROLLING_BACKGROUND,
+        NAME,
+        GROUP,
+        SCORE_INT
     };
 }
 

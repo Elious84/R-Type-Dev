@@ -40,8 +40,6 @@ void rtype::engine::GameEngine::setupEngine(const EngineMode &mode) {
         case rtype::engine::GameEngine::EngineMode::CLIENT:
             std::cout << "CLIENT: Connecting to server at " << this->_client.getServerIP() << ":" << this->_client.getServerPort() << std::endl;
             this->_client.connect();
-            std::cout << "CLIENT: Joining lobby..." << std::endl;
-            this->_client.joinLobby();
             break;
 
         default:
@@ -74,9 +72,10 @@ void rtype::engine::GameEngine::run() {
     SetTraceLogLevel(LOG_WARNING);
     std::string windowName = this->getWindowName(this->_mode);
     InitWindow(800, 600, windowName.data());
+    SetExitKey(KEY_NULL); // Disable ESC to close window - we handle it in pause menu
 
     bool shouldCheckClientClose = (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT);
-    while (!WindowShouldClose() && !g_shouldStop && (!shouldCheckClientClose || !this->_client.shouldClose())) {
+    while (!WindowShouldClose() && !g_shouldStop && (!shouldCheckClientClose || !this->_client.shouldClose()) && !SYSTEM::shouldQuitGame(this->_registry)) {
         currentTime = S_CLOCK::now();
         frameTime = std::chrono::duration<float>(currentTime - previousTime).count();
         previousTime = currentTime;
@@ -89,15 +88,60 @@ void rtype::engine::GameEngine::run() {
             this->_client.toggleReady();
         }
 
-        // Only run game logic and simulation when game is active
-        // For server: check if game is active (not in lobby)
-        // For client: always run (client doesn't have game state control)
-        // For NONE (standalone): always run (no lobby, no restrictions)
-        bool shouldRunGameSystems = (this->_mode == rtype::engine::GameEngine::EngineMode::NONE) ||
-                                    (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) ||
-                                    (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER && this->_server.isGameActive());
+        // Check pause state before running logic systems
+        bool pauseStateBefore = SYSTEM::isGamePaused(this->_registry);
 
-        if (shouldRunGameSystems) {
+        // Always run UI/pause menu logic systems (even when paused)
+        this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
+
+        // Check pause state after running logic systems
+        bool isGamePaused = SYSTEM::isGamePaused(this->_registry);
+
+        // Send pause state to server if pause was toggled locally (CLIENT mode only)
+        // Don't send if change came from network to avoid feedback loop
+        if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT &&
+            !this->_client.isInLobby() &&
+            pauseStateBefore != isGamePaused) {
+            // Check if change came from network
+            auto& pauseStates = this->_registry.getComponents<COMPONENT::pause_state>();
+            bool fromNetwork = false;
+            for (size_t i = 0; i < pauseStates.size(); ++i) {
+                if (pauseStates[i].has_value()) {
+                    fromNetwork = pauseStates[i].value().pauseChangedFromNetwork;
+                    pauseStates[i].value().pauseChangedFromNetwork = false;  // Reset flag
+                    break;
+                }
+            }
+            if (!fromNetwork) {
+                this->_client.sendPauseState(isGamePaused);
+            }
+        }
+
+        // Only run game simulation when game is active AND not paused
+        // For server: check if game is active (not in lobby)
+        // For client: run only when NOT in lobby, NOT paused, and game has started
+        // For NONE (standalone): always run (no lobby, no restrictions), unless paused
+        bool isClient = (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT);
+        bool clientInLobby = isClient && this->_client.isInLobby();
+        bool clientConnected = isClient && this->_client.isConnected();
+        // Client game starts after leaving lobby (connected but not in lobby anymore after START_GAME)
+        bool clientGameStarted = isClient && clientConnected && !clientInLobby;
+        bool shouldRunGameSystems = !isGamePaused && (
+                                    (this->_mode == rtype::engine::GameEngine::EngineMode::NONE) ||
+                                    (clientGameStarted) ||
+                                    (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER && this->_server.isGameActive()));
+
+        // Client connecting or in lobby: run network systems every frame to get updates quickly
+        if (isClient && !clientGameStarted) {
+            this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_RECV, FIXED_DT);
+            if (this->_client.shouldClose()) {
+                goto end_of_loop;
+            }
+            if (clientInLobby) {
+                this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_SEND, FIXED_DT);
+            }
+            timeAccumulator = 0.0f;
+        } else if (shouldRunGameSystems) {
             // Only accumulate time when game systems are running
             timeAccumulator += frameTime;
 
@@ -110,8 +154,7 @@ void rtype::engine::GameEngine::run() {
                     break;
                 }
 
-                // Run game logic and simulation
-                this->_registry.runSystems(rtype::engine::GameEngine::systemType::LOGIC, FIXED_DT);
+                // Run game simulation (physics, scripts, etc.)
                 this->_registry.runSystems(rtype::engine::GameEngine::systemType::SIMULATION, FIXED_DT);
 
                 // Run network send systems last (send inputs and world updates)
@@ -119,15 +162,25 @@ void rtype::engine::GameEngine::run() {
 
                 timeAccumulator -= FIXED_DT;
             }
-        } else {
-            // In lobby: only run network systems
+        } else if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT && isGamePaused) {
+            // Game is paused on client: still run network receive to get pause updates from other clients
             this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_RECV, FIXED_DT);
-            if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT && this->_client.shouldClose()) {
+            if (this->_client.shouldClose()) {
                 goto end_of_loop;
             }
+            timeAccumulator = 0.0f;
+        } else if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER && this->_server.isGameActive() && isGamePaused) {
+            // Server paused: still run network to receive unpause commands
+            this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_RECV, FIXED_DT);
             this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_SEND, FIXED_DT);
-
-            // Reset time accumulator when game is paused (lobby)
+            timeAccumulator = 0.0f;
+        } else if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER && !this->_server.isGameActive()) {
+            // Server in lobby: run network systems to receive client connections
+            this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_RECV, FIXED_DT);
+            this->_registry.runSystems(rtype::engine::GameEngine::systemType::NETWORK_SEND, FIXED_DT);
+            timeAccumulator = 0.0f;
+        } else {
+            // Game is paused (standalone): reset time accumulator
             timeAccumulator = 0.0f;
         }
 
@@ -170,6 +223,7 @@ void rtype::engine::GameEngine::registerComponents()
     this->_registry.registerComponent<COMPONENT::drawable>();
     this->_registry.registerComponent<COMPONENT::controllable>();
     this->_registry.registerComponent<COMPONENT::collision>();
+    this->_registry.registerComponent<COMPONENT::trigger>();
     this->_registry.registerComponent<COMPONENT::layer>();
     this->_registry.registerComponent<COMPONENT::mask>();
     this->_registry.registerComponent<COMPONENT::rectangular_hitbox>();
@@ -181,17 +235,89 @@ void rtype::engine::GameEngine::registerComponents()
     this->_registry.registerComponent<COMPONENT::health>();
     this->_registry.registerComponent<COMPONENT::regen>();
     this->_registry.registerComponent<COMPONENT::decay>();
+    this->_registry.registerComponent<COMPONENT::name>();
+    this->_registry.registerComponent<COMPONENT::group>();
+    this->_registry.registerComponent<COMPONENT::score_int>();
 
     // Graphics components for sprites and backgrounds
     this->_registry.registerComponent<COMPONENT::transform2d>();
     this->_registry.registerComponent<COMPONENT::sprite>();
     this->_registry.registerComponent<COMPONENT::scrolling_background>();
     this->_registry.registerComponent<COMPONENT::shape_renderer>();
+
+    // Particle effects
+    this->_registry.registerComponent<COMPONENT::particle_emitter>();
+
+    // UI components
+    this->_registry.registerComponent<COMPONENT::ui_panel>();
+    this->_registry.registerComponent<COMPONENT::ui_button>();
+    this->_registry.registerComponent<COMPONENT::ui_focus>();
+
+    this->_registry.registerComponent<COMPONENT::ui_label>();
+    this->_registry.registerComponent<COMPONENT::ui_slider>();
+
+    // Pause menu components
+    this->_registry.registerComponent<COMPONENT::pause_state>();
+    this->_registry.registerComponent<COMPONENT::ui_menu_tag>();
+    this->_registry.registerComponent<COMPONENT::ui_button_action>();
+    this->_registry.registerComponent<COMPONENT::ui_slider_binding>();
+    this->_registry.registerComponent<COMPONENT::ui_control_binding>();
+    this->_registry.registerComponent<COMPONENT::input_mapping>();
+
+    // Audio components
+    this->_registry.registerComponent<COMPONENT::audio_mixer>();
 }
 
 void rtype::engine::GameEngine::registerClientSystems() {
     // LOGIC phase: Capture user inputs
     this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::LOGIC, SYSTEM::control_system);
+
+    // Pause menu input system (P key detection)
+    this->_registry.addSystem<COMPONENT::pause_state>(SYS_TYPE::LOGIC, SYSTEM::pause_input_system);
+
+    // UI button interaction system
+    this->_registry.addSystem<COMPONENT::ui_button>(
+        SYS_TYPE::LOGIC,
+        [](const float&, rtype::engine::Registry& reg,
+           containers::hybrid_array<COMPONENT::ui_button>& buttons) {
+            SYSTEM::ui_button_interaction_system(reg, buttons);
+        }
+    );
+
+    // UI slider interaction system
+    this->_registry.addSystem<COMPONENT::ui_slider>(
+        SYS_TYPE::LOGIC,
+        [](const float&, rtype::engine::Registry& reg,
+           containers::hybrid_array<COMPONENT::ui_slider>& sliders) {
+            SYSTEM::ui_slider_interaction_system(reg, sliders);
+        }
+    );
+
+    // UI focus navigation system (keyboard navigation for buttons)
+    this->_registry.addSystem<COMPONENT::ui_focus, COMPONENT::ui_button>(
+        SYS_TYPE::LOGIC,
+        [](const float&, rtype::engine::Registry& reg,
+           containers::hybrid_array<COMPONENT::ui_focus>& focuses,
+           containers::hybrid_array<COMPONENT::ui_button>& buttons) {
+            SYSTEM::ui_focus_navigation_system(reg, focuses, buttons);
+        }
+    );
+
+    // Pause menu button action system
+    this->_registry.addSystem<COMPONENT::pause_state, COMPONENT::ui_button, COMPONENT::ui_button_action>(
+        SYS_TYPE::LOGIC, SYSTEM::ui_button_action_system);
+
+    // Pause menu visibility system
+    this->_registry.addSystem<COMPONENT::pause_state, COMPONENT::ui_menu_tag, COMPONENT::ui_panel, COMPONENT::ui_button, COMPONENT::ui_label, COMPONENT::ui_slider>(
+        SYS_TYPE::LOGIC, SYSTEM::ui_menu_visibility_system);
+
+    // UI slider binding system (volume control)
+    this->_registry.addSystem<COMPONENT::ui_slider, COMPONENT::ui_slider_binding, COMPONENT::audio_mixer>(
+        SYS_TYPE::LOGIC, SYSTEM::ui_slider_binding_system);
+
+    // Control rebinding system
+    this->_registry.addSystem<COMPONENT::pause_state, COMPONENT::ui_button, COMPONENT::ui_control_binding, COMPONENT::input_mapping>(
+        SYS_TYPE::LOGIC, SYSTEM::ui_control_rebinding_system);
 
     // SIMULATION phase: Game logic and physics
     this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
@@ -209,12 +335,52 @@ void rtype::engine::GameEngine::registerClientSystems() {
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::circular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::circular_collision_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
+    // Sync position with transform2d for sprite rendering
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::transform2d>(SYS_TYPE::SIMULATION, SYSTEM::sync_transform_position_system);
     this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
 
-    // RENDERING phase: Draw everything
+    // Particle system update
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::particle_emitter>(SYS_TYPE::SIMULATION, SYSTEM::particle_system);
+
+    // RENDERING phase: Draw everything (drawables first for layer ordering)
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::shape_renderer>(SYS_TYPE::RENDERING, SYSTEM::position_shape_render_system);
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite>(SYS_TYPE::RENDERING, SYSTEM::sprite_render_system);
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::particle_emitter>(SYS_TYPE::RENDERING, SYSTEM::particle_render_system);
+
+    // Pause overlay render (draws dark overlay when paused)
+    this->_registry.addSystem<COMPONENT::pause_state>(SYS_TYPE::RENDERING, SYSTEM::pause_overlay_render_system);
+
+    // UI rendering systems (on top of game content)
+    this->_registry.addSystem<COMPONENT::ui_panel>(
+        SYS_TYPE::RENDERING,
+        [](const float&, rtype::engine::Registry& reg,
+           containers::hybrid_array<COMPONENT::ui_panel>& panels) {
+            SYSTEM::ui_panel_render_system(reg, panels);
+        }
+    );
+    this->_registry.addSystem<COMPONENT::ui_button>(
+        SYS_TYPE::RENDERING,
+        [](const float&, rtype::engine::Registry& reg,
+           containers::hybrid_array<COMPONENT::ui_button>& buttons) {
+            SYSTEM::ui_button_render_system(reg, buttons);
+        }
+    );
+    this->_registry.addSystem<COMPONENT::ui_label>(
+        SYS_TYPE::RENDERING,
+        [](const float&, rtype::engine::Registry& reg,
+           containers::hybrid_array<COMPONENT::ui_label>& labels) {
+            SYSTEM::ui_label_render_system(reg, labels);
+        }
+    );
+    this->_registry.addSystem<COMPONENT::ui_slider>(
+        SYS_TYPE::RENDERING,
+        [](const float&, rtype::engine::Registry& reg,
+           containers::hybrid_array<COMPONENT::ui_slider>& sliders) {
+            SYSTEM::ui_slider_render_system(reg, sliders);
+        }
+    );
 
     // NETWORK_RECV phase: Receive packets and reconciliation
     this->_registry.addSystem<>(
@@ -258,15 +424,21 @@ void rtype::engine::GameEngine::registerServerSystems() {
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::rectangular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::collision_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::circular_hitbox, COMPONENT::layer, COMPONENT::mask, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::circular_collision_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::collision>(SYS_TYPE::SIMULATION, SYSTEM::position_system);
+    // Sync position with transform2d for sprite rendering
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::transform2d>(SYS_TYPE::SIMULATION, SYSTEM::sync_transform_position_system);
     this->_registry.addSystem<COMPONENT::elapsed_time>(SYS_TYPE::SIMULATION, SYSTEM::elapsed_time);
     this->_registry.addSystem<COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::life_time);
     this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
     this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
+    // Particle system update
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::particle_emitter>(SYS_TYPE::SIMULATION, SYSTEM::particle_system);
 
-    // RENDERING phase: Draw everything
+    // RENDERING phase: Draw everything (drawables first for layer ordering)
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::shape_renderer>(SYS_TYPE::RENDERING, SYSTEM::position_shape_render_system);
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite>(SYS_TYPE::RENDERING, SYSTEM::sprite_render_system);
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::particle_emitter>(SYS_TYPE::RENDERING, SYSTEM::particle_render_system);
 
     // NETWORK_RECV phase: Clear inputs and receive new ones from clients
     this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::NETWORK_RECV, SYSTEM::clear_input_queues);
@@ -297,13 +469,97 @@ void rtype::engine::GameEngine::registerLocalSystems() {
     // LOGIC phase: Capture user inputs
     this->_registry.addSystem<COMPONENT::controllable>(SYS_TYPE::LOGIC, SYSTEM::control_system);
 
+    // Pause menu input system (P key detection)
+    this->_registry.addSystem<COMPONENT::pause_state>(SYS_TYPE::LOGIC, SYSTEM::pause_input_system);
+
+    // UI button interaction system
+    this->_registry.addSystem<COMPONENT::ui_button>(
+        SYS_TYPE::LOGIC,
+        [](const float&, rtype::engine::Registry& reg,
+           containers::hybrid_array<COMPONENT::ui_button>& buttons) {
+            SYSTEM::ui_button_interaction_system(reg, buttons);
+        }
+    );
+
+    // UI slider interaction system
+    this->_registry.addSystem<COMPONENT::ui_slider>(
+        SYS_TYPE::LOGIC,
+        [](const float&, rtype::engine::Registry& reg,
+           containers::hybrid_array<COMPONENT::ui_slider>& sliders) {
+            SYSTEM::ui_slider_interaction_system(reg, sliders);
+        }
+    );
+
+    // UI focus navigation system (keyboard navigation for buttons)
+    this->_registry.addSystem<COMPONENT::ui_focus, COMPONENT::ui_button>(
+        SYS_TYPE::LOGIC,
+        [](const float&, rtype::engine::Registry& reg,
+           containers::hybrid_array<COMPONENT::ui_focus>& focuses,
+           containers::hybrid_array<COMPONENT::ui_button>& buttons) {
+            SYSTEM::ui_focus_navigation_system(reg, focuses, buttons);
+        }
+    );
+
+    // Pause menu button action system
+    this->_registry.addSystem<COMPONENT::pause_state, COMPONENT::ui_button, COMPONENT::ui_button_action>(
+        SYS_TYPE::LOGIC, SYSTEM::ui_button_action_system);
+
+    // Pause menu visibility system
+    this->_registry.addSystem<COMPONENT::pause_state, COMPONENT::ui_menu_tag, COMPONENT::ui_panel, COMPONENT::ui_button, COMPONENT::ui_label, COMPONENT::ui_slider>(
+        SYS_TYPE::LOGIC, SYSTEM::ui_menu_visibility_system);
+
+    // UI slider binding system (volume control)
+    this->_registry.addSystem<COMPONENT::ui_slider, COMPONENT::ui_slider_binding, COMPONENT::audio_mixer>(
+        SYS_TYPE::LOGIC, SYSTEM::ui_slider_binding_system);
+
+    // Control rebinding system
+    this->_registry.addSystem<COMPONENT::pause_state, COMPONENT::ui_button, COMPONENT::ui_control_binding, COMPONENT::input_mapping>(
+        SYS_TYPE::LOGIC, SYSTEM::ui_control_rebinding_system);
+
     // Scrolling background system (updates scroll offset)
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::SIMULATION, SYSTEM::scrolling_background_system);
+    // Sync position with transform2d for sprite rendering
+    this->_registry.addSystem<COMPONENT::position, COMPONENT::transform2d>(SYS_TYPE::SIMULATION, SYSTEM::sync_transform_position_system);
 
-    // Rendering systems (background first, then other entities)
+    // Rendering systems (background first, drawables, then sprites for layer ordering)
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::shape_renderer>(SYS_TYPE::RENDERING, SYSTEM::position_shape_render_system);
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite>(SYS_TYPE::RENDERING, SYSTEM::sprite_render_system);
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::particle_emitter>(SYS_TYPE::RENDERING, SYSTEM::particle_render_system);
+
+    // Pause overlay render (draws dark overlay when paused)
+    this->_registry.addSystem<COMPONENT::pause_state>(SYS_TYPE::RENDERING, SYSTEM::pause_overlay_render_system);
+
+    // UI rendering systems (on top of game content)
+    this->_registry.addSystem<COMPONENT::ui_panel>(
+        SYS_TYPE::RENDERING,
+        [](const float&, rtype::engine::Registry& reg,
+           containers::hybrid_array<COMPONENT::ui_panel>& panels) {
+            SYSTEM::ui_panel_render_system(reg, panels);
+        }
+    );
+    this->_registry.addSystem<COMPONENT::ui_button>(
+        SYS_TYPE::RENDERING,
+        [](const float&, rtype::engine::Registry& reg,
+           containers::hybrid_array<COMPONENT::ui_button>& buttons) {
+            SYSTEM::ui_button_render_system(reg, buttons);
+        }
+    );
+    this->_registry.addSystem<COMPONENT::ui_label>(
+        SYS_TYPE::RENDERING,
+        [](const float&, rtype::engine::Registry& reg,
+           containers::hybrid_array<COMPONENT::ui_label>& labels) {
+            SYSTEM::ui_label_render_system(reg, labels);
+        }
+    );
+    this->_registry.addSystem<COMPONENT::ui_slider>(
+        SYS_TYPE::RENDERING,
+        [](const float&, rtype::engine::Registry& reg,
+           containers::hybrid_array<COMPONENT::ui_slider>& sliders) {
+            SYSTEM::ui_slider_render_system(reg, sliders);
+        }
+    );
 
     // Physics systems - order matters: movement -> collision -> position
     this->_registry.addSystem<COMPONENT::position, COMPONENT::proposed_position, COMPONENT::velocity>(SYS_TYPE::SIMULATION, SYSTEM::movement_system);
@@ -314,6 +570,8 @@ void rtype::engine::GameEngine::registerLocalSystems() {
     this->_registry.addSystem<COMPONENT::life_time>(SYS_TYPE::SIMULATION, SYSTEM::life_time);
     this->_registry.addSystem<COMPONENT::entity_spawner_cmp>(SYS_TYPE::SIMULATION, SYSTEM::entity_spawner);
     this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
+    // Particle system update
+    this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::particle_emitter>(SYS_TYPE::SIMULATION, SYSTEM::particle_system);
     // Scripts system
     this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
         SYS_TYPE::SIMULATION,
@@ -348,13 +606,28 @@ void rtype::engine::GameEngine::registerEvents()
 
     letterBox.registerChannel<rtype::engine::event::collision>();
     letterBox.registerChannel<rtype::engine::event::changeScene>();
+    letterBox.registerChannel<rtype::engine::event::scoreInt>();
 }
 
 void rtype::engine::GameEngine::spawnEntities()
 {
     if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) {
-        // Client does not load any entities locally
-        // All entities (including backgrounds) are sent by the server via network
+        // Client does not load game entities locally (they come from server)
+        // BUT we need to load UI entities like pause menu locally
+        try {
+            // Extract the directory path from the config file path
+            std::string dirPath;
+            size_t lastSlash = this->_configFilePath.rfind('/');
+            if (lastSlash != std::string::npos) {
+                dirPath = this->_configFilePath.substr(0, lastSlash + 1);
+            } else {
+                // No slash in path, use default game directory
+                dirPath = "games/rtype/";
+            }
+            this->_configLoader.loadEntitiesConfig(dirPath + "entity_files/pause_menu.json");
+        } catch (const std::exception &e) {
+            std::cerr << "Failed to load pause menu on client: " << e.what() << std::endl;
+        }
         return;
     }
 
@@ -363,6 +636,25 @@ void rtype::engine::GameEngine::spawnEntities()
         this->_configLoader.loadConfig(this->_configFilePath);
     } catch (const std::exception &e) {
         std::cerr << "Failed to load config: " << e.what() << std::endl;
+    }
+
+    // Server also needs pause_state entity to track pause state for simulation
+    if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
+        try {
+            std::string dirPath;
+            size_t lastSlash = this->_configFilePath.rfind('/');
+            if (lastSlash != std::string::npos) {
+                dirPath = this->_configFilePath.substr(0, lastSlash + 1);
+            } else {
+                dirPath = "games/rtype/";
+            }
+            this->_configLoader.loadEntitiesConfig(dirPath + "entity_files/pause_menu.json");
+        } catch (const std::exception &e) {
+            std::cerr << "Failed to load pause menu on server: " << e.what() << std::endl;
+            // Create a minimal pause_state entity if loading fails
+            Entity pauseEntity = this->_registry.spawnEntity();
+            this->_registry.addComponent<COMPONENT::pause_state>(pauseEntity, COMPONENT::pause_state{});
+        }
     }
 }
 

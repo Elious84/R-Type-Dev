@@ -107,6 +107,7 @@ add_executable(
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_drawable_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_render_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_animation_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_transform_sync.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_camera_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_effects_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_particle_sys.cpp
@@ -114,6 +115,7 @@ add_executable(
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_layered_render.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/ui_menu_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/ui_input_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/ui_pause_menu_sys.cpp
 
     ${SYSTEMS_DIR}/${SRC_DIR}/net_client_running_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/net_delete_old_client_inputs_sys.cpp

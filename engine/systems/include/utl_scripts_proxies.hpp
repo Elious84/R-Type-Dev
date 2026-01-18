@@ -11,12 +11,19 @@
 #include <sol/sol.hpp>
 #include "Registry.hpp"
 #include "sim_position.hpp"
+#include "sim_proposed_position.hpp"
 #include "sim_velocity.hpp"
 #include "sim_collision.hpp"
 #include "utl_script.hpp"
 #include "logic_elapsed_time.hpp"
 #include "logic_controllable.hpp"
 #include "graph_drawable.hpp"
+#include "utl_name.hpp"
+#include "utl_group.hpp"
+#include "utl_score_int.hpp"
+#include "sim_layer.hpp"
+#include "sim_rectangular_hitbox.hpp"
+#include "graph_sprite.hpp"
 
 #define COMPONENT rtype::engine::component
 
@@ -80,11 +87,35 @@ namespace rtype::engine::script::proxy {
                     return true;
                 }
             );
+            if (!registry.getComponents<rtype::engine::component::proposed_position>()[entityId].has_value()) {
+                return;
+            }
+            registry.updateComponent<COMPONENT::proposed_position>(entityId,
+                [v](COMPONENT::proposed_position &comp)
+                {
+                    if (v == comp.x)
+                        return false;
+                    comp.x = v;
+                    return true;
+                }
+            );
         }
 
         void set_y(float v) {
             registry.updateComponent<COMPONENT::position>(entityId,
                 [v](COMPONENT::position &comp)
+                {
+                    if (v == comp.y)
+                        return false;
+                    comp.y = v;
+                    return true;
+                }
+            );
+            if (!registry.getComponents<rtype::engine::component::proposed_position>()[entityId].has_value()) {
+                return;
+            }
+            registry.updateComponent<COMPONENT::proposed_position>(entityId,
+                [v](COMPONENT::proposed_position &comp)
                 {
                     if (v == comp.y)
                         return false;
@@ -157,6 +188,10 @@ namespace rtype::engine::script::proxy {
         }
     };
 
+    /**
+     * @brief rtype::engine::component::collision lua proxy
+     *
+     */
     struct CollisionProxy {
         size_t entityId;
         rtype::engine::Registry &registry;
@@ -178,6 +213,155 @@ namespace rtype::engine::script::proxy {
         }
     };
 
+    /**
+     * @brief rtype::engine::component::name lua proxy
+     *
+     */
+    struct NameProxy {
+        size_t entityId;
+        rtype::engine::Registry &registry;
+
+        std::string get_name() const {
+            if (registry.getComponents<COMPONENT::name>()[entityId].has_value()) {
+                return registry.getComponents<COMPONENT::name>()[entityId].value().name;
+            }
+            return "";
+        }
+    };
+
+    /**
+     * @brief rtype::engine::component::group lua proxy
+     *
+     */
+    struct GroupProxy {
+        size_t entityId;
+        rtype::engine::Registry &registry;
+
+        std::string get_group() const {
+            if (registry.getComponents<COMPONENT::group>()[entityId].has_value()) {
+                return registry.getComponents<COMPONENT::group>()[entityId].value().group;
+            }
+            return "";
+        }
+    };
+
+    /**
+     * @brief rtype::engine::component::score_int lua proxy
+     *
+     */
+    struct ScoreIntProxy {
+        size_t entityId;
+        rtype::engine::Registry &registry;
+
+        void set_score(long v) const {
+            registry.updateComponent<COMPONENT::score_int>(entityId,
+                [v](COMPONENT::score_int &comp)
+                {
+                    if (v == comp.score)
+                        return false;
+                    comp.score = v;
+                    return true;
+                }
+            );
+        }
+
+        long get_score() const {
+            return registry.getComponents<COMPONENT::score_int>()[entityId]->score;
+        }
+    };
+
+    /**
+     * @brief rtype::engine::component::layer lua proxy
+     *
+     */
+    struct LayerProxy {
+        size_t entityId;
+        rtype::engine::Registry &registry;
+
+        bool has_layer(unsigned int layerId) const {
+            const auto &layers = registry.getComponents<COMPONENT::layer>()[entityId];
+            if (!layers.has_value())
+                return false;
+            for (const auto &id : layers.value().layerIds) {
+                if (id == layerId)
+                    return true;
+            }
+            return false;
+        }
+    };
+
+    /**
+     * @brief rtype::engine::component::rectangular_hitbox lua proxy
+     *
+     */
+    struct HitboxProxy {
+        size_t entityId;
+        rtype::engine::Registry &registry;
+
+        float get_width() const {
+            return registry.getComponents<COMPONENT::rectangular_hitbox>()[entityId].value().width;
+        }
+
+        float get_height() const {
+            return registry.getComponents<COMPONENT::rectangular_hitbox>()[entityId].value().height;
+        }
+    };
+
+    /**
+     * @brief rtype::engine::component::sprite lua proxy
+     *
+     */
+    struct SpriteProxy {
+        size_t entityId;
+        rtype::engine::Registry &registry;
+
+        void set_srcX(float v) {
+            registry.updateComponent<COMPONENT::sprite>(entityId,
+                [v](COMPONENT::sprite &comp)
+                {
+                    if (comp.source.x == v)
+                        return false;
+                    comp.source.x = v;
+                    // Preserve width and height when updating x
+                    if (comp.source.width == 0.0f && comp.hasSourceRect) {
+                        comp.source.width = comp.initialSourceRect.width;
+                    }
+                    if (comp.source.height == 0.0f && comp.hasSourceRect) {
+                        comp.source.height = comp.initialSourceRect.height;
+                    }
+                    return true;
+                }
+            );
+        }
+
+        void set_srcY(float v) {
+            registry.updateComponent<COMPONENT::sprite>(entityId,
+                [v](COMPONENT::sprite &comp)
+                {
+                    if (comp.source.y == v)
+                        return false;
+                    comp.source.y = v;
+                    return true;
+                }
+            );
+        }
+
+        float get_srcX() const {
+            return registry.getComponents<COMPONENT::sprite>()[entityId].value().source.x;
+        }
+
+        float get_srcY() const {
+            return registry.getComponents<COMPONENT::sprite>()[entityId].value().source.y;
+        }
+
+        float get_srcWidth() const {
+            return registry.getComponents<COMPONENT::sprite>()[entityId].value().source.width;
+        }
+
+        float get_srcHeight() const {
+            return registry.getComponents<COMPONENT::sprite>()[entityId].value().source.height;
+        }
+    };
 }
 
 #endif /* !UTL_SCRIPTS_PROXIES_HPP_ */

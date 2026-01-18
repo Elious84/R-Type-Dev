@@ -1,0 +1,20 @@
+{
+    "entities": [
+        {
+            "name": "Boss_Level1",
+            "components": {
+                "position": { "x": 9500.0, "y": 0.0 },
+                "proposed_position": { "x": 9500.0, "y": 0.0 },
+                "velocity": { "x": -156.25, "y": 0.0 },
+                "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.5, "scaleY": 2.5 },
+                "sprite": { "path": "engine/assets/sprites/boss-level1.gif", "srcX": 0, "srcY": 0, "srcWidth": 163, "srcHeight": 214 },
+                "collision": {},
+                "trigger": {},
+                "rectangular_hitbox": { "width": 408.0, "height": 535.0 },
+                "layer": { "ids": [2] },
+                "mask": { "ids": [1, 3] },
+                "script": { "file": "enemies/boss_level1.lua" }
+            }
+        }
+    ]
+}

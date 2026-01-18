@@ -20,6 +20,7 @@
 #include "logic_controllable.hpp"
 #include "utl_script.hpp"
 #include "sim_collision.hpp"
+#include "sim_trigger.hpp"
 #include "sim_rectangular_hitbox.hpp"
 #include "sim_circular_hitbox.hpp"
 #include "sim_layer.hpp"
@@ -33,6 +34,7 @@
 #include "aud_audio.hpp"
 #include "ui_menu.hpp"
 #include "ui_input.hpp"
+#include "utl_score_int.hpp"
 
 #define COMPONENT rtype::engine::component
 
