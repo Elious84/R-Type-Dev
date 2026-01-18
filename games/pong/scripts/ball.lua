@@ -3,21 +3,27 @@ local SPEED_INCREMENT = 1.05 -- 5% acceleration for each contact.
 local DEFAULT_BALL_VELOCITY = 100.0
 
 function get_ball(entity_id)
-    if get_name(entity_id).name == "Ball" then
+    local name_comp = get_name(entity_id)
+    if name_comp and name_comp.name == "Ball" then
         return entity_id
     end
+    return nil
 end
 
 function get_wall(entity_id)
-    if get_group(entity_id).group == "Wall" then
+    local group_comp = get_group(entity_id)
+    if group_comp and group_comp.group == "Wall" then
         return entity_id
     end
+    return nil
 end
 
 function get_player(entity_id)
-    if get_group(entity_id).group == "Player" then
+    local group_comp = get_group(entity_id)
+    if group_comp and group_comp.group == "Player" then
         return entity_id
     end
+    return nil
 end
 
 function reset_ball_position(ball)
@@ -77,63 +83,102 @@ function handle_bounce(ball, player)
     vel.y = new_speed * -math.sin(bounce_angle)
 end
 
-function handle_goal(wall_name)
+function handle_goal(wall_name, player1_id, player2_id)
     local score_int = ScoreIntEvent.new()
 
-    score_int.score = 0
-    score_int.entity_id = 0
+    score_int.score = 1
     if wall_name == "Left wall" then
-        score_int.entity_id = 2
+        -- Ball hit left wall, Player 2 scores
+        score_int.entity_id = player2_id
         print("Player 2 scored !")
     else
-        score_int.entity_id = 1
+        -- Ball hit right wall, Player 1 scores
+        score_int.entity_id = player1_id
         print("Player 1 scored !")
     end
 
     publish_event(score_int)
 end
 
-function handle_collision(ball, wall, player)
+function handle_collision(ball, wall, player, player1_id, player2_id)
     -- A collision occured but not with the ball.
     if not ball then
         return
     end
 
+    print("Ball collision detected!")
+
     -- The ball collided a wall.
     if wall then
         local wall_name = get_name(wall).name
+        print("Ball hit wall:", wall_name)
 
         -- The ball collided with the left or right wall: it's a goal.
         if wall_name == "Left wall" or wall_name == "Right wall" then
-            handle_goal(wall_name)
+            handle_goal(wall_name, player1_id, player2_id)
             reset_ball_position(ball)
             return
         end
 
         local vel = get_velocity(ball)
-
+        print("Bouncing off wall, old vel.y:", vel.y)
         vel.y = -vel.y
+        print("New vel.y:", vel.y)
         return
     end
 
     -- The ball collided a player.
     if player then
+        print("Ball hit player!")
         handle_bounce(ball, player)
         return
     end
 end
 
+-- Cache player entity IDs
+local player1_id = nil
+local player2_id = nil
+
+function find_players()
+    -- This function will be called to find and cache player IDs
+    -- We'll iterate through entities to find players
+    for i = 0, 100 do  -- Assuming max 100 entities
+        local name_comp = get_name(i)
+        if name_comp and name_comp.name then
+            if name_comp.name == "Player 1" then
+                player1_id = i
+            elseif name_comp.name == "Player 2" then
+                player2_id = i
+            end
+        end
+        if player1_id and player2_id then
+            break
+        end
+    end
+end
+
 function on_update(entity_id, delta)
+    -- Find players if not cached
+    if not player1_id or not player2_id then
+        find_players()
+    end
+
     local events = read_events(EventType.Collision)
 
+    if #events > 0 then
+        print("Ball script received", #events, "collision events")
+    end
+
     for _, e in ipairs(events) do
-        local entity_1 = e.first
-        local entity_2 = e.second
+        local entity_1 = e.senderId
+        local entity_2 = e.colliderId
+
+        print("Collision event: entity", entity_1, "and entity", entity_2)
 
         local ball = get_ball(entity_1) or get_ball(entity_2)
         local wall = get_wall(entity_1) or get_wall(entity_2)
         local player = get_player(entity_1) or get_player(entity_2)
 
-        handle_collision(ball, wall, player)
+        handle_collision(ball, wall, player, player1_id, player2_id)
     end
 end
