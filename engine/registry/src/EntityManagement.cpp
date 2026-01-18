@@ -34,6 +34,7 @@ void rtype::engine::Registry::killEntity(const rtype::engine::Entity &e) {
 
 void rtype::engine::Registry::killEntity(const size_t e) {
     rtype::engine::Entity entity = this->entityFromIndex(e);
+
     for (std::pair<const std::type_index, reg::erase_function> &pair : this->_eraseFunctions)
         pair.second(*this, entity);
 }
@@ -41,6 +42,14 @@ void rtype::engine::Registry::killEntity(const size_t e) {
 void rtype::engine::Registry::clearEntities() {
     if (this->_nextId <= 0)
         return;
-    for (size_t entity = 0 ; entity < this->_nextId - 1 ; entity++)
+    for (size_t entity = 0 ; entity < this->_nextId - 1 ; entity++) {
         this->killEntity(entity);
+    }
+}
+
+size_t rtype::engine::Registry::getLastEntityI() const
+{
+    if (this->_nextId > 0)
+        return this->_nextId - 1;
+    return 0;
 }

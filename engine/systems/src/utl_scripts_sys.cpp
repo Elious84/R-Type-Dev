@@ -63,6 +63,9 @@ void SYS::Scripts::setLuaFunctions()
             throw std::runtime_error("Unknown event");
         }
     });
+    this->_lua.set_function("reload_scene", [this]() {
+        this->_loader.reloadScene();
+    });
 }
 
 bool SYS::Scripts::load_function(const std::string &file_path, const std::string &function_name) {
