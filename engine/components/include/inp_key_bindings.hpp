@@ -38,12 +38,6 @@ namespace rtype {
                 if (it != _bindings.end()) {
                     return it->second;
                 }
-                // Return defaults (correct raylib key codes)
-                if (action == "up") return KEY_UP;      // 265
-                if (action == "down") return KEY_DOWN;  // 264
-                if (action == "left") return KEY_LEFT;  // 263
-                if (action == "right") return KEY_RIGHT;// 262
-                if (action == "fire") return KEY_SPACE; // 32
                 return 0;
             }
 
@@ -61,11 +55,6 @@ namespace rtype {
              */
             void resetToDefaults() {
                 _bindings.clear();
-                _bindings["up"] = KEY_UP;      // 265
-                _bindings["down"] = KEY_DOWN;  // 264
-                _bindings["left"] = KEY_LEFT;  // 263
-                _bindings["right"] = KEY_RIGHT;// 262
-                _bindings["fire"] = KEY_SPACE; // 32
             }
 
         private:

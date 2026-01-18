@@ -293,8 +293,8 @@ local BAR_BORDER = 2
 -- Key codes
 local up = 265      -- UP ARROW
 local down = 264    -- DOWN ARROW
-local left = 262    -- LEFT ARROW
-local right = 263   -- RIGHT ARROW
+local left = 263    -- LEFT ARROW
+local right = 262   -- RIGHT ARROW
 local fire = 32     -- SPACE
 
 -- Get key bindings (fallback to hardcoded if binding system not available)
@@ -515,6 +515,7 @@ function on_update(entity_id, delta)
     if state.is_local then
         update_invincibility(entity_id, delta)
         check_damage_collision(entity_id)
+        if state.is_dead then return end
         init_charge_bar(entity_id)
     end
 

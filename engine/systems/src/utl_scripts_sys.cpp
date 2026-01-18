@@ -135,8 +135,10 @@ void SYS::Scripts::setLuaFunctions()
     });
 
     // Key bindings getter for rebindable controls
-    this->_lua.set_function("get_key_binding", [](const std::string& action) -> int {
-        return rtype::engine::KeyBindings::getInstance().getKey(action);
+    this->_lua.set_function("get_key_binding", [](const std::string& action) -> std::optional<int> {
+        int k = rtype::engine::KeyBindings::getInstance().getKey(action);
+        if (k == 0) return std::nullopt;
+        return k;
     });
 }
 
@@ -239,7 +241,7 @@ void SYS::Scripts::addComponentsUserTypes()
     // Register event types
     this->_lua.new_usertype<rtype::engine::event::collision>("CollisionEvent",
         "senderId", &rtype::engine::event::collision::senderId,
-        "receiverId", &rtype::engine::event::collision::receiverId
+        "colliderId", &rtype::engine::event::collision::colliderId
     );
 
     this->_lua.new_usertype<PROXY::PositionProxy>("Position",
@@ -307,20 +309,20 @@ void SYS::Scripts::addComponentsUserTypes()
             &PROXY::ScoreIntProxy::set_score
         )
     );
-    this->_lua.new_usertype<SYS::Scripts::SpriteProxy>("Sprite",
+    this->_lua.new_usertype<PROXY::SpriteProxy>("Sprite",
         "srcX", sol::property(
-            &SYS::Scripts::SpriteProxy::get_srcX,
-            &SYS::Scripts::SpriteProxy::set_srcX
+            &PROXY::SpriteProxy::get_srcX,
+            &PROXY::SpriteProxy::set_srcX
         ),
         "srcY", sol::property(
-            &SYS::Scripts::SpriteProxy::get_srcY,
-            &SYS::Scripts::SpriteProxy::set_srcY
+            &PROXY::SpriteProxy::get_srcY,
+            &PROXY::SpriteProxy::set_srcY
         ),
         "srcWidth", sol::property(
-            &SYS::Scripts::SpriteProxy::get_srcWidth
+            &PROXY::SpriteProxy::get_srcWidth
         ),
         "srcHeight", sol::property(
-            &SYS::Scripts::SpriteProxy::get_srcHeight
+            &PROXY::SpriteProxy::get_srcHeight
         )
     );
     this->_lua.new_usertype<PROXY::LayerProxy>("Layer",
@@ -359,7 +361,7 @@ void SYS::Scripts::setComponentGetters(rtype::engine::Registry &registry)
     this->bindComponentGetters<COMPONENT::name, PROXY::NameProxy>(registry, "name");
     this->bindComponentGetters<COMPONENT::group, PROXY::GroupProxy>(registry, "group");
     this->bindComponentGetters<COMPONENT::score_int, PROXY::ScoreIntProxy>(registry, "score_int");
-    this->bindComponentGetters<COMPONENT::sprite, SYS::Scripts::SpriteProxy>(registry, "sprite");
+    this->bindComponentGetters<COMPONENT::sprite, PROXY::SpriteProxy>(registry, "sprite");
     this->bindComponentGetters<COMPONENT::layer, PROXY::LayerProxy>(registry, "layer");
     this->bindComponentGetters<COMPONENT::rectangular_hitbox, PROXY::HitboxProxy>(registry, "hitbox");
 }
