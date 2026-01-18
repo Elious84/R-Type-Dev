@@ -184,14 +184,13 @@ void rtype::engine::ConfigLoader::reloadScene()
 void rtype::engine::ConfigLoader::clearEntities() {
     if (this->_registry.getLastEntityI() <= 0)
         return;
-    std::cout << "last entity I: " << this->_registry.getLastEntityI() << std::endl;
+    // std::cout << "last entity I: " << this->_registry.getLastEntityI() << std::endl;
     for (size_t entity = 0 ; entity < this->_registry.getLastEntityI() ; entity++) {
         if (this->_registry.getComponent<COMPONENT::controllable>(entity) == std::nullopt) {
-            std::cout << "killing: " << entity << std::endl;
+            // std::cout << "killing: " << entity << std::endl;
             this->_registry.killEntity(entity);
-        } else {
-            std::cout << "Can't kill: " << entity << std::endl;
         }
+            // std::cout << "Can't kill: " << entity << std::endl;
     }
 }
 

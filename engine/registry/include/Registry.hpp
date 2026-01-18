@@ -60,7 +60,7 @@ namespace rtype::engine {
             template <typename Component>
             struct VersionedStorage {
                 containers::hybrid_array<Component> components;
-                containers::hybrid_array<uint32_t> versions;
+                containers::hybrid_array<uint64_t> versions;
             };
 
             /**
@@ -180,7 +180,7 @@ namespace rtype::engine {
             addComponent(const rtype::engine::Entity &to, Component &&c) {
                 VersionedStorage<Component> &storage = getStorage<Component>();
 
-                if (this->_globalCompVersion == UINT32_MAX)
+                if (this->_globalCompVersion == UINT64_MAX)
                     this->_globalCompVersion = 0;
                 else
                     this->_globalCompVersion++;
@@ -354,6 +354,8 @@ namespace rtype::engine {
              * @brief Set of IDs of destroyed entities available for reuse.
              */
             std::unordered_set<size_t> _deadEntities;
+
+            std::vector<size_t> _liveEntities;
 
             /**
              * @brief Global component version.
