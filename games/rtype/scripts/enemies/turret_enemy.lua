@@ -14,7 +14,7 @@ local FRAME_WIDTH = 17
 local FRAME_HEIGHT = 17
 
 -- Turret settings
-local FIRE_RATE = 1.5            -- Seconds between shots
+local FIRE_RATE = 4       -- Seconds between shots
 local PROJECTILE_SPEED = 250     -- Projectile speed in pixels/sec
 local DETECTION_RANGE = 600      -- Only fire if player within range
 

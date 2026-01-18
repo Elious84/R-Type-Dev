@@ -10,9 +10,17 @@ dofile("games/rtype/scripts/layers_config.lua")
 -- CONFIGURATION
 -- ============================================================================
 
--- Boss dimensions (colored square)
-local BOSS_WIDTH = 200
-local BOSS_HEIGHT = 150
+-- Boss sprite dimensions (4 columns x 9 rows)
+local FRAME_WIDTH = 163
+local FRAME_HEIGHT = 214
+local FRAME_COLS = 4
+local FRAME_ROWS = 9
+local TOTAL_FRAMES = FRAME_COLS * FRAME_ROWS  -- 36 frames
+local ANIM_SPEED = 0.1  -- Seconds per frame
+local BOSS_SCALE = 2.5  -- Scale factor for the boss sprite
+
+local BOSS_WIDTH = FRAME_WIDTH * BOSS_SCALE   -- 408
+local BOSS_HEIGHT = FRAME_HEIGHT * BOSS_SCALE -- 535
 
 -- Health (must match bullet.lua ENEMY_MAX_HEALTH pattern)
 local MAX_HEALTH = 100
@@ -21,8 +29,8 @@ local PHASE_2_THRESHOLD = 0.5  -- 50% health triggers phase 2
 -- Movement
 local SCROLL_SPEED = -156.25
 local ENTRY_TARGET_X = 500     -- Stop scrolling at this X position
-local BOB_AMPLITUDE = 30       -- Vertical bobbing amplitude
-local BOB_SPEED = 1.5          -- Bobbing cycles per second
+local BOB_AMPLITUDE = 0        -- Disabled - boss fills screen height
+local BOB_SPEED = 0            -- Disabled - boss fills screen height
 
 -- Phase 1: Projectile spread attacks only
 local P1_FIRE_RATE = 2.5           -- Seconds between shots
@@ -89,7 +97,11 @@ local function get_state(id)
             health_bar_timer = 0,
 
             -- Phase transition
-            phase_transition_done = false
+            phase_transition_done = false,
+
+            -- Sprite animation
+            anim_timer = 0,
+            anim_frame = 0
         }
     end
     return states[id]
@@ -348,6 +360,27 @@ function on_update(entity_id, delta)
         return v
     end)
     if not ok_vel then return end
+
+    -- Get sprite
+    local ok_spr, sprite = pcall(function()
+        local s = get_sprite(entity_id)
+        local _ = s.srcX
+        return s
+    end)
+    if not ok_spr then return end
+
+    -- Update sprite animation
+    st.anim_timer = st.anim_timer + delta
+    if st.anim_timer >= ANIM_SPEED then
+        st.anim_frame = (st.anim_frame + 1) % TOTAL_FRAMES
+        st.anim_timer = 0
+    end
+
+    -- Calculate sprite source position (read columns first, then rows)
+    local col = st.anim_frame % FRAME_COLS
+    local row = math.floor(st.anim_frame / FRAME_COLS)
+    sprite.srcX = col * FRAME_WIDTH
+    sprite.srcY = row * FRAME_HEIGHT
 
     -- Initialize
     if not st.initialized then
