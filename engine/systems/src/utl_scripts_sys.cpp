@@ -304,6 +304,8 @@ void SYS::Scripts::addComponentsUserTypes()
         )
     );
     this->_lua.new_usertype<PROXY::ScoreIntProxy>("ScoreInt",
+        "get_score", &PROXY::ScoreIntProxy::get_score,
+        "set_score", &PROXY::ScoreIntProxy::set_score,
         "score", sol::property(
             &PROXY::ScoreIntProxy::get_score,
             &PROXY::ScoreIntProxy::set_score

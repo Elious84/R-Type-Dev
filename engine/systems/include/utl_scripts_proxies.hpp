@@ -25,6 +25,8 @@
 #include "sim_rectangular_hitbox.hpp"
 #include "graph_sprite.hpp"
 
+#include <iostream>  // Add for debug
+
 #define COMPONENT rtype::engine::component
 
 namespace rtype::engine::script::proxy {
@@ -253,7 +255,7 @@ namespace rtype::engine::script::proxy {
         size_t entityId;
         rtype::engine::Registry &registry;
 
-        void set_score(long v) const {
+        void set_score(long v) {
             registry.updateComponent<COMPONENT::score_int>(entityId,
                 [v](COMPONENT::score_int &comp)
                 {
@@ -266,7 +268,11 @@ namespace rtype::engine::script::proxy {
         }
 
         long get_score() const {
-            return registry.getComponents<COMPONENT::score_int>()[entityId]->score;
+            auto &components = registry.getComponents<COMPONENT::score_int>();
+            if (entityId < components.size() && components[entityId].has_value()) {
+                return components[entityId].value().score;
+            }
+            return 0;
         }
     };
 
