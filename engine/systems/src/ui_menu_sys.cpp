@@ -12,29 +12,67 @@ namespace rtype {
     namespace engine {
         namespace system {
 
+            // Static flag to prevent click-through when menu changes
+            static bool g_clickConsumed = false;
+
             void ui_button_interaction_system(
-                rtype::engine::Registry&,
+                rtype::engine::Registry& registry,
                 containers::hybrid_array<rtype::engine::component::ui_button>& buttons
             ) {
                 Vector2 mousePos = GetMousePosition();
                 bool mousePressed = IsMouseButtonPressed(MOUSE_LEFT_BUTTON);
-                bool mouseDown = IsMouseButtonDown(MOUSE_LEFT_BUTTON);
+                bool mouseReleased = IsMouseButtonReleased(MOUSE_LEFT_BUTTON);
+
+                // Reset click consumed flag when mouse is released
+                if (mouseReleased) {
+                    g_clickConsumed = false;
+                }
+
+                // Get menu tags to check z-index
+                auto& menuTags = registry.getComponents<rtype::engine::component::ui_menu_tag>();
+
+                // Find the topmost button under the cursor
+                int topmostIndex = -1;
+                int highestZIndex = -999999;
 
                 for (size_t i = 0; i < buttons.size(); i++) {
                     auto& button = buttons[i];
                     if (!button || !button->visible) continue;
 
-                    // Check hover
-                    button->isHovered = CheckCollisionPointRec(mousePos, button->bounds);
+                    bool isHovered = CheckCollisionPointRec(mousePos, button->bounds);
+                    if (isHovered) {
+                        int zIndex = 0;
+                        if (i < menuTags.size() && menuTags[i]) {
+                            zIndex = menuTags[i]->zIndex;
+                        }
 
-                    // Check press and click
-                    if (button->isHovered) {
-                        button->isPressed = mouseDown;
+                        if (zIndex > highestZIndex) {
+                            highestZIndex = zIndex;
+                            topmostIndex = i;
+                        }
+                    }
+                }
 
-                        if (mousePressed && button->onClick) {
-                            button->onClick();
+                // Process only the topmost button
+                for (size_t i = 0; i < buttons.size(); i++) {
+                    auto& button = buttons[i];
+                    if (!button || !button->visible) continue;
+
+                    if ((int)i == topmostIndex) {
+                        button->isHovered = true;
+                        // Only set pressed on actual click, not continuous hold
+                        // And only if click hasn't been consumed already
+                        if (mousePressed && !g_clickConsumed) {
+                            button->isPressed = true;
+                            g_clickConsumed = true;  // Consume the click
+                            if (button->onClick) {
+                                button->onClick();
+                            }
+                        } else if (!mousePressed) {
+                            button->isPressed = false;
                         }
                     } else {
+                        button->isHovered = false;
                         button->isPressed = false;
                     }
                 }
@@ -121,9 +159,11 @@ namespace rtype {
             }
 
             void ui_button_render_system(
-                rtype::engine::Registry&,
+                rtype::engine::Registry& registry,
                 containers::hybrid_array<rtype::engine::component::ui_button>& buttons
             ) {
+                auto& focuses = registry.getComponents<rtype::engine::component::ui_focus>();
+                
                 for (size_t i = 0; i < buttons.size(); i++) {
                     auto& button = buttons[i];
                     if (!button || !button->visible) continue;
@@ -138,7 +178,14 @@ namespace rtype {
 
                     // Draw button
                     DrawRectangleRec(button->bounds, color);
-                    DrawRectangleLinesEx(button->bounds, 2.0f, WHITE);
+                    
+                    // Draw border - thicker and brighter if focused
+                    bool hasFocus = (i < focuses.size() && focuses[i] && focuses[i]->hasFocus);
+                    if (hasFocus) {
+                        DrawRectangleLinesEx(button->bounds, 3.0f, YELLOW);
+                    } else {
+                        DrawRectangleLinesEx(button->bounds, 2.0f, WHITE);
+                    }
 
                     // Draw text centered
                     int textWidth = MeasureText(button->text.c_str(), button->fontSize);

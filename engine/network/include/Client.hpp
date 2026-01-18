@@ -132,6 +132,13 @@ namespace rtype::engine::network {
              */
             size_t &getLastinputID();
 
+            /**
+             * @brief Send pause state to server
+             *
+             * @param isPaused True if game should be paused
+             */
+            void sendPauseState(bool isPaused);
+
         private:
             /**
              * @brief Handle ACCEPT opcode
@@ -206,10 +213,17 @@ namespace rtype::engine::network {
 
             /**
              * @brief Handle ENTITY_UPDATE opcode
-             * 
+             *
              * @param buffer Buffer received
              */
             void handleEntityUpdate(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Handle ENTITY_DESTROY opcode
+             *
+             * @param buffer Buffer received
+             */
+            void handleEntityDestroy(const std::vector<uint8_t> &buffer);
 
             /**
              * @brief Handle reconciliation (only in network mode)
@@ -217,6 +231,13 @@ namespace rtype::engine::network {
              * @param buffer Buffer received
              */
             void handleReconciliation(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Handle PAUSE_STATE opcode
+             *
+             * @param buffer Buffer received
+             */
+            void handlePauseState(const std::vector<uint8_t> &buffer);
 
             /**
              * @brief Registry object

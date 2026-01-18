@@ -25,19 +25,6 @@ rtype::engine::Entity rtype::engine::Registry::entityFromIndex(size_t idx) {
     return rtype::engine::Entity{idx};
 }
 
-void rtype::engine::Registry::killEntity(const rtype::engine::Entity &e) {
-    for (std::pair<const std::type_index, reg::erase_function> &pair : this->_eraseFunctions) {
-        pair.second(*this, e);
-    }
-    this->_deadEntities.insert(e._id);
-}
-
-void rtype::engine::Registry::killEntity(const size_t e) {
-    rtype::engine::Entity entity = this->entityFromIndex(e);
-    for (std::pair<const std::type_index, reg::erase_function> &pair : this->_eraseFunctions)
-        pair.second(*this, entity);
-}
-
 void rtype::engine::Registry::clearEntities() {
     if (this->_nextId <= 0)
         return;

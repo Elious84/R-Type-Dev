@@ -260,8 +260,16 @@ namespace rtype::engine::network {
             void sendLastInputIDReceived();
 
             /**
+             * @brief Send ENTITY_DESTROY packets for recently destroyed entities
+             *
+             * Broadcasts entity destruction notifications to all clients
+             * for entities that have been killed since the last call.
+             */
+            void sendDestroyedEntities();
+
+            /**
              * @brief Get the client to entity map
-             * 
+             *
              * @return const std::unordered_map<uint64_t, size_t>& Client to entity map
              */
             const std::unordered_map<uint64_t, size_t> &getClientToEntityMap() const;
@@ -354,6 +362,15 @@ namespace rtype::engine::network {
              * @param clientPort Port of the client that sent the request
              */
             void handleInput(const std::vector<uint8_t> &buffer, const std::string &clientIP, const uint16_t &clientPort);
+
+            /**
+             * @brief Handle PAUSE_STATE opcode - broadcast pause to all clients
+             *
+             * @param buffer Buffer received
+             * @param clientIP IP of the client that sent the request
+             * @param clientPort Port of the client that sent the request
+             */
+            void handlePauseState(const std::vector<uint8_t> &buffer, const std::string &clientIP, const uint16_t &clientPort);
 
             /**
              * @brief Register a component type for version tracking.

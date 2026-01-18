@@ -13,7 +13,7 @@
 namespace rtype::engine::event {
     struct collision {
         size_t senderId;
-        size_t colliderId;
+        size_t receiverId;
     };
 
     struct changeScene {

@@ -16,6 +16,7 @@
 #include "sim_circular_hitbox.hpp"
 #include "sim_collision.hpp"
 #include "sim_proposed_position.hpp"
+#include "sim_trigger.hpp"
 #include "Zipper.hpp"
 #include "Utils.hpp"
 #include "Events.hpp"

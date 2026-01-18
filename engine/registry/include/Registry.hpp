@@ -16,6 +16,7 @@
 #include <concepts>
 #include <memory>
 #include <any>
+#include <queue>
 
 namespace rtype::engine {
     /**
@@ -325,16 +326,40 @@ namespace rtype::engine {
              *
              * @param e Entity to remove.
              */
-            void killEntity(const rtype::engine::Entity &e);
+            void killEntity(const rtype::engine::Entity &e) {
+                for (std::pair<const std::type_index, reg::erase_function> &pair : this->_eraseFunctions) {
+                    pair.second(*this, e);
+                }
+                this->_deadEntities.insert(e._id);
+                this->_recentlyDestroyedEntities.push(e._id);
+            }
 
             /**
              * @brief Marks an entity as dead and erases all its components.
              *
              * @param e Entity ID to remove.
              */
-            void killEntity(const size_t e);
+            void killEntity(const size_t e) {
+                rtype::engine::Entity entity = entityFromIndex(e);
+                for (std::pair<const std::type_index, reg::erase_function> &pair : this->_eraseFunctions) {
+                    pair.second(*this, entity);
+                }
+                this->_deadEntities.insert(e);
+                this->_recentlyDestroyedEntities.push(e);
+            }
 
             void clearEntities();
+
+            /**
+             * @brief Get and clear recently destroyed entities queue.
+             *
+             * @return std::queue<size_t> Queue of recently destroyed entity IDs.
+             */
+            std::queue<size_t> getAndClearDestroyedEntities() {
+                std::queue<size_t> result = std::move(this->_recentlyDestroyedEntities);
+                this->_recentlyDestroyedEntities = std::queue<size_t>();
+                return result;
+            }
 
             // ------------------ OTHER -----------------
 
@@ -374,6 +399,11 @@ namespace rtype::engine {
             uint32_t _globalCompVersion;
 
             rtype::engine::LetterBox _letterBox;
+
+            /**
+             * @brief Queue of recently destroyed entity IDs for network notification.
+             */
+            std::queue<size_t> _recentlyDestroyedEntities;
     };
 }
 

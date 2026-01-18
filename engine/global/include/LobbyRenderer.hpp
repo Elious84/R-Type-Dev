@@ -22,12 +22,12 @@ namespace rtype::engine {
             /**
              * @brief Construct a new LobbyRenderer object
              */
-            LobbyRenderer() = default;
+            LobbyRenderer();
 
             /**
              * @brief Destroy the LobbyRenderer object
              */
-            ~LobbyRenderer() = default;
+            ~LobbyRenderer();
 
             /**
              * @brief Render the lobby UI
@@ -38,12 +38,17 @@ namespace rtype::engine {
 
         private:
             /**
-             * @brief Get player color based on ID
-             *
-             * @param clientId Client ID
-             * @return Color Player's color
+             * @brief Load sprite sheet texture (lazy loading)
              */
-            Color getPlayerColor(uint8_t clientId) const;
+            void loadTexture();
+
+            /**
+             * @brief Get player sprite rectangle from sprite sheet
+             *
+             * @param clientId Client ID (1-4)
+             * @return Rectangle Source rectangle for the sprite
+             */
+            Rectangle getPlayerSpriteRect(uint8_t clientId) const;
 
             /**
              * @brief Render a single player in the lobby
@@ -52,7 +57,23 @@ namespace rtype::engine {
              * @param x X position
              * @param y Y position
              */
-            void renderPlayer(const rtype::engine::network::player_t& player, int x, int y) const;
+            void renderPlayer(const rtype::engine::network::player_t& player, int x, int y);
+
+            /**
+             * @brief Player sprite sheet texture
+             */
+            Texture2D _playerSpriteSheet;
+
+            /**
+             * @brief Whether texture has been loaded
+             */
+            bool _textureLoaded;
+
+            /**
+             * @brief Sprite dimensions
+             */
+            static constexpr int SPRITE_WIDTH = 33;
+            static constexpr int SPRITE_HEIGHT = 17;
     };
 }
 
