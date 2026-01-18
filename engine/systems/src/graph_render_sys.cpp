@@ -13,11 +13,20 @@ namespace rtype {
         namespace system {
 
             void sprite_render_system(
-                rtype::engine::Registry&,
+                const float &,
+                rtype::engine::Registry& registry,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::sprite>& sprites
             ) {
-                for (auto&& [transform, sprite] : rtype::Zipper(transforms, sprites)) {
+                // Get scrolling_background components to exclude backgrounds from this system
+                auto& scrollingBgs = registry.getComponents<rtype::engine::component::scrolling_background>();
+                
+                for (auto&& [entityId, transform, sprite] : rtype::IndexedZipper(transforms, sprites)) {
+                    // Skip entities with scrolling_background (they are rendered by scrolling_background_render_system)
+                    if (entityId < scrollingBgs.size() && scrollingBgs[entityId].has_value()) {
+                        continue;
+                    }
+                    
                     // Load texture lazily if not already loaded
                     if (!sprite.loaded) {
                         if (!sprite.loadTexture()) continue;

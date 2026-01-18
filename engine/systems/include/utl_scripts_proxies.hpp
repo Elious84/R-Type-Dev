@@ -21,6 +21,9 @@
 #include "utl_name.hpp"
 #include "utl_group.hpp"
 #include "utl_score_int.hpp"
+#include "sim_layer.hpp"
+#include "sim_rectangular_hitbox.hpp"
+#include "graph_sprite.hpp"
 
 #define COMPONENT rtype::engine::component
 
@@ -264,6 +267,99 @@ namespace rtype::engine::script::proxy {
 
         long get_score() const {
             return registry.getComponents<COMPONENT::score_int>()[entityId]->score;
+        }
+    };
+
+    /**
+     * @brief rtype::engine::component::layer lua proxy
+     *
+     */
+    struct LayerProxy {
+        size_t entityId;
+        rtype::engine::Registry &registry;
+
+        bool has_layer(unsigned int layerId) const {
+            const auto &layers = registry.getComponents<COMPONENT::layer>()[entityId];
+            if (!layers.has_value())
+                return false;
+            for (const auto &id : layers.value().layerIds) {
+                if (id == layerId)
+                    return true;
+            }
+            return false;
+        }
+    };
+
+    /**
+     * @brief rtype::engine::component::rectangular_hitbox lua proxy
+     *
+     */
+    struct HitboxProxy {
+        size_t entityId;
+        rtype::engine::Registry &registry;
+
+        float get_width() const {
+            return registry.getComponents<COMPONENT::rectangular_hitbox>()[entityId].value().width;
+        }
+
+        float get_height() const {
+            return registry.getComponents<COMPONENT::rectangular_hitbox>()[entityId].value().height;
+        }
+    };
+
+    /**
+     * @brief rtype::engine::component::sprite lua proxy
+     *
+     */
+    struct SpriteProxy {
+        size_t entityId;
+        rtype::engine::Registry &registry;
+
+        void set_srcX(float v) {
+            registry.updateComponent<COMPONENT::sprite>(entityId,
+                [v](COMPONENT::sprite &comp)
+                {
+                    if (comp.source.x == v)
+                        return false;
+                    comp.source.x = v;
+                    // Preserve width and height when updating x
+                    if (comp.source.width == 0.0f && comp.hasSourceRect) {
+                        comp.source.width = comp.initialSourceRect.width;
+                    }
+                    if (comp.source.height == 0.0f && comp.hasSourceRect) {
+                        comp.source.height = comp.initialSourceRect.height;
+                    }
+                    return true;
+                }
+            );
+        }
+
+        void set_srcY(float v) {
+            registry.updateComponent<COMPONENT::sprite>(entityId,
+                [v](COMPONENT::sprite &comp)
+                {
+                    if (comp.source.y == v)
+                        return false;
+                    comp.source.y = v;
+                    return true;
+                }
+            );
+        }
+
+        float get_srcX() const {
+            return registry.getComponents<COMPONENT::sprite>()[entityId].value().source.x;
+        }
+
+        float get_srcY() const {
+            return registry.getComponents<COMPONENT::sprite>()[entityId].value().source.y;
+        }
+
+        float get_srcWidth() const {
+            return registry.getComponents<COMPONENT::sprite>()[entityId].value().source.width;
+        }
+
+        float get_srcHeight() const {
+            return registry.getComponents<COMPONENT::sprite>()[entityId].value().source.height;
         }
     };
 }

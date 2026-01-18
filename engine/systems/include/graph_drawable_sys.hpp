@@ -12,7 +12,10 @@
 #include "graph_drawable.hpp"
 #include "graph_shape.hpp"
 #include "sim_position.hpp"
+#include "sim_layer.hpp"
 #include <raylib.h>
+#include <vector>
+#include <algorithm>
 
 namespace rtype {
     namespace engine {

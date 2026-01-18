@@ -7,6 +7,7 @@
 
 #include "Server.hpp"
 #include "net_data_reasons.hpp"
+#include "ui_pause_menu.hpp"
 #include <iostream>
 
 void rtype::engine::network::Server::handleConnect(const std::string &clientIP, const uint16_t &clientPort) {
@@ -268,6 +269,45 @@ void rtype::engine::network::Server::checkAndStartGame() {
     // All clients are ready - start the game!
     std::cout << "[SERVER] All clients ready! Starting game..." << std::endl;
     this->startGame();
+}
+
+void rtype::engine::network::Server::handlePauseState(const std::vector<uint8_t> &buffer, const std::string &clientIP, const uint16_t &clientPort) {
+    // Only allow pause during active game
+    if (this->_gameState != GameState::GAME_ACTIVE) {
+        return;
+    }
+
+    std::optional<pause_state_packet_t> packet = this->_serialization.deserialize<rtype::engine::network::pause_state_packet_t>(buffer);
+
+    if (!packet) {
+        std::cerr << "[SERVER] Failed to deserialize PAUSE_STATE packet" << std::endl;
+        return;
+    }
+
+    bool isPaused = packet->is_paused != 0;
+
+    std::cout << "[SERVER] Received PAUSE_STATE from " << clientIP << ":" << clientPort
+              << " - " << (isPaused ? "PAUSED" : "UNPAUSED") << std::endl;
+
+    // Update pause state in server's registry to pause the simulation
+    auto& pauseStates = this->_registry.getComponents<rtype::engine::component::pause_state>();
+    for (size_t i = 0; i < pauseStates.size(); ++i) {
+        if (pauseStates[i].has_value()) {
+            pauseStates[i].value().isPaused = isPaused;
+            if (isPaused) {
+                pauseStates[i].value().currentMenu = rtype::engine::component::MenuState::PAUSE_MAIN;
+            } else {
+                pauseStates[i].value().currentMenu = rtype::engine::component::MenuState::HIDDEN;
+            }
+            break;
+        }
+    }
+
+    // Broadcast to all clients
+    std::vector<uint8_t> broadcastBuffer = this->_serialization.serialize<rtype::engine::network::pause_state_packet_t>(*packet);
+    this->broadcast(broadcastBuffer);
+
+    std::cout << "[SERVER] Broadcasted PAUSE_STATE to all clients" << std::endl;
 }
 
 void rtype::engine::network::Server::startGame() {

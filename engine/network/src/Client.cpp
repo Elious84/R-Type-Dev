@@ -98,8 +98,14 @@ void rtype::engine::network::Client::handleCommand(const std::vector<uint8_t> &b
         case OpCode::ENTITY_UPDATE:
             this->handleEntityUpdate(buffer);
             break;
+        case OpCode::ENTITY_DESTROY:
+            this->handleEntityDestroy(buffer);
+            break;
         case OpCode::INPUT:
             this->handleReconciliation(buffer);
+            break;
+        case OpCode::PAUSE_STATE:
+            this->handlePauseState(buffer);
             break;
         default:
             std::cerr << "Invalid command. Opcode received: " << static_cast<int>(opcode) << std::endl;
@@ -158,4 +164,13 @@ const std::vector<rtype::engine::network::player_t>& rtype::engine::network::Cli
 
 size_t &rtype::engine::network::Client::getLastinputID() {
     return this->_lastInputID;
+}
+
+void rtype::engine::network::Client::sendPauseState(bool isPaused) {
+    pause_state_packet_t packet;
+    packet.is_paused = isPaused ? 1 : 0;
+    std::vector<uint8_t> buffer = this->_serialization.serialize<rtype::engine::network::pause_state_packet_t>(packet);
+
+    this->_network.send(buffer, this->_serverIP, this->_serverPort);
+    std::cout << "[CLIENT] Sent PAUSE_STATE: " << (isPaused ? "PAUSED" : "UNPAUSED") << std::endl;
 }

@@ -13,6 +13,7 @@
 #include "utl_scripts_proxies.hpp"
 #include "SparseArray.hpp"
 #include "ConfigLoader.hpp"
+#include "graph_sprite.hpp"
 
 #define FUNC_NAME_N 2
 #define SYS rtype::engine::system
@@ -23,12 +24,17 @@
 namespace rtype::engine::system {
     class Scripts {
         public:
-            // ---------------- Events ---------------
+            /**
+             * @brief Event types available for Lua scripts
+             *
+             */
             enum class EventType {
                 Collision,
                 ChangeScene,
                 ScoreInt
             };
+
+            // ---------------- PROXIES ---------------
 
         public:
             /**

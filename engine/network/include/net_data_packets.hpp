@@ -205,10 +205,19 @@ namespace rtype::engine::network {
 
     /**
      * @brief Lose packet
-     * 
+     *
      */
     struct lose_packet_t {
         uint8_t opcode = LOSE;
+    };
+
+    /**
+     * @brief Pause state packet - used to sync pause state across all clients
+     *
+     */
+    struct pause_state_packet_t {
+        uint8_t opcode = PAUSE_STATE;
+        uint8_t is_paused = 0;
     };
 }
 

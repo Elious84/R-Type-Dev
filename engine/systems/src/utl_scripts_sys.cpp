@@ -6,6 +6,9 @@
 */
 
 #include "utl_scripts_sys.hpp"
+#include "Events.hpp"
+#include "sim_layer.hpp"
+#include "inp_key_bindings.hpp"
 
 SYS::Scripts::ScriptException::ScriptException(const std::string &exception) noexcept :
     Exception(exception)
@@ -26,6 +29,11 @@ SYS::Scripts::Scripts(rtype::engine::Registry &registry, bool can_act_on_registr
 
 void SYS::Scripts::setLuaFunctions()
 {
+    // Register EventType enum
+    this->_lua.new_enum("EventType",
+        "Collision", SYS::Scripts::EventType::Collision
+    );
+
     this->_lua.set_function("spawn", [&](std::string config) -> void {
         if (!this->_can_act_on_registry) {
             return;
@@ -41,6 +49,24 @@ void SYS::Scripts::setLuaFunctions()
         }
 
         this->_registry.killEntity(entityId);
+    });
+    this->_lua.set_function("get_entities_by_layer", [&](unsigned int layerId, sol::this_state ts) -> sol::table {
+        sol::state_view lua(ts);
+        sol::table result = lua.create_table();
+
+        const auto &layers = this->_registry.getComponents<COMPONENT::layer>();
+        int index = 1;
+        for (size_t i = 0; i < layers.size(); ++i) {
+            if (layers[i].has_value()) {
+                for (const auto &id : layers[i].value().layerIds) {
+                    if (id == layerId) {
+                        result[index++] = i;
+                        break;
+                    }
+                }
+            }
+        }
+        return result;
     });
     this->_lua.set_function("read_events", [this](EVENT_T type, sol::this_state ts) -> sol::object {
         sol::state_view lua(ts);
@@ -106,6 +132,13 @@ void SYS::Scripts::setLuaFunctions()
             return;
         }
         throw std::runtime_error("unknown event");
+    });
+
+    // Key bindings getter for rebindable controls
+    this->_lua.set_function("get_key_binding", [](const std::string& action) -> std::optional<int> {
+        int k = rtype::engine::KeyBindings::getInstance().getKey(action);
+        if (k == 0) return std::nullopt;
+        return k;
     });
 }
 
@@ -205,6 +238,12 @@ void SYS::Scripts::scripts_system(float delta,
 
 void SYS::Scripts::addComponentsUserTypes()
 {
+    // Register event types
+    this->_lua.new_usertype<rtype::engine::event::collision>("CollisionEvent",
+        "senderId", &rtype::engine::event::collision::senderId,
+        "colliderId", &rtype::engine::event::collision::colliderId
+    );
+
     this->_lua.new_usertype<PROXY::PositionProxy>("Position",
         "x", sol::property(
             &PROXY::PositionProxy::get_x,
@@ -270,16 +309,39 @@ void SYS::Scripts::addComponentsUserTypes()
             &PROXY::ScoreIntProxy::set_score
         )
     );
+    this->_lua.new_usertype<PROXY::SpriteProxy>("Sprite",
+        "srcX", sol::property(
+            &PROXY::SpriteProxy::get_srcX,
+            &PROXY::SpriteProxy::set_srcX
+        ),
+        "srcY", sol::property(
+            &PROXY::SpriteProxy::get_srcY,
+            &PROXY::SpriteProxy::set_srcY
+        ),
+        "srcWidth", sol::property(
+            &PROXY::SpriteProxy::get_srcWidth
+        ),
+        "srcHeight", sol::property(
+            &PROXY::SpriteProxy::get_srcHeight
+        )
+    );
+    this->_lua.new_usertype<PROXY::LayerProxy>("Layer",
+        "has_layer", &PROXY::LayerProxy::has_layer
+    );
+    this->_lua.new_usertype<PROXY::HitboxProxy>("Hitbox",
+        "width", sol::property(
+            &PROXY::HitboxProxy::get_width
+        ),
+        "height", sol::property(
+            &PROXY::HitboxProxy::get_height
+        )
+    );
     this->_lua.new_enum<EventType>("EventType",
     {
         {"Collision", EVENT_T::Collision},
         {"ChangeScene", EVENT_T::ChangeScene},
         {"ScoreInt", EVENT_T::ScoreInt}
     });
-    this->_lua.new_usertype<E_EVENT::collision>("CollisionEvent",
-        "first", &E_EVENT::collision::senderId,
-        "second", &E_EVENT::collision::colliderId
-    );
     this->_lua.new_usertype<E_EVENT::changeScene>("ChangeSceneEvent",
         "scene_id", &E_EVENT::changeScene::sceneId
     );
@@ -299,4 +361,7 @@ void SYS::Scripts::setComponentGetters(rtype::engine::Registry &registry)
     this->bindComponentGetters<COMPONENT::name, PROXY::NameProxy>(registry, "name");
     this->bindComponentGetters<COMPONENT::group, PROXY::GroupProxy>(registry, "group");
     this->bindComponentGetters<COMPONENT::score_int, PROXY::ScoreIntProxy>(registry, "score_int");
+    this->bindComponentGetters<COMPONENT::sprite, PROXY::SpriteProxy>(registry, "sprite");
+    this->bindComponentGetters<COMPONENT::layer, PROXY::LayerProxy>(registry, "layer");
+    this->bindComponentGetters<COMPONENT::rectangular_hitbox, PROXY::HitboxProxy>(registry, "hitbox");
 }

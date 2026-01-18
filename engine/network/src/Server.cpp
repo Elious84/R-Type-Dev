@@ -105,6 +105,9 @@ void rtype::engine::network::Server::handleCommand(const std::vector<uint8_t> &b
         case OpCode::INPUT:
             this->handleInput(buffer, clientIP, clientPort);
             break;
+        case OpCode::PAUSE_STATE:
+            this->handlePauseState(buffer, clientIP, clientPort);
+            break;
         default:
             std::cerr << "Invalid command. Opcode received: " << static_cast<int>(opcode) << std::endl;
             break;
@@ -413,4 +416,21 @@ void rtype::engine::network::Server::sendLastInputIDReceived() {
 
 const std::unordered_map<uint64_t, size_t> &rtype::engine::network::Server::getClientToEntityMap() const {
     return this->_clientToEntityMap;
+}
+
+void rtype::engine::network::Server::sendDestroyedEntities() {
+    std::queue<size_t> destroyedEntities = this->_registry.getAndClearDestroyedEntities();
+
+    while (!destroyedEntities.empty()) {
+        size_t entityId = destroyedEntities.front();
+        destroyedEntities.pop();
+
+        entity_destroy_packet_t packet;
+        packet.entity_id = entityId;
+
+        std::vector<uint8_t> buffer = this->_serialization.serialize<entity_destroy_packet_t>(packet);
+        this->broadcast(buffer);
+
+        std::cout << "[SERVER] Sent ENTITY_DESTROY for entity " << entityId << std::endl;
+    }
 }

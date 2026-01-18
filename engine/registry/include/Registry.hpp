@@ -16,6 +16,7 @@
 #include <concepts>
 #include <memory>
 #include <any>
+#include <queue>
 
 namespace rtype::engine {
     /**
@@ -336,6 +337,13 @@ namespace rtype::engine {
 
             void clearEntities();
 
+            /**
+             * @brief Get and clear recently destroyed entities queue.
+             *
+             * @return std::queue<size_t> Queue of recently destroyed entity IDs.
+             */
+            std::queue<size_t> getAndClearDestroyedEntities();
+
             // ------------------ OTHER -----------------
 
             uint32_t getGlobalVersion() const;
@@ -374,6 +382,11 @@ namespace rtype::engine {
             uint32_t _globalCompVersion;
 
             rtype::engine::LetterBox _letterBox;
+
+            /**
+             * @brief Queue of recently destroyed entity IDs for network notification.
+             */
+            std::queue<size_t> _recentlyDestroyedEntities;
     };
 }
 
