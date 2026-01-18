@@ -105,7 +105,7 @@ namespace rtype::engine {
             template <typename Component>
             VersionedStorage<Component> &getStorage() {
                 std::type_index key(typeid(Component));
-                auto it = this->_componentsArrays.find(key);
+                std::unordered_map<std::type_index, std::any>::iterator it = this->_componentsArrays.find(key);
 
                 if (it == this->_componentsArrays.end()) {
                     throw rtype::engine::IndexException("invalid key");
@@ -167,16 +167,6 @@ namespace rtype::engine {
                 return std::nullopt;
             }
 
-            template <typename Component>
-            std::optional<Component> &getUpdateComponent(const size_t entityId) {
-                VersionedStorage<Component> &storage = getStorage<Component>();
-                std::optional<Component> &optComp = storage.components[entityId];
-
-                if (optComp.has_value())
-                    storage.versions[entityId] = this->_globalCompVersion++;
-                return optComp;
-            }
-
             /**
              * @brief Adds a component to a specific entity.
              *
@@ -188,10 +178,13 @@ namespace rtype::engine {
             template <typename Component>
             typename containers::hybrid_array<Component>::reference_type
             addComponent(const rtype::engine::Entity &to, Component &&c) {
-                // getStorage will create the storage automatically if it doesn't exist
                 VersionedStorage<Component> &storage = getStorage<Component>();
 
-                storage.versions.insert_at(to._id, this->_globalCompVersion++);
+                if (this->_globalCompVersion == UINT32_MAX)
+                    this->_globalCompVersion = 0;
+                else
+                    this->_globalCompVersion++;
+                storage.versions.insert_at(to._id, this->_globalCompVersion);
                 return storage.components.insert_at(to._id, std::forward<Component>(c));
             }
 

@@ -249,7 +249,6 @@ std::optional<std::reference_wrapper<rtype::engine::network::client_info>> rtype
 
 void rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
     std::vector<uint8_t> worldUpdateBuffer;
-    std::cout << "test in" << std::endl;
     rtype::engine::Registry::VersionedStorage<COMPONENT::position> &posStor = this->_registry.getStorage<COMPONENT::position>();
     rtype::engine::Registry::VersionedStorage<COMPONENT::proposed_position> &pPosStor = this->_registry.getStorage<COMPONENT::proposed_position>();
     rtype::engine::Registry::VersionedStorage<COMPONENT::velocity> &velStor = this->_registry.getStorage<COMPONENT::velocity>();
@@ -263,7 +262,7 @@ void rtype::engine::network::Server::sendWorldUpdate(bool versionCheck) {
     rtype::engine::Registry::VersionedStorage<COMPONENT::transform2d> &transform2dStor = this->_registry.getStorage<COMPONENT::transform2d>();
     rtype::engine::Registry::VersionedStorage<COMPONENT::sprite> &spriteStor = this->_registry.getStorage<COMPONENT::sprite>();
     rtype::engine::Registry::VersionedStorage<COMPONENT::scrolling_background> &scrollBgStor = this->_registry.getStorage<COMPONENT::scrolling_background>();
-    std::cout << "tests out" << std::endl;
+
     for (auto &&[entityId, pos, pPos, vel, draw, script, rectHitbox, layers, masks, collisions, eTime, transform2d, sprite, scrollBg] : rtype::IndexedOrZipper(
         posStor.components,
         pPosStor.components,
