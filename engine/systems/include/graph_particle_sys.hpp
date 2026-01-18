@@ -22,11 +22,13 @@ namespace rtype {
              *
              * Handles particle emission, updates, and lifecycle.
              *
+             * @param deltaTime Time since last frame
              * @param registry Reference to the ECS registry
              * @param transforms Sparse array of transform components
              * @param emitters Sparse array of particle emitter components
              */
             void particle_system(
+                const float &deltaTime,
                 rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::particle_emitter>& emitters
@@ -52,11 +54,13 @@ namespace rtype {
              *
              * Draws all active particles from emitters.
              *
+             * @param deltaTime Time since last frame
              * @param registry Reference to the ECS registry
              * @param transforms Sparse array of transform components
              * @param emitters Sparse array of particle emitter components
              */
             void particle_render_system(
+                const float &deltaTime,
                 rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::particle_emitter>& emitters

@@ -17,26 +17,45 @@ set(NETWORK_DIR network)
 
 include(FetchContent)
 
-FetchContent_Declare(
-    nlohmann_json
-    GIT_REPOSITORY https://github.com/nlohmann/json.git
-    GIT_TAG        v3.12.0
-)
+# Check if dependencies are already available in /opt (from Dockerfile)
+# If not found, download them via FetchContent
+if(EXISTS /opt/nlohmann-json)
+    message(STATUS "Using pre-installed nlohmann/json from /opt/nlohmann-json")
+    FetchContent_Declare(
+        nlohmann_json
+        SOURCE_DIR /opt/nlohmann-json
+    )
+else()
+    message(STATUS "Downloading nlohmann/json via FetchContent")
+    FetchContent_Declare(
+        nlohmann_json
+        GIT_REPOSITORY https://github.com/nlohmann/json.git
+        GIT_TAG        v3.12.0
+    )
+endif()
 FetchContent_MakeAvailable(nlohmann_json)
 
-FetchContent_Declare(
-    sol2
-    GIT_REPOSITORY https://github.com/ThePhD/sol2.git
-    GIT_TAG        v3.3.1
-)
+if(EXISTS /opt/sol2)
+    message(STATUS "Using pre-installed sol2 from /opt/sol2")
+    FetchContent_Declare(
+        sol2
+        SOURCE_DIR /opt/sol2
+    )
+else()
+    message(STATUS "Downloading sol2 via FetchContent")
+    FetchContent_Declare(
+        sol2
+        GIT_REPOSITORY https://github.com/ThePhD/sol2.git
+        GIT_TAG        v3.3.1
+    )
+endif()
 FetchContent_MakeAvailable(sol2)
-
 # Workaround for sol2 compatibility with newer GCC
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 13)
     target_compile_options(sol2 INTERFACE)
 endif()
-
 find_package(Lua REQUIRED)
+find_package(Boost REQUIRED COMPONENTS system)
 
 # Source files compilation
 add_executable(
@@ -48,8 +67,13 @@ add_executable(
     ${ENTITY_DIR}/${SRC_DIR}/Entity.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/Exceptions.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/GameEngine.cpp
+    ${GLOBAL_DIR}/${SRC_DIR}/LobbyRenderer.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/ConfigLoader.cpp
     ${GLOBAL_DIR}/${SRC_DIR}/ComponentFactory.cpp
+
+    # Registry
+    ${REGISTRY_DIR}/${SRC_DIR}/EntityManagement.cpp
+    ${REGISTRY_DIR}/${SRC_DIR}/Utils.cpp
 
     # Components
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_drawable.cpp
@@ -58,6 +82,7 @@ add_executable(
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_effects.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_ui.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/ui_menu.cpp
+    ${COMPONENTS_DIR}/${SRC_DIR}/logic_controllable.cpp
 
     # Network
     ${NETWORK_DIR}/${SRC_DIR}/Client.cpp
@@ -75,12 +100,14 @@ add_executable(
     ${SYSTEMS_DIR}/${SRC_DIR}/sim_life.cpp
 
     ${SYSTEMS_DIR}/${SRC_DIR}/logic_control.cpp
-    ${SYSTEMS_DIR}/${SRC_DIR}/logic_time.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/logic_elapsed_time_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/logic_life_time_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/logic_entity_spawner_sys.cpp
 
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_drawable_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_render_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_animation_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/graph_transform_sync.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_camera_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_effects_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_particle_sys.cpp
@@ -88,9 +115,15 @@ add_executable(
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_layered_render.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/ui_menu_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/ui_input_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/ui_pause_menu_sys.cpp
 
-    ${SYSTEMS_DIR}/${SRC_DIR}/net_client_sys.cpp
-    ${SYSTEMS_DIR}/${SRC_DIR}/net_server_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/net_client_running_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/net_delete_old_client_inputs_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/net_send_client_inputs_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/net_server_running_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/net_set_server_last_received_input_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/net_world_snapshot_sending_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/clear_input_queues_sys.cpp
 
     # Network Systems (commented out - requires ASIO library)
     # ${SYSTEMS_DIR}/${SRC_DIR}/net_connection_management.cpp
@@ -115,11 +148,33 @@ target_include_directories(
 target_link_libraries(
     engine
     sol2
+    asio::asio
     nlohmann_json
     raylib
-    glfw
     ${LUA_LIBRARIES}
+    Boost::system
 )
+
+# Link GLFW explicitly (required by raylib)
+# GLFW is installed by vcpkg as glfw3, find it in vcpkg_installed directory
+find_library(GLFW3_LIBRARY
+    NAMES glfw3 glfw
+    PATHS 
+        ${CMAKE_BINARY_DIR}/vcpkg_installed/x64-linux/lib
+        ${CMAKE_SOURCE_DIR}/../build/vcpkg_installed/x64-linux/lib
+    NO_DEFAULT_PATH
+)
+if(GLFW3_LIBRARY)
+    target_link_libraries(engine ${GLFW3_LIBRARY})
+else()
+    # Try without NO_DEFAULT_PATH as fallback
+    find_library(GLFW3_LIBRARY NAMES glfw3 glfw)
+    if(GLFW3_LIBRARY)
+        target_link_libraries(engine ${GLFW3_LIBRARY})
+    else()
+        message(WARNING "GLFW library not found, raylib may not work correctly")
+    endif()
+endif()
 
 # Windows-specific libraries for raylib
 if(WIN32)
@@ -169,9 +224,9 @@ target_include_directories(
     ${NETWORK_DIR}/${INCLUDE_DIR}
 )
 
-find_package(glfw3 CONFIG REQUIRED)
+find_package(raylib CONFIG REQUIRED)
 
-target_link_libraries(ui_test raylib glfw)
+target_link_libraries(ui_test raylib)
 if(WIN32)
     target_link_libraries(ui_test winmm)
 endif()
@@ -205,7 +260,7 @@ target_include_directories(
     ${SYSTEMS_DIR}/${INCLUDE_DIR}
 )
 
-target_link_libraries(audio_test raylib glfw)
+target_link_libraries(audio_test raylib)
 if(WIN32)
     target_link_libraries(audio_test winmm)
 endif()
@@ -213,9 +268,9 @@ target_compile_features(audio_test PUBLIC cxx_std_17)
 target_compile_options(audio_test PUBLIC -Wall -Wextra -Werror -g3)
 
 # Tests
-option(BUILD_ENGINE_TESTS "Build engine tests" ON)
+option(BUILD_ENGINE_TESTS "Build engine tests" OFF)
 
-if(BUILD_ENGINE_TESTS)
+if(BUILD_ENGINE_TESTS AND BUILD_TESTING)
     enable_testing()
     add_subdirectory(test)
 endif()

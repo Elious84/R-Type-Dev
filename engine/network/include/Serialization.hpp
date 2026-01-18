@@ -13,13 +13,28 @@
 #include "net_data_packets.hpp"
 #include "Exceptions.hpp"
 #include <cstring>
+#include <asio/buffer.hpp>
 #include "Registry.hpp"
 #include "sim_position.hpp"
+#include "sim_proposed_position.hpp"
+#include "sim_velocity.hpp"
 #include "graph_drawable.hpp"
 #include <unordered_map>
 #include <optional>
 #include "Utils.hpp"
 #include "logic_controllable.hpp"
+#include "utl_script.hpp"
+#include "sim_rectangular_hitbox.hpp"
+#include "sim_layer.hpp"
+#include "sim_mask.hpp"
+#include "sim_collision.hpp"
+#include "logic_elapsed_time.hpp"
+#include "graph_transform.hpp"
+#include "graph_sprite.hpp"
+#include "graph_animation.hpp"
+#include "utl_name.hpp"
+#include "utl_group.hpp"
+#include "utl_score_int.hpp"
 
 namespace rtype::engine::network {
     class Serialization {
@@ -53,14 +68,12 @@ namespace rtype::engine::network {
              */
             template <typename T>
             void net_buffer_append(std::vector<uint8_t> &buffer, const T &value) const {
-                uint8_t bytes[sizeof(T)];
-
-                std::memcpy(bytes, &value, sizeof(T));
-
-                for (size_t i = 0; i < sizeof(T); i++) {
-                    buffer.push_back(bytes[i]);
-                }
-            };
+                (void)value; // Used in sizeof(T)
+                asio::const_buffer source_buf(&value, sizeof(T));
+                const uint8_t* data = static_cast<const uint8_t*>(source_buf.data());
+                size_t size = source_buf.size();
+                buffer.insert(buffer.end(), data, data + size);
+            }
 
             /**
              * @brief Utility function to read a new type from a bytes buffer
@@ -81,10 +94,13 @@ namespace rtype::engine::network {
                     return std::nullopt;
                 }
 
-                std::memcpy(&value, &buffer[i], sizeof(T));
+                asio::const_buffer source_buf(&buffer[i], sizeof(T));
+                asio::mutable_buffer dest_buf(&value, sizeof(T));
+                asio::buffer_copy(dest_buf, source_buf);
+
                 i += sizeof(T);
                 return value;
-            };
+            }
 
             /**
              * @brief Serialization method
@@ -98,7 +114,10 @@ namespace rtype::engine::network {
                 size_t packet_size = sizeof(packet);
                 std::vector<uint8_t> buffer(packet_size);
 
-                std::memcpy(buffer.data(), &packet, packet_size);
+                asio::const_buffer source_buf(&packet, packet_size);
+                asio::mutable_buffer dest_buf(buffer.data(), packet_size);
+                asio::buffer_copy(dest_buf, source_buf);
+
                 return buffer;
             }
 
@@ -120,7 +139,10 @@ namespace rtype::engine::network {
 
                 T packet;
 
-                std::memcpy(&packet, buffer.data(), packet_size);
+                asio::const_buffer source_buf(buffer.data(), packet_size);
+                asio::mutable_buffer dest_buf(&packet, packet_size);
+                asio::buffer_copy(dest_buf, source_buf);
+
                 return packet;
             }
 
@@ -157,7 +179,7 @@ namespace rtype::engine::network {
                 buffer.push_back(component_id);
                 (net_buffer_append(buffer, data), ...);
                 return buffer;
-            };
+            }
 
             /**
              * @brief Serialize an entity and its datas

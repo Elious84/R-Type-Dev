@@ -13,12 +13,24 @@ namespace rtype {
         namespace system {
 
             void sprite_render_system(
-                rtype::engine::Registry&,
+                const float &,
+                rtype::engine::Registry& registry,
                 containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
                 containers::hybrid_array<rtype::engine::component::sprite>& sprites
             ) {
-                for (auto&& [transform, sprite] : rtype::Zipper(transforms, sprites)) {
-                    if (!sprite.loaded) continue;
+                // Get scrolling_background components to exclude backgrounds from this system
+                auto& scrollingBgs = registry.getComponents<rtype::engine::component::scrolling_background>();
+                
+                for (auto&& [entityId, transform, sprite] : rtype::IndexedZipper(transforms, sprites)) {
+                    // Skip entities with scrolling_background (they are rendered by scrolling_background_render_system)
+                    if (entityId < scrollingBgs.size() && scrollingBgs[entityId].has_value()) {
+                        continue;
+                    }
+                    
+                    // Load texture lazily if not already loaded
+                    if (!sprite.loaded) {
+                        if (!sprite.loadTexture()) continue;
+                    }
 
                     // Calculate destination rectangle
                     Rectangle dest = {
@@ -187,6 +199,75 @@ namespace rtype {
                                          transform.origin, transform.rotation, tiled.tint);
                         }
                     }
+                }
+            }
+
+            void scrolling_background_render_system(
+                const float &,
+                rtype::engine::Registry&,
+                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                containers::hybrid_array<rtype::engine::component::sprite>& sprites,
+                containers::hybrid_array<rtype::engine::component::scrolling_background>& scrollingBgs
+            ) {
+                for (auto&& [transform, sprite, scrollBg] : rtype::Zipper(transforms, sprites, scrollingBgs)) {
+                    // Load texture lazily if not already loaded
+                    if (!sprite.loaded) {
+                        if (!sprite.loadTexture()) continue;
+                    }
+
+                    float textureWidth = static_cast<float>(sprite.texture.width);
+                    float textureHeight = static_cast<float>(sprite.texture.height);
+
+                    // Use transform scale to define destination size (defined in config)
+                    float scaleX = (transform.scale.x > 0.0f) ? transform.scale.x : 1.0f;
+                    float scaleY = (transform.scale.y > 0.0f) ? transform.scale.y : 1.0f;
+                    // Get screen width to calculate visible portion
+                    float screenWidth = 800.0f;
+                    if (IsWindowReady()) {
+                        screenWidth = static_cast<float>(GetScreenWidth());
+                    }
+                    // Destination height is defined by scaleY from config
+                    float destHeight = textureHeight * scaleY;
+                    // No wrapping: use offset directly, clamped to texture bounds
+                    // Stop scrolling when right edge of image reaches screen edge
+                    float visibleTextureWidth = screenWidth / scaleX;
+                    float maxOffsetX = textureWidth - visibleTextureWidth;
+                    if (maxOffsetX < 0.0f) maxOffsetX = 0.0f;
+                    // Clamp sourceX to valid range [0, maxOffsetX]
+                    float sourceX = scrollBg.currentOffset.x;
+                    if (sourceX < 0.0f) sourceX = 0.0f;
+                    if (sourceX > maxOffsetX) sourceX = maxOffsetX;
+                    // Calculate how much of the texture we can show (up to visible width)
+                    float remainingTexture = textureWidth - sourceX;
+                    float sourceWidth = std::min(visibleTextureWidth, remainingTexture);
+                    // Destination width matches screen width or visible portion
+                    float actualDestWidth = sourceWidth * scaleX;
+
+                    // Use full texture height
+                    float sourceY = 0.0f;
+                    float sourceHeight = textureHeight;
+
+                    // Draw the visible portion (no wrapping, no repetition)
+                    Rectangle source = {
+                        sourceX,
+                        sourceY,
+                        sourceWidth,
+                        sourceHeight
+                    };
+                    Rectangle dest = {
+                        0.0f,
+                        0.0f,
+                        actualDestWidth,
+                        destHeight
+                    };
+                    DrawTexturePro(
+                        sprite.texture,
+                        source,
+                        dest,
+                        {0, 0},
+                        0.0f,
+                        sprite.tint
+                    );
                 }
             }
 

@@ -14,15 +14,30 @@ namespace rtype {
         namespace system {
 
             void ui_focus_navigation_system(
-                rtype::engine::Registry&,
+                rtype::engine::Registry& registry,
                 containers::hybrid_array<rtype::engine::component::ui_focus>& focuses,
                 containers::hybrid_array<rtype::engine::component::ui_button>& buttons
             ) {
-                // Collect focusable elements
+                // Only run when pause menu is active
+                auto& pauseStates = registry.getComponents<rtype::engine::component::pause_state>();
+                bool isPaused = false;
+                for (size_t i = 0; i < pauseStates.size(); i++) {
+                    if (pauseStates[i] && pauseStates[i]->isPaused) {
+                        isPaused = true;
+                        break;
+                    }
+                }
+                
+                if (!isPaused) return;
+
+                // Collect focusable elements (only visible ones)
                 std::vector<std::pair<size_t, int>> focusableElements; // <index, tabIndex>
                 for (size_t i = 0; i < focuses.size(); i++) {
                     if (focuses[i] && focuses[i]->canReceiveFocus) {
-                        focusableElements.push_back({i, focuses[i]->tabIndex});
+                        // Only include if button is visible
+                        if (i < buttons.size() && buttons[i] && buttons[i]->visible) {
+                            focusableElements.push_back({i, focuses[i]->tabIndex});
+                        }
                     }
                 }
 
@@ -81,6 +96,10 @@ namespace rtype {
                     if (buttons[focusedIndex] && buttons[focusedIndex]->onClick) {
                         buttons[focusedIndex]->onClick();
                     }
+                    // Also trigger button press state for visual feedback
+                    if (buttons[focusedIndex]) {
+                        buttons[focusedIndex]->isPressed = true;
+                    }
                 }
 
                 // Visual feedback: highlight focused button
@@ -88,8 +107,8 @@ namespace rtype {
                     size_t idx = focusableElements[i].first;
                     if (buttons[idx]) {
                         if (focuses[idx]->hasFocus) {
-                            // Add visual indicator for focused button
-                            buttons[idx]->hoverColor = {120, 120, 255, 255};
+                            // Add visual indicator for focused button - brighter hover color
+                            buttons[idx]->isHovered = true;
                         }
                     }
                 }

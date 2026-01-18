@@ -1,6 +1,8 @@
 # R-Type
 A multiplayer game built with C++20, using a custom game engine powered by an ECS architecture, raylib for graphics and ASIO for networking.
 
+Lear more about our engine here: [Engine Architecture](docs/engine_dev/engine/engine.md)
+
 ## Quick Start
 - [Quickstart](docs/quickstart.md) - Launch project on Linux/Windows
 

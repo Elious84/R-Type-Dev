@@ -10,8 +10,12 @@
 
 #include "Registry.hpp"
 #include "graph_drawable.hpp"
+#include "graph_shape.hpp"
 #include "sim_position.hpp"
+#include "sim_layer.hpp"
 #include <raylib.h>
+#include <vector>
+#include <algorithm>
 
 namespace rtype {
     namespace engine {
@@ -32,6 +36,24 @@ namespace rtype {
                 rtype::engine::Registry &registry,
                 containers::hybrid_array<rtype::engine::component::position>& positions,
                 containers::hybrid_array<rtype::engine::component::drawable>& drawables
+            );
+
+            /**
+             * @brief Renders all shape_renderer components using position
+             *
+             * Draws all entities that have both a position and shape_renderer component.
+             * Supports circles, rectangles, triangles, and lines.
+             *
+             * @param deltaTime Time since last frame
+             * @param registry Reference to the ECS registry
+             * @param positions Hybrid array of position components
+             * @param shapes Hybrid array of shape_renderer components
+             */
+            void position_shape_render_system(
+                const float &deltaTime,
+                rtype::engine::Registry &registry,
+                containers::hybrid_array<rtype::engine::component::position>& positions,
+                containers::hybrid_array<rtype::engine::component::shape_renderer>& shapes
             );
 
         } // namespace system

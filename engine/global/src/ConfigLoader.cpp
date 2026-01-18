@@ -13,12 +13,14 @@ rtype::engine::ConfigLoader::ConfigFileException::ConfigFileException(const std:
 }
 
 rtype::engine::ConfigLoader::ConfigLoader(Registry &registry) :
-    _registry(registry)
+    _registry(registry),
+    _scriptDir("./")
 {
 }
 
 rtype::engine::ConfigLoader::ConfigLoader(const rtype::engine::ConfigLoader &v) :
-    _registry(v._registry)
+    _registry(v._registry),
+    _scriptDir(v._scriptDir)
 {
 }
 
@@ -26,8 +28,8 @@ void rtype::engine::ConfigLoader::loadConfig(const std::string &configFilePath)
 {
     std::ifstream file;
     nlohmann::json data;
-    std::string dirPath = this->getDirPath(configFilePath);
 
+    this->_configDir = this->getDirPath(configFilePath);
     if (!std::filesystem::exists(configFilePath)) {
         throw ConfigFileException("config file not found");
     }
@@ -37,52 +39,29 @@ void rtype::engine::ConfigLoader::loadConfig(const std::string &configFilePath)
     }
     std::cout << "CONFIGLOADER: loading configuration file '" << configFilePath << "'" << std::endl;
     data = nlohmann::json::parse(file);
-    this->loadEntitiesConfigs(data, dirPath);
+    if (data.contains("scripts"))
+        this->loadScriptConfig(data);
+    if (data.contains("scenes")) {
+        this->loadConfigFiles(data, "scenes", [this](const std::string &configFilePath)
+            {
+                this->_scenes.push_back(configFilePath);
+                std::cout << "CONFIGLOADER: " + configFilePath +" scene added" << std::endl;
+            }
+        );
+    }
+    else
+        std::cerr << "CONFIGLOADER: no 'scenes' found" << std::endl;
 }
 
-void rtype::engine::ConfigLoader::loadEntitiesConfigs(nlohmann::json &config, const std::string &dir) {
-    std::vector<std::string> paths;
-
-    if (!config.contains("entity_config")) {
-        throw ConfigFileException("config file must contain an entity_config array");
-    }
-    paths = config["entity_config"].get<std::vector<std::string>>();
-    for (const std::string &entityConfFile : paths) {
-        if (this->getFileName(entityConfFile) == "*")
-            this->loadEntitiesConfigDir(dir + this->getDirPath(entityConfFile));
-        else
-            this->loadEntitiesConfig(dir + entityConfFile);
-    }
-}
-
-void rtype::engine::ConfigLoader::loadEntitiesConfigDir(const std::string &configDirPath)
+void rtype::engine::ConfigLoader::loadScriptConfig(nlohmann::json &config)
 {
-    if (!std::filesystem::exists(configDirPath)) {
-        throw ConfigFileException("config directory not found (" + configDirPath + ")");
-    }
-    for (const auto &entry : std::filesystem::directory_iterator(configDirPath)) {
-        if (std::filesystem::is_regular_file(entry.path())) {
-            this->loadEntitiesConfig(entry.path());
-        }
-    }
-}
+    std::string configPath = config["scripts"].get<std::string>();
+    size_t sepIndex = configPath.rfind('/');
 
-void rtype::engine::ConfigLoader::loadEntitiesConfig(const std::string &configFilePath) {
-    std::ifstream file(configFilePath);
-    nlohmann::json data;
-
-    if (!file.is_open()) {
-        throw ConfigFileException("can't open file " + configFilePath);
+    if (sepIndex >= configPath.size()) {
+        configPath += '/';
     }
-    std::cout << "CONFIGLOADER: loading entities file '" << configFilePath << "'" << std::endl;
-    data = nlohmann::json::parse(file);
-    if (!data.contains("entities") || !data["entities"].is_array()) {
-        throw ConfigFileException("config file must contain an array of entities");
-    }
-    // Iterates over all entities in configuration file
-    for (const nlohmann::json &entityConfig : data["entities"]) {
-        this->spawnEntity(entityConfig);
-    }
+    this->_scriptDir = this->_configDir + configPath;
 }
 
 void rtype::engine::ConfigLoader::spawnEntity(const nlohmann::json &entityConfig) {
@@ -99,7 +78,7 @@ void rtype::engine::ConfigLoader::spawnEntity(const nlohmann::json &entityConfig
             continue;
         }
         // Call the entity add function of the component
-        this->_factory.at(component.key())(this->_registry, newEntity, component.value());
+        this->_factory.at(component.key())(*this, newEntity, component.value());
     }
 }
 
@@ -112,7 +91,7 @@ void rtype::engine::ConfigLoader::loadComponentsConfig(const std::string &config
             continue;
         }
         // Call the entity add function of the component
-        this->_factory.at(component.key())(this->_registry, entity, component.value());
+        this->_factory.at(component.key())(*this, entity, component.value());
     }
 }
 
@@ -138,8 +117,45 @@ const std::string rtype::engine::ConfigLoader::getFileName(const std::string &fi
     return filePath;
 }
 
-rtype::engine::ConfigLoader &rtype::engine::ConfigLoader::operator=(const rtype::engine::ConfigLoader &v)
+void rtype::engine::ConfigLoader::loadEntitiesConfig(const std::string &configFilePath) {
+    std::ifstream file(configFilePath);
+    nlohmann::json data;
+
+    if (!file.is_open()) {
+        throw ConfigFileException("can't open file " + configFilePath);
+    }
+    std::cout << "CONFIGLOADER: loading entities file '" << configFilePath << "'" << std::endl;
+    data = nlohmann::json::parse(file);
+    if (!data.contains("entities") || !data["entities"].is_array()) {
+        throw ConfigFileException("config file must contain an array of entities");
+    }
+    // Iterates over all entities in configuration file
+    for (const nlohmann::json &entityConfig : data["entities"]) {
+        this->spawnEntity(entityConfig);
+    }
+}
+
+void rtype::engine::ConfigLoader::loadSceneConfig(const std::string &filePath) {
+    std::ifstream file(filePath);
+    nlohmann::json data;
+
+    if (!file.is_open()) {
+        throw ConfigFileException("can't open file " + filePath);
+    }
+    std::cout << "CONFIGLOADER: loading scene file '" << filePath << "'" << std::endl;
+    data = nlohmann::json::parse(file);
+    if (!data.contains("entity_config") || !data["entity_config"].is_array()) {
+        throw ConfigFileException("config file must contain an array of entities");
+    }
+    this->loadConfigFiles(data, "entity_config", [this](const std::string &configFilePath){ this->loadEntitiesConfig(configFilePath); });
+}
+
+bool rtype::engine::ConfigLoader::loadScene(size_t sceneId)
 {
-    this->_registry = v._registry;
-    return *this;
+    if (sceneId < this->_scenes.size()) {
+        this->_registry.clearEntities();
+        this->loadSceneConfig(this->_scenes[sceneId]);
+        return true;
+    }
+    return false;
 }

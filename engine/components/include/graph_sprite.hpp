@@ -23,11 +23,18 @@ namespace rtype {
                 Rectangle source{0, 0, 0, 0};  ///< Source rectangle in texture
                 Color tint{WHITE};              ///< Color tint/modulation
                 bool loaded{false};             ///< Whether texture is loaded
+                std::string texturePath;        ///< Path to texture file (for lazy loading)
+                bool hasSourceRect{false};      ///< Whether source rect was specified
+                Rectangle initialSourceRect{0, 0, 0, 0}; ///< Initial source rect if specified
 
                 /**
                  * @brief Default constructor
                  */
-                sprite() = default;
+                sprite() : texturePath(""), hasSourceRect(false), initialSourceRect{0, 0, 0, 0} {
+                    loaded = false;
+                    texture.id = 0;
+                    source = {0, 0, 0, 0};
+                }
 
                 /**
                  * @brief Constructor with texture path
@@ -41,6 +48,12 @@ namespace rtype {
                  * @param srcRect Source rectangle for sprite sheet
                  */
                 sprite(const std::string& texturePath, Rectangle srcRect);
+
+                /**
+                 * @brief Load texture lazily (call this when window is ready)
+                 * @return true if texture was loaded successfully, false otherwise
+                 */
+                bool loadTexture();
 
                 /**
                  * @brief Destructor - unloads texture

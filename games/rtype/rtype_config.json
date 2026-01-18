@@ -1,0 +1,7 @@
+{
+    "name": "rtype",
+    "scripts": "scripts",
+    "scenes": [
+        "scenes/level1.json"
+    ]
+}

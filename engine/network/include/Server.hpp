@@ -9,6 +9,7 @@
 #define SERVER_HPP_
 
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 #include <queue>
@@ -24,12 +25,32 @@
 #include "Zipper.hpp"
 #include "net_data_components.hpp"
 #include "Utils.hpp"
+#include "utl_script.hpp"
+#include "sim_rectangular_hitbox.hpp"
+#include "sim_layer.hpp"
+#include "sim_mask.hpp"
+#include "sim_collision.hpp"
+#include "logic_elapsed_time_sys.hpp"
+#include "graph_transform.hpp"
+#include "graph_sprite.hpp"
+#include "graph_animation.hpp"
+#include "utl_name.hpp"
+#include "utl_group.hpp"
+#include "utl_score_int.hpp"
 
 #define MAX_CLIENTS 4
-#define SECONDE_PING 20
+#define PING_INTERVAL_SEC 20
+#define INACTIVITY_TIMEOUT_SEC 120
 #define COMPONENT rtype::engine::component
 
 namespace rtype::engine::network {
+    /**
+     * @brief Game state enum
+     */
+    enum class GameState : uint8_t {
+        LOBBY,
+        GAME_ACTIVE
+    };
     struct client_info {
         /**
          * @brief Client ID
@@ -50,6 +71,16 @@ namespace rtype::engine::network {
          * @brief Last ping response time
          */
         std::chrono::steady_clock::time_point last_ping_response;
+
+        /**
+         * @brief Is client ready in lobby
+         */
+        bool is_ready = false;
+
+        /**
+         * @brief Last input ID received from this client
+         */
+        size_t last_input_id = 0;
     };
 
     /**
@@ -101,6 +132,14 @@ namespace rtype::engine::network {
              * @return uint16_t Port
              */
             uint16_t getPort() const;
+
+            /**
+             * @brief Check if the game is active (not in lobby)
+             *
+             * @return true Game is active
+             * @return false Game is in lobby
+             */
+            bool isGameActive() const;
 
             /**
              * @brief Get if the server is running
@@ -162,9 +201,14 @@ namespace rtype::engine::network {
             void handleKick(const uint64_t &clientID, const Reason &reason);
 
             /**
-             * @brief Send PING to all clients and check for inactive clients
+             * @brief Send PING to all clients
              */
-            void sendPingAndCheckInactive();
+            void sendPing();
+
+            /**
+             * @brief Kick inactive clients
+             */
+            void kickInactiveClients();
 
             /**
              * @brief Kick all connected clients with a specified reason
@@ -209,6 +253,44 @@ namespace rtype::engine::network {
              */
             void sendWorldUpdate(bool versionCheck);
 
+            /**
+             * @brief Send to specific client the last input ID received
+             *
+             */
+            void sendLastInputIDReceived();
+
+            /**
+             * @brief Send ENTITY_DESTROY packets for recently destroyed entities
+             *
+             * Broadcasts entity destruction notifications to all clients
+             * for entities that have been killed since the last call.
+             */
+            void sendDestroyedEntities();
+
+            /**
+             * @brief Get the client to entity map
+             *
+             * @return const std::unordered_map<uint64_t, size_t>& Client to entity map
+             */
+            const std::unordered_map<uint64_t, size_t> &getClientToEntityMap() const;
+
+            /**
+             * @brief Get the client from its IP and port
+             *
+             * @param clientIP Client's IP
+             * @param clientPort Client's port
+             * @return std::optional<std::reference_wrapper<client_info>> Client infos
+             */
+            std::optional<std::reference_wrapper<client_info>> getClient(const std::string &clientIP, const uint16_t &clientPort);
+
+            /**
+             * @brief Get the client from its ID
+             *
+             * @param clientID Client's ID
+             * @return std::optional<std::reference_wrapper<client_info>> Client infos
+             */
+            std::optional<std::reference_wrapper<client_info>> getClient(uint64_t clientID);
+
         private:
             /**
              * @brief Handle CONNECT opcode
@@ -235,6 +317,37 @@ namespace rtype::engine::network {
             void handlePing(const std::string &clientIP, const uint16_t &clientPort);
 
             /**
+             * @brief Handle JOIN_LOBBY opcode
+             *
+             * @param clientIP IP address of the client
+             * @param clientPort Port of the client
+             */
+            void handleJoinLobby(const std::string &clientIP, const uint16_t &clientPort);
+
+            /**
+             * @brief Handle READY opcode
+             *
+             * @param clientIP IP address of the client
+             * @param clientPort Port of the client
+             */
+            void handleReady(const std::string &clientIP, const uint16_t &clientPort);
+
+            /**
+             * @brief Broadcast current lobby state to all clients
+             */
+            void broadcastLobbyState();
+
+            /**
+             * @brief Check if all clients are ready and start game if so
+             */
+            void checkAndStartGame();
+
+            /**
+             * @brief Start the game - assign entities and transition to GAME_ACTIVE
+             */
+            void startGame();
+
+            /**
              * @brief Send to clients which entity they have control on
              *
              * @param client Client to send
@@ -243,21 +356,21 @@ namespace rtype::engine::network {
 
         private:
             /**
-             * @brief Get the client from its IP and port
-             *
-             * @param clientIP Client's IP
-             * @param clientPort Client's port
-             * @return std::optional<client_info> Client infos
-             */
-            std::optional<client_info> getClient(const std::string &clientIP, const uint16_t &clientPort);
-
-            /**
              * @brief Inputs handling function
              *
              * @param clientIP IP of the client that sent the request
              * @param clientPort Port of the client that sent the request
              */
             void handleInput(const std::vector<uint8_t> &buffer, const std::string &clientIP, const uint16_t &clientPort);
+
+            /**
+             * @brief Handle PAUSE_STATE opcode - broadcast pause to all clients
+             *
+             * @param buffer Buffer received
+             * @param clientIP IP of the client that sent the request
+             * @param clientPort Port of the client that sent the request
+             */
+            void handlePauseState(const std::vector<uint8_t> &buffer, const std::string &clientIP, const uint16_t &clientPort);
 
             /**
              * @brief Register a component type for version tracking.
@@ -381,7 +494,7 @@ namespace rtype::engine::network {
              * @brief IO context for network operations
              *
              */
-            boost::asio::io_context _io_context;
+            asio::io_context _io_context;
 
             /**
              * @brief Network instance for sending/receiving data
@@ -418,6 +531,12 @@ namespace rtype::engine::network {
              * and determine whether updates need to be sent to clients.
              */
             std::unordered_map<std::type_index, containers::hybrid_array<uint32_t>> _componentsVersions;
+
+            /**
+             * @brief Lobby or game active state
+             *
+             */
+            GameState _gameState;
 
     };
 }

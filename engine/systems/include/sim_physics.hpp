@@ -16,6 +16,7 @@
 #include "sim_collision.hpp"
 #include "Zipper.hpp"
 #include "Utils.hpp"
+#include "Events.hpp"
 
 #define COMPONENT rtype::engine::component
 

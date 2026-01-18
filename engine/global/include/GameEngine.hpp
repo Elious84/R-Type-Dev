@@ -9,11 +9,10 @@
 #define GAMEENGINE_HPP_
 
 #include <raylib.h>
+#include <atomic>
 
 #include "Config.hpp"
 #include "Entity.hpp"
-#include "Registry.hpp"
-#include "ConfigLoader.hpp"
 
 #include "sim_position.hpp"
 #include "sim_velocity.hpp"
@@ -21,7 +20,8 @@
 #include "sim_collisions.hpp"
 #include "sim_life.hpp"
 
-#include "logic_time.hpp"
+#include "logic_elapsed_time_sys.hpp"
+#include "logic_life_time_sys.hpp"
 #include "logic_entity_spawner_sys.hpp"
 #include "logic_control.hpp"
 
@@ -29,13 +29,35 @@
 
 #include "graph_drawable.hpp"
 #include "graph_drawable_sys.hpp"
+#include "graph_comp.hpp"
+#include "graph_render_sys.hpp"
+#include "graph_animation_sys.hpp"
+#include "graph_transform_sync.hpp"
+#include "graph_effects.hpp"
+#include "graph_particle_sys.hpp"
 
 #include "Server.hpp"
 #include "Client.hpp"
+#include "LobbyRenderer.hpp"
 #include <atomic>
 
-#include "net_client_sys.hpp"
-#include "net_server_sys.hpp"
+#include "net_client_running_sys.hpp"
+#include "net_delete_old_client_inputs_sys.hpp"
+#include "net_send_client_inputs_sys.hpp"
+#include "net_server_running_sys.hpp"
+#include "net_set_server_last_received_input_sys.hpp"
+#include "net_world_snapshot_sending_sys.hpp"
+#include "clear_input_queues_sys.hpp"
+
+#include "utl_name.hpp"
+#include "utl_group.hpp"
+
+#include "utl_score_int.hpp"
+
+#include "Events.hpp"
+#include "ui_pause_menu_sys.hpp"
+#include "ui_menu_sys.hpp"
+#include "ui_input_sys.hpp"
 
 extern std::atomic<bool> g_shouldStop;
 
@@ -57,7 +79,8 @@ namespace rtype {
                     LOGIC,
                     SIMULATION,
                     RENDERING,
-                    NETWORK
+                    NETWORK_RECV,
+                    NETWORK_SEND
                 };
 
                 /**
@@ -95,14 +118,14 @@ namespace rtype {
             private:
                 /**
                  * @brief Start server or connect client according to the mode
-                 * 
+                 *
                  * @param mode Launch mode of the engine
                  */
                 void setupEngine(const EngineMode &mode);
 
                 /**
                  * @brief Determine the window name according to the mode
-                 * 
+                 *
                  * @param mode Launch mode of the engine
                  * @return std::string Window's name
                  */
@@ -110,15 +133,35 @@ namespace rtype {
 
                 /**
                  * @brief Components registering
-                 * 
+                 *
                  */
                 void registerComponents();
 
                 /**
                  * @brief Systems registering
-                 * 
+                 *
                  */
                 void registerSystems();
+
+                void registerEvents();
+
+                /**
+                 * @brief Register systems if engine launched in client mode
+                 *
+                 */
+                void registerClientSystems();
+
+                /**
+                 * @brief Register systems if engine launched in server mode
+                 *
+                 */
+                void registerServerSystems();
+
+                /**
+                 * @brief Register systems if engine launched in local mode
+                 *
+                 */
+                void registerLocalSystems();
 
                 /**
                  * @brief Generates the entities and affect them their components
@@ -126,18 +169,9 @@ namespace rtype {
                  */
                 void spawnEntities();
 
-                /**
-                 * @brief Run server function
-                 * 
-                 */
-                void runServer();
+                void handleScene();
 
-                /**
-                 * @brief Run client function
-                 * 
-                 */
-                void runWindowed();
-
+            private:
                 /**
                  * @brief Registry object
                  *
@@ -175,6 +209,12 @@ namespace rtype {
                  *
                  */
                 rtype::engine::network::Client _client;
+
+                /**
+                 * @brief Lobby renderer (only used in client mode)
+                 *
+                 */
+                rtype::engine::LobbyRenderer _lobbyRenderer;
         };
     }
 }

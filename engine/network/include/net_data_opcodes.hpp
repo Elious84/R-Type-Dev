@@ -44,6 +44,7 @@ namespace rtype::engine::network {
         DEATH = 0x40,
         WIN = 0x41,
         LOSE = 0x42,
+        PAUSE_STATE = 0x43,
 
         // Extras (0xF0 -> 0xFF)
         INVALID = 0xF0

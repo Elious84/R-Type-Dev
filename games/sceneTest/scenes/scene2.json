@@ -1,0 +1,7 @@
+{
+    "name": "scene2",
+    "entity_config": [
+        "entity_files/moving_entities.json",
+        "entity_files/player.json"
+    ]
+}

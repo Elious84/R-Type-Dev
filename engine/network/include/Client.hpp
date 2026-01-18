@@ -14,6 +14,7 @@
 #include "net_data_opcodes.hpp"
 #include "Network.hpp"
 #include "Serialization.hpp"
+#include "Zipper.hpp"
 
 namespace rtype::engine::network {
     class Client {
@@ -86,10 +87,57 @@ namespace rtype::engine::network {
 
             /**
              * @brief Send a buffer to the server
-             * 
+             *
              * @param buffer Buffer
              */
             void sendServer(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Join the lobby
+             */
+            void joinLobby();
+
+            /**
+             * @brief Toggle ready state in lobby
+             */
+            void toggleReady();
+
+            /**
+             * @brief Get if client is in lobby
+             *
+             * @return true In lobby
+             * @return false Not in lobby
+             */
+            bool isInLobby() const;
+
+            /**
+             * @brief Get if client is ready
+             *
+             * @return true Ready
+             * @return false Not ready
+             */
+            bool isReady() const;
+
+            /**
+             * @brief Get current lobby players
+             *
+             * @return const std::vector<player_t>& Lobby players
+             */
+            const std::vector<player_t>& getLobbyPlayers() const;
+
+            /**
+             * @brief Get last input ID received from server
+             *
+             * @return size_t& Reference to last input ID
+             */
+            size_t &getLastinputID();
+
+            /**
+             * @brief Send pause state to server
+             *
+             * @param isPaused True if game should be paused
+             */
+            void sendPauseState(bool isPaused);
 
         private:
             /**
@@ -127,6 +175,34 @@ namespace rtype::engine::network {
              */
             void handlePing(const std::vector<uint8_t> &buffer);
 
+            /**
+             * @brief Handle ACCEPT_LOBBY opcode
+             *
+             * @param buffer Buffer received
+             */
+            void handleAcceptLobby(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Handle DENY_LOBBY opcode
+             *
+             * @param buffer Buffer received
+             */
+            void handleDenyLobby(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Handle LOBBY_STATE opcode
+             *
+             * @param buffer Buffer received
+             */
+            void handleLobbyState(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Handle START_GAME opcode
+             *
+             * @param buffer Buffer received
+             */
+            void handleStartGame(const std::vector<uint8_t> &buffer);
+
         private:
             /**
              * @brief Handle WORLD_UPDATE opcode
@@ -137,10 +213,31 @@ namespace rtype::engine::network {
 
             /**
              * @brief Handle ENTITY_UPDATE opcode
-             * 
+             *
              * @param buffer Buffer received
              */
             void handleEntityUpdate(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Handle ENTITY_DESTROY opcode
+             *
+             * @param buffer Buffer received
+             */
+            void handleEntityDestroy(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Handle reconciliation (only in network mode)
+             *
+             * @param buffer Buffer received
+             */
+            void handleReconciliation(const std::vector<uint8_t> &buffer);
+
+            /**
+             * @brief Handle PAUSE_STATE opcode
+             *
+             * @param buffer Buffer received
+             */
+            void handlePauseState(const std::vector<uint8_t> &buffer);
 
             /**
              * @brief Registry object
@@ -182,7 +279,7 @@ namespace rtype::engine::network {
              * @brief IO context for network operations
              *
              */
-            boost::asio::io_context _io_context;
+            asio::io_context _io_context;
 
             /**
              * @brief Network instance for sending/receiving data
@@ -195,6 +292,30 @@ namespace rtype::engine::network {
              *
              */
             Serialization _serialization;
+
+            /**
+             * @brief Is client in lobby
+             *
+             */
+            bool _inLobby;
+
+            /**
+             * @brief Is client ready in lobby
+             *
+             */
+            bool _isReady;
+
+            /**
+             * @brief Current lobby players
+             *
+             */
+            std::vector<player_t> _lobbyPlayers;
+
+            /**
+             * @brief Last input ID received from server
+             *
+             */
+            size_t _lastInputID;
     };
 }
 

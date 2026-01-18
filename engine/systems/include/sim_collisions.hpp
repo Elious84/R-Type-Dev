@@ -13,12 +13,16 @@
 #include "sim_layer.hpp"
 #include "sim_mask.hpp"
 #include "sim_rectangular_hitbox.hpp"
+#include "sim_circular_hitbox.hpp"
 #include "sim_collision.hpp"
 #include "sim_proposed_position.hpp"
+#include "sim_trigger.hpp"
 #include "Zipper.hpp"
 #include "Utils.hpp"
+#include "Events.hpp"
 
 #include <algorithm>
+#include <cmath>
 
 #define COMPONENT rtype::engine::component
 
@@ -54,6 +58,33 @@ namespace rtype {
                 const containers::hybrid_array<COMPONENT::position> &poss,
                 const containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
                 const containers::hybrid_array<COMPONENT::rectangular_hitbox> &hbs,
+                const containers::hybrid_array<COMPONENT::layer> &layers,
+                const containers::hybrid_array<COMPONENT::mask> &masks,
+                containers::hybrid_array<COMPONENT::collision> &cols
+            );
+
+            /**
+             * @brief Processes circular collisions between entities in the ECS.
+             *
+             * This system checks for potential collisions between all entities that have
+             * position, proposed_position, circular_hitbox, layer, mask, and collision components.
+             * It uses circle-circle collision detection and resolves collisions by stopping
+             * entities at the point of contact.
+             *
+             * @param deltaTime The time elapsed since the last frame.
+             * @param registry  Reference to the entity-component registry.
+             * @param poss      Array of current positions for all entities.
+             * @param pPoss     Array of proposed positions for all entities (movement intent).
+             * @param hbs       Array of circular hitboxes for all entities.
+             * @param layers    Array of layers for all entities (used for collision filtering).
+             * @param masks     Array of collision masks for all entities (used for filtering).
+             * @param cols      Array of collision components for all entities.
+             */
+            void circular_collision_system(const float &deltaTime,
+                rtype::engine::Registry &registry,
+                const containers::hybrid_array<COMPONENT::position> &poss,
+                const containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
+                const containers::hybrid_array<COMPONENT::circular_hitbox> &hbs,
                 const containers::hybrid_array<COMPONENT::layer> &layers,
                 const containers::hybrid_array<COMPONENT::mask> &masks,
                 containers::hybrid_array<COMPONENT::collision> &cols

@@ -84,6 +84,7 @@ namespace rtype::engine::network {
      */
     struct accept_lobby_packet_t {
         uint8_t opcode = ACCEPT_LOBBY;
+        uint8_t client_id = 0;
     };
 
     /**
@@ -144,6 +145,7 @@ namespace rtype::engine::network {
      */
     struct input_packet_t {
         uint8_t opcode = INPUT;
+        size_t input_id = 0;
         uint16_t input = 0;
     };
 
@@ -203,10 +205,19 @@ namespace rtype::engine::network {
 
     /**
      * @brief Lose packet
-     * 
+     *
      */
     struct lose_packet_t {
         uint8_t opcode = LOSE;
+    };
+
+    /**
+     * @brief Pause state packet - used to sync pause state across all clients
+     *
+     */
+    struct pause_state_packet_t {
+        uint8_t opcode = PAUSE_STATE;
+        uint8_t is_paused = 0;
     };
 }
 
