@@ -1,0 +1,10 @@
+{
+    "lobby_config": {
+        "sprite_sheet": "assets/sprites/sprite-players.png",
+        "sprite_width": 33,
+        "sprite_height": 17,
+        "sprites_per_row": 5,
+        "scale": 3.0
+    },
+    "entities": []
+}
