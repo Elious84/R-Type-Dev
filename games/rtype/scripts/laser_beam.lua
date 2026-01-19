@@ -21,12 +21,12 @@ local BOOST_FRAME_DURATION = 0.1  -- Duration per frame
 local entity_states = {}
 
 -- Explosion sprite settings (179x52 total, 3 frames of 59x52 each)
-local EXPLOSION_SPRITE = "engine/assets/sprites/explosion-boost.gif"
+local EXPLOSION_SPRITE = "games/rtype/assets/sprites/explosion-boost.gif"
 local EXPLOSION_FRAME_WIDTH = 59
 local EXPLOSION_FRAME_HEIGHT = 52
 
 -- Enemy death explosion (using bullet explosion sprite for consistency)
-local ENEMY_EXPLOSION_SPRITE = "engine/assets/sprites/explosion-tir.png"
+local ENEMY_EXPLOSION_SPRITE = "games/rtype/assets/sprites/explosion-tir.png"
 local ENEMY_EXPLOSION_FRAME_WIDTH = 32
 local ENEMY_EXPLOSION_FRAME_HEIGHT = 32
 local ENEMY_DEATH_EXPLOSION_SCALE = 3.0

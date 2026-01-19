@@ -33,7 +33,7 @@ This directory contains audio files used by the audio test program.
 
 **Easiest method - Use the generator script:**
 ```bash
-cd engine/assets
+cd games/rtype/assets
 ./generate_test_sounds.sh
 ```
 
@@ -56,7 +56,7 @@ This will create simple test sounds using sox (must be installed).
 sudo pacman -S sox  # or apt-get, yum, etc.
 
 # Run the generator script
-cd engine/assets
+cd games/rtype/assets
 ./generate_test_sounds.sh
 ```
 

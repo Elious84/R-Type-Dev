@@ -3,7 +3,7 @@
 -- 7 frames animation from explosion-tir.png, then self-destruct
 
 -- Animation settings (224x32 total, 7 frames of 32x32 each)
-local SPRITE_PATH = "engine/assets/sprites/explosion-tir.png"
+local SPRITE_PATH = "games/rtype/assets/sprites/explosion-tir.png"
 local FRAME_WIDTH = 32
 local FRAME_HEIGHT = 32
 local FRAME_COUNT = 7

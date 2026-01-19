@@ -323,7 +323,7 @@ local function spawn_death_explosion(pos)
             .. '"position": { "x": ' .. exp_x .. ', "y": ' .. exp_y .. ' },'
             .. '"velocity": { "x": 0.0, "y": 0.0 },'
             .. '"transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 3.0, "scaleY": 3.0 },'
-            .. '"sprite": { "path": "engine/assets/sprites/explosion-tir.png", "srcX": 0, "srcY": 0, "srcWidth": 32, "srcHeight": 32 },'
+            .. '"sprite": { "path": "games/rtype/assets/sprites/explosion-tir.png", "srcX": 0, "srcY": 0, "srcWidth": 32, "srcHeight": 32 },'
             .. '"layer": { "ids": [' .. LAYERS.EFFECT .. '] },'
             .. '"mask": { "ids": [] },'
             .. '"script": { "file": "explosion_normal.lua" }'

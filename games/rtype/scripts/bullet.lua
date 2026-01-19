@@ -12,7 +12,7 @@ local BULLET_DAMAGE = 1
 local ENEMY_MAX_HEALTH = 3
 
 -- Explosion sprite settings (224x32 total, 7 frames of 32x32 each)
-local EXPLOSION_SPRITE = "engine/assets/sprites/explosion-tir.png"
+local EXPLOSION_SPRITE = "games/rtype/assets/sprites/explosion-tir.png"
 local EXPLOSION_FRAME_WIDTH = 32
 local EXPLOSION_FRAME_HEIGHT = 32
 

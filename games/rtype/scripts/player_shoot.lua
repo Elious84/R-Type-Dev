@@ -15,7 +15,7 @@ dofile("games/rtype/scripts/layers_config.lua")
 -- ============================================================================
 
 -- Heart sprite configuration (coeur.png: 234x90 total, 2 columns of 117x90)
-local HEART_SPRITE = "engine/assets/sprites/coeur.png"
+local HEART_SPRITE = "games/rtype/assets/sprites/coeur.png"
 local HEART_WIDTH = 117
 local HEART_HEIGHT = 90
 local HEART_RED_SRCX = 0     -- Column 0: red heart (full life)
@@ -27,12 +27,12 @@ local MAX_LIVES = 4
 local INVINCIBILITY_DURATION = 1.5
 
 -- Death animation sprite
-local DEATH_SPRITE = "engine/assets/sprites/explosion-dead-player.gif"
+local DEATH_SPRITE = "games/rtype/assets/sprites/explosion-dead-player.gif"
 local DEATH_FRAME_WIDTH = 32
 local DEATH_FRAME_HEIGHT = 33
 
 -- Hit explosion sprite
-local HIT_EXPLOSION_SPRITE = "engine/assets/sprites/explosion-player.png"
+local HIT_EXPLOSION_SPRITE = "games/rtype/assets/sprites/explosion-player.png"
 local HIT_EXPLOSION_FRAME_WIDTH = 32
 local HIT_EXPLOSION_FRAME_HEIGHT = 33
 
@@ -318,11 +318,11 @@ local function get_keys()
 end
 
 -- Sprite info for projectiles
-local NORMAL_SPRITE = "engine/assets/sprites/tir-player-normal.gif"
+local NORMAL_SPRITE = "games/rtype/assets/sprites/tir-player-normal.gif"
 local NORMAL_WIDTH = 16
 local NORMAL_HEIGHT = 4
 
-local BOOST_SPRITE = "engine/assets/sprites/tir-player-boost.gif"
+local BOOST_SPRITE = "games/rtype/assets/sprites/tir-player-boost.gif"
 local BOOST_FRAME_WIDTH = 33
 local BOOST_FRAME_HEIGHT = 36
 
