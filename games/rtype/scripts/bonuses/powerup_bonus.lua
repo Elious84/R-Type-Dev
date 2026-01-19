@@ -131,10 +131,10 @@ function on_update(entity_id, delta)
     -- Method 2: Check collision events (backup)
     local collisions = read_events(EventType.Collision)
     for _, event in ipairs(collisions) do
-        if event.senderId == entity_id then
+        if event.first == entity_id then
             -- Additional safety check: ensure entity still exists
             local entity_exists = pcall(function()
-                get_collision(event.receiverId)
+                get_collision(event.second)
                 return true
             end)
             
@@ -144,11 +144,11 @@ function on_update(entity_id, delta)
             
             -- We collided with something, check if it's a player
             local ok_layer, layer = pcall(function()
-                return get_layer(event.receiverId)
+                return get_layer(event.second)
             end)
 
             if ok_layer and layer and layer:has_layer(LAYERS.PLAYER) then
-                apply_powerup(event.receiverId)
+                apply_powerup(event.second)
                 kill(entity_id)
                 return
             end

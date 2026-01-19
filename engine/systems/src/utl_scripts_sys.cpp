@@ -31,7 +31,9 @@ void SYS::Scripts::setLuaFunctions()
 {
     // Register EventType enum
     this->_lua.new_enum("EventType",
-        "Collision", SYS::Scripts::EventType::Collision
+        "Collision", SYS::Scripts::EventType::Collision,
+        "ChangeScene", SYS::Scripts::EventType::ChangeScene,
+        "ScoreInt", SYS::Scripts::EventType::ScoreInt
     );
 
     this->_lua.set_function("spawn", [&](std::string config) -> void {
@@ -243,8 +245,8 @@ void SYS::Scripts::addComponentsUserTypes()
 {
     // Register event types
     this->_lua.new_usertype<rtype::engine::event::collision>("CollisionEvent",
-        "senderId", &rtype::engine::event::collision::senderId,
-        "colliderId", &rtype::engine::event::collision::colliderId
+        "first", &rtype::engine::event::collision::senderId,
+        "second", &rtype::engine::event::collision::colliderId
     );
 
     this->_lua.new_usertype<PROXY::PositionProxy>("Position",
