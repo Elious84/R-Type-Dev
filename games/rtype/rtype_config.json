@@ -14,7 +14,7 @@
         "scenes/lose_screen.json"
     ],
     "players": [
-        "entity_files/player.json"
+        "entity_files/players.json"
     ],
     "lobby": {
         "sprite_sheet": "assets/sprites/sprite-players.png",
