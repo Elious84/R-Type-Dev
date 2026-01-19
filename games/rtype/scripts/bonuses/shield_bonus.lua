@@ -9,7 +9,7 @@ local SCROLL_SPEED = -156.25
 local BONUS_SIZE = 20
 
 -- Shield settings
-local SHIELD_DURATION = 400.0  -- Shield lasts 30 seconds
+local SHIELD_DURATION = 5.0  -- Shield lasts 30 seconds
 
 -- Check if collided with player
 local function is_player_collision(entity_id)
