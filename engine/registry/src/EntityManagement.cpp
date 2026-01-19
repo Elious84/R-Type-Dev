@@ -46,7 +46,7 @@ void rtype::engine::Registry::killEntity(const rtype::engine::Entity &e) {
     }
     this->_liveEntities.erase(e._id);
     this->_deadEntities.insert(e._id);
-    this->_recentlyDestroyedEntities.push(e._id);
+    this->_destroyedEntities.push(e._id);
 }
 
 void rtype::engine::Registry::killEntity(const size_t e) {
@@ -56,11 +56,9 @@ void rtype::engine::Registry::killEntity(const size_t e) {
     }
     this->_liveEntities.erase(e);
     this->_deadEntities.insert(e);
-    this->_recentlyDestroyedEntities.push(e);
+    this->_destroyedEntities.push(e);
 }
 
-std::queue<size_t> rtype::engine::Registry::getAndClearDestroyedEntities() {
-    std::queue<size_t> result = std::move(this->_recentlyDestroyedEntities);
-    this->_recentlyDestroyedEntities = std::queue<size_t>();
-    return result;
+rtype::utils::PopQueue<size_t> &rtype::engine::Registry::getDestroyedEntities() {
+    return this->_destroyedEntities;
 }

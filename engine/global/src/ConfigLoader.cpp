@@ -186,7 +186,7 @@ void rtype::engine::ConfigLoader::clearEntities() {
 
     for (const size_t &entity : liveEntities) {
         if (this->_registry.getComponent<COMPONENT::controllable>(entity) == std::nullopt) {
-            // std::cout << "killing: " << entity << std::endl;
+            std::cout << "killing: " << entity << std::endl;
             this->_registry.killEntity(entity);
         }
     }
