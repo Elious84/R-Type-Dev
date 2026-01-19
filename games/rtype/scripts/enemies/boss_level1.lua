@@ -142,13 +142,14 @@ local function spawn_health_bar_fill(health_percent)
     local b = 50
 
     -- Spawn fill bar (short life so old bars don't stack)
+    -- Use layer 10 (above EFFECT=8 and BOSS=9) to ensure it renders on top of background
     spawn(
         '{'
         .. '"position": { "x": ' .. HEALTH_BAR_X .. ', "y": ' .. HEALTH_BAR_Y .. ' },'
         .. '"velocity": { "x": 0.0, "y": 0.0 },'
         .. '"drawable": { "width": ' .. fill_width .. ', "height": ' .. HEALTH_BAR_HEIGHT .. ', "r": ' .. r .. ', "g": ' .. g .. ', "b": ' .. b .. ' },'
         .. '"life_time": { "time": 0.1 },'
-        .. '"layer": { "ids": [' .. LAYERS.EFFECT .. '] }'
+        .. '"layer": { "ids": [10] }'
         .. '}'
     )
 end
