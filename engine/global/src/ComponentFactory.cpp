@@ -794,8 +794,11 @@ const std::unordered_map<
         "pause_state",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &) {
             try {
+                std::cout << "DEBUG: Creating pause_state component for entity " << entity << std::endl;
                 loader._registry.addComponent(entity, COMPONENT::pause_state{});
+                std::cout << "DEBUG: pause_state component created successfully" << std::endl;
             } catch (const nlohmann::json::exception &) {
+                std::cerr << "ERROR: Failed to create pause_state component" << std::endl;
                 throw TypeException("one or many fields are not of the required type for pause_state");
             }
         }

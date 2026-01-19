@@ -11,8 +11,11 @@
 #include <nlohmann/json.hpp>
 #include <iostream>
 #include <cstdint>
+#include <filesystem>
 
 #include "Registry.hpp"
+#include "inp_key_bindings.hpp"
+#include "controls_manager.hpp"
 #include "sim_position.hpp"
 #include "sim_proposed_position.hpp"
 #include "sim_velocity.hpp"
@@ -134,6 +137,17 @@ namespace rtype {
             void loadScriptConfig(nlohmann::json &config);
 
             /**
+             * @brief Load controls configuration.
+             * @param config JSON config.
+             */
+            void loadControlsFile(nlohmann::json &config);
+
+            /**
+             * @brief Save controls configuration back to file.
+             */
+            void saveControlsFile();
+
+            /**
              * @brief Load scene configuration file.
              * @param configFilePath Path to scene config.
              */
@@ -183,6 +197,10 @@ namespace rtype {
              */
             const std::string getFileName(const std::string &filePath);
 
+            /**
+             * @brief Get human-readable key name from key code.
+             */
+            std::string getKeyName(int keyCode);
             void clearEntities();
 
         private:
@@ -195,6 +213,8 @@ namespace rtype {
             /** @brief Configuration root directory. */
             std::string _configDir;
 
+            /** @brief Controls file path. */
+            std::string _controlsFilePath;
             /** @brief Multiple load on single tick countermeasure. Resets eery tick in tickStart() */
             bool _loadedScene;
 

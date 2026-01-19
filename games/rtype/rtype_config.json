@@ -1,6 +1,10 @@
 {
     "name": "rtype",
     "scripts": "scripts",
+    "controls_file": "controls.json",
+    "ui_entities": [
+        "entity_files/pause_menu.json"
+    ],
     "scenes": [
         "scenes/level1.json"
     ]

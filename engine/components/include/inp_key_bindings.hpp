@@ -38,6 +38,8 @@ namespace rtype {
                 if (it != _bindings.end()) {
                     return it->second;
                 }
+                // Return default key for pause if not found
+                if (action == "pause") return KEY_P;
                 return 0;
             }
 
@@ -55,6 +57,12 @@ namespace rtype {
              */
             void resetToDefaults() {
                 _bindings.clear();
+                _bindings["up"] = KEY_UP;
+                _bindings["down"] = KEY_DOWN;
+                _bindings["left"] = KEY_LEFT;
+                _bindings["right"] = KEY_RIGHT;
+                _bindings["fire"] = KEY_SPACE;
+                _bindings["pause"] = KEY_P;
             }
 
         private:

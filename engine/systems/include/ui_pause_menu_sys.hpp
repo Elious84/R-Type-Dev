@@ -111,7 +111,7 @@ namespace rtype {
             /**
              * @brief Helper function to get key name from key code
              */
-            const char* getKeyName(int keyCode);
+            std::string getKeyName(int keyCode);
 
             /**
              * @brief Helper function to check if game is currently paused
