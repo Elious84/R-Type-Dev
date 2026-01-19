@@ -3,7 +3,7 @@
 -- 3 frames animation from explosion-boost.gif, then self-destruct
 
 -- Animation settings (179x52 total, 3 frames of 59x52 each)
-local SPRITE_PATH = "engine/assets/sprites/explosion-boost.gif"
+local SPRITE_PATH = "games/rtype/assets/sprites/explosion-boost.gif"
 local FRAME_WIDTH = 59
 local FRAME_HEIGHT = 52
 

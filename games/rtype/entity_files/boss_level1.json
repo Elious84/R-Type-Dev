@@ -6,7 +6,7 @@
                 "position": { "x": 9500.0, "y": 0.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.5, "scaleY": 2.5 },
-                "sprite": { "path": "engine/assets/sprites/boss-level1.gif", "srcX": 0, "srcY": 0, "srcWidth": 163, "srcHeight": 214 },
+                "sprite": { "path": "games/rtype/assets/sprites/boss-level1.gif", "srcX": 0, "srcY": 0, "srcWidth": 163, "srcHeight": 214 },
                 "collision": {},
                 "trigger": {},
                 "rectangular_hitbox": { "width": 408.0, "height": 535.0 },

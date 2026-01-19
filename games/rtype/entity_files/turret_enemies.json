@@ -7,7 +7,7 @@
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
-                    "path": "engine/assets/sprites/tourelle.gif",
+                    "path": "games/rtype/assets/sprites/tourelle.gif",
                     "srcX": 0,
                     "srcY": 0,
                     "srcWidth": 17,
@@ -27,7 +27,7 @@
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
-                    "path": "engine/assets/sprites/tourelle.gif",
+                    "path": "games/rtype/assets/sprites/tourelle.gif",
                     "srcX": 0,
                     "srcY": 0,
                     "srcWidth": 17,
@@ -47,7 +47,7 @@
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
-                    "path": "engine/assets/sprites/tourelle.gif",
+                    "path": "games/rtype/assets/sprites/tourelle.gif",
                     "srcX": 0,
                     "srcY": 0,
                     "srcWidth": 17,
@@ -67,7 +67,7 @@
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
-                    "path": "engine/assets/sprites/tourelle.gif",
+                    "path": "games/rtype/assets/sprites/tourelle.gif",
                     "srcX": 0,
                     "srcY": 0,
                     "srcWidth": 17,
@@ -87,7 +87,7 @@
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
-                    "path": "engine/assets/sprites/tourelle.gif",
+                    "path": "games/rtype/assets/sprites/tourelle.gif",
                     "srcX": 0,
                     "srcY": 0,
                     "srcWidth": 17,
@@ -107,7 +107,7 @@
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
-                    "path": "engine/assets/sprites/tourelle.gif",
+                    "path": "games/rtype/assets/sprites/tourelle.gif",
                     "srcX": 0,
                     "srcY": 0,
                     "srcWidth": 17,
@@ -127,7 +127,7 @@
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
-                    "path": "engine/assets/sprites/tourelle.gif",
+                    "path": "games/rtype/assets/sprites/tourelle.gif",
                     "srcX": 0,
                     "srcY": 17,
                     "srcWidth": 17,
@@ -147,7 +147,7 @@
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
-                    "path": "engine/assets/sprites/tourelle.gif",
+                    "path": "games/rtype/assets/sprites/tourelle.gif",
                     "srcX": 0,
                     "srcY": 17,
                     "srcWidth": 17,
@@ -167,7 +167,7 @@
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
-                    "path": "engine/assets/sprites/tourelle.gif",
+                    "path": "games/rtype/assets/sprites/tourelle.gif",
                     "srcX": 0,
                     "srcY": 17,
                     "srcWidth": 17,
@@ -187,7 +187,7 @@
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
-                    "path": "engine/assets/sprites/tourelle.gif",
+                    "path": "games/rtype/assets/sprites/tourelle.gif",
                     "srcX": 0,
                     "srcY": 17,
                     "srcWidth": 17,
@@ -207,7 +207,7 @@
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
-                    "path": "engine/assets/sprites/tourelle.gif",
+                    "path": "games/rtype/assets/sprites/tourelle.gif",
                     "srcX": 0,
                     "srcY": 17,
                     "srcWidth": 17,
@@ -227,7 +227,7 @@
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
-                    "path": "engine/assets/sprites/tourelle.gif",
+                    "path": "games/rtype/assets/sprites/tourelle.gif",
                     "srcX": 0,
                     "srcY": 17,
                     "srcWidth": 17,
@@ -247,7 +247,7 @@
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
-                    "path": "engine/assets/sprites/tourelle.gif",
+                    "path": "games/rtype/assets/sprites/tourelle.gif",
                     "srcX": 0,
                     "srcY": 17,
                     "srcWidth": 17,
@@ -267,7 +267,7 @@
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
-                    "path": "engine/assets/sprites/tourelle.gif",
+                    "path": "games/rtype/assets/sprites/tourelle.gif",
                     "srcX": 0,
                     "srcY": 17,
                     "srcWidth": 17,
