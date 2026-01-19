@@ -5,7 +5,17 @@
     "ui_entities": [
         "entity_files/pause_menu.json"
     ],
+    "ui_lobby": [
+        "entity_files/lobby.json"
+    ],
     "scenes": [
         "scenes/level1.json"
-    ]
+    ],
+    "lobby": {
+        "sprite_sheet": "assets/sprites/sprite-players.png",
+        "sprite_width": 33,
+        "sprite_height": 17,
+        "sprites_per_row": 5,
+        "scale": 3.0
+    }
 }
