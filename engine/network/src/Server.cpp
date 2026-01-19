@@ -419,12 +419,10 @@ const std::unordered_map<uint64_t, size_t> &rtype::engine::network::Server::getC
 }
 
 void rtype::engine::network::Server::sendDestroyedEntities() {
-    std::queue<size_t> destroyedEntities = this->_registry.getAndClearDestroyedEntities();
+    rtype::utils::PopQueue<size_t> &destroyedEntities = this->_registry.getDestroyedEntities();
 
     while (!destroyedEntities.empty()) {
-        size_t entityId = destroyedEntities.front();
-        destroyedEntities.pop();
-
+        size_t entityId = destroyedEntities.pop();
         entity_destroy_packet_t packet;
         packet.entity_id = entityId;
 

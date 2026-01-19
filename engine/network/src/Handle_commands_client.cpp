@@ -208,6 +208,5 @@ void rtype::engine::network::Client::handlePauseState(const std::vector<uint8_t>
             break;
         }
     }
-
     std::cout << "[CLIENT] Received PAUSE_STATE: " << (isPaused ? "PAUSED" : "UNPAUSED") << std::endl;
 }

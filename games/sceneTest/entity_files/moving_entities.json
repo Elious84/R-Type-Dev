@@ -5,7 +5,9 @@
             "components": {
                 "position": {"x": 200.0, "y": 200.0},
                 "velocity": {"x": 50.0, "y": 0.0},
-                "drawable": {"width": 40.0, "height": 40.0, "r": 255, "g": 255, "b": 0}
+                "drawable": {"width": 40.0, "height": 40.0, "r": 255, "g": 255, "b": 0},
+                "elapsed_time": {},
+                "script": {"file": "sinus.lua"}
             }
         },
         {
@@ -14,7 +16,8 @@
                 "position": {"x": 200.0, "y": 300.0},
                 "velocity": {"x": 75.0, "y": 0.0},
                 "drawable": {"width": 40.0, "height": 40.0, "r": 255, "g": 0, "b": 0},
-                "elapsed_time": {}
+                "elapsed_time": {},
+                "script": {"file": "sinus.lua"}
             }
         },
         {
@@ -24,7 +27,7 @@
                 "velocity": {"x": 100.0, "y": 0.0},
                 "drawable": {"width": 40.0, "height": 40.0, "r": 255, "g": 255, "b": 0},
                 "elapsed_time": {},
-                "script": {"file": "sinus2.lua"}
+                "script": {"file": "sinus.lua"}
             }
         }
     ]
