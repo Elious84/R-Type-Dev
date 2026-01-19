@@ -21,7 +21,7 @@ namespace rtype {
             _controlsFilePath = path;
         }
 
-        const char* getKeyNameForSave(int keyCode) {
+        std::string getKeyNameForSave(int keyCode) {
             switch (keyCode) {
                 case KEY_UP: return "UP";
                 case KEY_DOWN: return "DOWN";

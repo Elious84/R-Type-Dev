@@ -81,61 +81,61 @@ void rtype::engine::ConfigLoader::loadScriptConfig(nlohmann::json &config)
 void rtype::engine::ConfigLoader::loadControlsFile(nlohmann::json &config)
 {
     std::cout << "DEBUG: loadControlsFile called" << std::endl;
-    
+
     this->_controlsFilePath = this->_configDir + config["controls_file"].get<std::string>();
     std::cout << "DEBUG: Loading controls from: " << this->_controlsFilePath << std::endl;
-    
+
     // Set the controls file path in the ControlsManager
     ControlsManager::setControlsFilePath(this->_controlsFilePath);
-    
+
     if (!std::filesystem::exists(this->_controlsFilePath)) {
         std::cerr << "CONFIGLOADER: controls file not found: " << this->_controlsFilePath << std::endl;
         return;
     }
-    
+
     std::ifstream controlsFile(this->_controlsFilePath);
     if (!controlsFile.is_open()) {
         std::cerr << "CONFIGLOADER: can't open controls file: " << this->_controlsFilePath << std::endl;
         return;
     }
-    
+
     nlohmann::json controlsData = nlohmann::json::parse(controlsFile);
     auto& keyBindings = rtype::engine::KeyBindings::getInstance();
-    
+
     if (controlsData.contains("controls")) {
         auto& controls = controlsData["controls"];
-        
+
         if (controls.contains("pause") && controls["pause"].contains("keyCode")) {
             int pauseKeyCode = controls["pause"]["keyCode"].get<int>();
             keyBindings.setKey("pause", pauseKeyCode);
             std::cout << "CONFIGLOADER: pause key set to keyCode: " << pauseKeyCode << std::endl;
         }
-        
+
         if (controls.contains("up") && controls["up"].contains("keyCode")) {
             int keyCode = controls["up"]["keyCode"].get<int>();
             keyBindings.setKey("up", keyCode);
         }
-        
+
         if (controls.contains("down") && controls["down"].contains("keyCode")) {
             int keyCode = controls["down"]["keyCode"].get<int>();
             keyBindings.setKey("down", keyCode);
         }
-        
+
         if (controls.contains("left") && controls["left"].contains("keyCode")) {
             int keyCode = controls["left"]["keyCode"].get<int>();
             keyBindings.setKey("left", keyCode);
         }
-        
+
         if (controls.contains("right") && controls["right"].contains("keyCode")) {
             int keyCode = controls["right"]["keyCode"].get<int>();
             keyBindings.setKey("right", keyCode);
         }
-        
+
         if (controls.contains("shoot") && controls["shoot"].contains("keyCode")) {
             int keyCode = controls["shoot"]["keyCode"].get<int>();
             keyBindings.setKey("fire", keyCode);
         }
-        
+
         std::cout << "CONFIGLOADER: controls loaded successfully" << std::endl;
     }
 }
@@ -146,43 +146,43 @@ void rtype::engine::ConfigLoader::saveControlsFile()
         std::cerr << "CONFIGLOADER: No controls file path set, cannot save" << std::endl;
         return;
     }
-    
+
     auto& keyBindings = rtype::engine::KeyBindings::getInstance();
-    
+
     // Create the controls JSON structure
     nlohmann::json controlsData;
     controlsData["controls"]["pause"]["keyCode"] = keyBindings.getKey("pause");
     controlsData["controls"]["pause"]["key"] = getKeyName(keyBindings.getKey("pause"));
-    
+
     controlsData["controls"]["up"]["keyCode"] = keyBindings.getKey("up");
     controlsData["controls"]["up"]["key"] = getKeyName(keyBindings.getKey("up"));
-    
+
     controlsData["controls"]["down"]["keyCode"] = keyBindings.getKey("down");
     controlsData["controls"]["down"]["key"] = getKeyName(keyBindings.getKey("down"));
-    
+
     controlsData["controls"]["left"]["keyCode"] = keyBindings.getKey("left");
     controlsData["controls"]["left"]["key"] = getKeyName(keyBindings.getKey("left"));
-    
+
     controlsData["controls"]["right"]["keyCode"] = keyBindings.getKey("right");
     controlsData["controls"]["right"]["key"] = getKeyName(keyBindings.getKey("right"));
-    
+
     controlsData["controls"]["shoot"]["keyCode"] = keyBindings.getKey("fire");
     controlsData["controls"]["shoot"]["key"] = getKeyName(keyBindings.getKey("fire"));
-    
+
     // Write to file
     std::ofstream controlsFile(this->_controlsFilePath);
     if (!controlsFile.is_open()) {
         std::cerr << "CONFIGLOADER: Cannot open controls file for writing: " << this->_controlsFilePath << std::endl;
         return;
     }
-    
+
     controlsFile << controlsData.dump(4) << std::endl;
     controlsFile.close();
-    
+
     std::cout << "CONFIGLOADER: Controls saved to " << this->_controlsFilePath << std::endl;
 }
 
-const char* rtype::engine::ConfigLoader::getKeyName(int keyCode)
+std::string rtype::engine::ConfigLoader::getKeyName(int keyCode)
 {
     switch (keyCode) {
         case KEY_UP: return "UP";

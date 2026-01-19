@@ -200,7 +200,7 @@ namespace rtype {
             /**
              * @brief Get human-readable key name from key code.
              */
-            const char* getKeyName(int keyCode);
+            std::string getKeyName(int keyCode);
             void clearEntities();
 
         private:

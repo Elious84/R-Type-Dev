@@ -299,7 +299,7 @@ namespace rtype {
                 }
             }
 
-            const char* getKeyName(int keyCode)
+            std::string getKeyName(int keyCode)
             {
                 switch (keyCode) {
                     case KEY_UP: return "UP";
