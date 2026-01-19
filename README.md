@@ -11,7 +11,7 @@ Lear more about our engine here: [Engine Architecture](docs/engine_dev/engine/en
 - `docs/` - Documentation
 
 ## Create a game using our engine
-- [Create you first game](docs/game_dev/gamedev_tutorial.md) - Tutorial
+- [Create you first game](docs/game_dev/CREATE_A_GAME.md) - Tutorial
 - [Configuration guide](docs/game_dev/SCRIPTS.md) - Configure the engine through JSON (Behaviour, entities..)
 - [Scripting guide](docs/game_dev/ENGINE_CONFIGURATION.md) - Create custom behaviours for entities through lua scripts
 
