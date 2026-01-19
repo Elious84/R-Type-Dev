@@ -362,6 +362,7 @@ void SYS::Scripts::addComponentsUserTypes()
         {"LOST", COMPONENT::GameStateType::LOST}
     });
     this->_lua.new_usertype<PROXY::GameStateProxy>("GameState",
+        "has_component", &PROXY::GameStateProxy::has_component,
         "state", sol::property(
             &PROXY::GameStateProxy::get_state,
             &PROXY::GameStateProxy::set_state

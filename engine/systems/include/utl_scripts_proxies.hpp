@@ -372,7 +372,14 @@ namespace rtype::engine::script::proxy {
         size_t entityId;
         rtype::engine::Registry &registry;
 
+        bool has_component() const {
+            const auto &components = registry.getComponents<COMPONENT::game_state>();
+            return entityId < components.size() && components[entityId].has_value();
+        }
+
         void set_state(int state) {
+            if (!has_component())
+                return;
             registry.updateComponent<COMPONENT::game_state>(entityId,
                 [state](COMPONENT::game_state &comp)
                 {
@@ -388,10 +395,14 @@ namespace rtype::engine::script::proxy {
         }
 
         int get_state() const {
+            if (!has_component())
+                return static_cast<int>(COMPONENT::GameStateType::PLAYING);
             return static_cast<int>(registry.getComponents<COMPONENT::game_state>()[entityId].value().state);
         }
 
         void set_win_scene_id(uint32_t sceneId) {
+            if (!has_component())
+                return;
             registry.updateComponent<COMPONENT::game_state>(entityId,
                 [sceneId](COMPONENT::game_state &comp)
                 {
@@ -404,10 +415,14 @@ namespace rtype::engine::script::proxy {
         }
 
         uint32_t get_win_scene_id() const {
+            if (!has_component())
+                return 0;
             return registry.getComponents<COMPONENT::game_state>()[entityId].value().winSceneId;
         }
 
         void set_lose_scene_id(uint32_t sceneId) {
+            if (!has_component())
+                return;
             registry.updateComponent<COMPONENT::game_state>(entityId,
                 [sceneId](COMPONENT::game_state &comp)
                 {
@@ -420,14 +435,20 @@ namespace rtype::engine::script::proxy {
         }
 
         uint32_t get_lose_scene_id() const {
+            if (!has_component())
+                return 0;
             return registry.getComponents<COMPONENT::game_state>()[entityId].value().loseSceneId;
         }
 
         float get_state_time() const {
+            if (!has_component())
+                return 0.0f;
             return registry.getComponents<COMPONENT::game_state>()[entityId].value().stateTime;
         }
 
         void set_transition_delay(float delay) {
+            if (!has_component())
+                return;
             registry.updateComponent<COMPONENT::game_state>(entityId,
                 [delay](COMPONENT::game_state &comp)
                 {
@@ -440,10 +461,14 @@ namespace rtype::engine::script::proxy {
         }
 
         float get_transition_delay() const {
+            if (!has_component())
+                return 0.0f;
             return registry.getComponents<COMPONENT::game_state>()[entityId].value().transitionDelay;
         }
 
         bool is_transition_triggered() const {
+            if (!has_component())
+                return false;
             return registry.getComponents<COMPONENT::game_state>()[entityId].value().transitionTriggered;
         }
     };

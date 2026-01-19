@@ -100,6 +100,11 @@ function on_update(entity_id, delta)
         return
     end
 
+    -- Check if the game_state component actually exists
+    if not game_state:has_component() then
+        return
+    end
+
     -- Only check conditions if we're in PLAYING state
     if game_state.state ~= STATE_PLAYING then
         return
