@@ -250,7 +250,7 @@ function on_update(entity_id, delta)
     -- Method 2: Check collision events (backup)
     local collisions = read_events(EventType.Collision)
     for _, event in ipairs(collisions) do
-        if event.senderId == entity_id then
+        if event.first == entity_id then
             handle_collision(entity_id, pos, 0)
             return
         end
