@@ -298,6 +298,7 @@ local function spawn_minion(boss_pos)
         .. '"drawable": { "width": ' .. MINION_SIZE .. ', "height": ' .. MINION_SIZE .. ', "r": 255, "g": 100, "b": 50 },'
         .. '"collision": {},'
         .. '"trigger": {},'
+        .. '"static_body": {},'
         .. '"rectangular_hitbox": { "width": ' .. MINION_SIZE .. ', "height": ' .. MINION_SIZE .. ' },'
         .. '"layer": { "ids": [' .. LAYERS.ENEMY .. '] },'
         .. '"mask": { "ids": [' .. LAYERS.PLAYER .. ', ' .. LAYERS.PROJECTILE .. '] },'

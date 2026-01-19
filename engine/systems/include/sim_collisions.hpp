@@ -17,6 +17,7 @@
 #include "sim_collision.hpp"
 #include "sim_proposed_position.hpp"
 #include "sim_trigger.hpp"
+#include "sim_static_body.hpp"
 #include "Zipper.hpp"
 #include "Utils.hpp"
 #include "Events.hpp"

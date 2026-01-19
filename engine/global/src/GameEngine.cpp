@@ -267,6 +267,7 @@ void rtype::engine::GameEngine::registerComponents()
     this->_registry.registerComponent<COMPONENT::controllable>();
     this->_registry.registerComponent<COMPONENT::collision>();
     this->_registry.registerComponent<COMPONENT::trigger>();
+    this->_registry.registerComponent<COMPONENT::static_body>();
     this->_registry.registerComponent<COMPONENT::layer>();
     this->_registry.registerComponent<COMPONENT::mask>();
     this->_registry.registerComponent<COMPONENT::rectangular_hitbox>();

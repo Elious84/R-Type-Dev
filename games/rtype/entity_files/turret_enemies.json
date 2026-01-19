@@ -14,7 +14,7 @@
                     "srcHeight": 17
                 },
                 "collision": {},
-                "trigger": {},
+                "static_body": {},
                 "rectangular_hitbox": { "width": 34.0, "height": 34.0 },
                 "layer": { "ids": [2] },
                 "mask": { "ids": [1, 3] },
@@ -35,7 +35,7 @@
                     "srcHeight": 17
                 },
                 "collision": {},
-                "trigger": {},
+                "static_body": {},
                 "rectangular_hitbox": { "width": 34.0, "height": 34.0 },
                 "layer": { "ids": [2] },
                 "mask": { "ids": [1, 3] },
@@ -56,7 +56,7 @@
                     "srcHeight": 17
                 },
                 "collision": {},
-                "trigger": {},
+                "static_body": {},
                 "rectangular_hitbox": { "width": 34.0, "height": 34.0 },
                 "layer": { "ids": [2] },
                 "mask": { "ids": [1, 3] },
@@ -77,7 +77,7 @@
                     "srcHeight": 17
                 },
                 "collision": {},
-                "trigger": {},
+                "static_body": {},
                 "rectangular_hitbox": { "width": 34.0, "height": 34.0 },
                 "layer": { "ids": [2] },
                 "mask": { "ids": [1, 3] },
@@ -98,7 +98,7 @@
                     "srcHeight": 17
                 },
                 "collision": {},
-                "trigger": {},
+                "static_body": {},
                 "rectangular_hitbox": { "width": 34.0, "height": 34.0 },
                 "layer": { "ids": [2] },
                 "mask": { "ids": [1, 3] },
@@ -119,7 +119,7 @@
                     "srcHeight": 17
                 },
                 "collision": {},
-                "trigger": {},
+                "static_body": {},
                 "rectangular_hitbox": { "width": 34.0, "height": 34.0 },
                 "layer": { "ids": [2] },
                 "mask": { "ids": [1, 3] },
@@ -140,6 +140,7 @@
                     "srcHeight": 17
                 },
                 "collision": {},
+                "static_body": {},
                 "rectangular_hitbox": { "width": 34.0, "height": 34.0 },
                 "layer": { "ids": [2] },
                 "mask": { "ids": [1, 3] },
@@ -160,7 +161,7 @@
                     "srcHeight": 17
                 },
                 "collision": {},
-                "trigger": {},
+                "static_body": {},
                 "rectangular_hitbox": { "width": 34.0, "height": 34.0 },
                 "layer": { "ids": [2] },
                 "mask": { "ids": [1, 3] },
@@ -181,7 +182,7 @@
                     "srcHeight": 17
                 },
                 "collision": {},
-                "trigger": {},
+                "static_body": {},
                 "rectangular_hitbox": { "width": 34.0, "height": 34.0 },
                 "layer": { "ids": [2] },
                 "mask": { "ids": [1, 3] },
@@ -202,7 +203,7 @@
                     "srcHeight": 17
                 },
                 "collision": {},
-                "trigger": {},
+                "static_body": {},
                 "rectangular_hitbox": { "width": 34.0, "height": 34.0 },
                 "layer": { "ids": [2] },
                 "mask": { "ids": [1, 3] },
@@ -223,7 +224,7 @@
                     "srcHeight": 17
                 },
                 "collision": {},
-                "trigger": {},
+                "static_body": {},
                 "rectangular_hitbox": { "width": 34.0, "height": 34.0 },
                 "layer": { "ids": [2] },
                 "mask": { "ids": [1, 3] },
@@ -244,7 +245,7 @@
                     "srcHeight": 17
                 },
                 "collision": {},
-                "trigger": {},
+                "static_body": {},
                 "rectangular_hitbox": { "width": 34.0, "height": 34.0 },
                 "layer": { "ids": [2] },
                 "mask": { "ids": [1, 3] },
@@ -265,7 +266,7 @@
                     "srcHeight": 17
                 },
                 "collision": {},
-                "trigger": {},
+                "static_body": {},
                 "rectangular_hitbox": { "width": 34.0, "height": 34.0 },
                 "layer": { "ids": [2] },
                 "mask": { "ids": [1, 3] },
@@ -286,7 +287,7 @@
                     "srcHeight": 17
                 },
                 "collision": {},
-                "trigger": {},
+                "static_body": {},
                 "rectangular_hitbox": { "width": 34.0, "height": 34.0 },
                 "layer": { "ids": [2] },
                 "mask": { "ids": [1, 3] },

@@ -140,6 +140,18 @@ const std::unordered_map<
             }
         }
     },
+    // Static body component (cannot be pushed by collisions).
+    {
+        "static_body",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &) {
+            try {
+                loader._registry.addComponent(entity, COMPONENT::static_body{});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for static_body");
+            }
+        }
+    },
     // Rectangular hitbox component.
     {
         "rectangular_hitbox",

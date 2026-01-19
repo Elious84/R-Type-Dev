@@ -128,7 +128,10 @@ static bool handle_collisions_sweep(rtype::engine::Registry &registry,
         bool isTrigger = registry.getComponent<COMPONENT::trigger>(mId).has_value() ||
                          registry.getComponent<COMPONENT::trigger>(tId).has_value();
 
-        // There's an overlap - push the player out of the wall (unless trigger)
+        // Check if the moving entity has static_body (cannot be pushed)
+        bool isStaticBody = registry.getComponent<COMPONENT::static_body>(mId).has_value();
+
+        // There's an overlap - push the player out of the wall (unless trigger or static)
         // Calculate penetration depths from each side
         float leftPen = (tPPos.x + tHitbox.width) - mPos.x;    // wall's right edge to player's left
         float rightPen = (mPos.x + mHitbox.width) - tPPos.x;   // player's right edge to wall's left
@@ -138,29 +141,28 @@ static bool handle_collisions_sweep(rtype::engine::Registry &registry,
         float minPenX = std::min(leftPen, rightPen);
         float minPenY = std::min(topPen, bottomPen);
 
-        // For trigger entities, only set collision data without pushing
+        // For trigger entities, only publish event without affecting physics
+        // Don't set toi or collision direction - allow full pass-through
         if (isTrigger) {
             registry.getLetterBox().publish<rtype::engine::event::collision>({mId, tId});
-            if (minPenX < minPenY) {
-                registry.updateComponent<COMPONENT::collision>(mId,
-                    [leftPen, rightPen, tId](COMPONENT::collision &col) {
-                        col.entityId = tId;
-                        col.x = (leftPen < rightPen) ? 1.0f : -1.0f;
-                        col.y = 0.0f;
-                        col.toi = 0.0f;
-                        return true;
-                    });
-            } else {
-                registry.updateComponent<COMPONENT::collision>(mId,
-                    [topPen, bottomPen, tId](COMPONENT::collision &col) {
-                        col.entityId = tId;
-                        col.x = 0.0f;
-                        col.y = (topPen < bottomPen) ? 1.0f : -1.0f;
-                        col.toi = 0.0f;
-                        return true;
-                    });
-            }
-            mCollision.toi = 0.0f;
+            // Only set entityId for scripts to detect collision, but keep toi=1 for no physics response
+            registry.updateComponent<COMPONENT::collision>(mId,
+                [tId](COMPONENT::collision &col) {
+                    col.entityId = tId;
+                    // Keep toi = 1 and x/y = 0 so physics doesn't cancel movement
+                    return true;
+                });
+            return true;
+        }
+
+        // For static bodies, publish event but don't push - entity cannot be moved
+        if (isStaticBody) {
+            registry.getLetterBox().publish<rtype::engine::event::collision>({mId, tId});
+            registry.updateComponent<COMPONENT::collision>(mId,
+                [tId](COMPONENT::collision &col) {
+                    col.entityId = tId;
+                    return true;
+                });
             return true;
         }
 
@@ -220,6 +222,11 @@ static bool handle_collisions_sweep(rtype::engine::Registry &registry,
     if (movement.x == 0.0f && movement.y == 0.0f)
         return false;
 
+    // Check if the moving entity has static_body (cannot be pushed) - skip physics response
+    bool isStaticBodySweep = registry.getComponent<COMPONENT::static_body>(mId).has_value();
+    bool isTriggerSweep = registry.getComponent<COMPONENT::trigger>(mId).has_value() ||
+                          registry.getComponent<COMPONENT::trigger>(tId).has_value();
+
     // Use target's proposed position for sweep check
     COMPONENT::position targetPos{tPPos.x, tPPos.y};
     compute_entry_exit(movement, mPos, mHitbox, targetPos, tHitbox, entry, exit);
@@ -230,6 +237,19 @@ static bool handle_collisions_sweep(rtype::engine::Registry &registry,
     // Check overlap
     if (!overlap(mPos, mHitbox, targetPos, tHitbox, entry))
         return false;
+
+    // For static bodies or triggers, only publish event, don't set collision physics data
+    if (isStaticBodySweep || isTriggerSweep) {
+        registry.getLetterBox().publish<rtype::engine::event::collision>({mId, tId});
+        registry.updateComponent<COMPONENT::collision>(mId,
+            [tId](COMPONENT::collision &col) {
+                col.entityId = tId;
+                // Keep toi = 1 and x/y = 0 so physics doesn't affect this entity
+                return true;
+            });
+        return true;
+    }
+
     // Set collisions
     if (entryTime < mCollision.toi) {
         registry.getLetterBox().publish<rtype::engine::event::collision>({mId, tId});
@@ -353,6 +373,22 @@ static void handle_circular_collision(rtype::engine::Registry &registry,
 
     // Check if circles are overlapping at proposed positions
     if (distSquared < minDistSquared) {
+        // Check if either entity is a trigger or static body
+        bool isTrigger = registry.getComponent<COMPONENT::trigger>(mId).has_value() ||
+                         registry.getComponent<COMPONENT::trigger>(tId).has_value();
+        bool isStaticBody = registry.getComponent<COMPONENT::static_body>(mId).has_value();
+
+        // For triggers or static bodies, only publish event without physics response
+        if (isTrigger || isStaticBody) {
+            registry.getLetterBox().publish<rtype::engine::event::collision>({mId, tId});
+            registry.updateComponent<COMPONENT::collision>(mId,
+                [tId](COMPONENT::collision &col) {
+                    col.entityId = tId;
+                    return true;
+                });
+            return;
+        }
+
         // Collision detected - calculate collision normal
         float dist = std::sqrt(distSquared);
         float nx = (dist > 0.0001f) ? dx / dist : 1.0f;
