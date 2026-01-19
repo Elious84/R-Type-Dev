@@ -31,7 +31,7 @@ void SYS::Scripts::setLuaFunctions()
 {
     // Register EventType enum
     this->_lua.new_enum("EventType",
-        "Collision", SYS::Scripts::EventType::Collision
+        "Collision", SYS::Scripts::EventType::Collision,
         "ChangeScene", SYS::Scripts::EventType::ChangeScene,
         "ScoreInt", SYS::Scripts::EventType::ScoreInt
     );
