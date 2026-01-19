@@ -19,7 +19,7 @@ namespace rtype {
             void pause_input_system(
                 const float& delta,
                 Registry& registry,
-                containers::hybrid_array<component::pause_state>& pauseStates)
+                rtype::utils::hybrid_array<component::pause_state>& pauseStates)
             {
                 (void)delta;
                 (void)registry;
@@ -70,12 +70,12 @@ namespace rtype {
             void ui_menu_visibility_system(
                 const float& delta,
                 Registry& registry,
-                containers::hybrid_array<component::pause_state>& pauseStates,
-                containers::hybrid_array<component::ui_menu_tag>& menuTags,
-                containers::hybrid_array<component::ui_panel>& panels,
-                containers::hybrid_array<component::ui_button>& buttons,
-                containers::hybrid_array<component::ui_label>& labels,
-                containers::hybrid_array<component::ui_slider>& sliders)
+                rtype::utils::hybrid_array<component::pause_state>& pauseStates,
+                rtype::utils::hybrid_array<component::ui_menu_tag>& menuTags,
+                rtype::utils::hybrid_array<component::ui_panel>& panels,
+                rtype::utils::hybrid_array<component::ui_button>& buttons,
+                rtype::utils::hybrid_array<component::ui_label>& labels,
+                rtype::utils::hybrid_array<component::ui_slider>& sliders)
             {
                 (void)delta;
 
@@ -148,9 +148,9 @@ namespace rtype {
             void ui_button_action_system(
                 const float& delta,
                 Registry& registry,
-                containers::hybrid_array<component::pause_state>& pauseStates,
-                containers::hybrid_array<component::ui_button>& buttons,
-                containers::hybrid_array<component::ui_button_action>& actions)
+                rtype::utils::hybrid_array<component::pause_state>& pauseStates,
+                rtype::utils::hybrid_array<component::ui_button>& buttons,
+                rtype::utils::hybrid_array<component::ui_button_action>& actions)
             {
                 (void)delta;
                 (void)registry;
@@ -223,9 +223,9 @@ namespace rtype {
             void ui_slider_binding_system(
                 const float& delta,
                 Registry& registry,
-                containers::hybrid_array<component::ui_slider>& sliders,
-                containers::hybrid_array<component::ui_slider_binding>& bindings,
-                containers::hybrid_array<component::audio_mixer>& mixers)
+                rtype::utils::hybrid_array<component::ui_slider>& sliders,
+                rtype::utils::hybrid_array<component::ui_slider_binding>& bindings,
+                rtype::utils::hybrid_array<component::audio_mixer>& mixers)
             {
                 (void)delta;
                 (void)registry;
@@ -277,7 +277,7 @@ namespace rtype {
             void pause_overlay_render_system(
                 const float& delta,
                 Registry& registry,
-                containers::hybrid_array<component::pause_state>& pauseStates)
+                rtype::utils::hybrid_array<component::pause_state>& pauseStates)
             {
                 (void)delta;
                 (void)registry;
@@ -339,10 +339,10 @@ namespace rtype {
             void ui_control_rebinding_system(
                 const float& delta,
                 Registry& registry,
-                containers::hybrid_array<component::pause_state>& pauseStates,
-                containers::hybrid_array<component::ui_button>& buttons,
-                containers::hybrid_array<component::ui_control_binding>& controlBindings,
-                containers::hybrid_array<component::input_mapping>& inputMappings)
+                rtype::utils::hybrid_array<component::pause_state>& pauseStates,
+                rtype::utils::hybrid_array<component::ui_button>& buttons,
+                rtype::utils::hybrid_array<component::ui_control_binding>& controlBindings,
+                rtype::utils::hybrid_array<component::input_mapping>& inputMappings)
             {
                 (void)delta;
                 (void)registry;

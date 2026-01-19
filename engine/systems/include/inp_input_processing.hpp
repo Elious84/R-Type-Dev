@@ -34,9 +34,9 @@ namespace rtype {
              */
             void input_to_movement_system(
                 Registry &registry,
-                containers::hybrid_array<component::input_state>& input_states,
-                containers::hybrid_array<component::velocity>& velocities,
-                containers::hybrid_array<component::controllable>& controllables
+                rtype::utils::hybrid_array<component::input_state>& input_states,
+                rtype::utils::hybrid_array<component::velocity>& velocities,
+                rtype::utils::hybrid_array<component::controllable>& controllables
             );
 
             /**
@@ -52,8 +52,8 @@ namespace rtype {
              */
             void input_to_action_system(
                 Registry &registry,
-                containers::hybrid_array<component::input_state>& input_states,
-                containers::hybrid_array<component::action_state>& action_states,
+                rtype::utils::hybrid_array<component::input_state>& input_states,
+                rtype::utils::hybrid_array<component::action_state>& action_states,
                 float delta_time
             );
 
@@ -70,8 +70,8 @@ namespace rtype {
              */
             void input_buffering_system(
                 Registry &registry,
-                containers::hybrid_array<component::input_state>& input_states,
-                containers::hybrid_array<component::input_buffer>& input_buffers,
+                rtype::utils::hybrid_array<component::input_state>& input_states,
+                rtype::utils::hybrid_array<component::input_buffer>& input_buffers,
                 float game_time
             );
         }

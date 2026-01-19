@@ -17,7 +17,7 @@
 namespace rtype::engine::system {
     void control_system(const float &deltaTime,
         rtype::engine::Registry &registry,
-        containers::hybrid_array<COMPONENT::controllable> &ctrls
+        rtype::utils::hybrid_array<COMPONENT::controllable> &ctrls
     );
 }
 

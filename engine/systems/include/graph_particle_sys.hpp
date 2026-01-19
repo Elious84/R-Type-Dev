@@ -30,8 +30,8 @@ namespace rtype {
             void particle_system(
                 const float &deltaTime,
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::particle_emitter>& emitters
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::particle_emitter>& emitters
             );
 
             /**
@@ -45,8 +45,8 @@ namespace rtype {
              */
             void trail_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::trail_renderer>& trails
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::trail_renderer>& trails
             );
 
             /**
@@ -62,8 +62,8 @@ namespace rtype {
             void particle_render_system(
                 const float &deltaTime,
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::particle_emitter>& emitters
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::particle_emitter>& emitters
             );
 
             /**
@@ -77,8 +77,8 @@ namespace rtype {
              */
             void trail_render_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::trail_renderer>& trails
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::trail_renderer>& trails
             );
 
         } // namespace system

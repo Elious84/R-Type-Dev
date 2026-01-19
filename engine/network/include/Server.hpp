@@ -385,7 +385,7 @@ namespace rtype::engine::network {
                 std::type_index key(typeid(Component));
 
                 if (this->_componentsVersions.find(key) == this->_componentsVersions.end())
-                    this->_componentsVersions[key] = containers::hybrid_array<uint64_t>{};
+                    this->_componentsVersions[key] = rtype::utils::hybrid_array<uint64_t>{};
             }
 
             /**
@@ -416,7 +416,7 @@ namespace rtype::engine::network {
             template <typename Component>
             uint32_t getAddCompVersion(size_t id)
             {
-                containers::hybrid_array<uint64_t> &versions =
+                rtype::utils::hybrid_array<uint64_t> &versions =
                     this->_componentsVersions[std::type_index(typeid(Component))];
 
                 if (id >= versions.size())
@@ -442,7 +442,7 @@ namespace rtype::engine::network {
              * @return false The component is already up-to-date
              */
             template <typename Component>
-            bool handleCompVersion(const containers::hybrid_array<uint64_t> &versions,
+            bool handleCompVersion(const rtype::utils::hybrid_array<uint64_t> &versions,
                 size_t entityId, bool versionCheck)
             {
                 size_t version = versions[entityId].value();
@@ -530,7 +530,7 @@ namespace rtype::engine::network {
              * by entity ID. Versions are used to detect changes in components
              * and determine whether updates need to be sent to clients.
              */
-            std::unordered_map<std::type_index, containers::hybrid_array<uint64_t>> _componentsVersions;
+            std::unordered_map<std::type_index, rtype::utils::hybrid_array<uint64_t>> _componentsVersions;
 
             /**
              * @brief Lobby or game active state

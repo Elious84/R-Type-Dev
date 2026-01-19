@@ -30,8 +30,8 @@ namespace rtype {
             void sprite_render_system(
                 const float &deltaTime,
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::sprite>& sprites
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::sprite>& sprites
             );
 
             /**
@@ -45,8 +45,8 @@ namespace rtype {
              */
             void animated_sprite_render_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::animated_sprite>& animations
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::animated_sprite>& animations
             );
 
             /**
@@ -60,8 +60,8 @@ namespace rtype {
              */
             void shape_render_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::shape_renderer>& shapes
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::shape_renderer>& shapes
             );
 
             /**
@@ -75,8 +75,8 @@ namespace rtype {
              */
             void text_render_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::text_renderer>& texts
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::text_renderer>& texts
             );
 
             /**
@@ -90,8 +90,8 @@ namespace rtype {
              */
             void tiled_sprite_render_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::tiled_sprite>& tiledSprites
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::tiled_sprite>& tiledSprites
             );
 
             /**
@@ -109,9 +109,9 @@ namespace rtype {
             void scrolling_background_render_system(
                 const float &deltaTime,
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::sprite>& sprites,
-                containers::hybrid_array<rtype::engine::component::scrolling_background>& scrollingBgs
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::sprite>& sprites,
+                rtype::utils::hybrid_array<rtype::engine::component::scrolling_background>& scrollingBgs
             );
 
         } // namespace system

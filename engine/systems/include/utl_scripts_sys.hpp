@@ -57,8 +57,8 @@ namespace rtype::engine::system {
              * @param delta The elapsed time since the begining of the program in seconds
              */
             void scripts_system(float delta,
-                const containers::hybrid_array<COMPONENT::script> &scripts,
-                const containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
+                const rtype::utils::hybrid_array<COMPONENT::script> &scripts,
+                const rtype::utils::hybrid_array<COMPONENT::controllable> &ctrlbs);
 
         private:
             enum functionType {
@@ -164,7 +164,7 @@ namespace rtype::engine::system {
              * @param ctrlbs Controllable components array
              */
             void exec_input_manager_function(const sol::protected_function &function, size_t entity_id,
-                float delta, const containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
+                float delta, const rtype::utils::hybrid_array<COMPONENT::controllable> &ctrlbs);
 
             /**
              * @brief Exec Lua functions
@@ -175,7 +175,7 @@ namespace rtype::engine::system {
              * @param ctrlbs Controllable components array
              */
             void exec_functions(const std::string &file_path, size_t entity_id, float delta,
-                const containers::hybrid_array<COMPONENT::controllable> &ctrlbs);
+                const rtype::utils::hybrid_array<COMPONENT::controllable> &ctrlbs);
 
             /**
              * @brief The registry object

@@ -185,7 +185,7 @@ void rtype::engine::network::Server::kickAllClients(const Reason &reason) {
 }
 
 void rtype::engine::network::Server::initControllableEntities(rtype::engine::Registry &registry) {
-        const containers::hybrid_array<rtype::engine::component::controllable> &controllables
+        const rtype::utils::hybrid_array<rtype::engine::component::controllable> &controllables
             = registry.getComponents<rtype::engine::component::controllable>();
 
         // Iterate through all entities to find controllable ones

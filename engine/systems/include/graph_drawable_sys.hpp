@@ -34,8 +34,8 @@ namespace rtype {
             void drawable_render_system(
                 const float &deltaTime,
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::position>& positions,
-                containers::hybrid_array<rtype::engine::component::drawable>& drawables
+                rtype::utils::hybrid_array<rtype::engine::component::position>& positions,
+                rtype::utils::hybrid_array<rtype::engine::component::drawable>& drawables
             );
 
             /**
@@ -52,8 +52,8 @@ namespace rtype {
             void position_shape_render_system(
                 const float &deltaTime,
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::position>& positions,
-                containers::hybrid_array<rtype::engine::component::shape_renderer>& shapes
+                rtype::utils::hybrid_array<rtype::engine::component::position>& positions,
+                rtype::utils::hybrid_array<rtype::engine::component::shape_renderer>& shapes
             );
 
         } // namespace system

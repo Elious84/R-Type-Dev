@@ -13,9 +13,9 @@ namespace rtype {
         namespace system {
             void input_to_movement_system(
                 Registry &registry,
-                containers::hybrid_array<engine::component::input_state>& input_states,
-                containers::hybrid_array<engine::component::velocity>& velocities,
-                containers::hybrid_array<engine::component::controllable>& controllables
+                rtype::utils::hybrid_array<engine::component::input_state>& input_states,
+                rtype::utils::hybrid_array<engine::component::velocity>& velocities,
+                rtype::utils::hybrid_array<engine::component::controllable>& controllables
             ) {
                 for (auto&& [input, velocity, controllable] : rtype::Zipper(input_states, velocities, controllables)) {
                     // Get directional input
@@ -46,8 +46,8 @@ namespace rtype {
 
             void input_to_action_system(
                 Registry &registry,
-                containers::hybrid_array<engine::component::input_state>& input_states,
-                containers::hybrid_array<engine::component::action_state>& action_states,
+                rtype::utils::hybrid_array<engine::component::input_state>& input_states,
+                rtype::utils::hybrid_array<engine::component::action_state>& action_states,
                 float delta_time
             ) {
                 for (auto&& [input, act_state] : rtype::Zipper(input_states, action_states)) {
@@ -118,8 +118,8 @@ namespace rtype {
 
             void input_buffering_system(
                 Registry &registry,
-                containers::hybrid_array<engine::component::input_state>& input_states,
-                containers::hybrid_array<engine::component::input_buffer>& input_buffers,
+                rtype::utils::hybrid_array<engine::component::input_state>& input_states,
+                rtype::utils::hybrid_array<engine::component::input_buffer>& input_buffers,
                 float game_time
             ) {
                 for (auto&& [input, buf] : rtype::Zipper(input_states, input_buffers)) {

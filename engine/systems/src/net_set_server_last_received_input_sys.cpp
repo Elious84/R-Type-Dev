@@ -8,7 +8,7 @@
 #include "net_set_server_last_received_input_sys.hpp"
 
 void rtype::engine::system::set_server_last_received_input(rtype::engine::network::Server &server,
-    containers::hybrid_array<rtype::engine::component::controllable> &ctrlbs)
+    rtype::utils::hybrid_array<rtype::engine::component::controllable> &ctrlbs)
 {
     // Get last received input ID and clear controls among controllable entities.
     const std::unordered_map<uint64_t, size_t> &client_to_entity_map = server.getClientToEntityMap();

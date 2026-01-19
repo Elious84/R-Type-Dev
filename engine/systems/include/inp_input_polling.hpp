@@ -41,8 +41,8 @@ namespace rtype {
              */
             void input_polling_system(
                 Registry &registry,
-                containers::hybrid_array<component::input_state>& input_states,
-                containers::hybrid_array<component::input_mapping>& mappings
+                rtype::utils::hybrid_array<component::input_state>& input_states,
+                rtype::utils::hybrid_array<component::input_mapping>& mappings
             );
 
             /**
@@ -56,7 +56,7 @@ namespace rtype {
              */
             void pointer_polling_system(
                 Registry &registry,
-                containers::hybrid_array<component::pointer_input>& pointer_inputs
+                rtype::utils::hybrid_array<component::pointer_input>& pointer_inputs
             );
         }
     }

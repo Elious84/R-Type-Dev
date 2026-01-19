@@ -26,8 +26,8 @@ namespace rtype {
              */
             void ui_focus_navigation_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::ui_focus>& focuses,
-                containers::hybrid_array<rtype::engine::component::ui_button>& buttons
+                rtype::utils::hybrid_array<rtype::engine::component::ui_focus>& focuses,
+                rtype::utils::hybrid_array<rtype::engine::component::ui_button>& buttons
             );
 
             /**
@@ -38,7 +38,7 @@ namespace rtype {
              */
             void input_context_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::input_context>& contexts
+                rtype::utils::hybrid_array<rtype::engine::component::input_context>& contexts
             );
 
             /**
@@ -49,7 +49,7 @@ namespace rtype {
              */
             void hotkey_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::hotkey>& hotkeys
+                rtype::utils::hybrid_array<rtype::engine::component::hotkey>& hotkeys
             );
 
             /**
@@ -60,8 +60,8 @@ namespace rtype {
              */
             void ui_cursor_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::ui_cursor>& cursors,
-                containers::hybrid_array<rtype::engine::component::ui_button>& buttons
+                rtype::utils::hybrid_array<rtype::engine::component::ui_cursor>& cursors,
+                rtype::utils::hybrid_array<rtype::engine::component::ui_button>& buttons
             );
 
             /**
@@ -72,8 +72,8 @@ namespace rtype {
              */
             void gamepad_ui_navigation_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::ui_navigation>& navigations,
-                containers::hybrid_array<rtype::engine::component::ui_button>& buttons
+                rtype::utils::hybrid_array<rtype::engine::component::ui_navigation>& navigations,
+                rtype::utils::hybrid_array<rtype::engine::component::ui_button>& buttons
             );
 
             /**
@@ -84,7 +84,7 @@ namespace rtype {
              */
             void input_blocker_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::input_context>& contexts
+                rtype::utils::hybrid_array<rtype::engine::component::input_context>& contexts
             );
 
         } // namespace system

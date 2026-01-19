@@ -283,12 +283,12 @@ static bool layers_mask_match(const COMPONENT::layer &tLayer, const COMPONENT::m
 
 void rtype::engine::system::collision_system(const float &,
     rtype::engine::Registry &registry,
-    const containers::hybrid_array<COMPONENT::position> &poss,
-    const containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
-    const containers::hybrid_array<COMPONENT::rectangular_hitbox> &hbs,
-    const containers::hybrid_array<COMPONENT::layer> &layers,
-    const containers::hybrid_array<COMPONENT::mask> &masks,
-    containers::hybrid_array<COMPONENT::collision> &cols)
+    const rtype::utils::hybrid_array<COMPONENT::position> &poss,
+    const rtype::utils::hybrid_array<COMPONENT::proposed_position> &pPoss,
+    const rtype::utils::hybrid_array<COMPONENT::rectangular_hitbox> &hbs,
+    const rtype::utils::hybrid_array<COMPONENT::layer> &layers,
+    const rtype::utils::hybrid_array<COMPONENT::mask> &masks,
+    rtype::utils::hybrid_array<COMPONENT::collision> &cols)
 {
     for (auto &&[mI, mPos, mPPos, mHitbox, mMask, mCol] : rtype::IndexedZipper(poss, pPoss, hbs, masks, cols)) {
         // Reset main entity collisions
@@ -398,12 +398,12 @@ static void handle_circular_collision(rtype::engine::Registry &registry,
 
 void rtype::engine::system::circular_collision_system(const float &,
     rtype::engine::Registry &registry,
-    const containers::hybrid_array<COMPONENT::position> &poss,
-    const containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
-    const containers::hybrid_array<COMPONENT::circular_hitbox> &hbs,
-    const containers::hybrid_array<COMPONENT::layer> &layers,
-    const containers::hybrid_array<COMPONENT::mask> &masks,
-    containers::hybrid_array<COMPONENT::collision> &cols)
+    const rtype::utils::hybrid_array<COMPONENT::position> &poss,
+    const rtype::utils::hybrid_array<COMPONENT::proposed_position> &pPoss,
+    const rtype::utils::hybrid_array<COMPONENT::circular_hitbox> &hbs,
+    const rtype::utils::hybrid_array<COMPONENT::layer> &layers,
+    const rtype::utils::hybrid_array<COMPONENT::mask> &masks,
+    rtype::utils::hybrid_array<COMPONENT::collision> &cols)
 {
     for (auto &&[mI, mPos, mPPos, mHitbox, mMask, mCol] : rtype::IndexedZipper(poss, pPoss, hbs, masks, cols)) {
         // Reset collision component
