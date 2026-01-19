@@ -62,8 +62,8 @@ namespace rtype::engine {
              */
             template <typename Component>
             struct VersionedStorage {
-                containers::hybrid_array<Component> components;
-                containers::hybrid_array<uint64_t> versions;
+                rtype::utils::hybrid_array<Component> components;
+                rtype::utils::hybrid_array<uint64_t> versions;
             };
 
             /**
@@ -76,7 +76,7 @@ namespace rtype::engine {
              * @return Reference to the created or existing hybrid array.
              */
             template <typename Component>
-            containers::hybrid_array<Component> &registerComponent() {
+            rtype::utils::hybrid_array<Component> &registerComponent() {
                 std::type_index key(typeid(Component));
 
                 if (this->_componentsArrays.find(key) == this->_componentsArrays.end()) {
@@ -145,7 +145,7 @@ namespace rtype::engine {
              * @return Reference to the hybrid array containing the components.
              */
             template <typename Component>
-            containers::hybrid_array<Component> &getComponents() {
+            rtype::utils::hybrid_array<Component> &getComponents() {
                 return getStorage<Component>().components;
             }
 
@@ -156,7 +156,7 @@ namespace rtype::engine {
              * @return Const reference to the hybrid array containing the components.
              */
             template <typename Component>
-            const containers::hybrid_array<Component> &getComponents() const {
+            const rtype::utils::hybrid_array<Component> &getComponents() const {
                 return getStorage<Component>().components;
             }
 
@@ -179,7 +179,7 @@ namespace rtype::engine {
              * @return Reference to the inserted component inside the hybrid array.
              */
             template <typename Component>
-            typename containers::hybrid_array<Component>::reference_type
+            typename rtype::utils::hybrid_array<Component>::reference_type
             addComponent(const rtype::engine::Entity &to, Component &&c) {
                 VersionedStorage<Component> &storage = getStorage<Component>();
 
@@ -200,7 +200,7 @@ namespace rtype::engine {
              * @return Reference to the inserted component inside the hybrid array.
              */
             template <typename Component>
-            typename containers::hybrid_array<Component>::reference_type
+            typename rtype::utils::hybrid_array<Component>::reference_type
             addComponent(const size_t &id, Component &&c) {
                 VersionedStorage<Component> &storage = getStorage<Component>();
 

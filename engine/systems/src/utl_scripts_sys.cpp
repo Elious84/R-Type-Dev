@@ -184,7 +184,7 @@ void SYS::Scripts::exec_on_update_function(const sol::protected_function &functi
 }
 
 void SYS::Scripts::exec_input_manager_function(const sol::protected_function &function, size_t entity_id,
-    float delta, const containers::hybrid_array<COMPONENT::controllable> &ctrlbs) {
+    float delta, const rtype::utils::hybrid_array<COMPONENT::controllable> &ctrlbs) {
     sol::protected_function_result result;
     const std::optional<COMPONENT::controllable> &ctrl = ctrlbs[entity_id];
 
@@ -211,7 +211,7 @@ void SYS::Scripts::exec_input_manager_function(const sol::protected_function &fu
 }
 
 void SYS::Scripts::exec_functions(const std::string &file_path, size_t entity_id, float delta,
-    const containers::hybrid_array<COMPONENT::controllable> &ctrlbs) {
+    const rtype::utils::hybrid_array<COMPONENT::controllable> &ctrlbs) {
     std::unordered_map<std::string, sol::protected_function> &file_functions = this->_cache[file_path]._functions;
 
     if (file_functions.find("on_update") != file_functions.end()) {
@@ -223,8 +223,8 @@ void SYS::Scripts::exec_functions(const std::string &file_path, size_t entity_id
 }
 
 void SYS::Scripts::scripts_system(float delta,
-    const containers::hybrid_array<COMPONENT::script> &scripts,
-    const containers::hybrid_array<COMPONENT::controllable> &ctrlbs)
+    const rtype::utils::hybrid_array<COMPONENT::script> &scripts,
+    const rtype::utils::hybrid_array<COMPONENT::controllable> &ctrlbs)
 {
     std::optional<sol::protected_function> function;
 

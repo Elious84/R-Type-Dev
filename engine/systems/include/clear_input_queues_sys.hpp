@@ -24,7 +24,7 @@ namespace rtype::engine::system {
     void clear_input_queues(
         const float &delta,
         rtype::engine::Registry &registry,
-        containers::hybrid_array<rtype::engine::component::controllable> &ctrlbs
+        rtype::utils::hybrid_array<rtype::engine::component::controllable> &ctrlbs
     );
 }
 

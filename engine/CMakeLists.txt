@@ -11,10 +11,9 @@ set(COMPONENTS_DIR components)
 set(ENTITY_DIR entity)
 set(GLOBAL_DIR global)
 set(REGISTRY_DIR registry)
-set(SPARSE_ARRAY_DIR sparse_array)
 set(SYSTEMS_DIR systems)
 set(NETWORK_DIR network)
-set(UTILS_DIT utils)
+set(UTILS_DIR utils)
 
 include(FetchContent)
 
@@ -135,7 +134,7 @@ add_executable(
 # Target include files (-I)
 target_include_directories(
     engine PUBLIC
-    ${UTILS_DIT}/${INCLUDE_DIR}
+    ${UTILS_DIR}/${INCLUDE_DIR}
     ${COMPONENTS_DIR}/${INCLUDE_DIR}
     ${ENTITY_DIR}/${INCLUDE_DIR}
     ${GLOBAL_DIR}/${INCLUDE_DIR}

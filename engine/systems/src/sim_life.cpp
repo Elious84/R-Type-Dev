@@ -29,9 +29,9 @@ static void life_decay(const float &deltaTime, COMPONENT::health &hp, COMPONENT:
 
 void rtype::engine::system::life_system(const float &deltaTime,
     rtype::engine::Registry&,
-    containers::hybrid_array<COMPONENT::health> &hps,
-    containers::hybrid_array<COMPONENT::regen> &regens,
-    containers::hybrid_array<COMPONENT::decay> &decays
+    rtype::utils::hybrid_array<COMPONENT::health> &hps,
+    rtype::utils::hybrid_array<COMPONENT::regen> &regens,
+    rtype::utils::hybrid_array<COMPONENT::decay> &decays
 )
 {
     for (auto &&[hp, regen] : rtype::Zipper(hps, regens))

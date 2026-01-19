@@ -22,7 +22,7 @@ namespace rtype::engine::system {
      * @param ctrls Controllable components array
      */
     void send_client_inputs_system(rtype::engine::network::Client &client,
-        containers::hybrid_array<rtype::engine::component::controllable> &ctrls
+        rtype::utils::hybrid_array<rtype::engine::component::controllable> &ctrls
     );
 }
 

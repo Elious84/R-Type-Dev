@@ -14,8 +14,8 @@ namespace rtype {
 
             void camera_follow_system(
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::camera_target>& targets,
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::camera_target>& targets,
                 Camera2D& camera
             ) {
                 for (auto&& [transform, target] : rtype::Zipper(transforms, targets)) {
@@ -38,8 +38,8 @@ namespace rtype {
 
             void parallax_system(
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::parallax>& parallaxes,
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::parallax>& parallaxes,
                 const Camera2D& camera
             ) {
                 for (auto&& [transform, parallax] : rtype::Zipper(transforms, parallaxes)) {
@@ -51,8 +51,8 @@ namespace rtype {
 
             void culling_system(
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::visible>& visibles,
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::visible>& visibles,
                 const Camera2D& camera,
                 float screenWidth,
                 float screenHeight

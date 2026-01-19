@@ -28,8 +28,8 @@ namespace rtype {
              */
             void health_bar_render_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::health_bar>& healthBars
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::health_bar>& healthBars
             );
 
         } // namespace system

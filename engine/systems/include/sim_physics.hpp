@@ -37,9 +37,9 @@ namespace rtype::engine::system {
      */
     void movement_system(const float &deltaTime,
                          rtype::engine::Registry &registry,
-                         containers::hybrid_array<COMPONENT::position> &poss,
-                         containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
-                         containers::hybrid_array<COMPONENT::velocity> &vels
+                         rtype::utils::hybrid_array<COMPONENT::position> &poss,
+                         rtype::utils::hybrid_array<COMPONENT::proposed_position> &pPoss,
+                         rtype::utils::hybrid_array<COMPONENT::velocity> &vels
     );
 
     /**
@@ -61,9 +61,9 @@ namespace rtype::engine::system {
     */
     void position_system(const float &deltaTime,
         rtype::engine::Registry &registry,
-        containers::hybrid_array<COMPONENT::position> &poss,
-        containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
-        containers::hybrid_array<COMPONENT::collision> &cols
+        rtype::utils::hybrid_array<COMPONENT::position> &poss,
+        rtype::utils::hybrid_array<COMPONENT::proposed_position> &pPoss,
+        rtype::utils::hybrid_array<COMPONENT::collision> &cols
     );
 }
 

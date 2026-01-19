@@ -10,7 +10,7 @@
 void rtype::engine::system::clear_input_queues(
     const float &,
     rtype::engine::Registry &,
-    containers::hybrid_array<rtype::engine::component::controllable> &ctrlbs
+    rtype::utils::hybrid_array<rtype::engine::component::controllable> &ctrlbs
 )
 {
     for (auto &&tuple : rtype::Zipper(ctrlbs)) {

@@ -35,9 +35,9 @@ namespace rtype {
              */
             void life_system(const float &deltaTime,
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<COMPONENT::health> &hps,
-                containers::hybrid_array<COMPONENT::regen> &regens,
-                containers::hybrid_array<COMPONENT::decay> &decays
+                rtype::utils::hybrid_array<COMPONENT::health> &hps,
+                rtype::utils::hybrid_array<COMPONENT::regen> &regens,
+                rtype::utils::hybrid_array<COMPONENT::decay> &decays
             );
         }
     }

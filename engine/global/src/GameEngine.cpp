@@ -279,7 +279,7 @@ void rtype::engine::GameEngine::registerClientSystems() {
     this->_registry.addSystem<COMPONENT::ui_button>(
         SYS_TYPE::LOGIC,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_button>& buttons) {
+           rtype::utils::hybrid_array<COMPONENT::ui_button>& buttons) {
             SYSTEM::ui_button_interaction_system(reg, buttons);
         }
     );
@@ -288,7 +288,7 @@ void rtype::engine::GameEngine::registerClientSystems() {
     this->_registry.addSystem<COMPONENT::ui_slider>(
         SYS_TYPE::LOGIC,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_slider>& sliders) {
+           rtype::utils::hybrid_array<COMPONENT::ui_slider>& sliders) {
             SYSTEM::ui_slider_interaction_system(reg, sliders);
         }
     );
@@ -297,8 +297,8 @@ void rtype::engine::GameEngine::registerClientSystems() {
     this->_registry.addSystem<COMPONENT::ui_focus, COMPONENT::ui_button>(
         SYS_TYPE::LOGIC,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_focus>& focuses,
-           containers::hybrid_array<COMPONENT::ui_button>& buttons) {
+           rtype::utils::hybrid_array<COMPONENT::ui_focus>& focuses,
+           rtype::utils::hybrid_array<COMPONENT::ui_button>& buttons) {
             SYSTEM::ui_focus_navigation_system(reg, focuses, buttons);
         }
     );
@@ -323,8 +323,8 @@ void rtype::engine::GameEngine::registerClientSystems() {
     this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
         SYS_TYPE::SIMULATION,
         [this](const float &, rtype::engine::Registry &,
-            const containers::hybrid_array<COMPONENT::script> &scripts,
-            const containers::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void {
+            const rtype::utils::hybrid_array<COMPONENT::script> &scripts,
+            const rtype::utils::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void {
             this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
         }
     );
@@ -356,28 +356,28 @@ void rtype::engine::GameEngine::registerClientSystems() {
     this->_registry.addSystem<COMPONENT::ui_panel>(
         SYS_TYPE::RENDERING,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_panel>& panels) {
+           rtype::utils::hybrid_array<COMPONENT::ui_panel>& panels) {
             SYSTEM::ui_panel_render_system(reg, panels);
         }
     );
     this->_registry.addSystem<COMPONENT::ui_button>(
         SYS_TYPE::RENDERING,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_button>& buttons) {
+           rtype::utils::hybrid_array<COMPONENT::ui_button>& buttons) {
             SYSTEM::ui_button_render_system(reg, buttons);
         }
     );
     this->_registry.addSystem<COMPONENT::ui_label>(
         SYS_TYPE::RENDERING,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_label>& labels) {
+           rtype::utils::hybrid_array<COMPONENT::ui_label>& labels) {
             SYSTEM::ui_label_render_system(reg, labels);
         }
     );
     this->_registry.addSystem<COMPONENT::ui_slider>(
         SYS_TYPE::RENDERING,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_slider>& sliders) {
+           rtype::utils::hybrid_array<COMPONENT::ui_slider>& sliders) {
             SYSTEM::ui_slider_render_system(reg, sliders);
         }
     );
@@ -392,7 +392,7 @@ void rtype::engine::GameEngine::registerClientSystems() {
     this->_registry.addSystem<COMPONENT::controllable>(
         SYS_TYPE::NETWORK_RECV,
         [this](const float &, rtype::engine::Registry &,
-            containers::hybrid_array<rtype::engine::component::controllable> &ctrls) -> void {
+            rtype::utils::hybrid_array<rtype::engine::component::controllable> &ctrls) -> void {
             rtype::engine::system::delete_old_client_inputs_system(this->_client, ctrls);
         }
     );
@@ -401,7 +401,7 @@ void rtype::engine::GameEngine::registerClientSystems() {
     this->_registry.addSystem<COMPONENT::controllable>(
         SYS_TYPE::NETWORK_SEND,
         [this](const float &, rtype::engine::Registry &,
-            containers::hybrid_array<rtype::engine::component::controllable> &ctrls) -> void {
+            rtype::utils::hybrid_array<rtype::engine::component::controllable> &ctrls) -> void {
             rtype::engine::system::send_client_inputs_system(this->_client, ctrls);
         }
     );
@@ -412,8 +412,8 @@ void rtype::engine::GameEngine::registerServerSystems() {
     this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
         SYS_TYPE::SIMULATION,
         [this](const float &, rtype::engine::Registry &,
-            const containers::hybrid_array<COMPONENT::script> &scripts,
-            containers::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void {
+            const rtype::utils::hybrid_array<COMPONENT::script> &scripts,
+            rtype::utils::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void {
             this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
         }
     );
@@ -453,7 +453,7 @@ void rtype::engine::GameEngine::registerServerSystems() {
     this->_registry.addSystem<COMPONENT::controllable>(
         SYS_TYPE::NETWORK_SEND,
         [this](const float &, rtype::engine::Registry &,
-            containers::hybrid_array<rtype::engine::component::controllable> &ctrls) -> void {
+            rtype::utils::hybrid_array<rtype::engine::component::controllable> &ctrls) -> void {
             rtype::engine::system::set_server_last_received_input(this->_server, ctrls);
         }
     );
@@ -476,7 +476,7 @@ void rtype::engine::GameEngine::registerLocalSystems() {
     this->_registry.addSystem<COMPONENT::ui_button>(
         SYS_TYPE::LOGIC,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_button>& buttons) {
+           rtype::utils::hybrid_array<COMPONENT::ui_button>& buttons) {
             SYSTEM::ui_button_interaction_system(reg, buttons);
         }
     );
@@ -485,7 +485,7 @@ void rtype::engine::GameEngine::registerLocalSystems() {
     this->_registry.addSystem<COMPONENT::ui_slider>(
         SYS_TYPE::LOGIC,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_slider>& sliders) {
+           rtype::utils::hybrid_array<COMPONENT::ui_slider>& sliders) {
             SYSTEM::ui_slider_interaction_system(reg, sliders);
         }
     );
@@ -494,8 +494,8 @@ void rtype::engine::GameEngine::registerLocalSystems() {
     this->_registry.addSystem<COMPONENT::ui_focus, COMPONENT::ui_button>(
         SYS_TYPE::LOGIC,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_focus>& focuses,
-           containers::hybrid_array<COMPONENT::ui_button>& buttons) {
+           rtype::utils::hybrid_array<COMPONENT::ui_focus>& focuses,
+           rtype::utils::hybrid_array<COMPONENT::ui_button>& buttons) {
             SYSTEM::ui_focus_navigation_system(reg, focuses, buttons);
         }
     );
@@ -535,28 +535,28 @@ void rtype::engine::GameEngine::registerLocalSystems() {
     this->_registry.addSystem<COMPONENT::ui_panel>(
         SYS_TYPE::RENDERING,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_panel>& panels) {
+           rtype::utils::hybrid_array<COMPONENT::ui_panel>& panels) {
             SYSTEM::ui_panel_render_system(reg, panels);
         }
     );
     this->_registry.addSystem<COMPONENT::ui_button>(
         SYS_TYPE::RENDERING,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_button>& buttons) {
+           rtype::utils::hybrid_array<COMPONENT::ui_button>& buttons) {
             SYSTEM::ui_button_render_system(reg, buttons);
         }
     );
     this->_registry.addSystem<COMPONENT::ui_label>(
         SYS_TYPE::RENDERING,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_label>& labels) {
+           rtype::utils::hybrid_array<COMPONENT::ui_label>& labels) {
             SYSTEM::ui_label_render_system(reg, labels);
         }
     );
     this->_registry.addSystem<COMPONENT::ui_slider>(
         SYS_TYPE::RENDERING,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_slider>& sliders) {
+           rtype::utils::hybrid_array<COMPONENT::ui_slider>& sliders) {
             SYSTEM::ui_slider_render_system(reg, sliders);
         }
     );
@@ -576,8 +576,8 @@ void rtype::engine::GameEngine::registerLocalSystems() {
     this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
         SYS_TYPE::SIMULATION,
         [this](const float &, rtype::engine::Registry &,
-            const containers::hybrid_array<COMPONENT::script> &scripts,
-            containers::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void
+            const rtype::utils::hybrid_array<COMPONENT::script> &scripts,
+            rtype::utils::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void
         {
             this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
         }

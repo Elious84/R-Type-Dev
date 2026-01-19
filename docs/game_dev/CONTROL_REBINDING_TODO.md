@@ -38,8 +38,8 @@ Create `engine/systems/src/ui_control_rebinding_sys.cpp`:
 ```cpp
 void ui_control_rebinding_system(
     Registry& registry,
-    containers::hybrid_array<component::ui_control_binding>& bindings,
-    containers::hybrid_array<component::ui_button>& buttons
+    rtype::utils::hybrid_array<component::ui_control_binding>& bindings,
+    rtype::utils::hybrid_array<component::ui_button>& buttons
 ) {
     for (size_t i = 0; i < bindings.size(); i++) {
         if (!bindings[i] || !buttons[i]) continue;

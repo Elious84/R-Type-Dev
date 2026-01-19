@@ -55,12 +55,12 @@ namespace rtype {
              */
             void collision_system(const float &deltaTime,
                 rtype::engine::Registry &registry,
-                const containers::hybrid_array<COMPONENT::position> &poss,
-                const containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
-                const containers::hybrid_array<COMPONENT::rectangular_hitbox> &hbs,
-                const containers::hybrid_array<COMPONENT::layer> &layers,
-                const containers::hybrid_array<COMPONENT::mask> &masks,
-                containers::hybrid_array<COMPONENT::collision> &cols
+                const rtype::utils::hybrid_array<COMPONENT::position> &poss,
+                const rtype::utils::hybrid_array<COMPONENT::proposed_position> &pPoss,
+                const rtype::utils::hybrid_array<COMPONENT::rectangular_hitbox> &hbs,
+                const rtype::utils::hybrid_array<COMPONENT::layer> &layers,
+                const rtype::utils::hybrid_array<COMPONENT::mask> &masks,
+                rtype::utils::hybrid_array<COMPONENT::collision> &cols
             );
 
             /**
@@ -82,12 +82,12 @@ namespace rtype {
              */
             void circular_collision_system(const float &deltaTime,
                 rtype::engine::Registry &registry,
-                const containers::hybrid_array<COMPONENT::position> &poss,
-                const containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
-                const containers::hybrid_array<COMPONENT::circular_hitbox> &hbs,
-                const containers::hybrid_array<COMPONENT::layer> &layers,
-                const containers::hybrid_array<COMPONENT::mask> &masks,
-                containers::hybrid_array<COMPONENT::collision> &cols
+                const rtype::utils::hybrid_array<COMPONENT::position> &poss,
+                const rtype::utils::hybrid_array<COMPONENT::proposed_position> &pPoss,
+                const rtype::utils::hybrid_array<COMPONENT::circular_hitbox> &hbs,
+                const rtype::utils::hybrid_array<COMPONENT::layer> &layers,
+                const rtype::utils::hybrid_array<COMPONENT::mask> &masks,
+                rtype::utils::hybrid_array<COMPONENT::collision> &cols
             );
         }
     }

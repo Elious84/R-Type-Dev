@@ -20,7 +20,7 @@ namespace rtype::engine::system {
      * @param ctrlbs Controllable components array
      */
     void set_server_last_received_input(rtype::engine::network::Server &server,
-        containers::hybrid_array<rtype::engine::component::controllable> &ctrlbs);
+        rtype::utils::hybrid_array<rtype::engine::component::controllable> &ctrlbs);
 }
 
 #endif /* !NET_SET_SERVER_LAST_RECEIVED_INPUT_SYS_HPP_ */

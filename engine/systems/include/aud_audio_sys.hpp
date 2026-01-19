@@ -32,8 +32,8 @@ namespace rtype {
              */
             void audio_cleanup_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::audio_source>& sources,
-                containers::hybrid_array<rtype::engine::component::music_stream>& music
+                rtype::utils::hybrid_array<rtype::engine::component::audio_source>& sources,
+                rtype::utils::hybrid_array<rtype::engine::component::music_stream>& music
             );
 
             /**
@@ -43,7 +43,7 @@ namespace rtype {
              */
             void audio_source_load_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::audio_source>& sources
+                rtype::utils::hybrid_array<rtype::engine::component::audio_source>& sources
             );
 
             /**
@@ -53,7 +53,7 @@ namespace rtype {
              */
             void music_stream_load_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::music_stream>& music
+                rtype::utils::hybrid_array<rtype::engine::component::music_stream>& music
             );
 
             /**
@@ -63,9 +63,9 @@ namespace rtype {
              */
             void audio_source_playback_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::audio_source>& sources,
-                containers::hybrid_array<rtype::engine::component::audio_category>& categories,
-                containers::hybrid_array<rtype::engine::component::audio_mixer>& mixers
+                rtype::utils::hybrid_array<rtype::engine::component::audio_source>& sources,
+                rtype::utils::hybrid_array<rtype::engine::component::audio_category>& categories,
+                rtype::utils::hybrid_array<rtype::engine::component::audio_mixer>& mixers
             );
 
             /**
@@ -75,8 +75,8 @@ namespace rtype {
              */
             void music_stream_playback_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::music_stream>& music,
-                containers::hybrid_array<rtype::engine::component::audio_mixer>& mixers
+                rtype::utils::hybrid_array<rtype::engine::component::music_stream>& music,
+                rtype::utils::hybrid_array<rtype::engine::component::audio_mixer>& mixers
             );
 
             /**
@@ -86,9 +86,9 @@ namespace rtype {
              */
             void audio_mixer_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::audio_mixer>& mixers,
-                containers::hybrid_array<rtype::engine::component::audio_source>& sources,
-                containers::hybrid_array<rtype::engine::component::music_stream>& music
+                rtype::utils::hybrid_array<rtype::engine::component::audio_mixer>& mixers,
+                rtype::utils::hybrid_array<rtype::engine::component::audio_source>& sources,
+                rtype::utils::hybrid_array<rtype::engine::component::music_stream>& music
             );
 
             /**
@@ -98,8 +98,8 @@ namespace rtype {
              */
             void audio_trigger_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::audio_trigger>& triggers,
-                containers::hybrid_array<rtype::engine::component::audio_source>& sources
+                rtype::utils::hybrid_array<rtype::engine::component::audio_trigger>& triggers,
+                rtype::utils::hybrid_array<rtype::engine::component::audio_source>& sources
             );
 
             /**
@@ -109,9 +109,9 @@ namespace rtype {
              */
             void audio_3d_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::audio_emitter>& emitters,
-                containers::hybrid_array<rtype::engine::component::audio_listener>& listeners,
-                containers::hybrid_array<rtype::engine::component::audio_source>& sources
+                rtype::utils::hybrid_array<rtype::engine::component::audio_emitter>& emitters,
+                rtype::utils::hybrid_array<rtype::engine::component::audio_listener>& listeners,
+                rtype::utils::hybrid_array<rtype::engine::component::audio_source>& sources
             );
 
             /**
@@ -121,8 +121,8 @@ namespace rtype {
              */
             void audio_pool_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::audio_pool>& pools,
-                containers::hybrid_array<rtype::engine::component::audio_source>& sources
+                rtype::utils::hybrid_array<rtype::engine::component::audio_pool>& pools,
+                rtype::utils::hybrid_array<rtype::engine::component::audio_source>& sources
             );
 
             /**
@@ -132,9 +132,9 @@ namespace rtype {
              */
             void audio_fade_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::audio_fade>& fades,
-                containers::hybrid_array<rtype::engine::component::audio_source>& sources,
-                containers::hybrid_array<rtype::engine::component::music_stream>& music
+                rtype::utils::hybrid_array<rtype::engine::component::audio_fade>& fades,
+                rtype::utils::hybrid_array<rtype::engine::component::audio_source>& sources,
+                rtype::utils::hybrid_array<rtype::engine::component::music_stream>& music
             );
 
             /**
@@ -144,8 +144,8 @@ namespace rtype {
              */
             void audio_variation_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::audio_variation>& variations,
-                containers::hybrid_array<rtype::engine::component::audio_source>& sources
+                rtype::utils::hybrid_array<rtype::engine::component::audio_variation>& variations,
+                rtype::utils::hybrid_array<rtype::engine::component::audio_source>& sources
             );
 
             /**
@@ -155,8 +155,8 @@ namespace rtype {
              */
             void audio_loop_points_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::audio_loop_points>& loopPoints,
-                containers::hybrid_array<rtype::engine::component::music_stream>& music
+                rtype::utils::hybrid_array<rtype::engine::component::audio_loop_points>& loopPoints,
+                rtype::utils::hybrid_array<rtype::engine::component::music_stream>& music
             );
 
         } // namespace system

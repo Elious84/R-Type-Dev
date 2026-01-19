@@ -9,7 +9,7 @@
 
 void rtype::engine::system::control_system(const float &,
     rtype::engine::Registry &,
-    containers::hybrid_array<COMPONENT::controllable> &ctrls
+    rtype::utils::hybrid_array<COMPONENT::controllable> &ctrls
 )
 {
     for (auto &&[ctrl] : Zipper(ctrls)) {
