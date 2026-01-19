@@ -560,28 +560,27 @@ int main() {
         // Status bar
         DrawRectangle(0, 0, 1024, 30, {10, 10, 20, 200});
 
-        const char* stateText = "";
-        Color stateColor = WHITE;
-        switch (currentState) {
-            case GameState::MAIN_MENU:
-                stateText = "Main Menu";
-                stateColor = SKYBLUE;
-                break;
-            case GameState::SETTINGS:
-                stateText = "Settings";
-                stateColor = ORANGE;
-                break;
-            case GameState::PLAYING:
-                stateText = "Playing";
-                stateColor = GREEN;
-                break;
-            case GameState::PAUSED:
-                stateText = "Paused";
-                stateColor = YELLOW;
-                break;
-        }
+        const std::string stateText = [currentState]() -> std::string {
+            switch (currentState) {
+                case GameState::MAIN_MENU: return "Main Menu";
+                case GameState::SETTINGS: return "Settings";
+                case GameState::PLAYING: return "Playing";
+                case GameState::PAUSED: return "Paused";
+                default: return "";
+            }
+        }();
 
-        DrawText(TextFormat("State: %s", stateText), 10, 5, 20, stateColor);
+        Color stateColor = [currentState]() -> Color {
+            switch (currentState) {
+                case GameState::MAIN_MENU: return SKYBLUE;
+                case GameState::SETTINGS: return ORANGE;
+                case GameState::PLAYING: return GREEN;
+                case GameState::PAUSED: return YELLOW;
+                default: return WHITE;
+            }
+        }();
+
+        DrawText(TextFormat("State: %s", stateText.c_str()), 10, 5, 20, stateColor);
         DrawText("F1: Help", 900, 5, 20, GRAY);
 
         // FPS counter

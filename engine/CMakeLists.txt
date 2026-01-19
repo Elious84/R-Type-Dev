@@ -83,6 +83,7 @@ add_executable(
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_ui.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/ui_menu.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/logic_controllable.cpp
+    ${COMPONENTS_DIR}/${SRC_DIR}/controls_manager.cpp
 
     # Network
     ${NETWORK_DIR}/${SRC_DIR}/Client.cpp

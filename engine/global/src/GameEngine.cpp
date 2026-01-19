@@ -614,47 +614,20 @@ void rtype::engine::GameEngine::spawnEntities()
     if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) {
         // Client does not load game entities locally (they come from server)
         // BUT we need to load UI entities like pause menu locally
+        // UI entities are now loaded through the main config's ui_entities section
         try {
-            // Extract the directory path from the config file path
-            std::string dirPath;
-            size_t lastSlash = this->_configFilePath.rfind('/');
-            if (lastSlash != std::string::npos) {
-                dirPath = this->_configFilePath.substr(0, lastSlash + 1);
-            } else {
-                // No slash in path, use default game directory
-                dirPath = "games/rtype/";
-            }
-            this->_configLoader.loadEntitiesConfig(dirPath + "entity_files/pause_menu.json");
+            this->_configLoader.loadConfig(this->_configFilePath);
         } catch (const std::exception &e) {
-            std::cerr << "Failed to load pause menu on client: " << e.what() << std::endl;
+            std::cerr << "Failed to load config on client: " << e.what() << std::endl;
         }
         return;
     }
 
-    // Server/Local mode: Load all config files.
+    // Server/Local mode: Load all config files (including UI entities).
     try {
         this->_configLoader.loadConfig(this->_configFilePath);
     } catch (const std::exception &e) {
         std::cerr << "Failed to load config: " << e.what() << std::endl;
-    }
-
-    // Server also needs pause_state entity to track pause state for simulation
-    if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
-        try {
-            std::string dirPath;
-            size_t lastSlash = this->_configFilePath.rfind('/');
-            if (lastSlash != std::string::npos) {
-                dirPath = this->_configFilePath.substr(0, lastSlash + 1);
-            } else {
-                dirPath = "games/rtype/";
-            }
-            this->_configLoader.loadEntitiesConfig(dirPath + "entity_files/pause_menu.json");
-        } catch (const std::exception &e) {
-            std::cerr << "Failed to load pause menu on server: " << e.what() << std::endl;
-            // Create a minimal pause_state entity if loading fails
-            Entity pauseEntity = this->_registry.spawnEntity();
-            this->_registry.addComponent<COMPONENT::pause_state>(pauseEntity, COMPONENT::pause_state{});
-        }
     }
 }
 

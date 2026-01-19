@@ -1,0 +1,28 @@
+{
+    "controls": {
+        "down": {
+            "key": "DOWN",
+            "keyCode": 264
+        },
+        "left": {
+            "key": "LEFT",
+            "keyCode": 263
+        },
+        "pause": {
+            "key": "P",
+            "keyCode": 80
+        },
+        "right": {
+            "key": "RIGHT",
+            "keyCode": 262
+        },
+        "shoot": {
+            "key": "SPACE",
+            "keyCode": 32
+        },
+        "up": {
+            "key": "UP",
+            "keyCode": 265
+        }
+    }
+}
