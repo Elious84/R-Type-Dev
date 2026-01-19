@@ -2,7 +2,7 @@ function on_update(entity_id, delta)
     local collisions = read_events(EventType.Collision)
 
     for _, e in ipairs(collisions) do
-        print(e.senderId)
+        print(e.first)
     end
 end
 
