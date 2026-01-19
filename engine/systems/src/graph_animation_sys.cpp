@@ -15,7 +15,7 @@ namespace rtype {
 
             void animation_system(
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::animated_sprite>& animations
+                rtype::utils::hybrid_array<rtype::engine::component::animated_sprite>& animations
             ) {
                 float deltaTime = GetFrameTime();
 
@@ -42,8 +42,8 @@ namespace rtype {
 
             void rotation_speed_system(
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::rotation_speed>& rotationSpeeds
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::rotation_speed>& rotationSpeeds
             ) {
                 float deltaTime = GetFrameTime();
 
@@ -58,8 +58,8 @@ namespace rtype {
 
             void bobbing_system(
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::bobbing>& bobbings
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::bobbing>& bobbings
             ) {
                 float deltaTime = GetFrameTime();
 
@@ -81,9 +81,9 @@ namespace rtype {
             void scrolling_background_system(
                 const float &deltaTime,
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::sprite>& sprites,
-                containers::hybrid_array<rtype::engine::component::scrolling_background>& scrollingBgs
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::sprite>& sprites,
+                rtype::utils::hybrid_array<rtype::engine::component::scrolling_background>& scrollingBgs
             ) {
                 // Get screen width for limit calculation (fallback to 800 if window not ready)
                 float screenWidth = 800.0f;

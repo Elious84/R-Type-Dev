@@ -7,6 +7,7 @@
 
 #include "ui_pause_menu_sys.hpp"
 #include "inp_key_bindings.hpp"
+#include "controls_manager.hpp"
 #include <raylib.h>
 
 namespace rtype {
@@ -19,12 +20,16 @@ namespace rtype {
             void pause_input_system(
                 const float& delta,
                 Registry& registry,
-                containers::hybrid_array<component::pause_state>& pauseStates)
+                rtype::utils::hybrid_array<component::pause_state>& pauseStates)
             {
                 (void)delta;
                 (void)registry;
 
-                bool keyPressed = IsKeyDown(KEY_P);
+                // Get configurable pause key
+                auto& keyBindings = KeyBindings::getInstance();
+                int pauseKey = keyBindings.getKey("pause");
+
+                bool keyPressed = IsKeyDown(pauseKey);
                 bool escPressed = IsKeyPressed(KEY_ESCAPE);
 
                 for (size_t i = 0; i < pauseStates.size(); ++i) {
@@ -32,7 +37,7 @@ namespace rtype {
 
                     auto& state = pauseStates[i].value();
 
-                    // Detect P key press (rising edge)
+                    // Detect pause key press (rising edge)
                     if (keyPressed && !state.keyWasPressed) {
                         state.isPaused = !state.isPaused;
                         if (state.isPaused) {
@@ -70,12 +75,12 @@ namespace rtype {
             void ui_menu_visibility_system(
                 const float& delta,
                 Registry& registry,
-                containers::hybrid_array<component::pause_state>& pauseStates,
-                containers::hybrid_array<component::ui_menu_tag>& menuTags,
-                containers::hybrid_array<component::ui_panel>& panels,
-                containers::hybrid_array<component::ui_button>& buttons,
-                containers::hybrid_array<component::ui_label>& labels,
-                containers::hybrid_array<component::ui_slider>& sliders)
+                rtype::utils::hybrid_array<component::pause_state>& pauseStates,
+                rtype::utils::hybrid_array<component::ui_menu_tag>& menuTags,
+                rtype::utils::hybrid_array<component::ui_panel>& panels,
+                rtype::utils::hybrid_array<component::ui_button>& buttons,
+                rtype::utils::hybrid_array<component::ui_label>& labels,
+                rtype::utils::hybrid_array<component::ui_slider>& sliders)
             {
                 (void)delta;
 
@@ -99,7 +104,7 @@ namespace rtype {
                 // Update visibility for all tagged UI elements
                 auto& focuses = registry.getComponents<component::ui_focus>();
                 bool firstButtonFocused = false;
-                
+
                 for (size_t i = 0; i < menuTags.size(); ++i) {
                     if (!menuTags[i].has_value()) continue;
 
@@ -113,7 +118,7 @@ namespace rtype {
                     // Update button visibility and focus
                     if (i < buttons.size() && buttons[i].has_value()) {
                         buttons[i].value().visible = shouldBeVisible;
-                        
+
                         // Reset focus when menu changes
                         if (menuChanged && i < focuses.size() && focuses[i].has_value()) {
                             if (shouldBeVisible && !firstButtonFocused) {
@@ -135,7 +140,7 @@ namespace rtype {
                         sliders[i].value().visible = shouldBeVisible;
                     }
                 }
-                
+
                 // Update previous menu state
                 for (size_t i = 0; i < pauseStates.size(); ++i) {
                     if (pauseStates[i].has_value()) {
@@ -148,9 +153,9 @@ namespace rtype {
             void ui_button_action_system(
                 const float& delta,
                 Registry& registry,
-                containers::hybrid_array<component::pause_state>& pauseStates,
-                containers::hybrid_array<component::ui_button>& buttons,
-                containers::hybrid_array<component::ui_button_action>& actions)
+                rtype::utils::hybrid_array<component::pause_state>& pauseStates,
+                rtype::utils::hybrid_array<component::ui_button>& buttons,
+                rtype::utils::hybrid_array<component::ui_button_action>& actions)
             {
                 (void)delta;
                 (void)registry;
@@ -223,9 +228,9 @@ namespace rtype {
             void ui_slider_binding_system(
                 const float& delta,
                 Registry& registry,
-                containers::hybrid_array<component::ui_slider>& sliders,
-                containers::hybrid_array<component::ui_slider_binding>& bindings,
-                containers::hybrid_array<component::audio_mixer>& mixers)
+                rtype::utils::hybrid_array<component::ui_slider>& sliders,
+                rtype::utils::hybrid_array<component::ui_slider_binding>& bindings,
+                rtype::utils::hybrid_array<component::audio_mixer>& mixers)
             {
                 (void)delta;
                 (void)registry;
@@ -277,7 +282,7 @@ namespace rtype {
             void pause_overlay_render_system(
                 const float& delta,
                 Registry& registry,
-                containers::hybrid_array<component::pause_state>& pauseStates)
+                rtype::utils::hybrid_array<component::pause_state>& pauseStates)
             {
                 (void)delta;
                 (void)registry;
@@ -294,7 +299,7 @@ namespace rtype {
                 }
             }
 
-            const char* getKeyName(int keyCode)
+            std::string getKeyName(int keyCode)
             {
                 switch (keyCode) {
                     case KEY_UP: return "UP";
@@ -324,6 +329,7 @@ namespace rtype {
                     case KEY_X: return "X";
                     case KEY_C: return "C";
                     case KEY_V: return "V";
+                    case KEY_P: return "P";
                     case KEY_ONE: return "1";
                     case KEY_TWO: return "2";
                     case KEY_THREE: return "3";
@@ -339,10 +345,10 @@ namespace rtype {
             void ui_control_rebinding_system(
                 const float& delta,
                 Registry& registry,
-                containers::hybrid_array<component::pause_state>& pauseStates,
-                containers::hybrid_array<component::ui_button>& buttons,
-                containers::hybrid_array<component::ui_control_binding>& controlBindings,
-                containers::hybrid_array<component::input_mapping>& inputMappings)
+                rtype::utils::hybrid_array<component::pause_state>& pauseStates,
+                rtype::utils::hybrid_array<component::ui_button>& buttons,
+                rtype::utils::hybrid_array<component::ui_control_binding>& controlBindings,
+                rtype::utils::hybrid_array<component::input_mapping>& inputMappings)
             {
                 (void)delta;
                 (void)registry;
@@ -376,8 +382,8 @@ namespace rtype {
                     // Check for any key press
                     for (int key = KEY_SPACE; key <= KEY_KP_EQUAL; ++key) {
                         if (IsKeyPressed(key)) {
-                            // Don't allow binding Escape or P (reserved for menu)
-                            if (key == KEY_ESCAPE || key == KEY_P) {
+                            // Don't allow binding Escape (reserved for menu navigation)
+                            if (key == KEY_ESCAPE) {
                                 g_waitingBindingIndex = -1;
                                 // Reset waiting state on control binding
                                 for (size_t i = 0; i < controlBindings.size(); ++i) {
@@ -410,6 +416,10 @@ namespace rtype {
                                 else if (binding.actionName == "Move Left") keyBindings.setKey("left", key);
                                 else if (binding.actionName == "Move Right") keyBindings.setKey("right", key);
                                 else if (binding.actionName == "Shoot") keyBindings.setKey("fire", key);
+                                else if (binding.actionName == "Pause") keyBindings.setKey("pause", key);
+
+                                // Save controls to file
+                                ControlsManager::saveControls();
 
                                 // Update input mapping if available
                                 if (inputMapping) {
@@ -423,6 +433,7 @@ namespace rtype {
                                     else if (binding.actionName == "Move Left") actionMask = 4;
                                     else if (binding.actionName == "Move Right") actionMask = 8;
                                     else if (binding.actionName == "Shoot") actionMask = 16;
+                                    else if (binding.actionName == "Pause") actionMask = 32;
 
                                     inputMapping->addBinding(component::input_device::KEYBOARD, key, actionMask);
                                 }

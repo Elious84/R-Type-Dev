@@ -14,7 +14,7 @@ namespace rtype {
 
             void flash_system(
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::flash>& flashes
+                rtype::utils::hybrid_array<rtype::engine::component::flash>& flashes
             ) {
                 float deltaTime = GetFrameTime();
 
@@ -31,8 +31,8 @@ namespace rtype {
 
             void shake_system(
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::shake>& shakes
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::shake>& shakes
             ) {
                 float deltaTime = GetFrameTime();
 
@@ -59,8 +59,8 @@ namespace rtype {
 
             void alpha_system(
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::sprite>& sprites,
-                containers::hybrid_array<rtype::engine::component::alpha>& alphas
+                rtype::utils::hybrid_array<rtype::engine::component::sprite>& sprites,
+                rtype::utils::hybrid_array<rtype::engine::component::alpha>& alphas
             ) {
                 for (auto&& [sprite, alpha] : rtype::Zipper(sprites, alphas)) {
                     // Apply opacity to sprite tint
@@ -70,8 +70,8 @@ namespace rtype {
 
             void flip_system(
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::sprite>& sprites,
-                containers::hybrid_array<rtype::engine::component::flip>& flips
+                rtype::utils::hybrid_array<rtype::engine::component::sprite>& sprites,
+                rtype::utils::hybrid_array<rtype::engine::component::flip>& flips
             ) {
                 for (auto&& [sprite, flip] : rtype::Zipper(sprites, flips)) {
                     // Apply flipping by inverting source rectangle dimensions
@@ -91,8 +91,8 @@ namespace rtype {
 
             void blink_system(
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::visible>& visibles,
-                containers::hybrid_array<rtype::engine::component::blink>& blinks
+                rtype::utils::hybrid_array<rtype::engine::component::visible>& visibles,
+                rtype::utils::hybrid_array<rtype::engine::component::blink>& blinks
             ) {
                 float deltaTime = GetFrameTime();
 
@@ -120,8 +120,8 @@ namespace rtype {
 
             void pulse_system(
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::pulse>& pulses
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::pulse>& pulses
             ) {
                 float deltaTime = GetFrameTime();
 
@@ -145,8 +145,8 @@ namespace rtype {
 
             void color_cycle_system(
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::shape_renderer>& shapes,
-                containers::hybrid_array<rtype::engine::component::color_cycle>& cycles
+                rtype::utils::hybrid_array<rtype::engine::component::shape_renderer>& shapes,
+                rtype::utils::hybrid_array<rtype::engine::component::color_cycle>& cycles
             ) {
                 float deltaTime = GetFrameTime();
 

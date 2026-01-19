@@ -23,7 +23,7 @@ namespace rtype {
              */
             void ui_button_interaction_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::ui_button>& buttons
+                rtype::utils::hybrid_array<rtype::engine::component::ui_button>& buttons
             );
 
             /**
@@ -31,7 +31,7 @@ namespace rtype {
              */
             void ui_slider_interaction_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::ui_slider>& sliders
+                rtype::utils::hybrid_array<rtype::engine::component::ui_slider>& sliders
             );
 
             /**
@@ -39,7 +39,7 @@ namespace rtype {
              */
             void ui_toggle_interaction_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::ui_toggle>& toggles
+                rtype::utils::hybrid_array<rtype::engine::component::ui_toggle>& toggles
             );
 
             /**
@@ -47,7 +47,7 @@ namespace rtype {
              */
             void ui_panel_render_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::ui_panel>& panels
+                rtype::utils::hybrid_array<rtype::engine::component::ui_panel>& panels
             );
 
             /**
@@ -55,7 +55,7 @@ namespace rtype {
              */
             void ui_button_render_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::ui_button>& buttons
+                rtype::utils::hybrid_array<rtype::engine::component::ui_button>& buttons
             );
 
             /**
@@ -63,7 +63,7 @@ namespace rtype {
              */
             void ui_label_render_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::ui_label>& labels
+                rtype::utils::hybrid_array<rtype::engine::component::ui_label>& labels
             );
 
             /**
@@ -71,7 +71,7 @@ namespace rtype {
              */
             void ui_slider_render_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::ui_slider>& sliders
+                rtype::utils::hybrid_array<rtype::engine::component::ui_slider>& sliders
             );
 
             /**
@@ -79,7 +79,7 @@ namespace rtype {
              */
             void ui_toggle_render_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::ui_toggle>& toggles
+                rtype::utils::hybrid_array<rtype::engine::component::ui_toggle>& toggles
             );
 
             /**
@@ -92,7 +92,7 @@ namespace rtype {
              */
             void menu_page_navigation_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::menu_page>& pages
+                rtype::utils::hybrid_array<rtype::engine::component::menu_page>& pages
             );
 
         } // namespace system

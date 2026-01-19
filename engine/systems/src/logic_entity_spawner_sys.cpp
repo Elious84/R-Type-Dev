@@ -15,7 +15,7 @@ static void spawn_entity(rtype::engine::Registry &registry, const std::string &c
 
 static void spawn_entities(const float &deltaTime,
     rtype::engine::Registry &registry,
-    containers::hybrid_array<rtype::engine::component::entity_spawner_cmp> &spawners
+    rtype::utils::hybrid_array<rtype::engine::component::entity_spawner_cmp> &spawners
 )
 {
     rtype::engine::ConfigLoader configLoader(registry);
@@ -32,7 +32,7 @@ static void spawn_entities(const float &deltaTime,
 
 void rtype::engine::system::entity_spawner(const float &deltaTime,
     rtype::engine::Registry &registry,
-    containers::hybrid_array<rtype::engine::component::entity_spawner_cmp> &spawners
+    rtype::utils::hybrid_array<rtype::engine::component::entity_spawner_cmp> &spawners
 )
 {
     if (spawners.begin() != spawners.end())

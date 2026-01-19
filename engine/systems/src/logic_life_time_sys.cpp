@@ -12,7 +12,7 @@ namespace rtype {
         namespace system {
             void life_time(const float &deltaTime,
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::life_time> &lTimes)
+                rtype::utils::hybrid_array<rtype::engine::component::life_time> &lTimes)
             {
                 for (auto &&[i, lTime] : rtype::IndexedZipper(lTimes)) {
                     lTime.time -= deltaTime;

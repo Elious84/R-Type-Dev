@@ -4,5 +4,8 @@
     "scenes": [
         "scenes/scene1.json",
         "scenes/scene2.json"
+    ],
+    "players": [
+        "entity_files/player.json"
     ]
 }

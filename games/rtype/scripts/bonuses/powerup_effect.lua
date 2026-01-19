@@ -56,7 +56,6 @@ local function spawn_indicator(player_id)
         spawn(
             '{'
             .. '"position": { "x": ' .. indicator_x .. ', "y": ' .. indicator_y .. ' },'
-            .. '"proposed_position": { "x": ' .. indicator_x .. ', "y": ' .. indicator_y .. ' },'
             .. '"velocity": { "x": 0.0, "y": 0.0 },'
             .. '"drawable": { "width": ' .. INDICATOR_SIZE .. ', "height": ' .. INDICATOR_SIZE .. ', "r": 0, "g": 255, "b": 0 },'
             .. '"script": { "file": "bonuses/powerup_indicator.lua" }'

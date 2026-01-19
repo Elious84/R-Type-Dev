@@ -13,6 +13,7 @@
 #include "utl_group.hpp"
 #include "graph_effects.hpp"
 #include "ui_pause_menu.hpp"
+#include "logic_game_state.hpp"
 
 const std::unordered_map<
     std::string,
@@ -23,7 +24,7 @@ const std::unordered_map<
         "position",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("x") || !object.contains("y")) {
-                throw ParameterException("the position component must have x and y fields");
+                throw rtype::engine::ParameterException("the position component must have x and y fields");
             }
             try {
                 float x = object["x"].get<float>();
@@ -41,7 +42,7 @@ const std::unordered_map<
         "velocity",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("x") || !object.contains("y")) {
-                throw ParameterException("the velocity component must have x and y fields");
+                throw rtype::engine::ParameterException("the velocity component must have x and y fields");
             }
             try {
                 float x = object["x"].get<float>();
@@ -70,7 +71,7 @@ const std::unordered_map<
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("width") || !object.contains("height") ||
                 !object.contains("r") || !object.contains("g") || !object.contains("b")) {
-                throw ParameterException("the drawable component must have width, height, r, g, and b fields");
+                throw rtype::engine::ParameterException("the drawable component must have width, height, r, g, and b fields");
             }
 
             try {
@@ -103,7 +104,7 @@ const std::unordered_map<
         "script",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("file")) {
-                throw ParameterException("the script component must have a file field");
+                throw rtype::engine::ParameterException("the script component must have a file field");
             }
 
             try {
@@ -139,12 +140,24 @@ const std::unordered_map<
             }
         }
     },
+    // Static body component (cannot be pushed by collisions).
+    {
+        "static_body",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &) {
+            try {
+                loader._registry.addComponent(entity, COMPONENT::static_body{});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for static_body");
+            }
+        }
+    },
     // Rectangular hitbox component.
     {
         "rectangular_hitbox",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("height") || !object.contains("width")) {
-                throw ParameterException("the rectangular hitbox component must have height and width fields");
+                throw rtype::engine::ParameterException("the rectangular hitbox component must have height and width fields");
             }
 
             try {
@@ -163,7 +176,7 @@ const std::unordered_map<
         "circular_hitbox",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("radius")) {
-                throw ParameterException("the circular hitbox component must have radius field");
+                throw rtype::engine::ParameterException("the circular hitbox component must have radius field");
             }
 
             try {
@@ -181,7 +194,7 @@ const std::unordered_map<
         "layer",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("ids")) {
-                throw ParameterException("the layer component must have ids field");
+                throw rtype::engine::ParameterException("the layer component must have ids field");
             }
 
             try {
@@ -203,7 +216,7 @@ const std::unordered_map<
         "mask",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("ids")) {
-                throw ParameterException("the mask component must have ids field");
+                throw rtype::engine::ParameterException("the mask component must have ids field");
             }
 
             if (!object["ids"].is_array()) {
@@ -242,7 +255,7 @@ const std::unordered_map<
         "life_time",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("time")) {
-                throw ParameterException("the mask component must have time field");
+                throw rtype::engine::ParameterException("the mask component must have time field");
             }
             try {
                 loader._registry.addComponent(entity, COMPONENT::life_time{object["time"].get<float>()});
@@ -257,7 +270,7 @@ const std::unordered_map<
         "entity_spawner",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("amount") || !object.contains("spawnInterval") || !object.contains("entityComponents")) {
-                throw ParameterException("the entity_spawner component must have amount, spawnInterval and entityComponents fields");
+                throw rtype::engine::ParameterException("the entity_spawner component must have amount, spawnInterval and entityComponents fields");
             }
             try {
                 unsigned int amount = object["amount"].get<unsigned int>();
@@ -281,7 +294,7 @@ const std::unordered_map<
         "health",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("points") || !object.contains("maxPoints")) {
-                throw ParameterException("the health component must have points and maxPoints fields");
+                throw rtype::engine::ParameterException("the health component must have points and maxPoints fields");
             }
             try {
                 uint32_t points = object["points"].get<uint32_t>();
@@ -298,7 +311,7 @@ const std::unordered_map<
         "regen",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("rate")) {
-                throw ParameterException("the regen component must have the rate field");
+                throw rtype::engine::ParameterException("the regen component must have the rate field");
             }
             try {
                 uint32_t rate = object["rate"].get<uint32_t>();
@@ -314,7 +327,7 @@ const std::unordered_map<
         "decay",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("rate")) {
-                throw ParameterException("the decay component must have the rate field");
+                throw rtype::engine::ParameterException("the decay component must have the rate field");
             }
             try {
                 uint32_t rate = object["rate"].get<uint32_t>();
@@ -399,7 +412,7 @@ const std::unordered_map<
         "text_renderer",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("text")) {
-                throw ParameterException("the text_renderer component must have a text field");
+                throw rtype::engine::ParameterException("the text_renderer component must have a text field");
             }
 
             try {
@@ -424,7 +437,7 @@ const std::unordered_map<
         "audio_source",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("path")) {
-                throw ParameterException("the audio_source component must have a path field");
+                throw rtype::engine::ParameterException("the audio_source component must have a path field");
             }
 
             try {
@@ -444,7 +457,7 @@ const std::unordered_map<
         "music_stream",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("path")) {
-                throw ParameterException("the music_stream component must have a path field");
+                throw rtype::engine::ParameterException("the music_stream component must have a path field");
             }
 
             try {
@@ -490,7 +503,7 @@ const std::unordered_map<
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("x") || !object.contains("y") ||
                 !object.contains("width") || !object.contains("height")) {
-                throw ParameterException("the ui_button component must have x, y, width, and height fields");
+                throw rtype::engine::ParameterException("the ui_button component must have x, y, width, and height fields");
             }
 
             try {
@@ -514,7 +527,7 @@ const std::unordered_map<
         "ui_label",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("x") || !object.contains("y") || !object.contains("text")) {
-                throw ParameterException("the ui_label component must have x, y, and text fields");
+                throw rtype::engine::ParameterException("the ui_label component must have x, y, and text fields");
             }
 
             try {
@@ -544,7 +557,7 @@ const std::unordered_map<
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("x") || !object.contains("y") ||
                 !object.contains("width") || !object.contains("height")) {
-                throw ParameterException("the ui_slider component must have x, y, width, and height fields");
+                throw rtype::engine::ParameterException("the ui_slider component must have x, y, width, and height fields");
             }
 
             try {
@@ -571,7 +584,7 @@ const std::unordered_map<
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("x") || !object.contains("y") ||
                 !object.contains("width") || !object.contains("height")) {
-                throw ParameterException("the ui_panel component must have x, y, width, and height fields");
+                throw rtype::engine::ParameterException("the ui_panel component must have x, y, width, and height fields");
             }
 
             try {
@@ -615,7 +628,7 @@ const std::unordered_map<
         "sprite",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("path")) {
-                throw ParameterException("the sprite component must have a path field");
+                throw rtype::engine::ParameterException("the sprite component must have a path field");
             }
 
             try {
@@ -794,8 +807,11 @@ const std::unordered_map<
         "pause_state",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &) {
             try {
+                std::cout << "DEBUG: Creating pause_state component for entity " << entity << std::endl;
                 loader._registry.addComponent(entity, COMPONENT::pause_state{});
+                std::cout << "DEBUG: pause_state component created successfully" << std::endl;
             } catch (const nlohmann::json::exception &) {
+                std::cerr << "ERROR: Failed to create pause_state component" << std::endl;
                 throw TypeException("one or many fields are not of the required type for pause_state");
             }
         }
@@ -821,7 +837,7 @@ const std::unordered_map<
         "ui_button_action",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("action")) {
-                throw ParameterException("the ui_button_action component must have an action field");
+                throw rtype::engine::ParameterException("the ui_button_action component must have an action field");
             }
 
             try {
@@ -862,7 +878,7 @@ const std::unordered_map<
         "ui_control_binding",
         [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
             if (!object.contains("actionName")) {
-                throw ParameterException("the ui_control_binding component must have an actionName field");
+                throw rtype::engine::ParameterException("the ui_control_binding component must have an actionName field");
             }
 
             try {
@@ -873,6 +889,37 @@ const std::unordered_map<
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for ui_control_binding");
+            }
+        }
+    },
+    // Game State component (win/lose tracking).
+    {
+        "game_state",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            try {
+                COMPONENT::game_state gameState;
+
+                // Parse initial state (default: PLAYING)
+                std::string stateStr = object.value("state", "PLAYING");
+                if (stateStr == "WON") {
+                    gameState.state = COMPONENT::GameStateType::WON;
+                } else if (stateStr == "LOST") {
+                    gameState.state = COMPONENT::GameStateType::LOST;
+                } else {
+                    gameState.state = COMPONENT::GameStateType::PLAYING;
+                }
+
+                // Scene IDs for win/lose transitions
+                gameState.winSceneId = object.value("winSceneId", 0);
+                gameState.loseSceneId = object.value("loseSceneId", 0);
+
+                // Transition delay (time before switching scenes)
+                gameState.transitionDelay = object.value("transitionDelay", 0.0f);
+
+                loader._registry.addComponent(entity, std::move(gameState));
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for game_state");
             }
         }
     }

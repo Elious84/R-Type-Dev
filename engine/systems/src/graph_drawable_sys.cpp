@@ -10,8 +10,8 @@
 void rtype::engine::system::drawable_render_system(
     const float &,
     rtype::engine::Registry& registry,
-    containers::hybrid_array<rtype::engine::component::position>& positions,
-    containers::hybrid_array<rtype::engine::component::drawable>& drawables
+    rtype::utils::hybrid_array<rtype::engine::component::position>& positions,
+    rtype::utils::hybrid_array<rtype::engine::component::drawable>& drawables
 ) {
     // Get layer components for sorting
     auto& layers = registry.getComponents<rtype::engine::component::layer>();
@@ -66,8 +66,8 @@ void rtype::engine::system::drawable_render_system(
 void rtype::engine::system::position_shape_render_system(
     const float &,
     rtype::engine::Registry&,
-    containers::hybrid_array<rtype::engine::component::position>& positions,
-    containers::hybrid_array<rtype::engine::component::shape_renderer>& shapes
+    rtype::utils::hybrid_array<rtype::engine::component::position>& positions,
+    rtype::utils::hybrid_array<rtype::engine::component::shape_renderer>& shapes
 ) {
     using ShapeType = rtype::engine::component::shape_renderer::ShapeType;
 

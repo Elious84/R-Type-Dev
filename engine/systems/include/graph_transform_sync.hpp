@@ -31,8 +31,8 @@ namespace rtype {
             void sync_transform_position_system(
                 const float &deltaTime,
                 rtype::engine::Registry& registry,
-                containers::hybrid_array<rtype::engine::component::position>& positions,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms
+                rtype::utils::hybrid_array<rtype::engine::component::position>& positions,
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms
             );
 
         } // namespace system

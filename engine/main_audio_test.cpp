@@ -613,16 +613,18 @@ int main() {
 
         // Status bar
         DrawRectangle(0, 0, 1280, 30, {10, 10, 20, 200});
-        const char* sectionName = "";
-        switch (currentSection) {
-            case TestSection::MAIN_MENU: sectionName = "Main Menu"; break;
-            case TestSection::BASIC_AUDIO: sectionName = "Basic Audio"; break;
-            case TestSection::MUSIC_STREAMING: sectionName = "Music Streaming"; break;
-            case TestSection::AUDIO_MIXING: sectionName = "Audio Mixing"; break;
-            case TestSection::ADVANCED_FEATURES: sectionName = "Advanced Features"; break;
-            case TestSection::SPATIAL_AUDIO: sectionName = "Spatial Audio"; break;
-        }
-        DrawText(TextFormat("Section: %s", sectionName), 10, 5, 20, SKYBLUE);
+        const std::string sectionName = [currentSection]() -> std::string {
+            switch (currentSection) {
+                case TestSection::MAIN_MENU: return "Main Menu";
+                case TestSection::BASIC_AUDIO: return "Basic Audio";
+                case TestSection::MUSIC_STREAMING: return "Music Streaming";
+                case TestSection::AUDIO_MIXING: return "Audio Mixing";
+                case TestSection::ADVANCED_FEATURES: return "Advanced Features";
+                case TestSection::SPATIAL_AUDIO: return "Spatial Audio";
+                default: return "";
+            }
+        }();
+        DrawText(TextFormat("Section: %s", sectionName.c_str()), 10, 5, 20, SKYBLUE);
         DrawText(TextFormat("FPS: %d", GetFPS()), 1180, 5, 20, LIME);
 
         // Instructions

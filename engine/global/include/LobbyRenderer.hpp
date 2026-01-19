@@ -14,6 +14,18 @@
 #include "net_data_packets.hpp"
 
 namespace rtype::engine {
+
+    /**
+     * @brief Configuration for LobbyRenderer sprites
+     */
+    struct LobbyConfig {
+        std::string spriteSheetPath = "";
+        int spriteWidth = 33;
+        int spriteHeight = 17;
+        int spritesPerRow = 5;
+        float scale = 3.0f;
+    };
+
     /**
      * @brief Handles rendering of the lobby UI
      */
@@ -28,6 +40,13 @@ namespace rtype::engine {
              * @brief Destroy the LobbyRenderer object
              */
             ~LobbyRenderer();
+
+            /**
+             * @brief Configure the lobby renderer with game-specific assets
+             *
+             * @param config Configuration for lobby visuals
+             */
+            void configure(const LobbyConfig &config);
 
             /**
              * @brief Render the lobby UI
@@ -60,6 +79,20 @@ namespace rtype::engine {
             void renderPlayer(const rtype::engine::network::player_t& player, int x, int y);
 
             /**
+             * @brief Render a placeholder when no texture is available
+             *
+             * @param x X position
+             * @param y Y position
+             * @param clientId Client ID for color variation
+             */
+            void renderPlaceholder(int x, int y, uint8_t clientId);
+
+            /**
+             * @brief Lobby configuration
+             */
+            LobbyConfig _config;
+
+            /**
              * @brief Player sprite sheet texture
              */
             Texture2D _playerSpriteSheet;
@@ -70,10 +103,9 @@ namespace rtype::engine {
             bool _textureLoaded;
 
             /**
-             * @brief Sprite dimensions
+             * @brief Whether lobby has been configured
              */
-            static constexpr int SPRITE_WIDTH = 33;
-            static constexpr int SPRITE_HEIGHT = 17;
+            bool _configured;
     };
 }
 

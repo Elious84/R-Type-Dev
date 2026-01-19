@@ -9,15 +9,15 @@ All systems must take a delta time (const float &deltaTime) and the registry (rt
 
 All the component arrays that will be used by this system must also be added as arguments as :
 ```cpp
-containers::hybrid_array<COMPONENT::component1> &
+rtype::utils::hybrid_array<COMPONENT::component1> &
 ```
 
 ### Example :
 ```cpp
 void example_system(const float &deltaTime,
     rtype::engine::Registry &registry,
-    containers::hybrid_array<COMPONENT::component1> &componentsArray1,
-    containers::hybrid_array<COMPONENT::component2> &componentsArray2
+    rtype::utils::hybrid_array<COMPONENT::component1> &componentsArray1,
+    rtype::utils::hybrid_array<COMPONENT::component2> &componentsArray2
 );
 ```
 
@@ -39,9 +39,9 @@ void example_system(const float &deltaTime,
  */
 void movement_system(const float &deltaTime,
     rtype::engine::Registry &registry,
-    containers::hybrid_array<COMPONENT::position> &poss,
-    containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
-    containers::hybrid_array<COMPONENT::velocity> &vels
+    rtype::utils::hybrid_array<COMPONENT::position> &poss,
+    rtype::utils::hybrid_array<COMPONENT::proposed_position> &pPoss,
+    rtype::utils::hybrid_array<COMPONENT::velocity> &vels
 );
 ```
 

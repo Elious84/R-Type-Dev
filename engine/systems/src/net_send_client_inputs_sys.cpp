@@ -8,7 +8,7 @@
 #include "net_send_client_inputs_sys.hpp"
 
 void rtype::engine::system::send_client_inputs_system(rtype::engine::network::Client &client,
-    containers::hybrid_array<rtype::engine::component::controllable> &ctrls
+    rtype::utils::hybrid_array<rtype::engine::component::controllable> &ctrls
 ) {
     // Send client inputs done during the tick.
     rtype::engine::network::Serialization ser;

@@ -27,7 +27,7 @@ namespace rtype {
             */
             void entity_spawner(const float &deltaTime,
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::entity_spawner_cmp> &spawners
+                rtype::utils::hybrid_array<rtype::engine::component::entity_spawner_cmp> &spawners
             );
         }
     }

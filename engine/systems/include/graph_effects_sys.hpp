@@ -27,7 +27,7 @@ namespace rtype {
              */
             void flash_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::flash>& flashes
+                rtype::utils::hybrid_array<rtype::engine::component::flash>& flashes
             );
 
             /**
@@ -41,8 +41,8 @@ namespace rtype {
              */
             void shake_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::shake>& shakes
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::shake>& shakes
             );
 
             /**
@@ -56,8 +56,8 @@ namespace rtype {
              */
             void alpha_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::sprite>& sprites,
-                containers::hybrid_array<rtype::engine::component::alpha>& alphas
+                rtype::utils::hybrid_array<rtype::engine::component::sprite>& sprites,
+                rtype::utils::hybrid_array<rtype::engine::component::alpha>& alphas
             );
 
             /**
@@ -71,8 +71,8 @@ namespace rtype {
              */
             void flip_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::sprite>& sprites,
-                containers::hybrid_array<rtype::engine::component::flip>& flips
+                rtype::utils::hybrid_array<rtype::engine::component::sprite>& sprites,
+                rtype::utils::hybrid_array<rtype::engine::component::flip>& flips
             );
 
             /**
@@ -86,8 +86,8 @@ namespace rtype {
              */
             void blink_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::visible>& visibles,
-                containers::hybrid_array<rtype::engine::component::blink>& blinks
+                rtype::utils::hybrid_array<rtype::engine::component::visible>& visibles,
+                rtype::utils::hybrid_array<rtype::engine::component::blink>& blinks
             );
 
             /**
@@ -101,8 +101,8 @@ namespace rtype {
              */
             void pulse_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::pulse>& pulses
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::pulse>& pulses
             );
 
             /**
@@ -116,8 +116,8 @@ namespace rtype {
              */
             void color_cycle_system(
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::shape_renderer>& shapes,
-                containers::hybrid_array<rtype::engine::component::color_cycle>& cycles
+                rtype::utils::hybrid_array<rtype::engine::component::shape_renderer>& shapes,
+                rtype::utils::hybrid_array<rtype::engine::component::color_cycle>& cycles
             );
 
         } // namespace system

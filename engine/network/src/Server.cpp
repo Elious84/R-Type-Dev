@@ -185,7 +185,7 @@ void rtype::engine::network::Server::kickAllClients(const Reason &reason) {
 }
 
 void rtype::engine::network::Server::initControllableEntities(rtype::engine::Registry &registry) {
-        const containers::hybrid_array<rtype::engine::component::controllable> &controllables
+        const rtype::utils::hybrid_array<rtype::engine::component::controllable> &controllables
             = registry.getComponents<rtype::engine::component::controllable>();
 
         // Iterate through all entities to find controllable ones
@@ -419,12 +419,10 @@ const std::unordered_map<uint64_t, size_t> &rtype::engine::network::Server::getC
 }
 
 void rtype::engine::network::Server::sendDestroyedEntities() {
-    std::queue<size_t> destroyedEntities = this->_registry.getAndClearDestroyedEntities();
+    rtype::utils::PopQueue<size_t> &destroyedEntities = this->_registry.getDestroyedEntities();
 
     while (!destroyedEntities.empty()) {
-        size_t entityId = destroyedEntities.front();
-        destroyedEntities.pop();
-
+        size_t entityId = destroyedEntities.pop();
         entity_destroy_packet_t packet;
         packet.entity_id = entityId;
 

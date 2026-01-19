@@ -11,7 +11,7 @@
                     "scaleY": 3.125
                 },
                 "sprite": {
-                    "path": "engine/assets/sprites/level1.png"
+                    "path": "games/rtype/assets/sprites/level1.png"
                 },
                 "scrolling_background": {
                     "scrollSpeedX": 50.0,

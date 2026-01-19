@@ -15,8 +15,8 @@ namespace rtype {
             void sync_transform_position_system(
                 const float &,
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::position>& positions,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms
+                rtype::utils::hybrid_array<rtype::engine::component::position>& positions,
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms
             ) {
                 for (auto&& [pos, transform] : rtype::Zipper(positions, transforms)) {
                     // Update transform2d.position to match position component
