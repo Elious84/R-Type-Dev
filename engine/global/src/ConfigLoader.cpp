@@ -55,6 +55,10 @@ void rtype::engine::ConfigLoader::loadConfig(const std::string &configFilePath)
             }
         );
     }
+    if (data.contains("players"))
+        this->loadConfigFiles(data, "players", [this](const std::string &configFilePath){ this->loadEntitiesConfig(configFilePath); });
+    else
+        std::cerr << "CONFIGLOADER: no 'players' found" << std::endl;
     if (data.contains("scenes")) {
         this->loadConfigFiles(data, "scenes", [this](const std::string &configFilePath)
             {
