@@ -13,6 +13,7 @@
 #include "Exceptions.hpp"
 #include "LetterBox.hpp"
 #include "FastVector.hpp"
+#include "PopQueue.hpp"
 #include <map>
 #include <concepts>
 #include <memory>
@@ -327,11 +328,11 @@ namespace rtype::engine {
             const rtype::utils::FastVector<size_t> &getLiveEntities();
 
             /**
-             * @brief Get and clear recently destroyed entities queue.
+             * @brief Get recently destroyed entities queue.
              *
-             * @return std::queue<size_t> Queue of recently destroyed entity IDs.
+             * @return <size_t> Queue of recently destroyed entity IDs.
              */
-            std::queue<size_t> getAndClearDestroyedEntities();
+            rtype::utils::PopQueue<size_t> &getDestroyedEntities();
 
             // ------------------ OTHER -----------------
 
@@ -377,7 +378,7 @@ namespace rtype::engine {
             /**
              * @brief Queue of recently destroyed entity IDs for network notification.
              */
-            std::queue<size_t> _recentlyDestroyedEntities;
+            rtype::utils::PopQueue<size_t> _destroyedEntities;
     };
 }
 

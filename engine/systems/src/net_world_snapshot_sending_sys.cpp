@@ -9,7 +9,7 @@
 
 void rtype::engine::system::send_world_snapshot_system(rtype::engine::network::Server &server)
 {
-    server.sendWorldUpdate(true);
     server.sendDestroyedEntities();
+    server.sendWorldUpdate(true);
     server.sendLastInputIDReceived();
 }
