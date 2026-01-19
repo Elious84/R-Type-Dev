@@ -145,7 +145,6 @@ local function spawn_projectile(turret_pos, player)
     spawn(
         '{'
         .. '"position": { "x": ' .. spawn_x .. ', "y": ' .. spawn_y .. ' },'
-        .. '"proposed_position": { "x": ' .. spawn_x .. ', "y": ' .. spawn_y .. ' },'
         .. '"velocity": { "x": ' .. vel_x .. ', "y": ' .. vel_y .. ' },'
         .. '"transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 1.5, "scaleY": 1.5 },'
         .. '"sprite": { "path": "engine/assets/sprites/misille.gif", "srcX": 0, "srcY": 0, "srcWidth": 15, "srcHeight": 12 },'

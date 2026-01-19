@@ -51,7 +51,6 @@ local function spawn_explosion(x, y, scale)
     spawn(
         '{'
         .. '"position": { "x": ' .. exp_x .. ', "y": ' .. exp_y .. ' },'
-        .. '"proposed_position": { "x": ' .. exp_x .. ', "y": ' .. exp_y .. ' },'
         .. '"velocity": { "x": ' .. SCROLL_SPEED_X .. ', "y": 0.0 },'
         .. '"transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": ' .. scale .. ', "scaleY": ' .. scale .. ' },'
         .. '"sprite": { "path": "' .. EXPLOSION_SPRITE .. '", "srcX": 0, "srcY": 0, "srcWidth": ' .. EXPLOSION_FRAME_WIDTH .. ', "srcHeight": ' .. EXPLOSION_FRAME_HEIGHT .. ' },'
@@ -89,7 +88,6 @@ local function spawn_bonus_chance(x, y)
         spawn(
             '{'
             .. '"position": { "x": ' .. x .. ', "y": ' .. y .. ' },'
-            .. '"proposed_position": { "x": ' .. x .. ', "y": ' .. y .. ' },'
             .. '"velocity": { "x": -100.0, "y": 0.0 },'
             .. '"drawable": { "width": 20.0, "height": 20.0, "r": ' .. color_r .. ', "g": ' .. color_g .. ', "b": ' .. color_b .. ' },'
             .. '"collision": {},'
