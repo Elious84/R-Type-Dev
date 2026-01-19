@@ -69,7 +69,6 @@ local function apply_shield(player_id)
         spawn(
             '{'
             .. '"position": { "x": ' .. (pos.x - 10) .. ', "y": ' .. (pos.y - 10) .. ' },'
-            .. '"proposed_position": { "x": ' .. (pos.x - 10) .. ', "y": ' .. (pos.y - 10) .. ' },'
             .. '"velocity": { "x": 0.0, "y": 0.0 },'
             .. '"drawable": { "width": 86.0, "height": 54.0, "r": 50, "g": 150, "b": 255 },'
             .. '"layer": { "ids": [0] },'
@@ -86,7 +85,6 @@ local function apply_shield(player_id)
             spawn(
                 '{'
                 .. '"position": { "x": ' .. (pos.x + offset_x) .. ', "y": ' .. (pos.y + offset_y) .. ' },'
-                .. '"proposed_position": { "x": ' .. (pos.x + offset_x) .. ', "y": ' .. (pos.y + offset_y) .. ' },'
                 .. '"velocity": { "x": ' .. (math.cos(angle) * 50) .. ', "y": ' .. (math.sin(angle) * 50) .. ' },'
                 .. '"drawable": { "width": 5.0, "height": 5.0, "r": 100, "g": 150, "b": 255 },'
                 .. '"script": { "file": "bonuses/particle_fade.lua" }'

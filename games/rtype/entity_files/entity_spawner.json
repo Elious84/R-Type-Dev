@@ -10,7 +10,6 @@
                     "spawnInterval": 2,
                     "entityComponents": {
                         "position": {"x": 800.0, "y": 300.0},
-                        "proposed_position": {"x": 800.0, "y": 300.0},
                         "velocity": {"x": -75.0, "y": 0.0},
                         "drawable": {"width": 70.0, "height": 70.0, "r": 255, "g": 0, "b": 0},
                         "layer": {"ids": [2]},
