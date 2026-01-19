@@ -363,8 +363,6 @@ namespace rtype::engine {
              */
             std::unordered_set<size_t> _deadEntities;
 
-            std::vector<size_t> _liveEntities;
-
             /**
              * @brief Global component version.
              */
