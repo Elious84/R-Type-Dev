@@ -28,8 +28,16 @@ rtype::engine::Entity rtype::engine::Registry::entityFromIndex(size_t idx) {
 void rtype::engine::Registry::clearEntities() {
     if (this->_nextId <= 0)
         return;
-    for (size_t entity = 0 ; entity < this->_nextId - 1 ; entity++)
+    for (size_t entity = 0 ; entity < this->_nextId - 1 ; entity++) {
         this->killEntity(entity);
+    }
+}
+
+size_t rtype::engine::Registry::getLastEntityI() const
+{
+    if (this->_nextId > 0)
+        return this->_nextId - 1;
+    return 0;
 }
 
 void rtype::engine::Registry::killEntity(const rtype::engine::Entity &e) {

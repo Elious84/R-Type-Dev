@@ -4,7 +4,6 @@
             "name": "Walker_Enemy_1",
             "components": {
                 "position": { "x": 800.0, "y": 509.0 },
-                "proposed_position": { "x": 800.0, "y": 509.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": { "path": "engine/assets/sprites/enemie-robot-crash.gif", "srcX": 0, "srcY": 0, "srcWidth": 33, "srcHeight": 33 },
@@ -19,7 +18,6 @@
             "name": "Walker_Enemy_2",
             "components": {
                 "position": { "x": 1200.0, "y": 509.0 },
-                "proposed_position": { "x": 1200.0, "y": 509.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": { "path": "engine/assets/sprites/enemie-robot-crash.gif", "srcX": 0, "srcY": 0, "srcWidth": 33, "srcHeight": 33 },
@@ -34,7 +32,6 @@
             "name": "Walker_Enemy_3",
             "components": {
                 "position": { "x": 1700.0, "y": 509.0 },
-                "proposed_position": { "x": 1700.0, "y": 509.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": { "path": "engine/assets/sprites/enemie-robot-crash.gif", "srcX": 0, "srcY": 0, "srcWidth": 33, "srcHeight": 33 },
@@ -49,7 +46,6 @@
             "name": "Walker_Enemy_4",
             "components": {
                 "position": { "x": 2500.0, "y": 509.0 },
-                "proposed_position": { "x": 2500.0, "y": 509.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": { "path": "engine/assets/sprites/enemie-robot-crash.gif", "srcX": 0, "srcY": 0, "srcWidth": 33, "srcHeight": 33 },
@@ -64,7 +60,6 @@
             "name": "Walker_Enemy_5",
             "components": {
                 "position": { "x": 3200.0, "y": 509.0 },
-                "proposed_position": { "x": 3200.0, "y": 509.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": { "path": "engine/assets/sprites/enemie-robot-crash.gif", "srcX": 0, "srcY": 0, "srcWidth": 33, "srcHeight": 33 },
@@ -79,7 +74,6 @@
             "name": "Walker_Enemy_6",
             "components": {
                 "position": { "x": 3900.0, "y": 509.0 },
-                "proposed_position": { "x": 3900.0, "y": 509.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": { "path": "engine/assets/sprites/enemie-robot-crash.gif", "srcX": 0, "srcY": 0, "srcWidth": 33, "srcHeight": 33 },
@@ -94,7 +88,6 @@
             "name": "Walker_Enemy_7",
             "components": {
                 "position": { "x": 4600.0, "y": 509.0 },
-                "proposed_position": { "x": 4600.0, "y": 509.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": { "path": "engine/assets/sprites/enemie-robot-crash.gif", "srcX": 0, "srcY": 0, "srcWidth": 33, "srcHeight": 33 },
@@ -109,7 +102,6 @@
             "name": "Walker_Enemy_8",
             "components": {
                 "position": { "x": 5300.0, "y": 509.0 },
-                "proposed_position": { "x": 5300.0, "y": 509.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": { "path": "engine/assets/sprites/enemie-robot-crash.gif", "srcX": 0, "srcY": 0, "srcWidth": 33, "srcHeight": 33 },
@@ -124,7 +116,6 @@
             "name": "Walker_Enemy_9",
             "components": {
                 "position": { "x": 6000.0, "y": 509.0 },
-                "proposed_position": { "x": 6000.0, "y": 509.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": { "path": "engine/assets/sprites/enemie-robot-crash.gif", "srcX": 0, "srcY": 0, "srcWidth": 33, "srcHeight": 33 },
@@ -139,7 +130,6 @@
             "name": "Walker_Enemy_10",
             "components": {
                 "position": { "x": 6700.0, "y": 509.0 },
-                "proposed_position": { "x": 6700.0, "y": 509.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": { "path": "engine/assets/sprites/enemie-robot-crash.gif", "srcX": 0, "srcY": 0, "srcWidth": 33, "srcHeight": 33 },
@@ -154,7 +144,6 @@
             "name": "Walker_Enemy_11",
             "components": {
                 "position": { "x": 7400.0, "y": 509.0 },
-                "proposed_position": { "x": 7400.0, "y": 509.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": { "path": "engine/assets/sprites/enemie-robot-crash.gif", "srcX": 0, "srcY": 0, "srcWidth": 33, "srcHeight": 33 },
@@ -169,7 +158,6 @@
             "name": "Walker_Enemy_12",
             "components": {
                 "position": { "x": 8100.0, "y": 509.0 },
-                "proposed_position": { "x": 8100.0, "y": 509.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": { "path": "engine/assets/sprites/enemie-robot-crash.gif", "srcX": 0, "srcY": 0, "srcWidth": 33, "srcHeight": 33 },

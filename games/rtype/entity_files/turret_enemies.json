@@ -4,7 +4,6 @@
             "name": "Turret_Floor_1",
             "components": {
                 "position": { "x": 900.0, "y": 541.0 },
-                "proposed_position": { "x": 900.0, "y": 541.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
@@ -25,7 +24,6 @@
             "name": "Turret_Floor_2",
             "components": {
                 "position": { "x": 1800.0, "y": 541.0 },
-                "proposed_position": { "x": 1800.0, "y": 541.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
@@ -46,7 +44,6 @@
             "name": "Turret_Floor_3",
             "components": {
                 "position": { "x": 2700.0, "y": 541.0 },
-                "proposed_position": { "x": 2700.0, "y": 541.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
@@ -67,7 +64,6 @@
             "name": "Turret_Floor_4",
             "components": {
                 "position": { "x": 4700.0, "y": 541.0 },
-                "proposed_position": { "x": 4700.0, "y": 541.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
@@ -88,7 +84,6 @@
             "name": "Turret_Floor_5",
             "components": {
                 "position": { "x": 5500.0, "y": 541.0 },
-                "proposed_position": { "x": 5500.0, "y": 541.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
@@ -109,7 +104,6 @@
             "name": "Turret_Floor_6",
             "components": {
                 "position": { "x": 7500.0, "y": 541.0 },
-                "proposed_position": { "x": 7500.0, "y": 541.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
@@ -130,7 +124,6 @@
             "name": "Turret_Ceiling_1",
             "components": {
                 "position": { "x": 1000.0, "y": 25.0 },
-                "proposed_position": { "x": 1000.0, "y": 25.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
@@ -151,7 +144,6 @@
             "name": "Turret_Ceiling_2",
             "components": {
                 "position": { "x": 2200.0, "y": 25.0 },
-                "proposed_position": { "x": 2200.0, "y": 25.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
@@ -172,7 +164,6 @@
             "name": "Turret_Ceiling_3",
             "components": {
                 "position": { "x": 3000.0, "y": 25.0 },
-                "proposed_position": { "x": 3000.0, "y": 25.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
@@ -193,7 +184,6 @@
             "name": "Turret_Ceiling_4",
             "components": {
                 "position": { "x": 3900.0, "y": 25.0 },
-                "proposed_position": { "x": 3900.0, "y": 25.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
@@ -214,7 +204,6 @@
             "name": "Turret_Ceiling_5",
             "components": {
                 "position": { "x": 5000.0, "y": 25.0 },
-                "proposed_position": { "x": 5000.0, "y": 25.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
@@ -235,7 +224,6 @@
             "name": "Turret_Ceiling_6",
             "components": {
                 "position": { "x": 6200.0, "y": 25.0 },
-                "proposed_position": { "x": 6200.0, "y": 25.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
@@ -256,7 +244,6 @@
             "name": "Turret_Ceiling_7",
             "components": {
                 "position": { "x": 7450.0, "y": 25.0 },
-                "proposed_position": { "x": 7450.0, "y": 25.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {
@@ -277,7 +264,6 @@
             "name": "Turret_Ceiling_8",
             "components": {
                 "position": { "x": 8100.0, "y": 25.0 },
-                "proposed_position": { "x": 8100.0, "y": 25.0 },
                 "velocity": { "x": -156.25, "y": 0.0 },
                 "transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },
                 "sprite": {

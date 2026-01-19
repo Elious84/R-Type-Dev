@@ -116,7 +116,6 @@ local function spawn_health_bar_background()
     spawn(
         '{'
         .. '"position": { "x": ' .. (HEALTH_BAR_X - HEALTH_BAR_BORDER) .. ', "y": ' .. (HEALTH_BAR_Y - HEALTH_BAR_BORDER) .. ' },'
-        .. '"proposed_position": { "x": ' .. (HEALTH_BAR_X - HEALTH_BAR_BORDER) .. ', "y": ' .. (HEALTH_BAR_Y - HEALTH_BAR_BORDER) .. ' },'
         .. '"velocity": { "x": 0.0, "y": 0.0 },'
         .. '"drawable": { "width": ' .. (HEALTH_BAR_WIDTH + HEALTH_BAR_BORDER * 2) .. ', "height": ' .. (HEALTH_BAR_HEIGHT + HEALTH_BAR_BORDER * 2) .. ', "r": 30, "g": 30, "b": 30 },'
         .. '"layer": { "ids": [' .. LAYERS.EFFECT .. '] }'
@@ -127,7 +126,6 @@ local function spawn_health_bar_background()
     spawn(
         '{'
         .. '"position": { "x": ' .. HEALTH_BAR_X .. ', "y": ' .. HEALTH_BAR_Y .. ' },'
-        .. '"proposed_position": { "x": ' .. HEALTH_BAR_X .. ', "y": ' .. HEALTH_BAR_Y .. ' },'
         .. '"velocity": { "x": 0.0, "y": 0.0 },'
         .. '"drawable": { "width": ' .. HEALTH_BAR_WIDTH .. ', "height": ' .. HEALTH_BAR_HEIGHT .. ', "r": 80, "g": 20, "b": 20 },'
         .. '"layer": { "ids": [' .. LAYERS.EFFECT .. '] }'
@@ -147,7 +145,6 @@ local function spawn_health_bar_fill(health_percent)
     spawn(
         '{'
         .. '"position": { "x": ' .. HEALTH_BAR_X .. ', "y": ' .. HEALTH_BAR_Y .. ' },'
-        .. '"proposed_position": { "x": ' .. HEALTH_BAR_X .. ', "y": ' .. HEALTH_BAR_Y .. ' },'
         .. '"velocity": { "x": 0.0, "y": 0.0 },'
         .. '"drawable": { "width": ' .. fill_width .. ', "height": ' .. HEALTH_BAR_HEIGHT .. ', "r": ' .. r .. ', "g": ' .. g .. ', "b": ' .. b .. ' },'
         .. '"life_time": { "time": 0.1 },'
@@ -210,7 +207,6 @@ local function spawn_projectile(boss_pos, angle)
     spawn(
         '{'
         .. '"position": { "x": ' .. spawn_x .. ', "y": ' .. spawn_y .. ' },'
-        .. '"proposed_position": { "x": ' .. spawn_x .. ', "y": ' .. spawn_y .. ' },'
         .. '"velocity": { "x": ' .. vel_x .. ', "y": ' .. vel_y .. ' },'
         .. '"drawable": { "width": ' .. PROJ_SIZE .. ', "height": ' .. PROJ_SIZE .. ', "r": 255, "g": 200, "b": 50 },'
         .. '"collision": {},'
@@ -243,7 +239,6 @@ local function spawn_aimed_projectile(boss_pos, dir_x, dir_y)
     spawn(
         '{'
         .. '"position": { "x": ' .. spawn_x .. ', "y": ' .. spawn_y .. ' },'
-        .. '"proposed_position": { "x": ' .. spawn_x .. ', "y": ' .. spawn_y .. ' },'
         .. '"velocity": { "x": ' .. vel_x .. ', "y": ' .. vel_y .. ' },'
         .. '"drawable": { "width": ' .. PROJ_SIZE .. ', "height": ' .. PROJ_SIZE .. ', "r": 255, "g": 200, "b": 50 },'
         .. '"collision": {},'
@@ -298,7 +293,6 @@ local function spawn_minion(boss_pos)
     spawn(
         '{'
         .. '"position": { "x": ' .. spawn_x .. ', "y": ' .. spawn_y .. ' },'
-        .. '"proposed_position": { "x": ' .. spawn_x .. ', "y": ' .. spawn_y .. ' },'
         .. '"velocity": { "x": -100.0, "y": 0.0 },'
         .. '"drawable": { "width": ' .. MINION_SIZE .. ', "height": ' .. MINION_SIZE .. ', "r": 255, "g": 100, "b": 50 },'
         .. '"collision": {},'
@@ -326,7 +320,6 @@ local function spawn_death_explosion(pos)
         spawn(
             '{'
             .. '"position": { "x": ' .. exp_x .. ', "y": ' .. exp_y .. ' },'
-            .. '"proposed_position": { "x": ' .. exp_x .. ', "y": ' .. exp_y .. ' },'
             .. '"velocity": { "x": 0.0, "y": 0.0 },'
             .. '"transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 3.0, "scaleY": 3.0 },'
             .. '"sprite": { "path": "engine/assets/sprites/explosion-tir.png", "srcX": 0, "srcY": 0, "srcWidth": 32, "srcHeight": 32 },'

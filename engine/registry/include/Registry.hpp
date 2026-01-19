@@ -61,7 +61,7 @@ namespace rtype::engine {
             template <typename Component>
             struct VersionedStorage {
                 containers::hybrid_array<Component> components;
-                containers::hybrid_array<uint32_t> versions;
+                containers::hybrid_array<uint64_t> versions;
             };
 
             /**
@@ -99,7 +99,6 @@ namespace rtype::engine {
              *
              * Provides access to the internal VersionedStorage containing both the
              * component array and its associated version data.
-             * Automatically creates the storage if it doesn't exist (for non-copyable components).
              *
              * @tparam Component Component type to retrieve.
              * @return Reference to the component's VersionedStorage.
@@ -107,21 +106,10 @@ namespace rtype::engine {
             template <typename Component>
             VersionedStorage<Component> &getStorage() {
                 std::type_index key(typeid(Component));
-                auto it = this->_componentsArrays.find(key);
+                std::unordered_map<std::type_index, std::any>::iterator it = this->_componentsArrays.find(key);
 
                 if (it == this->_componentsArrays.end()) {
-                    // Store as shared_ptr to handle non-copyable types like sprite
-                    // shared_ptr is copyable (unlike unique_ptr), which is required by std::any
-                    this->_componentsArrays[key] = std::make_any<std::shared_ptr<VersionedStorage<Component>>>(
-                        std::make_shared<VersionedStorage<Component>>()
-                    );
-                    this->_eraseFunctions[key] =
-                        [](rtype::engine::Registry &reg, const rtype::engine::Entity &e) {
-                            VersionedStorage<Component> &storage = reg.getStorage<Component>();
-                            storage.components.erase(e._id);
-                            storage.versions.erase(e._id);
-                        };
-                    return *std::any_cast<std::shared_ptr<VersionedStorage<Component>> &>(this->_componentsArrays[key]);
+                    throw rtype::engine::IndexException("invalid key");
                 }
                 return *std::any_cast<std::shared_ptr<VersionedStorage<Component>> &>(it->second);
             }
@@ -144,9 +132,7 @@ namespace rtype::engine {
 
                 if (it == this->_componentsArrays.end())
                     throw rtype::engine::IndexException("invalid key");
-                // std::any stores non-const types, so we need to const_cast for the cast
-                // This is safe because we're only returning a const reference and not modifying the object
-                auto& ptr = std::any_cast<std::shared_ptr<VersionedStorage<Component>> &>(const_cast<std::any&>(it->second));
+                const std::shared_ptr<VersionedStorage<Component>> &ptr = std::any_cast<const std::shared_ptr<VersionedStorage<Component>> &>(it->second);
                 return *ptr;
             }
 
@@ -173,18 +159,13 @@ namespace rtype::engine {
             }
 
             template <typename Component>
-            const std::optional<Component> getComponent(const size_t id) const {
-                return getStorage<Component>().components[id];
-            }
-
-            template <typename Component>
-            std::optional<Component> &getUpdateComponent(const size_t entityId) {
-                VersionedStorage<Component> &storage = getStorage<Component>();
-                std::optional<Component> &optComp = storage.components[entityId];
+            std::optional<std::reference_wrapper<const Component>> getComponent(const size_t id) const {
+                const VersionedStorage<Component> &storage = getStorage<Component>();
+                const std::optional<Component> &optComp = storage.components[id];
 
                 if (optComp.has_value())
-                    storage.versions[entityId] = this->_globalCompVersion++;
-                return optComp;
+                    return std::optional<std::reference_wrapper<const Component>>{std::cref(*optComp)};
+                return std::nullopt;
             }
 
             /**
@@ -198,10 +179,13 @@ namespace rtype::engine {
             template <typename Component>
             typename containers::hybrid_array<Component>::reference_type
             addComponent(const rtype::engine::Entity &to, Component &&c) {
-                // getStorage will create the storage automatically if it doesn't exist
                 VersionedStorage<Component> &storage = getStorage<Component>();
 
-                storage.versions.insert_at(to._id, this->_globalCompVersion++);
+                if (this->_globalCompVersion == UINT64_MAX)
+                    this->_globalCompVersion = 0;
+                else
+                    this->_globalCompVersion++;
+                storage.versions.insert_at(to._id, this->_globalCompVersion);
                 return storage.components.insert_at(to._id, std::forward<Component>(c));
             }
 
@@ -230,9 +214,10 @@ namespace rtype::engine {
              */
             template <typename Component>
             void removeComponent(const rtype::engine::Entity &from) {
-                containers::hybrid_array<Component> &array = getComponents<Component>();
+                VersionedStorage<Component> &storage = getStorage<Component>();
 
-                array.erase(from._id);
+                storage.components.erase(from._id);
+                storage.versions.erase(from._id);
             }
 
             /**
@@ -336,6 +321,8 @@ namespace rtype::engine {
             void killEntity(const size_t e);
 
             void clearEntities();
+
+            size_t getLastEntityI() const;
 
             /**
              * @brief Get and clear recently destroyed entities queue.

@@ -151,7 +151,6 @@ def generate_wall_entities(regions):
             "name": f"Wall_{i+1}",
             "components": {
                 "position": {"x": scaled_x, "y": scaled_y},
-                "proposed_position": {"x": scaled_x, "y": scaled_y},
                 "velocity": {"x": -wall_speed, "y": 0.0},
                 "rectangular_hitbox": {
                     "width": scaled_width,
