@@ -185,10 +185,8 @@ void rtype::engine::ConfigLoader::clearEntities() {
     const rtype::utils::FastVector<size_t> &liveEntities = this->_registry.getLiveEntities();
 
     for (const size_t &entity : liveEntities) {
-        if (this->_registry.getComponent<COMPONENT::controllable>(entity) == std::nullopt) {
-            std::cout << "killing: " << entity << std::endl;
+        if (this->_registry.getComponent<COMPONENT::controllable>(entity) == std::nullopt)
             this->_registry.killEntity(entity);
-        }
     }
 }
 

@@ -72,7 +72,7 @@ void rtype::engine::network::Client::handlePing(const std::vector<uint8_t> &) {
 }
 
 void rtype::engine::network::Client::handleWorldUpdate(const std::vector<uint8_t> &buffer) {
-    // std::cout << "[CLIENT] Received WORLD_UPDATE" << std::endl;
+    std::cout << "[CLIENT] Received WORLD_UPDATE" << std::endl;
 
     this->_serialization.deserialize_world_update_buffer(this->_registry, buffer);
 }
@@ -162,7 +162,7 @@ void rtype::engine::network::Client::handleReconciliation(const std::vector<uint
     // Update last input ID received from server
     this->_lastInputID = packet->input_id;
 
-    // std::cout << "[CLIENT] Received reconciliation input ID: " << packet->input_id << std::endl;
+    std::cout << "[CLIENT] Received reconciliation input ID: " << packet->input_id << std::endl;
 }
 
 void rtype::engine::network::Client::handleEntityDestroy(const std::vector<uint8_t> &buffer) {
@@ -208,6 +208,5 @@ void rtype::engine::network::Client::handlePauseState(const std::vector<uint8_t>
             break;
         }
     }
-
     std::cout << "[CLIENT] Received PAUSE_STATE: " << (isPaused ? "PAUSED" : "UNPAUSED") << std::endl;
 }
