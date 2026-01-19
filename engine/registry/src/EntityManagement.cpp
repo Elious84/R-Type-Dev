@@ -15,9 +15,11 @@ rtype::engine::Entity rtype::engine::Registry::spawnEntity() {
         it = this->_deadEntities.begin();
         id = *it;
         this->_deadEntities.erase(it);
+        this->_liveEntities.push_back(id);
         return rtype::engine::Entity{id};
     }
     this->_nextId++;
+    this->_liveEntities.push_back(this->_nextId);
     return rtype::engine::Entity{this->_nextId};
 }
 
@@ -33,17 +35,16 @@ void rtype::engine::Registry::clearEntities() {
     }
 }
 
-size_t rtype::engine::Registry::getLastEntityI() const
+const rtype::utils::FastVector<size_t> &rtype::engine::Registry::getLiveEntities()
 {
-    if (this->_nextId > 0)
-        return this->_nextId - 1;
-    return 0;
+    return this->_liveEntities;
 }
 
 void rtype::engine::Registry::killEntity(const rtype::engine::Entity &e) {
     for (std::pair<const std::type_index, reg::erase_function> &pair : this->_eraseFunctions) {
         pair.second(*this, e);
     }
+    this->_liveEntities.erase(e._id);
     this->_deadEntities.insert(e._id);
     this->_recentlyDestroyedEntities.push(e._id);
 }
@@ -53,6 +54,7 @@ void rtype::engine::Registry::killEntity(const size_t e) {
     for (std::pair<const std::type_index, reg::erase_function> &pair : this->_eraseFunctions) {
         pair.second(*this, entity);
     }
+    this->_liveEntities.erase(e);
     this->_deadEntities.insert(e);
     this->_recentlyDestroyedEntities.push(e);
 }

@@ -12,6 +12,7 @@
 #include "Entity.hpp"
 #include "Exceptions.hpp"
 #include "LetterBox.hpp"
+#include "FastVector.hpp"
 #include <map>
 #include <concepts>
 #include <memory>
@@ -43,6 +44,7 @@ namespace rtype::engine {
                 _eraseFunctions(),
                 _systems(),
                 _nextId(0),
+                _liveEntities(),
                 _deadEntities(),
                 _globalCompVersion(1),
                 _letterBox()
@@ -322,7 +324,7 @@ namespace rtype::engine {
 
             void clearEntities();
 
-            size_t getLastEntityI() const;
+            const rtype::utils::FastVector<size_t> &getLiveEntities();
 
             /**
              * @brief Get and clear recently destroyed entities queue.
@@ -357,6 +359,8 @@ namespace rtype::engine {
              * @brief ID counter for generating new entities.
              */
             size_t _nextId;
+
+            rtype::utils::FastVector<size_t> _liveEntities;
 
             /**
              * @brief Set of IDs of destroyed entities available for reuse.
