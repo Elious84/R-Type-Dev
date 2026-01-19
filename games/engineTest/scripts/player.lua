@@ -23,7 +23,6 @@ function input_manager(input, entity_id, delta)
         spawn(
             '{'
             .. '"position": { "x": ' .. pos.x + drawable.width .. ', "y": ' .. pos.y + drawable.height / 2 .. ' },'
-            .. '"proposed_position": { "x": ' .. pos.x + drawable.width .. ', "y": ' .. pos.y + drawable.height / 2 .. ' },'
             .. '"velocity": { "x": 350.0, "y": 0.0 },'
             .. '"drawable": { "width": 20.0, "height": 5.0, "r": 255, "g": 255, "b": 255 }'
             .. '}'

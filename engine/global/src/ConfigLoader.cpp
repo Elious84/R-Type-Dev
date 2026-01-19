@@ -14,13 +14,17 @@ rtype::engine::ConfigLoader::ConfigFileException::ConfigFileException(const std:
 
 rtype::engine::ConfigLoader::ConfigLoader(Registry &registry) :
     _registry(registry),
-    _scriptDir("./")
+    _scriptDir("./"),
+    _loadedScene(false),
+    _currentScene(0)
 {
 }
 
 rtype::engine::ConfigLoader::ConfigLoader(const rtype::engine::ConfigLoader &v) :
     _registry(v._registry),
-    _scriptDir(v._scriptDir)
+    _scriptDir(v._scriptDir),
+    _loadedScene(false),
+    _currentScene(0)
 {
 }
 
@@ -307,23 +311,41 @@ void rtype::engine::ConfigLoader::loadSceneConfig(const std::string &filePath) {
 
 bool rtype::engine::ConfigLoader::loadScene(size_t sceneId)
 {
-    if (sceneId < this->_scenes.size()) {
-        // Don't clear ALL entities - this would remove UI entities like pause menu
-        // Instead, we should only clear game entities, but for now let's load UI after scene
-        this->_registry.clearEntities();
-        this->loadSceneConfig(this->_scenes[sceneId]);
-        
-        // Reload UI entities after scene loading to ensure they persist
-        // This is a temporary fix - ideally we'd have separate entity categories
-        std::cout << "DEBUG: Reloading UI entities after scene load" << std::endl;
-        try {
-            this->loadEntitiesConfig(this->_configDir + "entity_files/pause_menu.json");
-            std::cout << "DEBUG: UI entities reloaded successfully" << std::endl;
-        } catch (const std::exception &e) {
-            std::cerr << "DEBUG: Failed to reload UI entities: " << e.what() << std::endl;
-        }
-        
+    if (!this->_loadedScene && sceneId > 0 &&
+            sceneId < this->_scenes.size() + 1 &&
+            sceneId != this->_currentScene) {
+        this->clearEntities();
+        this->loadSceneConfig(this->_scenes[sceneId - 1]);
+        this->_currentScene = sceneId;
+        this->_loadedScene = true;
         return true;
     }
     return false;
+}
+
+void rtype::engine::ConfigLoader::reloadScene()
+{
+    if (!this->_loadedScene && this->_currentScene > 0 && this->_currentScene < this->_scenes.size() + 1) {
+        this->clearEntities();
+        this->loadSceneConfig(this->_scenes[this->_currentScene - 1]);
+        this->_loadedScene = true;
+    }
+}
+
+void rtype::engine::ConfigLoader::clearEntities() {
+    if (this->_registry.getLastEntityI() <= 0)
+        return;
+    // std::cout << "last entity I: " << this->_registry.getLastEntityI() << std::endl;
+    for (size_t entity = 0 ; entity < this->_registry.getLastEntityI() ; entity++) {
+        if (this->_registry.getComponent<COMPONENT::controllable>(entity) == std::nullopt) {
+            // std::cout << "killing: " << entity << std::endl;
+            this->_registry.killEntity(entity);
+        }
+            // std::cout << "Can't kill: " << entity << std::endl;
+    }
+}
+
+void rtype::engine::ConfigLoader::tickStart()
+{
+    this->_loadedScene = false;
 }

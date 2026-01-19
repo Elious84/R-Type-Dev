@@ -90,11 +90,21 @@ namespace rtype {
             void loadComponentsConfig(const std::string &config, rtype::engine::Entity &entity);
 
             /**
-             * @brief Load a scene by index.
+             * @brief Load a scene by index (1 based).
              * @param sceneId Scene identifier.
              * @return True on success.
              */
             bool loadScene(size_t sceneId);
+
+            /**
+             * @brief Reload current scene (_currentScene).
+             */
+            void reloadScene();
+
+            /**
+             * @brief Resets loadedScene.
+             */
+            void tickStart();
 
             /**
              * @brief Exception thrown on configuration errors.
@@ -191,6 +201,7 @@ namespace rtype {
              * @brief Get human-readable key name from key code.
              */
             const char* getKeyName(int keyCode);
+            void clearEntities();
 
         private:
             /** @brief Target registry. */
@@ -204,6 +215,11 @@ namespace rtype {
 
             /** @brief Controls file path. */
             std::string _controlsFilePath;
+            /** @brief Multiple load on single tick countermeasure. Resets eery tick in tickStart() */
+            bool _loadedScene;
+
+            /** @brief Current loaded scene id. */
+            size_t _currentScene;
 
             /** @brief Available scene file paths. */
             std::vector<std::string> _scenes;

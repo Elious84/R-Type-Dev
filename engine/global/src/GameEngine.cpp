@@ -25,7 +25,7 @@ rtype::engine::GameEngine::GameEngine(const EngineMode &mode, const std::string 
     this->registerEvents(); // Register events.
     this->spawnEntities(); // Spawn entities.
     // Initialize controllable entities pool for server mode
-    this->_configLoader.loadScene(0);
+    this->_configLoader.loadScene(1);
     if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
         this->_server.initControllableEntities(this->_registry);
     }
@@ -80,6 +80,7 @@ void rtype::engine::GameEngine::run() {
         frameTime = std::chrono::duration<float>(currentTime - previousTime).count();
         previousTime = currentTime;
 
+        this->_configLoader.tickStart();
         // Handle SPACE key to toggle ready in lobby (client only)
         if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT &&
             this->_client.isInLobby() &&
@@ -226,6 +227,7 @@ void rtype::engine::GameEngine::registerComponents()
     this->_registry.registerComponent<COMPONENT::layer>();
     this->_registry.registerComponent<COMPONENT::mask>();
     this->_registry.registerComponent<COMPONENT::rectangular_hitbox>();
+    this->_registry.registerComponent<COMPONENT::circular_hitbox>();
     this->_registry.registerComponent<COMPONENT::script>();
     this->_registry.registerComponent<COMPONENT::elapsed_time>();
     this->_registry.registerComponent<COMPONENT::life_time>();
@@ -241,6 +243,7 @@ void rtype::engine::GameEngine::registerComponents()
     this->_registry.registerComponent<COMPONENT::transform2d>();
     this->_registry.registerComponent<COMPONENT::sprite>();
     this->_registry.registerComponent<COMPONENT::scrolling_background>();
+    this->_registry.registerComponent<COMPONENT::shape_renderer>();
 
     // Particle effects
     this->_registry.registerComponent<COMPONENT::particle_emitter>();
@@ -248,6 +251,8 @@ void rtype::engine::GameEngine::registerComponents()
     // UI components
     this->_registry.registerComponent<COMPONENT::ui_panel>();
     this->_registry.registerComponent<COMPONENT::ui_button>();
+    this->_registry.registerComponent<COMPONENT::ui_focus>();
+
     this->_registry.registerComponent<COMPONENT::ui_label>();
     this->_registry.registerComponent<COMPONENT::ui_slider>();
 
