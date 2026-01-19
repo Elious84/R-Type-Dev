@@ -7,7 +7,7 @@
 dofile("games/rtype/scripts/layers_config.lua")
 
 -- Configuration
-local SHIELD_DURATION = 3.0
+local SHIELD_DURATION = 5.0
 
 -- Global shield state
 _G.active_shields = _G.active_shields or {}

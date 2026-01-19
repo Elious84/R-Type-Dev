@@ -364,15 +364,19 @@
             }
         },
         {
-            "name": "ControlPauseLabel",
+            "name": "ControlPause",
             "components": {
-                "ui_label": {
-                    "x": 280, "y": 430,
-                    "text": "Pause: P (not rebindable)",
-                    "fontSize": 16,
-                    "r": 150, "g": 150, "b": 150, "a": 255
+                "ui_button": {
+                    "x": 250, "y": 425,
+                    "width": 300, "height": 35,
+                    "text": "Pause: P"
                 },
-                "ui_menu_tag": {"menu": 4, "zIndex": 101}
+                "ui_control_binding": {
+                    "actionName": "Pause",
+                    "keyCode": 80
+                },
+                "ui_menu_tag": {"menu": 4, "zIndex": 102},
+                "ui_focus": {"hasFocus": false, "tabIndex": 35}
             }
         },
         {
@@ -385,7 +389,7 @@
                 },
                 "ui_button_action": {"action": "back"},
                 "ui_menu_tag": {"menu": 4, "zIndex": 102},
-                "ui_focus": {"hasFocus": false, "tabIndex": 35}
+                "ui_focus": {"hasFocus": false, "tabIndex": 36}
             }
         }
     ]

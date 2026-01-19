@@ -11,8 +11,11 @@
 #include <nlohmann/json.hpp>
 #include <iostream>
 #include <cstdint>
+#include <filesystem>
 
 #include "Registry.hpp"
+#include "inp_key_bindings.hpp"
+#include "controls_manager.hpp"
 #include "sim_position.hpp"
 #include "sim_proposed_position.hpp"
 #include "sim_velocity.hpp"
@@ -21,6 +24,7 @@
 #include "utl_script.hpp"
 #include "sim_collision.hpp"
 #include "sim_trigger.hpp"
+#include "sim_static_body.hpp"
 #include "sim_rectangular_hitbox.hpp"
 #include "sim_circular_hitbox.hpp"
 #include "sim_layer.hpp"
@@ -87,11 +91,21 @@ namespace rtype {
             void loadComponentsConfig(const std::string &config, rtype::engine::Entity &entity);
 
             /**
-             * @brief Load a scene by index.
+             * @brief Load a scene by index (1 based).
              * @param sceneId Scene identifier.
              * @return True on success.
              */
             bool loadScene(size_t sceneId);
+
+            /**
+             * @brief Reload current scene (_currentScene).
+             */
+            void reloadScene();
+
+            /**
+             * @brief Resets loadedScene.
+             */
+            void tickStart();
 
             /**
              * @brief Exception thrown on configuration errors.
@@ -122,6 +136,17 @@ namespace rtype {
              * @param config JSON config.
              */
             void loadScriptConfig(nlohmann::json &config);
+
+            /**
+             * @brief Load controls configuration.
+             * @param config JSON config.
+             */
+            void loadControlsFile(nlohmann::json &config);
+
+            /**
+             * @brief Save controls configuration back to file.
+             */
+            void saveControlsFile();
 
             /**
              * @brief Load scene configuration file.
@@ -173,6 +198,12 @@ namespace rtype {
              */
             const std::string getFileName(const std::string &filePath);
 
+            /**
+             * @brief Get human-readable key name from key code.
+             */
+            std::string getKeyName(int keyCode);
+            void clearEntities();
+
         private:
             /** @brief Target registry. */
             Registry &_registry;
@@ -182,6 +213,14 @@ namespace rtype {
 
             /** @brief Configuration root directory. */
             std::string _configDir;
+
+            /** @brief Controls file path. */
+            std::string _controlsFilePath;
+            /** @brief Multiple load on single tick countermeasure. Resets eery tick in tickStart() */
+            bool _loadedScene;
+
+            /** @brief Current loaded scene id. */
+            size_t _currentScene;
 
             /** @brief Available scene file paths. */
             std::vector<std::string> _scenes;

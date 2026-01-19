@@ -9,7 +9,7 @@ local SCROLL_SPEED = -156.25
 local BONUS_SIZE = 20
 
 -- Shield settings
-local SHIELD_DURATION = 3.0  -- Shield lasts 30 seconds
+local SHIELD_DURATION = 5.0  -- Shield lasts 30 seconds
 
 -- Check if collided with player
 local function is_player_collision(entity_id)
@@ -28,7 +28,7 @@ local function is_player_collision(entity_id)
         get_collision(col.entityId)
         return true
     end)
-    
+
     if not entity_exists then
         return false -- Entity no longer exists
     end
@@ -69,7 +69,6 @@ local function apply_shield(player_id)
         spawn(
             '{'
             .. '"position": { "x": ' .. (pos.x - 10) .. ', "y": ' .. (pos.y - 10) .. ' },'
-            .. '"proposed_position": { "x": ' .. (pos.x - 10) .. ', "y": ' .. (pos.y - 10) .. ' },'
             .. '"velocity": { "x": 0.0, "y": 0.0 },'
             .. '"drawable": { "width": 86.0, "height": 54.0, "r": 50, "g": 150, "b": 255 },'
             .. '"layer": { "ids": [0] },'
@@ -86,7 +85,6 @@ local function apply_shield(player_id)
             spawn(
                 '{'
                 .. '"position": { "x": ' .. (pos.x + offset_x) .. ', "y": ' .. (pos.y + offset_y) .. ' },'
-                .. '"proposed_position": { "x": ' .. (pos.x + offset_x) .. ', "y": ' .. (pos.y + offset_y) .. ' },'
                 .. '"velocity": { "x": ' .. (math.cos(angle) * 50) .. ', "y": ' .. (math.sin(angle) * 50) .. ' },'
                 .. '"drawable": { "width": 5.0, "height": 5.0, "r": 100, "g": 150, "b": 255 },'
                 .. '"script": { "file": "bonuses/particle_fade.lua" }'
@@ -139,10 +137,10 @@ function on_update(entity_id, delta)
     -- Method 2: Check collision events (backup)
     local collisions = read_events(EventType.Collision)
     for _, event in ipairs(collisions) do
-        if event.senderId == entity_id then
+        if event.first == entity_id then
             -- Additional safety check: ensure entity still exists
             local entity_exists = pcall(function()
-                get_collision(event.receiverId)
+                get_collision(event.second)
                 return true
             end)
             
@@ -152,11 +150,11 @@ function on_update(entity_id, delta)
             
             -- We collided with something, check if it's a player
             local ok_layer, layer = pcall(function()
-                return get_layer(event.receiverId)
+                return get_layer(event.second)
             end)
 
             if ok_layer and layer and layer:has_layer(LAYERS.PLAYER) then
-                apply_shield(event.receiverId)
+                apply_shield(event.second)
                 kill(entity_id)
                 return
             end

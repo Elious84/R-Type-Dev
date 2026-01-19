@@ -31,7 +31,9 @@ void SYS::Scripts::setLuaFunctions()
 {
     // Register EventType enum
     this->_lua.new_enum("EventType",
-        "Collision", SYS::Scripts::EventType::Collision
+        "Collision", SYS::Scripts::EventType::Collision,
+        "ChangeScene", SYS::Scripts::EventType::ChangeScene,
+        "ScoreInt", SYS::Scripts::EventType::ScoreInt
     );
 
     this->_lua.set_function("spawn", [&](std::string config) -> void {
@@ -140,6 +142,9 @@ void SYS::Scripts::setLuaFunctions()
         if (k == 0) return std::nullopt;
         return k;
     });
+    this->_lua.set_function("reload_scene", [this]() {
+        this->_loader.reloadScene();
+    });
 }
 
 bool SYS::Scripts::load_function(const std::string &file_path, const std::string &function_name) {
@@ -181,7 +186,7 @@ void SYS::Scripts::exec_on_update_function(const sol::protected_function &functi
 }
 
 void SYS::Scripts::exec_input_manager_function(const sol::protected_function &function, size_t entity_id,
-    float delta, const containers::hybrid_array<COMPONENT::controllable> &ctrlbs) {
+    float delta, const rtype::utils::hybrid_array<COMPONENT::controllable> &ctrlbs) {
     sol::protected_function_result result;
     const std::optional<COMPONENT::controllable> &ctrl = ctrlbs[entity_id];
 
@@ -208,7 +213,7 @@ void SYS::Scripts::exec_input_manager_function(const sol::protected_function &fu
 }
 
 void SYS::Scripts::exec_functions(const std::string &file_path, size_t entity_id, float delta,
-    const containers::hybrid_array<COMPONENT::controllable> &ctrlbs) {
+    const rtype::utils::hybrid_array<COMPONENT::controllable> &ctrlbs) {
     std::unordered_map<std::string, sol::protected_function> &file_functions = this->_cache[file_path]._functions;
 
     if (file_functions.find("on_update") != file_functions.end()) {
@@ -220,8 +225,8 @@ void SYS::Scripts::exec_functions(const std::string &file_path, size_t entity_id
 }
 
 void SYS::Scripts::scripts_system(float delta,
-    const containers::hybrid_array<COMPONENT::script> &scripts,
-    const containers::hybrid_array<COMPONENT::controllable> &ctrlbs)
+    const rtype::utils::hybrid_array<COMPONENT::script> &scripts,
+    const rtype::utils::hybrid_array<COMPONENT::controllable> &ctrlbs)
 {
     std::optional<sol::protected_function> function;
 
@@ -240,8 +245,8 @@ void SYS::Scripts::addComponentsUserTypes()
 {
     // Register event types
     this->_lua.new_usertype<rtype::engine::event::collision>("CollisionEvent",
-        "senderId", &rtype::engine::event::collision::senderId,
-        "colliderId", &rtype::engine::event::collision::colliderId
+        "first", &rtype::engine::event::collision::senderId,
+        "second", &rtype::engine::event::collision::colliderId
     );
 
     this->_lua.new_usertype<PROXY::PositionProxy>("Position",
@@ -351,6 +356,37 @@ void SYS::Scripts::addComponentsUserTypes()
         "entity_id", &E_EVENT::scoreInt::entityId,
         "score", &E_EVENT::scoreInt::score
     );
+    // GameState proxy and enum
+    this->_lua.new_enum<COMPONENT::GameStateType>("GameStateType",
+    {
+        {"PLAYING", COMPONENT::GameStateType::PLAYING},
+        {"WON", COMPONENT::GameStateType::WON},
+        {"LOST", COMPONENT::GameStateType::LOST}
+    });
+    this->_lua.new_usertype<PROXY::GameStateProxy>("GameState",
+        "state", sol::property(
+            &PROXY::GameStateProxy::get_state,
+            &PROXY::GameStateProxy::set_state
+        ),
+        "win_scene_id", sol::property(
+            &PROXY::GameStateProxy::get_win_scene_id,
+            &PROXY::GameStateProxy::set_win_scene_id
+        ),
+        "lose_scene_id", sol::property(
+            &PROXY::GameStateProxy::get_lose_scene_id,
+            &PROXY::GameStateProxy::set_lose_scene_id
+        ),
+        "state_time", sol::property(
+            &PROXY::GameStateProxy::get_state_time
+        ),
+        "transition_delay", sol::property(
+            &PROXY::GameStateProxy::get_transition_delay,
+            &PROXY::GameStateProxy::set_transition_delay
+        ),
+        "transition_triggered", sol::property(
+            &PROXY::GameStateProxy::is_transition_triggered
+        )
+    );
 }
 
 void SYS::Scripts::setComponentGetters(rtype::engine::Registry &registry)
@@ -366,4 +402,5 @@ void SYS::Scripts::setComponentGetters(rtype::engine::Registry &registry)
     this->bindComponentGetters<COMPONENT::sprite, PROXY::SpriteProxy>(registry, "sprite");
     this->bindComponentGetters<COMPONENT::layer, PROXY::LayerProxy>(registry, "layer");
     this->bindComponentGetters<COMPONENT::rectangular_hitbox, PROXY::HitboxProxy>(registry, "hitbox");
+    this->bindComponentGetters<COMPONENT::game_state, PROXY::GameStateProxy>(registry, "game_state");
 }

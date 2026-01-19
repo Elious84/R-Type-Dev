@@ -15,7 +15,7 @@ dofile("games/rtype/scripts/layers_config.lua")
 -- ============================================================================
 
 -- Heart sprite configuration (coeur.png: 234x90 total, 2 columns of 117x90)
-local HEART_SPRITE = "engine/assets/sprites/coeur.png"
+local HEART_SPRITE = "games/rtype/assets/sprites/coeur.png"
 local HEART_WIDTH = 117
 local HEART_HEIGHT = 90
 local HEART_RED_SRCX = 0     -- Column 0: red heart (full life)
@@ -27,12 +27,12 @@ local MAX_LIVES = 4
 local INVINCIBILITY_DURATION = 1.5
 
 -- Death animation sprite
-local DEATH_SPRITE = "engine/assets/sprites/explosion-dead-player.gif"
+local DEATH_SPRITE = "games/rtype/assets/sprites/explosion-dead-player.gif"
 local DEATH_FRAME_WIDTH = 32
 local DEATH_FRAME_HEIGHT = 33
 
 -- Hit explosion sprite
-local HIT_EXPLOSION_SPRITE = "engine/assets/sprites/explosion-player.png"
+local HIT_EXPLOSION_SPRITE = "games/rtype/assets/sprites/explosion-player.png"
 local HIT_EXPLOSION_FRAME_WIDTH = 32
 local HIT_EXPLOSION_FRAME_HEIGHT = 33
 
@@ -102,7 +102,6 @@ local function spawn_hearts(entity_id)
         spawn(
             '{'
             .. '"position": { "x": ' .. heart_x .. ', "y": ' .. heart_y .. ' },'
-            .. '"proposed_position": { "x": ' .. heart_x .. ', "y": ' .. heart_y .. ' },'
             .. '"velocity": { "x": 0.0, "y": 0.0 },'
             .. '"transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": ' .. HEART_SCALE .. ', "scaleY": ' .. HEART_SCALE .. ' },'
             .. '"sprite": { "path": "' .. HEART_SPRITE .. '", "srcX": ' .. HEART_RED_SRCX .. ', "srcY": 0, "srcWidth": ' .. HEART_WIDTH .. ', "srcHeight": ' .. HEART_HEIGHT .. ' },'
@@ -127,7 +126,6 @@ local function spawn_hit_explosion(entity_id)
         spawn(
             '{'
             .. '"position": { "x": ' .. pos.x .. ', "y": ' .. pos.y .. ' },'
-            .. '"proposed_position": { "x": ' .. pos.x .. ', "y": ' .. pos.y .. ' },'
             .. '"velocity": { "x": 0.0, "y": 0.0 },'
             .. '"transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },'
             .. '"sprite": { "path": "' .. HIT_EXPLOSION_SPRITE .. '", "srcX": 0, "srcY": 0, "srcWidth": ' .. HIT_EXPLOSION_FRAME_WIDTH .. ', "srcHeight": ' .. HIT_EXPLOSION_FRAME_HEIGHT .. ' },'
@@ -174,7 +172,6 @@ local function take_damage(entity_id)
             spawn(
                 '{'
                 .. '"position": { "x": ' .. pos.x .. ', "y": ' .. pos.y .. ' },'
-                .. '"proposed_position": { "x": ' .. pos.x .. ', "y": ' .. pos.y .. ' },'
                 .. '"velocity": { "x": 0.0, "y": 0.0 },'
                 .. '"transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },'
                 .. '"sprite": { "path": "' .. DEATH_SPRITE .. '", "srcX": 0, "srcY": 0, "srcWidth": ' .. DEATH_FRAME_WIDTH .. ', "srcHeight": ' .. DEATH_FRAME_HEIGHT .. ' },'
@@ -321,11 +318,11 @@ local function get_keys()
 end
 
 -- Sprite info for projectiles
-local NORMAL_SPRITE = "engine/assets/sprites/tir-player-normal.gif"
+local NORMAL_SPRITE = "games/rtype/assets/sprites/tir-player-normal.gif"
 local NORMAL_WIDTH = 16
 local NORMAL_HEIGHT = 4
 
-local BOOST_SPRITE = "engine/assets/sprites/tir-player-boost.gif"
+local BOOST_SPRITE = "games/rtype/assets/sprites/tir-player-boost.gif"
 local BOOST_FRAME_WIDTH = 33
 local BOOST_FRAME_HEIGHT = 36
 
@@ -337,7 +334,6 @@ local function init_charge_bar(entity_id)
     spawn(
         '{'
         .. '"position": { "x": ' .. (BAR_X - BAR_BORDER) .. ', "y": ' .. (BAR_Y - BAR_BORDER) .. ' },'
-        .. '"proposed_position": { "x": ' .. (BAR_X - BAR_BORDER) .. ', "y": ' .. (BAR_Y - BAR_BORDER) .. ' },'
         .. '"velocity": { "x": 0.0, "y": 0.0 },'
         .. '"drawable": { "width": ' .. (BAR_WIDTH + BAR_BORDER * 2) .. ', "height": ' .. (BAR_HEIGHT + BAR_BORDER * 2) .. ', "r": 40, "g": 40, "b": 40 }'
         .. '}'
@@ -346,7 +342,6 @@ local function init_charge_bar(entity_id)
     spawn(
         '{'
         .. '"position": { "x": ' .. BAR_X .. ', "y": ' .. BAR_Y .. ' },'
-        .. '"proposed_position": { "x": ' .. BAR_X .. ', "y": ' .. BAR_Y .. ' },'
         .. '"velocity": { "x": 0.0, "y": 0.0 },'
         .. '"drawable": { "width": ' .. BAR_WIDTH .. ', "height": ' .. BAR_HEIGHT .. ', "r": 20, "g": 20, "b": 30 }'
         .. '}'
@@ -366,7 +361,6 @@ local function spawn_charge_fill(charge_level)
     spawn(
         '{'
         .. '"position": { "x": ' .. BAR_X .. ', "y": ' .. BAR_Y .. ' },'
-        .. '"proposed_position": { "x": ' .. BAR_X .. ', "y": ' .. BAR_Y .. ' },'
         .. '"velocity": { "x": 0.0, "y": 0.0 },'
         .. '"drawable": { "width": ' .. fill_width .. ', "height": ' .. BAR_HEIGHT .. ', "r": ' .. r .. ', "g": ' .. g .. ', "b": ' .. b .. ' },'
         .. '"life_time": { "time": 0.05 }'
@@ -378,7 +372,6 @@ local function clear_charge_bar()
     spawn(
         '{'
         .. '"position": { "x": ' .. BAR_X .. ', "y": ' .. BAR_Y .. ' },'
-        .. '"proposed_position": { "x": ' .. BAR_X .. ', "y": ' .. BAR_Y .. ' },'
         .. '"velocity": { "x": 0.0, "y": 0.0 },'
         .. '"drawable": { "width": ' .. BAR_WIDTH .. ', "height": ' .. BAR_HEIGHT .. ', "r": 20, "g": 20, "b": 30 },'
         .. '"life_time": { "time": 0.1 }'
@@ -400,7 +393,6 @@ local function spawn_normal_bullet(pos, drawable)
     spawn(
         '{'
         .. '"position": { "x": ' .. bulletX .. ', "y": ' .. bulletY .. ' },'
-        .. '"proposed_position": { "x": ' .. bulletX .. ', "y": ' .. bulletY .. ' },'
         .. '"velocity": { "x": 500.0, "y": 0.0 },'
         .. '"transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },'
         .. '"sprite": { "path": "' .. NORMAL_SPRITE .. '", "srcX": 0, "srcY": 0, "srcWidth": ' .. NORMAL_WIDTH .. ', "srcHeight": ' .. NORMAL_HEIGHT .. ' },'
@@ -431,7 +423,6 @@ local function spawn_laser_beam(pos, drawable, charge_level)
     spawn(
         '{'
         .. '"position": { "x": ' .. bulletX .. ', "y": ' .. bulletY .. ' },'
-        .. '"proposed_position": { "x": ' .. bulletX .. ', "y": ' .. bulletY .. ' },'
         .. '"velocity": { "x": 700.0, "y": 0.0 },'
         .. '"transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": ' .. scale .. ', "scaleY": ' .. scale .. ' },'
         .. '"sprite": { "path": "' .. BOOST_SPRITE .. '", "srcX": 0, "srcY": 0, "srcWidth": ' .. BOOST_FRAME_WIDTH .. ', "srcHeight": ' .. BOOST_FRAME_HEIGHT .. ' },'
@@ -635,4 +626,3 @@ function on_update(entity_id, delta)
         end
     end)
 end
-

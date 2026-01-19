@@ -8,7 +8,7 @@
 #include "net_delete_old_client_inputs_sys.hpp"
 
 void rtype::engine::system::delete_old_client_inputs_system(rtype::engine::network::Client &client,
-        containers::hybrid_array<rtype::engine::component::controllable> &ctrlbs)
+        rtype::utils::hybrid_array<rtype::engine::component::controllable> &ctrlbs)
 {
     size_t &input_id = client.getLastinputID();
 

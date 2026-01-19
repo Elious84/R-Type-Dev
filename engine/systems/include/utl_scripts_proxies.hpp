@@ -24,6 +24,7 @@
 #include "sim_layer.hpp"
 #include "sim_rectangular_hitbox.hpp"
 #include "graph_sprite.hpp"
+#include "logic_game_state.hpp"
 
 #include <iostream>  // Add for debug
 
@@ -366,6 +367,90 @@ namespace rtype::engine::script::proxy {
 
         float get_srcHeight() const {
             return registry.getComponents<COMPONENT::sprite>()[entityId].value().source.height;
+        }
+    };
+
+    /**
+     * @brief rtype::engine::component::game_state lua proxy
+     *
+     */
+    struct GameStateProxy {
+        size_t entityId;
+        rtype::engine::Registry &registry;
+
+        void set_state(int state) {
+            registry.updateComponent<COMPONENT::game_state>(entityId,
+                [state](COMPONENT::game_state &comp)
+                {
+                    COMPONENT::GameStateType newState = static_cast<COMPONENT::GameStateType>(state);
+                    if (comp.state == newState)
+                        return false;
+                    comp.state = newState;
+                    comp.stateTime = 0.0f;
+                    comp.transitionTriggered = false;
+                    return true;
+                }
+            );
+        }
+
+        int get_state() const {
+            return static_cast<int>(registry.getComponents<COMPONENT::game_state>()[entityId].value().state);
+        }
+
+        void set_win_scene_id(uint32_t sceneId) {
+            registry.updateComponent<COMPONENT::game_state>(entityId,
+                [sceneId](COMPONENT::game_state &comp)
+                {
+                    if (comp.winSceneId == sceneId)
+                        return false;
+                    comp.winSceneId = sceneId;
+                    return true;
+                }
+            );
+        }
+
+        uint32_t get_win_scene_id() const {
+            return registry.getComponents<COMPONENT::game_state>()[entityId].value().winSceneId;
+        }
+
+        void set_lose_scene_id(uint32_t sceneId) {
+            registry.updateComponent<COMPONENT::game_state>(entityId,
+                [sceneId](COMPONENT::game_state &comp)
+                {
+                    if (comp.loseSceneId == sceneId)
+                        return false;
+                    comp.loseSceneId = sceneId;
+                    return true;
+                }
+            );
+        }
+
+        uint32_t get_lose_scene_id() const {
+            return registry.getComponents<COMPONENT::game_state>()[entityId].value().loseSceneId;
+        }
+
+        float get_state_time() const {
+            return registry.getComponents<COMPONENT::game_state>()[entityId].value().stateTime;
+        }
+
+        void set_transition_delay(float delay) {
+            registry.updateComponent<COMPONENT::game_state>(entityId,
+                [delay](COMPONENT::game_state &comp)
+                {
+                    if (comp.transitionDelay == delay)
+                        return false;
+                    comp.transitionDelay = delay;
+                    return true;
+                }
+            );
+        }
+
+        float get_transition_delay() const {
+            return registry.getComponents<COMPONENT::game_state>()[entityId].value().transitionDelay;
+        }
+
+        bool is_transition_triggered() const {
+            return registry.getComponents<COMPONENT::game_state>()[entityId].value().transitionTriggered;
         }
     };
 }

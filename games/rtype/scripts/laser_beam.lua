@@ -21,12 +21,12 @@ local BOOST_FRAME_DURATION = 0.1  -- Duration per frame
 local entity_states = {}
 
 -- Explosion sprite settings (179x52 total, 3 frames of 59x52 each)
-local EXPLOSION_SPRITE = "engine/assets/sprites/explosion-boost.gif"
+local EXPLOSION_SPRITE = "games/rtype/assets/sprites/explosion-boost.gif"
 local EXPLOSION_FRAME_WIDTH = 59
 local EXPLOSION_FRAME_HEIGHT = 52
 
 -- Enemy death explosion (using bullet explosion sprite for consistency)
-local ENEMY_EXPLOSION_SPRITE = "engine/assets/sprites/explosion-tir.png"
+local ENEMY_EXPLOSION_SPRITE = "games/rtype/assets/sprites/explosion-tir.png"
 local ENEMY_EXPLOSION_FRAME_WIDTH = 32
 local ENEMY_EXPLOSION_FRAME_HEIGHT = 32
 local ENEMY_DEATH_EXPLOSION_SCALE = 3.0
@@ -62,7 +62,6 @@ local function spawn_boost_explosion(x, y)
     spawn(
         '{'
         .. '"position": { "x": ' .. exp_x .. ', "y": ' .. exp_y .. ' },'
-        .. '"proposed_position": { "x": ' .. exp_x .. ', "y": ' .. exp_y .. ' },'
         .. '"velocity": { "x": ' .. SCROLL_SPEED_X .. ', "y": 0.0 },'
         .. '"transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": 2.0, "scaleY": 2.0 },'
         .. '"sprite": { "path": "' .. EXPLOSION_SPRITE .. '", "srcX": 0, "srcY": 0, "srcWidth": ' .. EXPLOSION_FRAME_WIDTH .. ', "srcHeight": ' .. EXPLOSION_FRAME_HEIGHT .. ' },'
@@ -81,7 +80,6 @@ local function spawn_enemy_death_explosion(x, y)
     spawn(
         '{'
         .. '"position": { "x": ' .. exp_x .. ', "y": ' .. exp_y .. ' },'
-        .. '"proposed_position": { "x": ' .. exp_x .. ', "y": ' .. exp_y .. ' },'
         .. '"velocity": { "x": ' .. SCROLL_SPEED_X .. ', "y": 0.0 },'
         .. '"transform2d": { "x": 0.0, "y": 0.0, "rotation": 0.0, "scaleX": ' .. ENEMY_DEATH_EXPLOSION_SCALE .. ', "scaleY": ' .. ENEMY_DEATH_EXPLOSION_SCALE .. ' },'
         .. '"sprite": { "path": "' .. ENEMY_EXPLOSION_SPRITE .. '", "srcX": 0, "srcY": 0, "srcWidth": ' .. ENEMY_EXPLOSION_FRAME_WIDTH .. ', "srcHeight": ' .. ENEMY_EXPLOSION_FRAME_HEIGHT .. ' },'
@@ -119,7 +117,6 @@ local function spawn_bonus_chance(x, y)
         spawn(
             '{'
             .. '"position": { "x": ' .. x .. ', "y": ' .. y .. ' },'
-            .. '"proposed_position": { "x": ' .. x .. ', "y": ' .. y .. ' },'
             .. '"velocity": { "x": -100.0, "y": 0.0 },'
             .. '"drawable": { "width": 20.0, "height": 20.0, "r": ' .. color_r .. ', "g": ' .. color_g .. ', "b": ' .. color_b .. ' },'
             .. '"collision": {},'
@@ -253,7 +250,7 @@ function on_update(entity_id, delta)
     -- Method 2: Check collision events (backup)
     local collisions = read_events(EventType.Collision)
     for _, event in ipairs(collisions) do
-        if event.senderId == entity_id then
+        if event.first == entity_id then
             handle_collision(entity_id, pos, 0)
             return
         end

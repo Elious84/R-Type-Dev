@@ -7,7 +7,7 @@
 #include <stdexcept>
 #include <memory>
 
-namespace containers {
+namespace rtype::utils {
 
 // Forward declaration
 template <typename Component>
@@ -516,4 +516,4 @@ public:
     }
 };
 
-} // namespace containers
+} // namespace rtype::utils

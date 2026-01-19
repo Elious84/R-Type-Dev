@@ -16,8 +16,8 @@ namespace rtype {
         namespace system {
             void input_polling_system(
                 Registry &registry,
-                containers::hybrid_array<engine::component::input_state>& input_states,
-                containers::hybrid_array<engine::component::input_mapping>& mappings
+                rtype::utils::hybrid_array<engine::component::input_state>& input_states,
+                rtype::utils::hybrid_array<engine::component::input_mapping>& mappings
             ) {
                 // Iterate over all entities with input_state
                 for (size_t i = 0; i < input_states.size(); ++i) {
@@ -125,7 +125,7 @@ namespace rtype {
 
             void pointer_polling_system(
                 Registry &registry,
-                containers::hybrid_array<engine::component::pointer_input>& pointer_inputs
+                rtype::utils::hybrid_array<engine::component::pointer_input>& pointer_inputs
             ) {
                 for (size_t i = 0; i < pointer_inputs.size(); ++i) {
                     auto& pointer_opt = pointer_inputs[i];

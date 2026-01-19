@@ -11,9 +11,9 @@ set(COMPONENTS_DIR components)
 set(ENTITY_DIR entity)
 set(GLOBAL_DIR global)
 set(REGISTRY_DIR registry)
-set(SPARSE_ARRAY_DIR sparse_array)
 set(SYSTEMS_DIR systems)
 set(NETWORK_DIR network)
+set(UTILS_DIR utils)
 
 include(FetchContent)
 
@@ -83,6 +83,7 @@ add_executable(
     ${COMPONENTS_DIR}/${SRC_DIR}/graph_ui.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/ui_menu.cpp
     ${COMPONENTS_DIR}/${SRC_DIR}/logic_controllable.cpp
+    ${COMPONENTS_DIR}/${SRC_DIR}/controls_manager.cpp
 
     # Network
     ${NETWORK_DIR}/${SRC_DIR}/Client.cpp
@@ -103,6 +104,7 @@ add_executable(
     ${SYSTEMS_DIR}/${SRC_DIR}/logic_elapsed_time_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/logic_life_time_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/logic_entity_spawner_sys.cpp
+    ${SYSTEMS_DIR}/${SRC_DIR}/logic_game_state_sys.cpp
 
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_drawable_sys.cpp
     ${SYSTEMS_DIR}/${SRC_DIR}/graph_render_sys.cpp
@@ -134,11 +136,11 @@ add_executable(
 # Target include files (-I)
 target_include_directories(
     engine PUBLIC
+    ${UTILS_DIR}/${INCLUDE_DIR}
     ${COMPONENTS_DIR}/${INCLUDE_DIR}
     ${ENTITY_DIR}/${INCLUDE_DIR}
     ${GLOBAL_DIR}/${INCLUDE_DIR}
     ${REGISTRY_DIR}/${INCLUDE_DIR}
-    ${SPARSE_ARRAY_DIR}/${INCLUDE_DIR}
     ${SYSTEMS_DIR}/${INCLUDE_DIR}
     ${NETWORK_DIR}/${INCLUDE_DIR}
     ${LUA_INCLUDE_DIR}

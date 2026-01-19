@@ -14,7 +14,7 @@
  * @param entityI Index of the entity to query.
  * @return std::optional<COMPONENT::collision> Collision component if present, otherwise std::nullopt.
  */
-static std::optional<COMPONENT::collision> getCollisions(containers::hybrid_array<COMPONENT::collision> &cols, size_t entityI) {
+static std::optional<COMPONENT::collision> getCollisions(rtype::utils::hybrid_array<COMPONENT::collision> &cols, size_t entityI) {
     if (cols.size() > entityI)
         return cols[entityI];
     return std::nullopt;
@@ -92,9 +92,9 @@ static rtype::vec2f handleCollisions(rtype::engine::Registry &registry,
 
 void rtype::engine::system::position_system(const float &,
     rtype::engine::Registry &registry,
-    containers::hybrid_array<COMPONENT::position> &poss,
-    containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
-    containers::hybrid_array<COMPONENT::collision> &cols
+    rtype::utils::hybrid_array<COMPONENT::position> &poss,
+    rtype::utils::hybrid_array<COMPONENT::proposed_position> &pPoss,
+    rtype::utils::hybrid_array<COMPONENT::collision> &cols
 )
 {
     for (auto &&[entityId, pos, pPos] : rtype::IndexedZipper(poss, pPoss)) {
@@ -119,9 +119,9 @@ void rtype::engine::system::position_system(const float &,
 
 void rtype::engine::system::movement_system(const float &deltaTime,
     rtype::engine::Registry &registry,
-    containers::hybrid_array<COMPONENT::position> &poss,
-    containers::hybrid_array<COMPONENT::proposed_position> &pPoss,
-    containers::hybrid_array<COMPONENT::velocity> &vels
+    rtype::utils::hybrid_array<COMPONENT::position> &poss,
+    rtype::utils::hybrid_array<COMPONENT::proposed_position> &pPoss,
+    rtype::utils::hybrid_array<COMPONENT::velocity> &vels
 )
 {
     for (auto &&[entityId,pos, ppos, vel] : rtype::IndexedZipper(poss, pPoss, vels)) {

@@ -1,0 +1,16 @@
+{
+    "entities": [
+        {
+            "name": "GameManager",
+            "components": {
+                "game_state": {
+                    "state": "PLAYING",
+                    "winSceneId": 2,
+                    "loseSceneId": 3,
+                    "transitionDelay": 2.0
+                },
+                "script": {"file": "game_manager.lua"}
+            }
+        }
+    ]
+}

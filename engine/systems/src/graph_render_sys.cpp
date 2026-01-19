@@ -15,8 +15,8 @@ namespace rtype {
             void sprite_render_system(
                 const float &,
                 rtype::engine::Registry& registry,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::sprite>& sprites
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::sprite>& sprites
             ) {
                 // Get scrolling_background components to exclude backgrounds from this system
                 auto& scrollingBgs = registry.getComponents<rtype::engine::component::scrolling_background>();
@@ -54,8 +54,8 @@ namespace rtype {
 
             void animated_sprite_render_system(
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::animated_sprite>& animations
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::animated_sprite>& animations
             ) {
                 for (auto&& [transform, anim] : rtype::Zipper(transforms, animations)) {
                     if (!anim.loaded) continue;
@@ -93,8 +93,8 @@ namespace rtype {
 
             void shape_render_system(
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::shape_renderer>& shapes
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::shape_renderer>& shapes
             ) {
                 for (auto&& [transform, shape] : rtype::Zipper(transforms, shapes)) {
                     using ShapeType = rtype::engine::component::shape_renderer::ShapeType;
@@ -153,8 +153,8 @@ namespace rtype {
 
             void text_render_system(
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::text_renderer>& texts
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::text_renderer>& texts
             ) {
                 for (auto&& [transform, text] : rtype::Zipper(transforms, texts)) {
                     if (text.text.empty()) continue;
@@ -173,8 +173,8 @@ namespace rtype {
 
             void tiled_sprite_render_system(
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::tiled_sprite>& tiledSprites
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::tiled_sprite>& tiledSprites
             ) {
                 for (auto&& [transform, tiled] : rtype::Zipper(transforms, tiledSprites)) {
                     if (!tiled.loaded) continue;
@@ -205,9 +205,9 @@ namespace rtype {
             void scrolling_background_render_system(
                 const float &,
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::sprite>& sprites,
-                containers::hybrid_array<rtype::engine::component::scrolling_background>& scrollingBgs
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::sprite>& sprites,
+                rtype::utils::hybrid_array<rtype::engine::component::scrolling_background>& scrollingBgs
             ) {
                 for (auto&& [transform, sprite, scrollBg] : rtype::Zipper(transforms, sprites, scrollingBgs)) {
                     // Load texture lazily if not already loaded

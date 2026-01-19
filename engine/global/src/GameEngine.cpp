@@ -10,6 +10,8 @@
 #include "net_data_packets.hpp"
 #include <raylib.h>
 #include <filesystem>
+#include <fstream>
+#include <nlohmann/json.hpp>
 
 rtype::engine::GameEngine::GameEngine(const EngineMode &mode, const std::string &configFilePath, const std::string &serverIP, const unsigned short &port):
     _registry(),
@@ -24,8 +26,45 @@ rtype::engine::GameEngine::GameEngine(const EngineMode &mode, const std::string 
     this->registerSystems(); // Register systems.
     this->registerEvents(); // Register events.
     this->spawnEntities(); // Spawn entities.
+
+    // Configure lobby renderer from config (for client mode)
+    if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT) {
+        try {
+            // Load the main config to get lobby settings
+            std::ifstream configFile(configFilePath);
+            if (configFile.is_open()) {
+                nlohmann::json configData = nlohmann::json::parse(configFile);
+                std::string dirPath;
+                size_t lastSlash = configFilePath.rfind('/');
+                if (lastSlash != std::string::npos) {
+                    dirPath = configFilePath.substr(0, lastSlash + 1);
+                } else {
+                    dirPath = "./";
+                }
+
+                if (configData.contains("lobby")) {
+                    rtype::engine::LobbyConfig lobbyConfig;
+                    const auto &lobbyData = configData["lobby"];
+                    if (lobbyData.contains("sprite_sheet"))
+                        lobbyConfig.spriteSheetPath = dirPath + lobbyData["sprite_sheet"].get<std::string>();
+                    if (lobbyData.contains("sprite_width"))
+                        lobbyConfig.spriteWidth = lobbyData["sprite_width"].get<int>();
+                    if (lobbyData.contains("sprite_height"))
+                        lobbyConfig.spriteHeight = lobbyData["sprite_height"].get<int>();
+                    if (lobbyData.contains("sprites_per_row"))
+                        lobbyConfig.spritesPerRow = lobbyData["sprites_per_row"].get<int>();
+                    if (lobbyData.contains("scale"))
+                        lobbyConfig.scale = lobbyData["scale"].get<float>();
+                    this->_lobbyRenderer.configure(lobbyConfig);
+                }
+            }
+        } catch (const std::exception &e) {
+            std::cerr << "Failed to load lobby config: " << e.what() << std::endl;
+        }
+    }
+
     // Initialize controllable entities pool for server mode
-    this->_configLoader.loadScene(0);
+    this->_configLoader.loadScene(1);
     if (this->_mode == rtype::engine::GameEngine::EngineMode::SERVER) {
         this->_server.initControllableEntities(this->_registry);
     }
@@ -80,6 +119,7 @@ void rtype::engine::GameEngine::run() {
         frameTime = std::chrono::duration<float>(currentTime - previousTime).count();
         previousTime = currentTime;
 
+        this->_configLoader.tickStart();
         // Handle SPACE key to toggle ready in lobby (client only)
         if (this->_mode == rtype::engine::GameEngine::EngineMode::CLIENT &&
             this->_client.isInLobby() &&
@@ -211,6 +251,10 @@ void rtype::engine::GameEngine::run() {
         this->_server.kickAllClients(rtype::engine::network::Reason::SERVER_CLOSED);
     }
 
+    // Clear all entities to unload textures BEFORE closing window
+    // This prevents segfault from accessing freed OpenGL context
+    this->_registry.clearEntities();
+
     CloseWindow();
 }
 
@@ -223,9 +267,11 @@ void rtype::engine::GameEngine::registerComponents()
     this->_registry.registerComponent<COMPONENT::controllable>();
     this->_registry.registerComponent<COMPONENT::collision>();
     this->_registry.registerComponent<COMPONENT::trigger>();
+    this->_registry.registerComponent<COMPONENT::static_body>();
     this->_registry.registerComponent<COMPONENT::layer>();
     this->_registry.registerComponent<COMPONENT::mask>();
     this->_registry.registerComponent<COMPONENT::rectangular_hitbox>();
+    this->_registry.registerComponent<COMPONENT::circular_hitbox>();
     this->_registry.registerComponent<COMPONENT::script>();
     this->_registry.registerComponent<COMPONENT::elapsed_time>();
     this->_registry.registerComponent<COMPONENT::life_time>();
@@ -241,6 +287,7 @@ void rtype::engine::GameEngine::registerComponents()
     this->_registry.registerComponent<COMPONENT::transform2d>();
     this->_registry.registerComponent<COMPONENT::sprite>();
     this->_registry.registerComponent<COMPONENT::scrolling_background>();
+    this->_registry.registerComponent<COMPONENT::shape_renderer>();
 
     // Particle effects
     this->_registry.registerComponent<COMPONENT::particle_emitter>();
@@ -248,6 +295,8 @@ void rtype::engine::GameEngine::registerComponents()
     // UI components
     this->_registry.registerComponent<COMPONENT::ui_panel>();
     this->_registry.registerComponent<COMPONENT::ui_button>();
+    this->_registry.registerComponent<COMPONENT::ui_focus>();
+
     this->_registry.registerComponent<COMPONENT::ui_label>();
     this->_registry.registerComponent<COMPONENT::ui_slider>();
 
@@ -261,6 +310,9 @@ void rtype::engine::GameEngine::registerComponents()
 
     // Audio components
     this->_registry.registerComponent<COMPONENT::audio_mixer>();
+
+    // Game state component (win/lose)
+    this->_registry.registerComponent<COMPONENT::game_state>();
 }
 
 void rtype::engine::GameEngine::registerClientSystems() {
@@ -274,7 +326,7 @@ void rtype::engine::GameEngine::registerClientSystems() {
     this->_registry.addSystem<COMPONENT::ui_button>(
         SYS_TYPE::LOGIC,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_button>& buttons) {
+           rtype::utils::hybrid_array<COMPONENT::ui_button>& buttons) {
             SYSTEM::ui_button_interaction_system(reg, buttons);
         }
     );
@@ -283,7 +335,7 @@ void rtype::engine::GameEngine::registerClientSystems() {
     this->_registry.addSystem<COMPONENT::ui_slider>(
         SYS_TYPE::LOGIC,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_slider>& sliders) {
+           rtype::utils::hybrid_array<COMPONENT::ui_slider>& sliders) {
             SYSTEM::ui_slider_interaction_system(reg, sliders);
         }
     );
@@ -292,8 +344,8 @@ void rtype::engine::GameEngine::registerClientSystems() {
     this->_registry.addSystem<COMPONENT::ui_focus, COMPONENT::ui_button>(
         SYS_TYPE::LOGIC,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_focus>& focuses,
-           containers::hybrid_array<COMPONENT::ui_button>& buttons) {
+           rtype::utils::hybrid_array<COMPONENT::ui_focus>& focuses,
+           rtype::utils::hybrid_array<COMPONENT::ui_button>& buttons) {
             SYSTEM::ui_focus_navigation_system(reg, focuses, buttons);
         }
     );
@@ -318,8 +370,8 @@ void rtype::engine::GameEngine::registerClientSystems() {
     this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
         SYS_TYPE::SIMULATION,
         [this](const float &, rtype::engine::Registry &,
-            const containers::hybrid_array<COMPONENT::script> &scripts,
-            const containers::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void {
+            const rtype::utils::hybrid_array<COMPONENT::script> &scripts,
+            const rtype::utils::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void {
             this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
         }
     );
@@ -337,6 +389,9 @@ void rtype::engine::GameEngine::registerClientSystems() {
     // Particle system update
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::particle_emitter>(SYS_TYPE::SIMULATION, SYSTEM::particle_system);
 
+    // Game state system (win/lose transitions)
+    this->_registry.addSystem<COMPONENT::game_state>(SYS_TYPE::SIMULATION, SYSTEM::game_state_system);
+
     // RENDERING phase: Draw everything (drawables first for layer ordering)
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
     this->_registry.addSystem<COMPONENT::position, COMPONENT::drawable>(SYS_TYPE::RENDERING, SYSTEM::drawable_render_system);
@@ -351,28 +406,28 @@ void rtype::engine::GameEngine::registerClientSystems() {
     this->_registry.addSystem<COMPONENT::ui_panel>(
         SYS_TYPE::RENDERING,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_panel>& panels) {
+           rtype::utils::hybrid_array<COMPONENT::ui_panel>& panels) {
             SYSTEM::ui_panel_render_system(reg, panels);
         }
     );
     this->_registry.addSystem<COMPONENT::ui_button>(
         SYS_TYPE::RENDERING,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_button>& buttons) {
+           rtype::utils::hybrid_array<COMPONENT::ui_button>& buttons) {
             SYSTEM::ui_button_render_system(reg, buttons);
         }
     );
     this->_registry.addSystem<COMPONENT::ui_label>(
         SYS_TYPE::RENDERING,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_label>& labels) {
+           rtype::utils::hybrid_array<COMPONENT::ui_label>& labels) {
             SYSTEM::ui_label_render_system(reg, labels);
         }
     );
     this->_registry.addSystem<COMPONENT::ui_slider>(
         SYS_TYPE::RENDERING,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_slider>& sliders) {
+           rtype::utils::hybrid_array<COMPONENT::ui_slider>& sliders) {
             SYSTEM::ui_slider_render_system(reg, sliders);
         }
     );
@@ -387,7 +442,7 @@ void rtype::engine::GameEngine::registerClientSystems() {
     this->_registry.addSystem<COMPONENT::controllable>(
         SYS_TYPE::NETWORK_RECV,
         [this](const float &, rtype::engine::Registry &,
-            containers::hybrid_array<rtype::engine::component::controllable> &ctrls) -> void {
+            rtype::utils::hybrid_array<rtype::engine::component::controllable> &ctrls) -> void {
             rtype::engine::system::delete_old_client_inputs_system(this->_client, ctrls);
         }
     );
@@ -396,7 +451,7 @@ void rtype::engine::GameEngine::registerClientSystems() {
     this->_registry.addSystem<COMPONENT::controllable>(
         SYS_TYPE::NETWORK_SEND,
         [this](const float &, rtype::engine::Registry &,
-            containers::hybrid_array<rtype::engine::component::controllable> &ctrls) -> void {
+            rtype::utils::hybrid_array<rtype::engine::component::controllable> &ctrls) -> void {
             rtype::engine::system::send_client_inputs_system(this->_client, ctrls);
         }
     );
@@ -407,8 +462,8 @@ void rtype::engine::GameEngine::registerServerSystems() {
     this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
         SYS_TYPE::SIMULATION,
         [this](const float &, rtype::engine::Registry &,
-            const containers::hybrid_array<COMPONENT::script> &scripts,
-            containers::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void {
+            const rtype::utils::hybrid_array<COMPONENT::script> &scripts,
+            rtype::utils::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void {
             this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
         }
     );
@@ -427,6 +482,9 @@ void rtype::engine::GameEngine::registerServerSystems() {
     this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
     // Particle system update
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::particle_emitter>(SYS_TYPE::SIMULATION, SYSTEM::particle_system);
+
+    // Game state system (win/lose transitions)
+    this->_registry.addSystem<COMPONENT::game_state>(SYS_TYPE::SIMULATION, SYSTEM::game_state_system);
 
     // RENDERING phase: Draw everything (drawables first for layer ordering)
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
@@ -448,7 +506,7 @@ void rtype::engine::GameEngine::registerServerSystems() {
     this->_registry.addSystem<COMPONENT::controllable>(
         SYS_TYPE::NETWORK_SEND,
         [this](const float &, rtype::engine::Registry &,
-            containers::hybrid_array<rtype::engine::component::controllable> &ctrls) -> void {
+            rtype::utils::hybrid_array<rtype::engine::component::controllable> &ctrls) -> void {
             rtype::engine::system::set_server_last_received_input(this->_server, ctrls);
         }
     );
@@ -471,7 +529,7 @@ void rtype::engine::GameEngine::registerLocalSystems() {
     this->_registry.addSystem<COMPONENT::ui_button>(
         SYS_TYPE::LOGIC,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_button>& buttons) {
+           rtype::utils::hybrid_array<COMPONENT::ui_button>& buttons) {
             SYSTEM::ui_button_interaction_system(reg, buttons);
         }
     );
@@ -480,7 +538,7 @@ void rtype::engine::GameEngine::registerLocalSystems() {
     this->_registry.addSystem<COMPONENT::ui_slider>(
         SYS_TYPE::LOGIC,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_slider>& sliders) {
+           rtype::utils::hybrid_array<COMPONENT::ui_slider>& sliders) {
             SYSTEM::ui_slider_interaction_system(reg, sliders);
         }
     );
@@ -489,8 +547,8 @@ void rtype::engine::GameEngine::registerLocalSystems() {
     this->_registry.addSystem<COMPONENT::ui_focus, COMPONENT::ui_button>(
         SYS_TYPE::LOGIC,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_focus>& focuses,
-           containers::hybrid_array<COMPONENT::ui_button>& buttons) {
+           rtype::utils::hybrid_array<COMPONENT::ui_focus>& focuses,
+           rtype::utils::hybrid_array<COMPONENT::ui_button>& buttons) {
             SYSTEM::ui_focus_navigation_system(reg, focuses, buttons);
         }
     );
@@ -530,28 +588,28 @@ void rtype::engine::GameEngine::registerLocalSystems() {
     this->_registry.addSystem<COMPONENT::ui_panel>(
         SYS_TYPE::RENDERING,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_panel>& panels) {
+           rtype::utils::hybrid_array<COMPONENT::ui_panel>& panels) {
             SYSTEM::ui_panel_render_system(reg, panels);
         }
     );
     this->_registry.addSystem<COMPONENT::ui_button>(
         SYS_TYPE::RENDERING,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_button>& buttons) {
+           rtype::utils::hybrid_array<COMPONENT::ui_button>& buttons) {
             SYSTEM::ui_button_render_system(reg, buttons);
         }
     );
     this->_registry.addSystem<COMPONENT::ui_label>(
         SYS_TYPE::RENDERING,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_label>& labels) {
+           rtype::utils::hybrid_array<COMPONENT::ui_label>& labels) {
             SYSTEM::ui_label_render_system(reg, labels);
         }
     );
     this->_registry.addSystem<COMPONENT::ui_slider>(
         SYS_TYPE::RENDERING,
         [](const float&, rtype::engine::Registry& reg,
-           containers::hybrid_array<COMPONENT::ui_slider>& sliders) {
+           rtype::utils::hybrid_array<COMPONENT::ui_slider>& sliders) {
             SYSTEM::ui_slider_render_system(reg, sliders);
         }
     );
@@ -571,12 +629,14 @@ void rtype::engine::GameEngine::registerLocalSystems() {
     this->_registry.addSystem<COMPONENT::script, COMPONENT::controllable>(
         SYS_TYPE::SIMULATION,
         [this](const float &, rtype::engine::Registry &,
-            const containers::hybrid_array<COMPONENT::script> &scripts,
-            containers::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void
+            const rtype::utils::hybrid_array<COMPONENT::script> &scripts,
+            rtype::utils::hybrid_array<COMPONENT::controllable> &ctrlbs) -> void
         {
             this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
         }
     );
+    // Game state system (win/lose transitions)
+    this->_registry.addSystem<COMPONENT::game_state>(SYS_TYPE::SIMULATION, SYSTEM::game_state_system);
 }
 
 void rtype::engine::GameEngine::registerSystems() {
@@ -616,17 +676,17 @@ void rtype::engine::GameEngine::spawnEntities()
             if (lastSlash != std::string::npos) {
                 dirPath = this->_configFilePath.substr(0, lastSlash + 1);
             } else {
-                // No slash in path, use default game directory
-                dirPath = "games/rtype/";
+                // No slash in path, use current directory
+                dirPath = "./";
             }
             this->_configLoader.loadEntitiesConfig(dirPath + "entity_files/pause_menu.json");
         } catch (const std::exception &e) {
-            std::cerr << "Failed to load pause menu on client: " << e.what() << std::endl;
+            std::cerr << "Failed to load config on client: " << e.what() << std::endl;
         }
         return;
     }
 
-    // Server/Local mode: Load all config files.
+    // Server/Local mode: Load all config files (including UI entities).
     try {
         this->_configLoader.loadConfig(this->_configFilePath);
     } catch (const std::exception &e) {
@@ -641,7 +701,7 @@ void rtype::engine::GameEngine::spawnEntities()
             if (lastSlash != std::string::npos) {
                 dirPath = this->_configFilePath.substr(0, lastSlash + 1);
             } else {
-                dirPath = "games/rtype/";
+                dirPath = "./";
             }
             this->_configLoader.loadEntitiesConfig(dirPath + "entity_files/pause_menu.json");
         } catch (const std::exception &e) {

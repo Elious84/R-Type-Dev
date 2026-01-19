@@ -104,7 +104,7 @@ In this implementation, an **Entity** is a lightweight wrapper around a `size_t`
 
 #### The Components
 
-Components are pure data structures stored in `containers::hybrid_array`.
+Components are pure data structures stored in `rtype::utils::hybrid_array`.
 
 * **Storage:** The Registry uses `VersionedStorage` to keep components packed together.
 * **Versioning:** A `_globalCompVersion` increments every time a component is added or modified via `updateComponent`. This allows systems to implement "reactive" logic—only processing data that has actually changed since the last tick.

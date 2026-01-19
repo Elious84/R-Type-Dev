@@ -1,7 +1,26 @@
 {
     "name": "rtype",
     "scripts": "scripts",
+    "controls_file": "controls.json",
+    "ui_entities": [
+        "entity_files/pause_menu.json"
+    ],
+    "ui_lobby": [
+        "entity_files/lobby.json"
+    ],
     "scenes": [
-        "scenes/level1.json"
-    ]
+        "scenes/level1.json",
+        "scenes/win_screen.json",
+        "scenes/lose_screen.json"
+    ],
+    "players": [
+        "entity_files/player.json"
+    ],
+    "lobby": {
+        "sprite_sheet": "assets/sprites/sprite-players.png",
+        "sprite_width": 33,
+        "sprite_height": 17,
+        "sprites_per_row": 5,
+        "scale": 3.0
+    }
 }

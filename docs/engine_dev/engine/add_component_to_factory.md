@@ -15,7 +15,7 @@ You now need to help the config files parser to recognize this new component and
     "`your_component`",
     [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
         if (!object.contains("`field_1`") || !object.contains("`field_2`")) {
-            throw ParameterException("the `your_component` componant must have `field_1 and `field_2` fields");
+            throw rtype::engine::ParameterException("the `your_component` componant must have `field_1 and `field_2` fields");
         }
 
         try {
@@ -39,7 +39,7 @@ Example:
     "velocity",
     [](rtype::engine::Registry &registry, const rtype::engine::Entity &entity, const nlohmann::json &object) {
         if (!object.contains("x") || !object.contains("y")) {
-            throw ParameterException("the velocity componant must have x and y fields");
+            throw rtype::engine::ParameterException("the velocity componant must have x and y fields");
         }
 
         try {

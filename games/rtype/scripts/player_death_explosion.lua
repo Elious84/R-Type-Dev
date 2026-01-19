@@ -3,7 +3,7 @@
 -- Uses explosion-dead-player.gif with 4 frames
 
 -- Animation settings (129x33 total, 4 frames of ~32x33)
-local SPRITE_PATH = "engine/assets/sprites/explosion-dead-player.gif"
+local SPRITE_PATH = "games/rtype/assets/sprites/explosion-dead-player.gif"
 local FRAME_WIDTH = 32
 local FRAME_HEIGHT = 33
 local FRAME_COUNT = 4

@@ -17,8 +17,8 @@ namespace rtype {
             void particle_system(
                 const float &deltaTime,
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::particle_emitter>& emitters
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::particle_emitter>& emitters
             ) {
 
                 for (auto&& [transform, emitter] : rtype::Zipper(transforms, emitters)) {
@@ -160,8 +160,8 @@ namespace rtype {
 
             void trail_system(
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::transform2d>& transforms,
-                containers::hybrid_array<rtype::engine::component::trail_renderer>& trails
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>& transforms,
+                rtype::utils::hybrid_array<rtype::engine::component::trail_renderer>& trails
             ) {
                 float deltaTime = GetFrameTime();
 
@@ -206,8 +206,8 @@ namespace rtype {
             void particle_render_system(
                 const float&,
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::transform2d>&,
-                containers::hybrid_array<rtype::engine::component::particle_emitter>& emitters
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>&,
+                rtype::utils::hybrid_array<rtype::engine::component::particle_emitter>& emitters
             ) {
                 for (auto&& emitter : emitters) {
                     if (!emitter) continue;
@@ -278,8 +278,8 @@ namespace rtype {
 
             void trail_render_system(
                 rtype::engine::Registry&,
-                containers::hybrid_array<rtype::engine::component::transform2d>&,
-                containers::hybrid_array<rtype::engine::component::trail_renderer>& trails
+                rtype::utils::hybrid_array<rtype::engine::component::transform2d>&,
+                rtype::utils::hybrid_array<rtype::engine::component::trail_renderer>& trails
             ) {
                 for (auto&& trail : trails) {
                     if (!trail || !trail->active || trail->points.size() < 2) continue;

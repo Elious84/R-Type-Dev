@@ -1,11 +1,3 @@
-function on_update(entity_id, delta)
-    local collisions = read_events(EventType.Collision)
-
-    for _, e in ipairs(collisions) do
-        print(e.sender_id)
-    end
-end
-
 function input_manager(input, entity_id, delta)
     local vel = get_velocity(entity_id)
     local pos = get_position(entity_id)
@@ -15,15 +7,25 @@ function input_manager(input, entity_id, delta)
     local left = 262
     local right = 263
     local fire = 32
+    local a = 81
+    local z = 87
+    local e = 69
 
     vel.x = 0
     vel.y = 0
 
-    if input == fire then
-        local sc = ChangeSceneEvent.new()
+    if input == e then
+       local sc = ChangeSceneEvent.new()
         sc.scene_id = 1
-
         publish_event(sc)
+    end
+    if input == a then
+        local sc = ChangeSceneEvent.new()
+        sc.scene_id = 2
+        publish_event(sc)
+    end
+    if input == z then
+        reload_scene()
     end
     if input == up then
         vel.y = -100

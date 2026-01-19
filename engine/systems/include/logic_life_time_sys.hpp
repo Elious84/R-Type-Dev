@@ -24,7 +24,7 @@ namespace rtype {
             */
             void life_time(const float &deltaTime,
                 rtype::engine::Registry &registry,
-                containers::hybrid_array<rtype::engine::component::life_time> &lTimes
+                rtype::utils::hybrid_array<rtype::engine::component::life_time> &lTimes
             );
         }
     }

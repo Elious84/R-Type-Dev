@@ -18,6 +18,7 @@ if not _G.LAYERS then
         BONUS = 6,         -- Bonus items (power-ups, shields)
         SHIELD = 7,        -- Shield effects
         EFFECT = 8,        -- Visual effects (explosions, particles)
+        BOSS = 9,          -- Boss entities (for win condition tracking)
     }
 end
 

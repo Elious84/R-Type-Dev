@@ -4,7 +4,6 @@
             "name": "circle_left",
             "components": {
                 "position": {"x": 100.0, "y": 400.0},
-                "proposed_position": {"x": 100.0, "y": 400.0},
                 "velocity": {"x": 100.0, "y": 0.0},
                 "collision": {},
                 "circular_hitbox": {"radius": 30},
@@ -22,7 +21,6 @@
             "name": "circle_right",
             "components": {
                 "position": {"x": 700.0, "y": 400.0},
-                "proposed_position": {"x": 700.0, "y": 400.0},
                 "velocity": {"x": -100.0, "y": 0.0},
                 "collision": {},
                 "circular_hitbox": {"radius": 30},

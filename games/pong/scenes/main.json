@@ -2,7 +2,6 @@
     "name": "main",
     "entity_config": [
         "entity_files/ball.json",
-        "entity_files/players.json",
         "entity_files/walls.json"
     ]
 }

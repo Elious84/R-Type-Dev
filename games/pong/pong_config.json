@@ -3,5 +3,8 @@
     "scripts": "scripts",
     "scenes": [
         "scenes/main.json"
+    ],
+    "players": [
+        "entity_files/players.json"
     ]
 }

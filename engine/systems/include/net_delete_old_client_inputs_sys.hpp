@@ -20,7 +20,7 @@ namespace rtype::engine::system {
      * @param ctrls Controllable components array
      */
     void delete_old_client_inputs_system(rtype::engine::network::Client &client,
-        containers::hybrid_array<rtype::engine::component::controllable> &ctrls);
+        rtype::utils::hybrid_array<rtype::engine::component::controllable> &ctrls);
 }
 
 #endif /* !NET_DELETE_OLD_CLIENT_INPUTS_SYS_HPP_ */

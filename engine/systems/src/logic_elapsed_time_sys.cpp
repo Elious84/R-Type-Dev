@@ -12,7 +12,7 @@ namespace rtype {
         namespace system {
             void elapsed_time(const float &deltaTime,
                 rtype::engine::Registry &,
-                containers::hybrid_array<rtype::engine::component::elapsed_time> &eTimes)
+                rtype::utils::hybrid_array<rtype::engine::component::elapsed_time> &eTimes)
             {
                 for (auto &&[eTime] : rtype::Zipper(eTimes)) {
                     eTime.now += deltaTime;
