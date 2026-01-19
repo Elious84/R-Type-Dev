@@ -13,6 +13,7 @@
 #include "utl_group.hpp"
 #include "graph_effects.hpp"
 #include "ui_pause_menu.hpp"
+#include "logic_game_state.hpp"
 
 const std::unordered_map<
     std::string,
@@ -136,6 +137,18 @@ const std::unordered_map<
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for trigger");
+            }
+        }
+    },
+    // Static body component (cannot be pushed by collisions).
+    {
+        "static_body",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &) {
+            try {
+                loader._registry.addComponent(entity, COMPONENT::static_body{});
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for static_body");
             }
         }
     },
@@ -876,6 +889,37 @@ const std::unordered_map<
 
             } catch (const nlohmann::json::exception &) {
                 throw TypeException("one or many fields are not of the required type for ui_control_binding");
+            }
+        }
+    },
+    // Game State component (win/lose tracking).
+    {
+        "game_state",
+        [](rtype::engine::ConfigLoader &loader, const rtype::engine::Entity &entity, const nlohmann::json &object) {
+            try {
+                COMPONENT::game_state gameState;
+
+                // Parse initial state (default: PLAYING)
+                std::string stateStr = object.value("state", "PLAYING");
+                if (stateStr == "WON") {
+                    gameState.state = COMPONENT::GameStateType::WON;
+                } else if (stateStr == "LOST") {
+                    gameState.state = COMPONENT::GameStateType::LOST;
+                } else {
+                    gameState.state = COMPONENT::GameStateType::PLAYING;
+                }
+
+                // Scene IDs for win/lose transitions
+                gameState.winSceneId = object.value("winSceneId", 0);
+                gameState.loseSceneId = object.value("loseSceneId", 0);
+
+                // Transition delay (time before switching scenes)
+                gameState.transitionDelay = object.value("transitionDelay", 0.0f);
+
+                loader._registry.addComponent(entity, std::move(gameState));
+
+            } catch (const nlohmann::json::exception &) {
+                throw TypeException("one or many fields are not of the required type for game_state");
             }
         }
     }

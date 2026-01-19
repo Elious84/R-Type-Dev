@@ -1,0 +1,48 @@
+{
+    "entities": [
+        {
+            "name": "WinBackground",
+            "components": {
+                "position": {"x": 0.0, "y": 0.0},
+                "drawable": {
+                    "width": 800,
+                    "height": 600,
+                    "r": 0,
+                    "g": 100,
+                    "b": 0,
+                    "a": 255
+                }
+            }
+        },
+        {
+            "name": "WinText",
+            "components": {
+                "ui_label": {
+                    "x": 280.0,
+                    "y": 250.0,
+                    "text": "YOU WIN!",
+                    "fontSize": 60,
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 255
+                }
+            }
+        },
+        {
+            "name": "WinSubtext",
+            "components": {
+                "ui_label": {
+                    "x": 280.0,
+                    "y": 350.0,
+                    "text": "Congratulations!",
+                    "fontSize": 30,
+                    "r": 200,
+                    "g": 200,
+                    "b": 200,
+                    "a": 255
+                }
+            }
+        }
+    ]
+}

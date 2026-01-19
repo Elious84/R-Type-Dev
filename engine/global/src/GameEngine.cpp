@@ -267,6 +267,7 @@ void rtype::engine::GameEngine::registerComponents()
     this->_registry.registerComponent<COMPONENT::controllable>();
     this->_registry.registerComponent<COMPONENT::collision>();
     this->_registry.registerComponent<COMPONENT::trigger>();
+    this->_registry.registerComponent<COMPONENT::static_body>();
     this->_registry.registerComponent<COMPONENT::layer>();
     this->_registry.registerComponent<COMPONENT::mask>();
     this->_registry.registerComponent<COMPONENT::rectangular_hitbox>();
@@ -309,6 +310,9 @@ void rtype::engine::GameEngine::registerComponents()
 
     // Audio components
     this->_registry.registerComponent<COMPONENT::audio_mixer>();
+
+    // Game state component (win/lose)
+    this->_registry.registerComponent<COMPONENT::game_state>();
 }
 
 void rtype::engine::GameEngine::registerClientSystems() {
@@ -384,6 +388,9 @@ void rtype::engine::GameEngine::registerClientSystems() {
 
     // Particle system update
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::particle_emitter>(SYS_TYPE::SIMULATION, SYSTEM::particle_system);
+
+    // Game state system (win/lose transitions)
+    this->_registry.addSystem<COMPONENT::game_state>(SYS_TYPE::SIMULATION, SYSTEM::game_state_system);
 
     // RENDERING phase: Draw everything (drawables first for layer ordering)
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
@@ -475,6 +482,9 @@ void rtype::engine::GameEngine::registerServerSystems() {
     this->_registry.addSystem<COMPONENT::health, COMPONENT::regen, COMPONENT::decay>(SYS_TYPE::SIMULATION, SYSTEM::life_system);
     // Particle system update
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::particle_emitter>(SYS_TYPE::SIMULATION, SYSTEM::particle_system);
+
+    // Game state system (win/lose transitions)
+    this->_registry.addSystem<COMPONENT::game_state>(SYS_TYPE::SIMULATION, SYSTEM::game_state_system);
 
     // RENDERING phase: Draw everything (drawables first for layer ordering)
     this->_registry.addSystem<COMPONENT::transform2d, COMPONENT::sprite, COMPONENT::scrolling_background>(SYS_TYPE::RENDERING, SYSTEM::scrolling_background_render_system);
@@ -625,6 +635,8 @@ void rtype::engine::GameEngine::registerLocalSystems() {
             this->_scriptManager.scripts_system(FIXED_DT, scripts, ctrlbs);
         }
     );
+    // Game state system (win/lose transitions)
+    this->_registry.addSystem<COMPONENT::game_state>(SYS_TYPE::SIMULATION, SYSTEM::game_state_system);
 }
 
 void rtype::engine::GameEngine::registerSystems() {

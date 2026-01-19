@@ -50,21 +50,21 @@ local function get_sprite_column(dx, dy, is_ceiling)
     if is_ceiling then
         adj_dy = -dy
     end
-    
+
     -- Calculate absolute values for comparison
     local abs_dx = math.abs(dx)
     local abs_dy = math.abs(adj_dy)
-    
+
     -- Determine angle zone using ratios
     -- tan(30°) ≈ 0.577, tan(60°) ≈ 1.732
     -- Zone 1: Horizontal (angle < 30°) -> abs_dy < abs_dx * 0.577
     -- Zone 2: Diagonal (30° <= angle < 60°) -> between
     -- Zone 3: Vertical (angle >= 60°) -> abs_dy > abs_dx * 1.732
-    
+
     local is_horizontal = abs_dy < abs_dx * 0.6
     local is_vertical = abs_dy > abs_dx * 1.7
     -- Diagonal is everything in between
-    
+
     -- Left side (player is to the left of turret, dx < 0)
     if dx < 0 then
         if is_horizontal then
@@ -194,10 +194,10 @@ function on_update(entity_id, delta)
     if nearest_player and ok_spr then
         local column = get_sprite_column(nearest_player.dx, nearest_player.dy, st.is_ceiling)
         st.current_column = column
-        
+
         -- Update sprite srcX based on column
         sprite.srcX = column * FRAME_WIDTH
-        
+
         -- srcY is based on whether it's ceiling (line 1) or floor (line 0)
         sprite.srcY = st.is_ceiling and FRAME_HEIGHT or 0
     end

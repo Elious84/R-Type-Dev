@@ -54,6 +54,9 @@
 
 #include "utl_score_int.hpp"
 
+#include "logic_game_state.hpp"
+#include "logic_game_state_sys.hpp"
+
 #include "Events.hpp"
 #include "ui_pause_menu_sys.hpp"
 #include "ui_menu_sys.hpp"
