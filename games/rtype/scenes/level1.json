@@ -6,6 +6,7 @@
         "entity_files/walker_enemies.json",
         "entity_files/turret_enemies.json",
         "entity_files/bonuses.json",
-        "entity_files/boss_level1.json"
+        "entity_files/boss_level1.json",
+        "entity_files/game_manager.json"
     ]
 }

@@ -352,6 +352,37 @@ void SYS::Scripts::addComponentsUserTypes()
         "entity_id", &E_EVENT::scoreInt::entityId,
         "score", &E_EVENT::scoreInt::score
     );
+    // GameState proxy and enum
+    this->_lua.new_enum<COMPONENT::GameStateType>("GameStateType",
+    {
+        {"PLAYING", COMPONENT::GameStateType::PLAYING},
+        {"WON", COMPONENT::GameStateType::WON},
+        {"LOST", COMPONENT::GameStateType::LOST}
+    });
+    this->_lua.new_usertype<PROXY::GameStateProxy>("GameState",
+        "state", sol::property(
+            &PROXY::GameStateProxy::get_state,
+            &PROXY::GameStateProxy::set_state
+        ),
+        "win_scene_id", sol::property(
+            &PROXY::GameStateProxy::get_win_scene_id,
+            &PROXY::GameStateProxy::set_win_scene_id
+        ),
+        "lose_scene_id", sol::property(
+            &PROXY::GameStateProxy::get_lose_scene_id,
+            &PROXY::GameStateProxy::set_lose_scene_id
+        ),
+        "state_time", sol::property(
+            &PROXY::GameStateProxy::get_state_time
+        ),
+        "transition_delay", sol::property(
+            &PROXY::GameStateProxy::get_transition_delay,
+            &PROXY::GameStateProxy::set_transition_delay
+        ),
+        "transition_triggered", sol::property(
+            &PROXY::GameStateProxy::is_transition_triggered
+        )
+    );
 }
 
 void SYS::Scripts::setComponentGetters(rtype::engine::Registry &registry)
@@ -367,4 +398,5 @@ void SYS::Scripts::setComponentGetters(rtype::engine::Registry &registry)
     this->bindComponentGetters<COMPONENT::sprite, PROXY::SpriteProxy>(registry, "sprite");
     this->bindComponentGetters<COMPONENT::layer, PROXY::LayerProxy>(registry, "layer");
     this->bindComponentGetters<COMPONENT::rectangular_hitbox, PROXY::HitboxProxy>(registry, "hitbox");
+    this->bindComponentGetters<COMPONENT::game_state, PROXY::GameStateProxy>(registry, "game_state");
 }

@@ -6,6 +6,8 @@
         "entity_files/pause_menu.json"
     ],
     "scenes": [
-        "scenes/level1.json"
+        "scenes/level1.json",
+        "scenes/win_screen.json",
+        "scenes/lose_screen.json"
     ]
 }
