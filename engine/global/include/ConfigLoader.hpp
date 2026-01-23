@@ -38,6 +38,7 @@
 #include "aud_audio.hpp"
 #include "ui_menu.hpp"
 #include "ui_input.hpp"
+#include "ui_pause_menu.hpp"
 #include "utl_score_int.hpp"
 
 #define COMPONENT rtype::engine::component

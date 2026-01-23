@@ -340,8 +340,18 @@ void rtype::engine::ConfigLoader::clearEntities() {
     const rtype::utils::FastVector<size_t> &liveEntities = this->_registry.getLiveEntities();
 
     for (const size_t &entity : liveEntities) {
-        if (this->_registry.getComponent<COMPONENT::controllable>(entity) == std::nullopt)
-            this->_registry.killEntity(entity);
+        // Preserve controllable entities (players)
+        if (this->_registry.getComponent<COMPONENT::controllable>(entity) != std::nullopt)
+            continue;
+        // Preserve pause menu entities (pause_state manager and UI elements)
+        if (this->_registry.getComponent<COMPONENT::pause_state>(entity) != std::nullopt)
+            continue;
+        if (this->_registry.getComponent<COMPONENT::ui_menu_tag>(entity) != std::nullopt)
+            continue;
+        // Preserve audio mixer entity (for volume settings)
+        if (this->_registry.getComponent<COMPONENT::audio_mixer>(entity) != std::nullopt)
+            continue;
+        this->_registry.killEntity(entity);
     }
 }
 
